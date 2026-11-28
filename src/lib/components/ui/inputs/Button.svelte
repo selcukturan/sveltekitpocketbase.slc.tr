@@ -39,7 +39,7 @@
 		}[size]
 	);
 
-	// Niyet renkleri (s06_semantic.css). filled: dolgu + üstünde okunur metin; light: yumuşak zemin + renkli metin;
+	// Niyet renkleri (s04_semantic.css). filled: dolgu + üstünde okunur metin; light: yumuşak zemin + renkli metin;
 	// ghost: zeminsiz, üzerine gelince yumuşak zemin. Durum dolgularında hover/active saydamlıkla (iki temada doğru yön).
 	const colorClasses = $derived(
 		{

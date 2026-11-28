@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// Anlamsal renkler (src/lib/css/s06_semantic.css): her iki temada metin/zemin çiftlerinin WCAG kontrast oranı.
+// Anlamsal renkler (src/lib/css/s04_semantic.css): her iki temada metin/zemin çiftlerinin WCAG kontrast oranı.
 // Renkler tarayıcıda çözülür (light-dark, color-mix dahil) ve tuvale boyanır; saydam renkler altındaki zeminle
 // birleştirilerek ölçülür. Hedefler: ana metin 7, metin 4.5 (AA), ikincil metin ve metin dışı öğeler 3.
 

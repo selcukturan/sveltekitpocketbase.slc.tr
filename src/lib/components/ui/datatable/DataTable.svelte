@@ -260,17 +260,17 @@
 		--_dt-bar-bg: var(--dt-bar-bg, color-mix(in oklab, var(--_dt-bg), var(--fg) 2%));
 		--_dt-header-text: var(--dt-header-text, var(--fg-muted));
 		--_dt-header-hover: var(--dt-header-hover, color-mix(in oklab, var(--_dt-header-bg), var(--fg) 8%));
-		--_dt-row-hover: var(--dt-row-hover, color-mix(in srgb, var(--accent) 7%, var(--_dt-bg)));
-		--_dt-row-active: var(--dt-row-active, color-mix(in srgb, var(--accent) 11%, var(--_dt-bg)));
-		--_dt-row-selected: var(--dt-row-selected, color-mix(in srgb, var(--accent) 15%, var(--_dt-bg)));
-		--_dt-range: var(--dt-range, color-mix(in srgb, var(--accent) 26%, var(--_dt-bg)));
+		--_dt-row-hover: var(--dt-row-hover, color-mix(in oklab, var(--accent) 7%, var(--_dt-bg)));
+		--_dt-row-active: var(--dt-row-active, color-mix(in oklab, var(--accent) 11%, var(--_dt-bg)));
+		--_dt-row-selected: var(--dt-row-selected, color-mix(in oklab, var(--accent) 15%, var(--_dt-bg)));
+		--_dt-range: var(--dt-range, color-mix(in oklab, var(--accent) 26%, var(--_dt-bg)));
 		--_dt-border: var(--dt-border, var(--line));
 		--_dt-border-strong: var(--dt-border-strong, var(--line-strong));
 		/* freeze sınırı: koyu temada gölge görünmediği için ayrımı 2px çizgi sağlar */
 		--_dt-freeze-line: 2px solid var(--dt-freeze-border, color-mix(in oklab, var(--fg) 30%, var(--_dt-bg)));
 		--_dt-accent: var(--dt-accent, var(--accent));
 		/* gölge: surface ölçeği koyu temada döndüğü için siyah üzerinden */
-		--_dt-shadow: var(--dt-shadow, color-mix(in srgb, black 18%, transparent));
+		--_dt-shadow: var(--dt-shadow, color-mix(in oklab, var(--palette-black) 18%, transparent));
 		--_dt-freeze-shadow-left: 6px 0 8px -4px var(--_dt-shadow);
 		--_dt-freeze-shadow-right: -6px 0 8px -4px var(--_dt-shadow);
 		/* hücre çizgileri: borders prop'una göre (aşağıdaki [data-borders] kuralları) */
@@ -370,7 +370,7 @@
 	}
 	/* Yüklenirken eski veri soluk görünür, mesaj üstte durur */
 	.slc-table-message-loading {
-		background-color: color-mix(in srgb, var(--_dt-bg) 55%, transparent);
+		background-color: color-mix(in oklab, var(--_dt-bg) 55%, transparent);
 	}
 	.slc-table-message-error p {
 		border-color: var(--danger-line);
@@ -438,7 +438,7 @@
 		background-color: var(--_dt-row-selected) !important;
 	}
 	:global(.slc-table [data-slc-table-datarow]:hover [data-slc-table-datacell][data-selected]:not([data-in-range])) {
-		background-color: color-mix(in srgb, var(--_dt-accent) 22%, var(--_dt-bg)) !important;
+		background-color: color-mix(in oklab, var(--_dt-accent) 22%, var(--_dt-bg)) !important;
 	}
 	/* Hücre aralığı (Shift/sürükleme): seçili satır ve hover'ın üzerinde (aynı özgüllük, sonra tanımlı) */
 	:global(.slc-table [data-slc-table-datarow] [data-slc-table-datacell][data-in-range]) {

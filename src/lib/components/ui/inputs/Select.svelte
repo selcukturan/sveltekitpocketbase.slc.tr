@@ -416,7 +416,7 @@
 	--container-width="100%"
 	--border="1px solid var(--line-strong)"
 	--background-color="var(--bg-overlay)"
-	--box-shadow="0 12px 32px -8px color-mix(in oklab, black 25%, transparent)"
+	--box-shadow="0 12px 32px -8px color-mix(in oklab, var(--palette-black) 25%, transparent)"
 	--gutter="4px"
 	--max-height="320px"
 	--border-radius="10px"

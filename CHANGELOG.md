@@ -13,6 +13,14 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Anlamsal renkler Aşama 4 (temizlik): eski tema sistemi tamamen kaldırıldı.
+  Renkler iki dosyada: `s03_palette.css` (ham renkler, renk adlarıyla:
+  `--palette-orange-500`, `--palette-night-200`…) ve `s04_semantic.css`
+  (roller, `light-dark()`). Numaralı Tailwind renkleri (`bg-surface-100`…),
+  `--token-*`/`--provider-*`, `dark:` varyantı ve koyu tema dosyaları yok.
+  Kurallar `color-tokens.spec.ts` ile denetlenir; anlatım `docs/d02_layout`
+  "Renk sistemi". Görünüm değişmedi.
+
 - Anlamsal renkler Aşama 3 (sayfalar): pano, giriş, tanıtım, ayarlar ve
   geliştirme demoları anlamsal adları kullanır. Geliştirme → Giriş sayfası
   anlamsal renkleri (geçerli temada) ve sabit paleti gösterir. Pano kartlarında

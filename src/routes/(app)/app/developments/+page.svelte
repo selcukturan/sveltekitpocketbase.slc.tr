@@ -21,8 +21,8 @@
 			names: [k, `${k}-fg`, `${k}-soft`, `${k}-text`, `${k}-line`, ...(k === 'accent' ? ['accent-hover', 'accent-active'] : [])]
 		}))
 	];
-	const PALETTE = ['primary', 'secondary', 'tertiary', 'quaternary', 'surface', 'info', 'success', 'warning', 'error'];
 	const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+	const PALETTE = [...['orange', 'slate', 'blue', 'lime', 'amber', 'red'].map((name) => ({ name, steps: STEPS })), { name: 'night', steps: [100, 200, 300, 400, 500] }];
 </script>
 
 <Page>
@@ -55,7 +55,7 @@
 							<span class="bg-warning h-3 w-3">lg</span>
 						</div>
 
-						<!-- Anlamsal renkler (s06_semantic.css): geçerli temadaki değerler; tema değişince kutular da değişir -->
+						<!-- Anlamsal renkler (s04_semantic.css): geçerli temadaki değerler; tema değişince kutular da değişir -->
 						<h2 class="p-4 font-semibold">Anlamsal renkler</h2>
 						{#each SEMANTIC as group (group.title)}
 							<p class="text-fg-muted px-4 pt-2 text-xs font-semibold tracking-wider uppercase">{group.title}</p>
@@ -69,13 +69,16 @@
 							</div>
 						{/each}
 
-						<!-- Palet (s03_theme_token.css): sabit, temaya göre aynalanmaz; yalnızca anlamsal katman ve özel durumlar kullanır -->
+						<!-- Palet (s03_palette.css): sabit, temaya göre aynalanmaz; yalnızca anlamsal katman ve özel durumlar kullanır -->
 						<h2 class="p-4 font-semibold">Palet (sabit)</h2>
-						{#each PALETTE as name (name)}
+						{#each PALETTE as { name, steps } (name)}
 							<p class="text-fg-muted px-4 pt-2 text-xs font-semibold">{name}</p>
 							<div class="border-line m-4 mt-1 flex flex-row overflow-hidden rounded-lg border text-sm">
-								{#each STEPS as step (step)}
-									<div class="p-4 whitespace-nowrap" style="background: var(--token-{name}-{step}); color: var(--token-surface-{step >= 500 ? 50 : 950})">
+								{#each steps as step (step)}
+									<div
+										class="p-4 whitespace-nowrap"
+										style="background: var(--palette-{name}-{step}); color: var(--palette-slate-{step >= 500 || name === 'night' ? 50 : 950})"
+									>
 										{step}
 									</div>
 								{/each}

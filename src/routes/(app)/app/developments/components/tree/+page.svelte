@@ -226,7 +226,7 @@
 		top: 20px;
 		left: 10px;
 		border-radius: 50%;
-		background-color: #919eab;
+		background-color: var(--fg-subtle);
 		display: inline-block;
 		position: absolute;
 		transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;

@@ -95,7 +95,7 @@
 		height: 100dvh;
 		max-height: none;
 		background: transparent;
-		box-shadow: 0 0 24px -4px rgb(0 0 0 / 0.35);
+		box-shadow: 0 0 24px -4px color-mix(in oklab, var(--palette-black) 35%, transparent);
 		translate: -100% 0;
 		transition:
 			translate 160ms ease,
@@ -111,7 +111,7 @@
 		}
 	}
 	.slc-mobile-nav::backdrop {
-		background-color: rgb(0 0 0 / 0.35);
+		background-color: color-mix(in oklab, var(--palette-black) 35%, transparent);
 	}
 	.slc-mobile-nav-item {
 		display: flex;

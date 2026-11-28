@@ -82,7 +82,7 @@
 		{...rest}
 	>
 		<!-- Anahtar: hap biçiminde iz, beyaz düğme; açıkken marka rengi -->
-		<span class="pointer-events-none size-4 rounded-full bg-(--token-surface-50) shadow-sm transition-transform" class:translate-x-4={value}></span>
+		<span class="pointer-events-none size-4 rounded-full bg-(--palette-slate-50) shadow-sm transition-transform" class:translate-x-4={value}></span>
 	</button>
 
 	{#if text}

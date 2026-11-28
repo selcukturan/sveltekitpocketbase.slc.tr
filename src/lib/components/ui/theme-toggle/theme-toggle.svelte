@@ -30,7 +30,7 @@
 	$effect(() => {
 		// setInitialMode
 		document.documentElement.classList.toggle('dark', theme.current === 'dark');
-		// Mobil tarayıcı çubuğu: --bg-chrome (app.html ile aynı değerler)
+		// Mobil tarayıcı çubuğu: --bg-chrome (palette-slate-50 / palette-night-100; app.html ile aynı değerler)
 		document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.current === 'dark' ? '#0d121a' : '#f8fafc');
 		localStorage.setItem('slc:theme', JSON.stringify(theme));
 	});

@@ -135,6 +135,6 @@
 		background-color: color-mix(in oklab, var(--danger) 14%, var(--_dt-bg));
 		color: var(--danger-text);
 		font-size: 0.8125rem;
-		box-shadow: 0 4px 12px -4px color-mix(in srgb, black 25%, transparent);
+		box-shadow: 0 4px 12px -4px color-mix(in oklab, var(--palette-black) 25%, transparent);
 	}
 </style>

@@ -19,7 +19,7 @@
 		<meta name="theme-color" content="#f8fafc" />
 
 		<script>
-			// setInitialMode (theme-color: surface-50; theme-toggle.svelte ile aynı değerler)
+			// setInitialMode (theme-color: --bg-chrome = palette-slate-50 / palette-night-100; theme-toggle.svelte ile aynı)
 			const current = JSON.parse(localStorage.getItem('slc:theme'))?.current || 'light';
 			document.documentElement.classList.toggle('dark', current === 'dark');
 			document.querySelector('meta[name="theme-color"]')?.setAttribute('content', current === 'dark' ? '#0d121a' : '#f8fafc');

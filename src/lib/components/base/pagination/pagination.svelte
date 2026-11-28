@@ -75,14 +75,15 @@
 		min-width: 40px;
 		height: 40px;
 		cursor: pointer;
-		border: 1px solid #ddd;
-		background: white;
+		border: 1px solid var(--line-strong);
+		background: var(--bg-input);
+		color: var(--fg);
 		border-radius: 4px;
 	}
 	button.active {
-		background: #007bff;
-		color: white;
-		border-color: #007bff;
+		background: var(--accent);
+		color: var(--accent-fg);
+		border-color: var(--accent);
 	}
 	button:disabled {
 		opacity: 0.5;
@@ -90,6 +91,6 @@
 	}
 	.ellipsis {
 		padding: 0 5px;
-		color: #888;
+		color: var(--fg-subtle);
 	}
 </style>

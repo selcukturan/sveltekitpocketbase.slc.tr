@@ -132,13 +132,13 @@
 		background: transparent;
 		/* Kenarlık: koyu zeminde pencere arka plandan ayrışır */
 		outline: 1px solid var(--line-strong);
-		box-shadow: 0 16px 48px -8px light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.9));
+		box-shadow: 0 16px 48px -8px light-dark(color-mix(in oklab, var(--palette-black) 40%, transparent), color-mix(in oklab, var(--palette-black) 90%, transparent));
 		border-radius: 0.75rem;
 	}
 	/* Arka plan: açık temada sayfa hafifçe kararır; koyu temada sayfa zaten koyu olduğu için daha çok karartılır ki
 	   pencere öne çıksın */
 	.slc-palette::backdrop {
-		background-color: light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.7));
+		background-color: light-dark(color-mix(in oklab, var(--palette-black) 35%, transparent), color-mix(in oklab, var(--palette-black) 70%, transparent));
 	}
 	.slc-palette-option {
 		display: flex;

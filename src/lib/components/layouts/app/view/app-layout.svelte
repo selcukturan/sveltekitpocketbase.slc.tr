@@ -198,7 +198,7 @@
 		/* Açılır yüzey rengi (bildirim paneliyle aynı): iki zeminin (ağaç / içerik) sınırında ikisinden de ayrışır */
 		background-color: var(--bg-overlay);
 		color: var(--fg-muted);
-		box-shadow: 0 1px 3px color-mix(in oklab, black 18%, transparent);
+		box-shadow: 0 1px 3px color-mix(in oklab, var(--palette-black) 18%, transparent);
 		cursor: pointer;
 		transform: translate(-50%, -50%);
 		transition:
@@ -220,12 +220,12 @@
 		z-index: 50;
 		width: min(20rem, 80%);
 		border-right: 1px solid var(--line-strong);
-		box-shadow: 8px 0 24px -8px rgb(0 0 0 / 0.3);
+		box-shadow: 8px 0 24px -8px color-mix(in oklab, var(--palette-black) 30%, transparent);
 	}
 	.slc-tree-backdrop {
 		position: absolute;
 		inset: 0;
 		z-index: 49;
-		background-color: rgb(0 0 0 / 0.15);
+		background-color: color-mix(in oklab, var(--palette-black) 15%, transparent);
 	}
 </style>

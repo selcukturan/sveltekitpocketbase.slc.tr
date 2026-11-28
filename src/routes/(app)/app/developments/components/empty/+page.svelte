@@ -148,7 +148,7 @@
 
 							<div style="margin-bottom: 1rem;">
 								<button
-									class="btn btn-secondary"
+									class="btn btn-neutral"
 									onpointerdown={(e: PointerEvent) => {
 										const target = e.currentTarget as HTMLButtonElement;
 										target.dataset.pointer = e.pointerType; // 'touch', 'mouse', 'pen'
@@ -307,12 +307,12 @@
 	}
 
 	/* Orta gri (iki temada aynı), açık metin */
-	.btn-secondary {
+	.btn-neutral {
 		background: var(--fg-subtle);
-		color: var(--token-surface-50);
+		color: var(--palette-slate-50);
 	}
 
-	.btn-secondary:hover {
+	.btn-neutral:hover {
 		background: color-mix(in oklab, var(--fg-subtle), var(--fg) 15%);
 	}
 
