@@ -42,6 +42,7 @@
 	--color-accent-soft-hover: var(--accent-soft-hover);
 	--color-accent-text: var(--accent-text);
 	--color-accent-line: var(--accent-line);
+	--color-accent-glow: var(--accent-glow);
 
 	--color-danger: var(--danger);
 	--color-danger-fg: var(--danger-fg);

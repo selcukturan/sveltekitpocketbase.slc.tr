@@ -52,6 +52,8 @@
 	--accent-soft-hover: color-mix(in oklab, var(--accent) 22%, transparent);
 	--accent-text: light-dark(var(--token-primary-800), var(--token-primary-200));
 	--accent-line: color-mix(in oklab, var(--accent) 45%, transparent);
+	/* Dekoratif parıltı (pano, giriş, tanıtım): koyu temada çok hafif */
+	--accent-glow: light-dark(color-mix(in oklab, var(--token-primary-200) 70%, transparent), color-mix(in oklab, var(--accent) 10%, transparent));
 
 	/* Durum renkleri: hepsi aynı kalıp (dolgu, dolgu üstü metin, yumuşak zemin, metin, kenarlık) */
 	--danger: light-dark(var(--token-error-600), var(--token-error-400));

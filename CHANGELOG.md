@@ -13,6 +13,11 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Anlamsal renkler Aşama 3 (sayfalar): pano, giriş, tanıtım, ayarlar ve
+  geliştirme demoları anlamsal adları kullanır. Geliştirme → Giriş sayfası
+  anlamsal renkleri (geçerli temada) ve sabit paleti gösterir. Pano kartlarında
+  "Kaynaklar" kehribar, "Bileşenler" nötr tonda (secondary/tertiary yerine).
+
 - Anlamsal renkler Aşama 2 (ortak parçalar): iskelet, girdiler, açılır
   menüler, drawer, DataTable, bildirimler, toast, onay penceresi ve sayfa
   şablonları numaralı renk yerine anlamsal adları kullanır; koyu tema

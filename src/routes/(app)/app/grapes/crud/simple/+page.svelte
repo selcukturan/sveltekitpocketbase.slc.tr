@@ -73,10 +73,10 @@
 		<Page.Header.Table>
 			<dt.FilterBar {list} filters={TABLE.filters} />
 			<!-- ayraç: filtre grubu | tablo eylemi -->
-			<span class="bg-surface-300 mx-1 hidden h-6 w-px sm:block" aria-hidden="true"></span>
+			<span class="bg-line mx-1 hidden h-6 w-px sm:block" aria-hidden="true"></span>
 			<button
 				type="button"
-				class="slc-icon-button border-surface-300 border disabled:cursor-not-allowed disabled:opacity-50"
+				class="slc-icon-button border-line-strong border disabled:cursor-not-allowed disabled:opacity-50"
 				aria-label={t('refresh')}
 				onclick={list.refresh}
 				disabled={list.loading}
@@ -131,7 +131,7 @@
 				{/snippet}
 				{#snippet actions(row)}
 					{#if allow.update}<dt.ActionButton label={t('update')} icon="update" onclick={() => drawer.show('update', row.id)} />{/if}
-					{#if allow.delete}<dt.ActionButton label={t('delete')} icon="delete" class="text-error-500!" onclick={() => rowDelete.remove([row.id])} />{/if}
+					{#if allow.delete}<dt.ActionButton label={t('delete')} icon="delete" class="text-danger-text!" onclick={() => rowDelete.remove([row.id])} />{/if}
 					{#if allow.view}<dt.ActionButton label={t('view')} icon="view" onclick={() => drawer.show('view', row.id)} />{/if}
 				{/snippet}
 			</dt.DataTable>

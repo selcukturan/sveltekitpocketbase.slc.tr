@@ -37,10 +37,10 @@
 							<div class="test-item">
 								<Toggler
 									{placement}
-									--border="1px solid var(--color-surface-300)"
+									--border="1px solid var(--line-strong)"
 									--border-radius="10px"
-									--background-color="var(--color-surface-50)"
-									--box-shadow="0px 0px 16px -1px var(--color-surface-100)"
+									--background-color="var(--bg-overlay)"
+									--box-shadow="0px 0px 16px -1px var(--shadow-color)"
 									--min-height="200px"
 									--max-height="400px"
 									--min-width="320px"
@@ -97,9 +97,9 @@
 							<p>Popover genişliği, tetikleyici butonun genişliği ile birebir eşleşmeli.</p>
 
 							<Toggler
-								--border="1px solid var(--color-surface-300)"
-								--background-color="var(--color-surface-50)"
-								--box-shadow="0px 0px 16px -1px var(--color-surface-50)"
+								--border="1px solid var(--line-strong)"
+								--background-color="var(--bg-overlay)"
+								--box-shadow="0px 0px 16px -1px var(--shadow-color)"
 								--min-height="100px"
 								--max-height="400px"
 								placement="bottom-start"
@@ -209,7 +209,7 @@
 		cursor: pointer;
 	}
 	.my-select-menu li button:hover {
-		background: var(--color-info-200);
+		background: var(--info-soft);
 	}
 
 	.test-container {
@@ -228,7 +228,7 @@
 	}
 
 	.card {
-		border: 1px solid var(--color-surface-200);
+		border: 1px solid var(--line);
 		border-radius: 12px;
 		padding: 1.5rem;
 		margin-bottom: 2rem;
@@ -239,7 +239,7 @@
 		font-size: 1.25rem;
 		margin-top: 0;
 		margin-bottom: 1.5rem;
-		border-bottom: 1px solid var(--color-surface-200);
+		border-bottom: 1px solid var(--line);
 		padding-bottom: 0.75rem;
 	}
 
@@ -267,10 +267,10 @@
 	.test-box {
 		flex: 1;
 		min-width: 300px;
-		background: var(--color-surface-50);
+		background: var(--bg-card);
 		padding: 1.25rem;
 		border-radius: 8px;
-		border: 1px solid var(--color-surface-200);
+		border: 1px solid var(--line);
 	}
 
 	.test-box h3 {
@@ -284,7 +284,8 @@
 
 	/* Buton Stilleri */
 	.btn {
-		background: var(--color-info-500);
+		background: var(--info);
+		color: var(--info-fg);
 		border: none;
 		padding: 0.6rem 1rem;
 		font-weight: 500;
@@ -294,27 +295,30 @@
 	}
 
 	.btn:hover {
-		background: var(--color-info-400);
+		background: color-mix(in oklab, var(--info) 85%, transparent);
 	}
 
 	.btn.active {
-		background: var(--color-info-700);
+		background: var(--info-text);
 	}
 
 	.btn-wide {
 		width: 100%;
 	}
 
+	/* Orta gri (iki temada aynı), açık metin */
 	.btn-secondary {
-		background: var(--color-surface-500);
+		background: var(--fg-subtle);
+		color: var(--token-surface-50);
 	}
 
 	.btn-secondary:hover {
-		background: var(--color-surface-600);
+		background: color-mix(in oklab, var(--fg-subtle), var(--fg) 15%);
 	}
 
 	.btn-sm {
-		background: var(--color-error-500);
+		background: var(--danger);
+		color: var(--danger-fg);
 		border: none;
 		padding: 0.3rem 0.6rem;
 		font-size: 0.75rem;
@@ -324,7 +328,7 @@
 	}
 
 	.btn-sm:hover {
-		background: var(--color-error-600);
+		background: color-mix(in oklab, var(--danger) 85%, transparent);
 	}
 
 	/* Popover İçeriği Görsel Stili */
@@ -339,7 +343,7 @@
 		font-size: 0.75rem;
 		font-weight: 600;
 		padding: 0.2rem 0.5rem;
-		background: var(--color-surface-100);
+		background: var(--bg-subtle);
 		border-radius: 4px;
 	}
 

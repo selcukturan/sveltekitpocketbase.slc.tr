@@ -7,11 +7,11 @@
 		logs.push(text);
 	}
 
-	const tableClasses: string = 'border-2 border-error-400 p-4';
-	const rowClasses: string = 'hover:bg-warning-400 border-2 border-warning-400 p-4';
-	const cellClasses: string = 'hover:bg-info-400 border-2 border-info-400 p-4';
-	const buttonClasses: string = 'border-2 border-success-400 p-4';
-	const logClasses: string = 'border-2 border-warning-400 p-4 mt-4';
+	const tableClasses: string = 'border-2 border-danger-line p-4';
+	const rowClasses: string = 'hover:bg-warning/40 border-2 border-warning-line p-4';
+	const cellClasses: string = 'hover:bg-info/40 border-2 border-info-line p-4';
+	const buttonClasses: string = 'border-2 border-success-line p-4';
+	const logClasses: string = 'border-2 border-warning-line p-4 mt-4';
 
 	const tableClick = (e: MouseEvent) => {
 		// logIt('tableClick');

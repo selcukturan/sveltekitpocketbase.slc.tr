@@ -170,12 +170,12 @@
 		<Page.Main.Panel boundary>
 			<div class="flex flex-col gap-4">
 				<h4 class="text-lg font-semibold">
-					<span class="text-primary-400">Text.svelte</span>
+					<span class="text-accent">Text.svelte</span>
 					Component Test
 				</h4>
 				<div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
 					<div class="flex flex-col gap-2">
-						<span class="text-surface-700 text-sm font-medium">Component Input</span>
+						<span class="text-fg-muted text-sm font-medium">Component Input</span>
 						<input.Text
 							bind:value={textInput}
 							placeholder="component input"
@@ -188,36 +188,36 @@
 						/>
 					</div>
 
-					<div class="border-surface-200 bg-surface-50/50 space-y-3 rounded-xl border p-4 text-xs">
-						<h5 class="text-surface-700 text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
+					<div class="border-line bg-subtle space-y-3 rounded-xl border p-4 text-xs">
+						<h5 class="text-fg-muted text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
 
-						<div class="text-surface-600 grid grid-cols-1 gap-2">
+						<div class="text-fg-muted grid grid-cols-1 gap-2">
 							<p>
 								<span class="mb-1 block font-semibold">Aktif Değer (value):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">{JSON.stringify(textInput)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">{JSON.stringify(textInput)}</code>
 							</p>
 							<p>
 								<span class="mb-1 block font-semibold">Önceki Değer (beforeValue):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">{JSON.stringify(textInputBeforeValue)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">{JSON.stringify(textInputBeforeValue)}</code>
 							</p>
 							<p>
 								<span class="font-semibold">İlk Yükleme mi (initial):</span>
-								<span class="text-surface-800 font-bold">{textInputIsInitial}</span>
+								<span class="text-fg font-bold">{textInputIsInitial}</span>
 							</p>
 							<p>
 								<span class="font-semibold">Değişim Sayısı (onChangeCount):</span>
-								<span class="text-surface-800 font-bold">{textInputOnChangeValueCount}</span>
+								<span class="text-fg font-bold">{textInputOnChangeValueCount}</span>
 							</p>
 						</div>
 
 						<div class="flex flex-col gap-2 border-t pt-2">
-							<input type="text" bind:value={textInput} placeholder="bind:value" class="border-surface-300 rounded border p-2" />
+							<input type="text" bind:value={textInput} placeholder="bind:value" class="border-line-strong rounded border p-2" />
 						</div>
 
-						<div class="border-surface-200 flex gap-2 border-t pt-2">
+						<div class="border-line flex gap-2 border-t pt-2">
 							<button
 								type="button"
-								class="bg-primary-50 text-primary-600 hover:bg-primary-100 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-accent-soft text-accent-text hover:bg-accent-soft-hover cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									textInput = random_value('text');
 								}}
@@ -226,7 +226,7 @@
 							</button>
 							<button
 								type="button"
-								class="bg-surface-200 text-surface-700 hover:bg-surface-300 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-hover text-fg-muted hover:bg-active cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									textInput = '';
 								}}
@@ -238,16 +238,16 @@
 				</div>
 			</div>
 
-			<hr class="border-surface-200 my-8" />
+			<hr class="border-line my-8" />
 
 			<div class="flex flex-col gap-4">
 				<h4 class="text-lg font-semibold">
-					<span class="text-primary-400">Textarea.svelte</span>
+					<span class="text-accent">Textarea.svelte</span>
 					Component Test
 				</h4>
 				<div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
 					<div class="flex flex-col gap-2">
-						<span class="text-surface-700 text-sm font-medium">Component Input</span>
+						<span class="text-fg-muted text-sm font-medium">Component Input</span>
 						<input.Textarea
 							bind:value={textareaValue}
 							placeholder="component input"
@@ -260,38 +260,38 @@
 						/>
 					</div>
 
-					<div class="border-surface-200 bg-surface-50/50 space-y-3 rounded-xl border p-4 text-xs">
-						<h5 class="text-surface-700 text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
+					<div class="border-line bg-subtle space-y-3 rounded-xl border p-4 text-xs">
+						<h5 class="text-fg-muted text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
 
-						<div class="text-surface-600 grid grid-cols-1 gap-2">
+						<div class="text-fg-muted grid grid-cols-1 gap-2">
 							<p>
 								<span class="mb-1 block font-semibold">Aktif Değer (value):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">{JSON.stringify(textareaValue)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">{JSON.stringify(textareaValue)}</code>
 							</p>
 							<p>
 								<span class="mb-1 block font-semibold">Önceki Değer (beforeValue):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">
 									{JSON.stringify(textareaOnChangeBeforeValue)}
 								</code>
 							</p>
 							<p>
 								<span class="font-semibold">İlk Yükleme mi (initial):</span>
-								<span class="text-surface-800 font-bold">{textareaIsInitial}</span>
+								<span class="text-fg font-bold">{textareaIsInitial}</span>
 							</p>
 							<p>
 								<span class="font-semibold">Değişim Sayısı (onChangeCount):</span>
-								<span class="text-surface-800 font-bold">{textareaOnChangeValueCount}</span>
+								<span class="text-fg font-bold">{textareaOnChangeValueCount}</span>
 							</p>
 						</div>
 
 						<div class="flex flex-col gap-2 border-t pt-2">
-							<textarea bind:value={textareaValue} placeholder="bind:value" class="border-surface-300 rounded border p-2"></textarea>
+							<textarea bind:value={textareaValue} placeholder="bind:value" class="border-line-strong rounded border p-2"></textarea>
 						</div>
 
-						<div class="border-surface-200 flex gap-2 border-t pt-2">
+						<div class="border-line flex gap-2 border-t pt-2">
 							<button
 								type="button"
-								class="bg-primary-50 text-primary-600 hover:bg-primary-100 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-accent-soft text-accent-text hover:bg-accent-soft-hover cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									textareaValue = `${random_value('text')} ${random_value('text')} ${random_value('text')}`;
 								}}
@@ -300,7 +300,7 @@
 							</button>
 							<button
 								type="button"
-								class="bg-surface-200 text-surface-700 hover:bg-surface-300 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-hover text-fg-muted hover:bg-active cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									textareaValue = '';
 								}}
@@ -312,16 +312,16 @@
 				</div>
 			</div>
 
-			<hr class="border-surface-200 my-8" />
+			<hr class="border-line my-8" />
 
 			<div class="flex flex-col gap-4">
 				<h4 class="text-lg font-semibold">
-					<span class="text-primary-400">Number.svelte</span>
+					<span class="text-accent">Number.svelte</span>
 					Component Test
 				</h4>
 				<div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
 					<div class="flex flex-col gap-2">
-						<span class="text-surface-700 text-sm font-medium">Component Input</span>
+						<span class="text-fg-muted text-sm font-medium">Component Input</span>
 						<input.Number
 							bind:value={numberInput}
 							placeholder="component input"
@@ -334,38 +334,38 @@
 						/>
 					</div>
 
-					<div class="border-surface-200 bg-surface-50/50 space-y-3 rounded-xl border p-4 text-xs">
-						<h5 class="text-surface-700 text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
+					<div class="border-line bg-subtle space-y-3 rounded-xl border p-4 text-xs">
+						<h5 class="text-fg-muted text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
 
-						<div class="text-surface-600 grid grid-cols-1 gap-2">
+						<div class="text-fg-muted grid grid-cols-1 gap-2">
 							<p>
 								<span class="mb-1 block font-semibold">Aktif Değer (value):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">{JSON.stringify(numberInput)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">{JSON.stringify(numberInput)}</code>
 							</p>
 							<p>
 								<span class="mb-1 block font-semibold">Önceki Değer (beforeValue):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">
 									{JSON.stringify(numberInputOnChangeBeforeValue)}
 								</code>
 							</p>
 							<p>
 								<span class="font-semibold">İlk Yükleme mi (initial):</span>
-								<span class="text-surface-800 font-bold">{numberInputIsInitial}</span>
+								<span class="text-fg font-bold">{numberInputIsInitial}</span>
 							</p>
 							<p>
 								<span class="font-semibold">Değişim Sayısı (onChangeCount):</span>
-								<span class="text-surface-800 font-bold">{numberInputOnChangeValueCount}</span>
+								<span class="text-fg font-bold">{numberInputOnChangeValueCount}</span>
 							</p>
 						</div>
 
 						<div class="flex flex-col gap-2 border-t pt-2">
-							<input.Number bind:value={numberInput} placeholder="bind:value" class="border-surface-300! border! bg-transparent!" />
+							<input.Number bind:value={numberInput} placeholder="bind:value" class="border-line-strong! border! bg-transparent!" />
 						</div>
 
-						<div class="border-surface-200 flex gap-2 border-t pt-2">
+						<div class="border-line flex gap-2 border-t pt-2">
 							<button
 								type="button"
-								class="bg-primary-50 text-primary-600 hover:bg-primary-100 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-accent-soft text-accent-text hover:bg-accent-soft-hover cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									numberInput = random_value('integer');
 								}}
@@ -374,7 +374,7 @@
 							</button>
 							<button
 								type="button"
-								class="bg-surface-200 text-surface-700 hover:bg-surface-300 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-hover text-fg-muted hover:bg-active cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									numberInput = 0;
 								}}
@@ -386,17 +386,17 @@
 				</div>
 			</div>
 
-			<hr class="border-surface-200 my-8" />
+			<hr class="border-line my-8" />
 
 			<div class="flex flex-col gap-4">
 				<h4 class="text-lg font-semibold">
-					<span class="text-primary-400">Select.svelte</span>
-					<span class="text-secondary-600">[Single]</span>
+					<span class="text-accent">Select.svelte</span>
+					<span class="text-success-text">[Single]</span>
 					Component Test
 				</h4>
 				<div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
 					<div class="flex flex-col gap-2">
-						<span class="text-surface-700 text-sm font-medium">Component Input</span>
+						<span class="text-fg-muted text-sm font-medium">Component Input</span>
 						<input.Select
 							deSelectText={`-- ${t('select_deselect')} --`}
 							options={selectOptions}
@@ -410,32 +410,32 @@
 						/>
 					</div>
 
-					<div class="border-surface-200 bg-surface-50/50 space-y-3 rounded-xl border p-4 text-xs">
-						<h5 class="text-surface-700 text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
+					<div class="border-line bg-subtle space-y-3 rounded-xl border p-4 text-xs">
+						<h5 class="text-fg-muted text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
 
-						<div class="text-surface-600 grid grid-cols-1 gap-2">
+						<div class="text-fg-muted grid grid-cols-1 gap-2">
 							<p>
 								<span class="mb-1 block font-semibold">Aktif Değer (value):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">{JSON.stringify(selectSingleValue)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">{JSON.stringify(selectSingleValue)}</code>
 							</p>
 							<p>
 								<span class="mb-1 block font-semibold">Önceki Değer (beforeValue):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">
 									{JSON.stringify(selectSingleOnChangeBeforeValue)}
 								</code>
 							</p>
 							<p>
 								<span class="font-semibold">İlk Yükleme mi (initial):</span>
-								<span class="text-surface-800 font-bold">{selectSingleIsInitial}</span>
+								<span class="text-fg font-bold">{selectSingleIsInitial}</span>
 							</p>
 							<p>
 								<span class="font-semibold">Değişim Sayısı (onChangeCount):</span>
-								<span class="text-surface-800 font-bold">{selectSingleOnChangeValueCount}</span>
+								<span class="text-fg font-bold">{selectSingleOnChangeValueCount}</span>
 							</p>
 						</div>
 
 						<div class="flex flex-col gap-2 border-t pt-2">
-							<select bind:value={selectSingleValue} class="border-surface-300 rounded border p-2">
+							<select bind:value={selectSingleValue} class="border-line-strong rounded border p-2">
 								<option value="">{`-- ${t('select_deselect')} --`}</option>
 								{#each selectOptions as option, i (i)}
 									<option value={option.value}>{option.label}</option>
@@ -443,10 +443,10 @@
 							</select>
 						</div>
 
-						<div class="border-surface-200 flex gap-2 border-t pt-2">
+						<div class="border-line flex gap-2 border-t pt-2">
 							<button
 								type="button"
-								class="bg-primary-50 text-primary-600 hover:bg-primary-100 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-accent-soft text-accent-text hover:bg-accent-soft-hover cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									selectSingleValue = random_value('single_select');
 								}}
@@ -455,7 +455,7 @@
 							</button>
 							<button
 								type="button"
-								class="bg-surface-200 text-surface-700 hover:bg-surface-300 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-hover text-fg-muted hover:bg-active cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									selectSingleValue = '';
 								}}
@@ -467,17 +467,17 @@
 				</div>
 			</div>
 
-			<hr class="border-surface-200 my-8" />
+			<hr class="border-line my-8" />
 
 			<div class="flex flex-col gap-4">
 				<h4 class="text-lg font-semibold">
-					<span class="text-primary-400">Select.svelte</span>
-					<span class="text-secondary-600">[Multiple]</span>
+					<span class="text-accent">Select.svelte</span>
+					<span class="text-success-text">[Multiple]</span>
 					Component Test
 				</h4>
 				<div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
 					<div class="flex flex-col gap-2">
-						<span class="text-surface-700 text-sm font-medium">Component Input</span>
+						<span class="text-fg-muted text-sm font-medium">Component Input</span>
 						<input.Select
 							multiple
 							deSelectText={`-- ${t('select_deselect')} --`}
@@ -492,42 +492,42 @@
 						/>
 					</div>
 
-					<div class="border-surface-200 bg-surface-50/50 space-y-3 rounded-xl border p-4 text-xs">
-						<h5 class="text-surface-700 text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
+					<div class="border-line bg-subtle space-y-3 rounded-xl border p-4 text-xs">
+						<h5 class="text-fg-muted text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
 
-						<div class="text-surface-600 grid grid-cols-1 gap-2">
+						<div class="text-fg-muted grid grid-cols-1 gap-2">
 							<p>
 								<span class="mb-1 block font-semibold">Aktif Değer (value):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">{JSON.stringify(selectMultiValue)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">{JSON.stringify(selectMultiValue)}</code>
 							</p>
 							<p>
 								<span class="mb-1 block font-semibold">Önceki Değer (beforeValue):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">
 									{JSON.stringify(selectMultiOnChangeBeforeValue)}
 								</code>
 							</p>
 							<p>
 								<span class="font-semibold">İlk Yükleme mi (initial):</span>
-								<span class="text-surface-800 font-bold">{selectMultiIsInitial}</span>
+								<span class="text-fg font-bold">{selectMultiIsInitial}</span>
 							</p>
 							<p>
 								<span class="font-semibold">Değişim Sayısı (onChangeCount):</span>
-								<span class="text-surface-800 font-bold">{selectMultiOnChangeValueCount}</span>
+								<span class="text-fg font-bold">{selectMultiOnChangeValueCount}</span>
 							</p>
 						</div>
 
 						<div class="flex flex-col gap-2 border-t pt-2">
-							<select bind:value={selectMultiValue} multiple class="border-surface-300 rounded border p-2">
+							<select bind:value={selectMultiValue} multiple class="border-line-strong rounded border p-2">
 								{#each selectOptions as option, i (i)}
 									<option value={option.value}>{option.label}</option>
 								{/each}
 							</select>
 						</div>
 
-						<div class="border-surface-200 flex gap-2 border-t pt-2">
+						<div class="border-line flex gap-2 border-t pt-2">
 							<button
 								type="button"
-								class="bg-primary-50 text-primary-600 hover:bg-primary-100 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-accent-soft text-accent-text hover:bg-accent-soft-hover cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									selectMultiValue = random_value('multi_select');
 								}}
@@ -536,7 +536,7 @@
 							</button>
 							<button
 								type="button"
-								class="bg-surface-200 text-surface-700 hover:bg-surface-300 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-hover text-fg-muted hover:bg-active cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									selectMultiValue = [];
 								}}
@@ -548,16 +548,16 @@
 				</div>
 			</div>
 
-			<hr class="border-surface-200 my-8" />
+			<hr class="border-line my-8" />
 
 			<div class="flex flex-col gap-4">
 				<h4 class="text-lg font-semibold">
-					<span class="text-primary-400">Datetime.svelte</span>
+					<span class="text-accent">Datetime.svelte</span>
 					Component Test
 				</h4>
 				<div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
 					<div class="flex flex-col gap-2">
-						<span class="text-surface-700 text-sm font-medium">Component Input</span>
+						<span class="text-fg-muted text-sm font-medium">Component Input</span>
 						<input.Datetime
 							bind:value={datetimeInput}
 							placeholder="component input"
@@ -570,38 +570,38 @@
 						/>
 					</div>
 
-					<div class="border-surface-200 bg-surface-50/50 space-y-3 rounded-xl border p-4 text-xs">
-						<h5 class="text-surface-700 text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
+					<div class="border-line bg-subtle space-y-3 rounded-xl border p-4 text-xs">
+						<h5 class="text-fg-muted text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
 
-						<div class="text-surface-600 grid grid-cols-1 gap-2">
+						<div class="text-fg-muted grid grid-cols-1 gap-2">
 							<p>
 								<span class="mb-1 block font-semibold">Aktif Değer (value):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">{JSON.stringify(datetimeInput)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">{JSON.stringify(datetimeInput)}</code>
 							</p>
 							<p>
 								<span class="mb-1 block font-semibold">Önceki Değer (beforeValue):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">
 									{JSON.stringify(datetimeInputOnChangeBeforeValue)}
 								</code>
 							</p>
 							<p>
 								<span class="font-semibold">İlk Yükleme mi (initial):</span>
-								<span class="text-surface-800 font-bold">{datetimeInputIsInitial}</span>
+								<span class="text-fg font-bold">{datetimeInputIsInitial}</span>
 							</p>
 							<p>
 								<span class="font-semibold">Değişim Sayısı (onChangeCount):</span>
-								<span class="text-surface-800 font-bold">{datetimeInputOnChangeValueCount}</span>
+								<span class="text-fg font-bold">{datetimeInputOnChangeValueCount}</span>
 							</p>
 						</div>
 
 						<div class="flex flex-col gap-2 border-t pt-2">
-							<input.Datetime bind:value={datetimeInput} class="border-surface-300! border! bg-transparent!" />
+							<input.Datetime bind:value={datetimeInput} class="border-line-strong! border! bg-transparent!" />
 						</div>
 
-						<div class="border-surface-200 flex gap-2 border-t pt-2">
+						<div class="border-line flex gap-2 border-t pt-2">
 							<button
 								type="button"
-								class="bg-primary-50 text-primary-600 hover:bg-primary-100 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-accent-soft text-accent-text hover:bg-accent-soft-hover cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									datetimeInput = random_value('text_date_time');
 								}}
@@ -610,7 +610,7 @@
 							</button>
 							<button
 								type="button"
-								class="bg-surface-200 text-surface-700 hover:bg-surface-300 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-hover text-fg-muted hover:bg-active cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									datetimeInput = '';
 								}}
@@ -622,16 +622,16 @@
 				</div>
 			</div>
 
-			<hr class="border-surface-200 my-8" />
+			<hr class="border-line my-8" />
 
 			<div class="flex flex-col gap-4">
 				<h4 class="text-lg font-semibold">
-					<span class="text-primary-400">Date.svelte</span>
+					<span class="text-accent">Date.svelte</span>
 					Component Test
 				</h4>
 				<div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
 					<div class="flex flex-col gap-2">
-						<span class="text-surface-700 text-sm font-medium">Component Input</span>
+						<span class="text-fg-muted text-sm font-medium">Component Input</span>
 						<input.Date
 							bind:value={dateInput}
 							placeholder="component input"
@@ -644,38 +644,38 @@
 						/>
 					</div>
 
-					<div class="border-surface-200 bg-surface-50/50 space-y-3 rounded-xl border p-4 text-xs">
-						<h5 class="text-surface-700 text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
+					<div class="border-line bg-subtle space-y-3 rounded-xl border p-4 text-xs">
+						<h5 class="text-fg-muted text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
 
-						<div class="text-surface-600 grid grid-cols-1 gap-2">
+						<div class="text-fg-muted grid grid-cols-1 gap-2">
 							<p>
 								<span class="mb-1 block font-semibold">Aktif Değer (value):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">{JSON.stringify(dateInput)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">{JSON.stringify(dateInput)}</code>
 							</p>
 							<p>
 								<span class="mb-1 block font-semibold">Önceki Değer (beforeValue):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">
 									{JSON.stringify(dateInputOnChangeBeforeValue)}
 								</code>
 							</p>
 							<p>
 								<span class="font-semibold">İlk Yükleme mi (initial):</span>
-								<span class="text-surface-800 font-bold">{dateInputIsInitial}</span>
+								<span class="text-fg font-bold">{dateInputIsInitial}</span>
 							</p>
 							<p>
 								<span class="font-semibold">Değişim Sayısı (onChangeCount):</span>
-								<span class="text-surface-800 font-bold">{dateInputOnChangeValueCount}</span>
+								<span class="text-fg font-bold">{dateInputOnChangeValueCount}</span>
 							</p>
 						</div>
 
 						<div class="flex flex-col gap-2 border-t pt-2">
-							<input.Date bind:value={dateInput} class="border-surface-300! border! bg-transparent!" />
+							<input.Date bind:value={dateInput} class="border-line-strong! border! bg-transparent!" />
 						</div>
 
-						<div class="border-surface-200 flex gap-2 border-t pt-2">
+						<div class="border-line flex gap-2 border-t pt-2">
 							<button
 								type="button"
-								class="bg-primary-50 text-primary-600 hover:bg-primary-100 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-accent-soft text-accent-text hover:bg-accent-soft-hover cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									dateInput = random_value('text_date');
 								}}
@@ -684,7 +684,7 @@
 							</button>
 							<button
 								type="button"
-								class="bg-surface-200 text-surface-700 hover:bg-surface-300 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-hover text-fg-muted hover:bg-active cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									dateInput = '';
 								}}
@@ -695,17 +695,17 @@
 					</div>
 				</div>
 			</div>
-			<hr class="border-surface-200 my-8" />
+			<hr class="border-line my-8" />
 			<!-- Tekli Seçim Testi -->
 			<div class="flex flex-col gap-4">
 				<h4 class="text-lg font-semibold">
-					<span class="text-primary-400">File.svelte</span>
-					<span class="text-secondary-600">[Single]</span>
+					<span class="text-accent">File.svelte</span>
+					<span class="text-success-text">[Single]</span>
 					Component Test
 				</h4>
 				<div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
 					<div class="flex flex-col gap-2">
-						<span class="text-surface-700 text-sm font-medium">Component Input</span>
+						<span class="text-fg-muted text-sm font-medium">Component Input</span>
 						<input.File
 							accept=".png,.jpg,.jpeg,.pdf"
 							maxSize={2 * 1024 * 1024}
@@ -719,44 +719,44 @@
 						/>
 					</div>
 
-					<div class="border-surface-200 bg-surface-50/50 space-y-3 rounded-xl border p-4 text-xs">
-						<h5 class="text-surface-700 text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
+					<div class="border-line bg-subtle space-y-3 rounded-xl border p-4 text-xs">
+						<h5 class="text-fg-muted text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
 
-						<div class="text-surface-600 grid grid-cols-1 gap-2">
+						<div class="text-fg-muted grid grid-cols-1 gap-2">
 							<p>
 								<span class="font-semibold">Aktif Dosya Değeri (value):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5">{JSON.stringify(singleValue)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5">{JSON.stringify(singleValue)}</code>
 							</p>
 							<p>
 								<span class="font-semibold">Önceki Değer (beforeValue):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5">{JSON.stringify(singleBeforeValue)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5">{JSON.stringify(singleBeforeValue)}</code>
 							</p>
 							<p>
 								<span class="font-semibold">İlk Yükleme mi (initial):</span>
-								<span class="text-surface-800 font-bold">{singleIsInitial}</span>
+								<span class="text-fg font-bold">{singleIsInitial}</span>
 							</p>
 							<p>
 								<span class="font-semibold">Değişim Sayısı (onChangeCount):</span>
-								<span class="text-surface-800 font-bold">{singleOnChangeCount}</span>
+								<span class="text-fg font-bold">{singleOnChangeCount}</span>
 							</p>
 							<div>
 								<span class="mb-1 block font-semibold">Seçili Ham File Nesneleri (selectedFiles):</span>
 								{#if singleSelectedFiles.length > 0}
-									<ul class="border-surface-200 text-surface-800 bg-surface-50 list-inside list-disc space-y-1 rounded border p-2">
+									<ul class="border-line text-fg bg-card list-inside list-disc space-y-1 rounded border p-2">
 										{#each singleSelectedFiles as file, idx (idx)}
 											<li>{file.name} ({(file.size / 1024).toFixed(1)} KB)</li>
 										{/each}
 									</ul>
 								{:else}
-									<span class="text-surface-400 italic">Hiç yeni dosya seçilmedi.</span>
+									<span class="text-fg-subtle italic">Hiç yeni dosya seçilmedi.</span>
 								{/if}
 							</div>
 						</div>
 
-						<div class="border-surface-200 flex gap-2 border-t pt-2">
+						<div class="border-line flex gap-2 border-t pt-2">
 							<button
 								type="button"
-								class="bg-primary-50 text-primary-600 hover:bg-primary-100 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-accent-soft text-accent-text hover:bg-accent-soft-hover rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									singleValue = preloadedValue;
 								}}
@@ -765,7 +765,7 @@
 							</button>
 							<button
 								type="button"
-								class="bg-surface-200 text-surface-700 hover:bg-surface-300 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-hover text-fg-muted hover:bg-active rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									singleValue = '';
 								}}
@@ -777,18 +777,18 @@
 				</div>
 			</div>
 
-			<hr class="border-surface-200 my-8" />
+			<hr class="border-line my-8" />
 
 			<!-- Çoklu Seçim Testi -->
 			<div class="flex flex-col gap-4">
 				<h4 class="text-lg font-semibold">
-					<span class="text-primary-400">File.svelte</span>
-					<span class="text-secondary-600">[Multiple]</span>
+					<span class="text-accent">File.svelte</span>
+					<span class="text-success-text">[Multiple]</span>
 					Component Test
 				</h4>
 				<div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
 					<div class="flex flex-col gap-2">
-						<span class="text-surface-700 text-sm font-medium">Component Input</span>
+						<span class="text-fg-muted text-sm font-medium">Component Input</span>
 						<input.File
 							multiple
 							accept="*"
@@ -804,44 +804,44 @@
 						/>
 					</div>
 
-					<div class="border-surface-200 bg-surface-50/50 space-y-3 rounded-xl border p-4 text-xs">
-						<h5 class="text-surface-700 text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
+					<div class="border-line bg-subtle space-y-3 rounded-xl border p-4 text-xs">
+						<h5 class="text-fg-muted text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
 
-						<div class="text-surface-600 grid grid-cols-1 gap-2">
+						<div class="text-fg-muted grid grid-cols-1 gap-2">
 							<p>
 								<span class="mb-1 block font-semibold">Aktif Dosya Değeri (value):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">{JSON.stringify(multiValue)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">{JSON.stringify(multiValue)}</code>
 							</p>
 							<p>
 								<span class="mb-1 block font-semibold">Önceki Değer (beforeValue):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">{JSON.stringify(multiBeforeValue)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">{JSON.stringify(multiBeforeValue)}</code>
 							</p>
 							<p>
 								<span class="font-semibold">İlk Yükleme mi (initial):</span>
-								<span class="text-surface-800 font-bold">{multiIsInitial}</span>
+								<span class="text-fg font-bold">{multiIsInitial}</span>
 							</p>
 							<p>
 								<span class="font-semibold">Değişim Sayısı (onChangeCount):</span>
-								<span class="text-surface-800 font-bold">{multiOnChangeCount}</span>
+								<span class="text-fg font-bold">{multiOnChangeCount}</span>
 							</p>
 							<div>
 								<span class="mb-1 block font-semibold">Seçili Ham File Nesneleri (selectedFiles):</span>
 								{#if multiSelectedFiles.length > 0}
-									<ul class="border-surface-200 text-surface-800 bg-surface-50 list-inside list-disc space-y-1 rounded border p-2">
+									<ul class="border-line text-fg bg-card list-inside list-disc space-y-1 rounded border p-2">
 										{#each multiSelectedFiles as file, idx (idx)}
 											<li>{file.name} ({(file.size / 1024).toFixed(1)} KB)</li>
 										{/each}
 									</ul>
 								{:else}
-									<span class="text-surface-400 italic">Hiç yeni dosya seçilmedi.</span>
+									<span class="text-fg-subtle italic">Hiç yeni dosya seçilmedi.</span>
 								{/if}
 							</div>
 						</div>
 
-						<div class="border-surface-200 flex gap-2 border-t pt-2">
+						<div class="border-line flex gap-2 border-t pt-2">
 							<button
 								type="button"
-								class="bg-primary-50 text-primary-600 hover:bg-primary-100 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-accent-soft text-accent-text hover:bg-accent-soft-hover rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									multiValue = [...preloadedMultiValue];
 								}}
@@ -850,7 +850,7 @@
 							</button>
 							<button
 								type="button"
-								class="bg-surface-200 text-surface-700 hover:bg-surface-300 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-hover text-fg-muted hover:bg-active rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									multiValue = [];
 								}}
@@ -862,18 +862,18 @@
 				</div>
 			</div>
 
-			<hr class="border-surface-200 my-8" />
+			<hr class="border-line my-8" />
 
 			<!-- Tekli Seçim Testi (Relation) -->
 			<div class="flex flex-col gap-4">
 				<h4 class="text-lg font-semibold">
-					<span class="text-primary-400">Relation.svelte</span>
-					<span class="text-secondary-600">[Single]</span>
+					<span class="text-accent">Relation.svelte</span>
+					<span class="text-success-text">[Single]</span>
 					Component Test
 				</h4>
 				<div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
 					<div class="flex flex-col gap-2">
-						<span class="text-surface-700 text-sm font-medium">Component Input</span>
+						<span class="text-fg-muted text-sm font-medium">Component Input</span>
 						<input.Relation
 							collection="demo_relation_input_single"
 							label="Single Relation"
@@ -886,32 +886,32 @@
 						/>
 					</div>
 
-					<div class="border-surface-200 bg-surface-50/50 space-y-3 rounded-xl border p-4 text-xs">
-						<h5 class="text-surface-700 text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
+					<div class="border-line bg-subtle space-y-3 rounded-xl border p-4 text-xs">
+						<h5 class="text-fg-muted text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
 
-						<div class="text-surface-600 grid grid-cols-1 gap-2">
+						<div class="text-fg-muted grid grid-cols-1 gap-2">
 							<p>
 								<span class="mb-1 block font-semibold">Aktif Değer (value):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">{JSON.stringify(relationSingleValue)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">{JSON.stringify(relationSingleValue)}</code>
 							</p>
 							<p>
 								<span class="mb-1 block font-semibold">Önceki Değer (beforeValue):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">{JSON.stringify(relationSingleBeforeValue)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">{JSON.stringify(relationSingleBeforeValue)}</code>
 							</p>
 							<p>
 								<span class="font-semibold">İlk Yükleme mi (initial):</span>
-								<span class="text-surface-800 font-bold">{relationSingleIsInitial}</span>
+								<span class="text-fg font-bold">{relationSingleIsInitial}</span>
 							</p>
 							<p>
 								<span class="font-semibold">Değişim Sayısı (onChangeCount):</span>
-								<span class="text-surface-800 font-bold">{relationSingleOnChangeCount}</span>
+								<span class="text-fg font-bold">{relationSingleOnChangeCount}</span>
 							</p>
 						</div>
 
-						<div class="border-surface-200 flex gap-2 border-t pt-2">
+						<div class="border-line flex gap-2 border-t pt-2">
 							<button
 								type="button"
-								class="bg-primary-50 text-primary-600 hover:bg-primary-100 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-accent-soft text-accent-text hover:bg-accent-soft-hover cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									relationSingleValue = preloadedRelationSingleValue;
 								}}
@@ -920,7 +920,7 @@
 							</button>
 							<button
 								type="button"
-								class="bg-surface-200 text-surface-700 hover:bg-surface-300 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-hover text-fg-muted hover:bg-active cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									relationSingleValue = '';
 								}}
@@ -932,18 +932,18 @@
 				</div>
 			</div>
 
-			<hr class="border-surface-200 my-8" />
+			<hr class="border-line my-8" />
 
 			<!-- Çoklu Seçim Testi (Relation) -->
 			<div class="flex flex-col gap-4">
 				<h4 class="text-lg font-semibold">
-					<span class="text-primary-400">Relation.svelte</span>
-					<span class="text-secondary-600">[Multiple]</span>
+					<span class="text-accent">Relation.svelte</span>
+					<span class="text-success-text">[Multiple]</span>
 					Component Test
 				</h4>
 				<div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
 					<div class="flex flex-col gap-2">
-						<span class="text-surface-700 text-sm font-medium">Component Input</span>
+						<span class="text-fg-muted text-sm font-medium">Component Input</span>
 						<input.Relation
 							multiple
 							collection="demo_relation_input_multiple"
@@ -957,32 +957,32 @@
 						/>
 					</div>
 
-					<div class="border-surface-200 bg-surface-50/50 space-y-3 rounded-xl border p-4 text-xs">
-						<h5 class="text-surface-700 text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
+					<div class="border-line bg-subtle space-y-3 rounded-xl border p-4 text-xs">
+						<h5 class="text-fg-muted text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
 
-						<div class="text-surface-600 grid grid-cols-1 gap-2">
+						<div class="text-fg-muted grid grid-cols-1 gap-2">
 							<p>
 								<span class="mb-1 block font-semibold">Aktif Değer (value):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">{JSON.stringify(relationMultiValue)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">{JSON.stringify(relationMultiValue)}</code>
 							</p>
 							<p>
 								<span class="mb-1 block font-semibold">Önceki Değer (beforeValue):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5 break-all">{JSON.stringify(relationMultiBeforeValue)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5 break-all">{JSON.stringify(relationMultiBeforeValue)}</code>
 							</p>
 							<p>
 								<span class="font-semibold">İlk Yükleme mi (initial):</span>
-								<span class="text-surface-800 font-bold">{relationMultiIsInitial}</span>
+								<span class="text-fg font-bold">{relationMultiIsInitial}</span>
 							</p>
 							<p>
 								<span class="font-semibold">Değişim Sayısı (onChangeCount):</span>
-								<span class="text-surface-800 font-bold">{relationMultiOnChangeCount}</span>
+								<span class="text-fg font-bold">{relationMultiOnChangeCount}</span>
 							</p>
 						</div>
 
-						<div class="border-surface-200 flex gap-2 border-t pt-2">
+						<div class="border-line flex gap-2 border-t pt-2">
 							<button
 								type="button"
-								class="bg-primary-50 text-primary-600 hover:bg-primary-100 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-accent-soft text-accent-text hover:bg-accent-soft-hover cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									relationMultiValue = [...preloadedRelationMultiValue];
 								}}
@@ -991,7 +991,7 @@
 							</button>
 							<button
 								type="button"
-								class="bg-surface-200 text-surface-700 hover:bg-surface-300 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-hover text-fg-muted hover:bg-active cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									relationMultiValue = [];
 								}}
@@ -1003,17 +1003,17 @@
 				</div>
 			</div>
 
-			<hr class="border-surface-200 my-8" />
+			<hr class="border-line my-8" />
 
 			<!-- Bool.svelte Testi -->
 			<div class="flex flex-col gap-4">
 				<h4 class="text-lg font-semibold">
-					<span class="text-primary-400">Bool.svelte</span>
+					<span class="text-accent">Bool.svelte</span>
 					Component Test
 				</h4>
 				<div class="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
 					<div class="flex flex-col gap-2">
-						<span class="text-surface-700 text-sm font-medium">Component Input</span>
+						<span class="text-fg-muted text-sm font-medium">Component Input</span>
 						<input.Bool
 							bind:value={boolValue}
 							text="Rahatsız Etmeyin (Do not disturb)"
@@ -1026,32 +1026,32 @@
 						/>
 					</div>
 
-					<div class="border-surface-200 bg-surface-50/50 space-y-3 rounded-xl border p-4 text-xs">
-						<h5 class="text-surface-700 text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
+					<div class="border-line bg-subtle space-y-3 rounded-xl border p-4 text-xs">
+						<h5 class="text-fg-muted text-[10px] font-bold tracking-wider uppercase">Bağlı State ve Detaylar</h5>
 
-						<div class="text-surface-600 grid grid-cols-1 gap-2">
+						<div class="text-fg-muted grid grid-cols-1 gap-2">
 							<p>
 								<span class="font-semibold">Aktif Değer (value):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5">{JSON.stringify(boolValue)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5">{JSON.stringify(boolValue)}</code>
 							</p>
 							<p>
 								<span class="font-semibold">Önceki Değer (beforeValue):</span>
-								<code class="border-surface-200 text-surface-800 bg-surface-50 rounded border px-1.5 py-0.5">{JSON.stringify(boolBeforeValue)}</code>
+								<code class="border-line text-fg bg-card rounded border px-1.5 py-0.5">{JSON.stringify(boolBeforeValue)}</code>
 							</p>
 							<p>
 								<span class="font-semibold">İlk Yükleme mi (initial):</span>
-								<span class="text-surface-800 font-bold">{boolIsInitial}</span>
+								<span class="text-fg font-bold">{boolIsInitial}</span>
 							</p>
 							<p>
 								<span class="font-semibold">Değişim Sayısı (onChangeCount):</span>
-								<span class="text-surface-800 font-bold">{boolOnChangeCount}</span>
+								<span class="text-fg font-bold">{boolOnChangeCount}</span>
 							</p>
 						</div>
 
-						<div class="border-surface-200 flex gap-2 border-t pt-2">
+						<div class="border-line flex gap-2 border-t pt-2">
 							<button
 								type="button"
-								class="bg-primary-50 text-primary-600 hover:bg-primary-100 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-accent-soft text-accent-text hover:bg-accent-soft-hover cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									boolValue = !boolValue;
 								}}
@@ -1060,7 +1060,7 @@
 							</button>
 							<button
 								type="button"
-								class="bg-surface-200 text-surface-700 hover:bg-surface-300 cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
+								class="bg-hover text-fg-muted hover:bg-active cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors"
 								onclick={() => {
 									boolValue = false;
 								}}
@@ -1072,19 +1072,19 @@
 				</div>
 			</div>
 
-			<hr class="border-surface-200 my-8" />
+			<hr class="border-line my-8" />
 
 			<!-- Button.svelte Testi -->
 			<div class="flex flex-col gap-6">
 				<h4 class="text-lg font-semibold">
-					<span class="text-primary-400">Button.svelte</span>
+					<span class="text-accent">Button.svelte</span>
 					Component Test
 				</h4>
 
 				<div class="space-y-6">
 					<!-- Varyantlar & Renkler (Filled) -->
 					<div class="space-y-2">
-						<h5 class="text-surface-700 text-sm font-semibold">Filled Variant</h5>
+						<h5 class="text-fg-muted text-sm font-semibold">Filled Variant</h5>
 						<div class="flex flex-wrap items-center gap-2">
 							<input.Button variant="filled" color="accent" label="Accent" />
 							<input.Button variant="filled" color="neutral" label="Neutral" />
@@ -1097,7 +1097,7 @@
 
 					<!-- Varyantlar & Renkler (Light) -->
 					<div class="space-y-2">
-						<h5 class="text-surface-700 text-sm font-semibold">Light Variant (Default)</h5>
+						<h5 class="text-fg-muted text-sm font-semibold">Light Variant (Default)</h5>
 						<div class="flex flex-wrap items-center gap-2">
 							<input.Button variant="light" color="accent" label="Accent" />
 							<input.Button variant="light" color="neutral" label="Neutral" />
@@ -1110,7 +1110,7 @@
 
 					<!-- Varyantlar & Renkler (Ghost) -->
 					<div class="space-y-2">
-						<h5 class="text-surface-700 text-sm font-semibold">Ghost Variant</h5>
+						<h5 class="text-fg-muted text-sm font-semibold">Ghost Variant</h5>
 						<div class="flex flex-wrap items-center gap-2">
 							<input.Button variant="ghost" color="accent" label="Accent" />
 							<input.Button variant="ghost" color="neutral" label="Neutral" />
@@ -1123,7 +1123,7 @@
 
 					<!-- Boyutlar (Sizes) -->
 					<div class="space-y-2">
-						<h5 class="text-surface-700 text-sm font-semibold">Sizes</h5>
+						<h5 class="text-fg-muted text-sm font-semibold">Sizes</h5>
 						<div class="flex flex-wrap items-center gap-4">
 							<input.Button size="sm" variant="filled" color="accent" label="Small (sm)" />
 							<input.Button size="md" variant="filled" color="accent" label="Medium (md)" />
@@ -1133,7 +1133,7 @@
 
 					<!-- İkonlar (Icons) -->
 					<div class="space-y-2">
-						<h5 class="text-surface-700 text-sm font-semibold">Icon Combinations ("grape" Icon)</h5>
+						<h5 class="text-fg-muted text-sm font-semibold">Icon Combinations ("grape" Icon)</h5>
 						<div class="flex flex-wrap items-center gap-4">
 							<input.Button variant="filled" color="accent" startIcon="grape" label="Start Icon" />
 							<input.Button variant="filled" color="info" endIcon="grape" label="End Icon" />
@@ -1146,7 +1146,7 @@
 
 					<!-- Durumlar (Disabled vb.) -->
 					<div class="space-y-2">
-						<h5 class="text-surface-700 text-sm font-semibold">States (Disabled)</h5>
+						<h5 class="text-fg-muted text-sm font-semibold">States (Disabled)</h5>
 						<div class="flex flex-wrap items-center gap-2">
 							<input.Button variant="filled" color="accent" disabled label="Filled Disabled" />
 							<input.Button variant="light" color="info" disabled label="Light Disabled" />

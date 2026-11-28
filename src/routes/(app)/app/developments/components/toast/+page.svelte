@@ -16,7 +16,7 @@
 			<p class="p-3">Page Toast</p>
 			<div class="grid w-full max-w-72 grid-cols-2 gap-2">
 				<button
-					class="bg-info-400 text-info-50 rounded"
+					class="bg-info text-info-fg rounded"
 					onclick={() => {
 						pageToaster.add({
 							type: 'info',
@@ -35,7 +35,7 @@
 					Info
 				</button>
 				<button
-					class="bg-success-400 text-success-50 rounded"
+					class="bg-success text-success-fg rounded"
 					onclick={() => {
 						pageToaster.add({
 							type: 'success',
@@ -53,7 +53,7 @@
 					Success
 				</button>
 				<button
-					class="bg-warning-400 text-warning-50 rounded"
+					class="bg-warning text-warning-fg rounded"
 					onclick={() => {
 						pageToaster.add({
 							type: 'warning',
@@ -66,7 +66,7 @@
 					Warning
 				</button>
 				<button
-					class="bg-error-400 text-error-50 rounded"
+					class="bg-danger text-danger-fg rounded"
 					onclick={() => {
 						pageToaster.add({
 							type: 'error',
@@ -85,7 +85,7 @@
 				</button>
 
 				<button
-					class="bg-surface-400 text-surface-50 rounded"
+					class="bg-inverse text-fg-inverse rounded"
 					onclick={() =>
 						pageToaster.add({
 							type: 'info',
@@ -104,7 +104,7 @@
 				</button>
 
 				<button
-					class="bg-surface-400 text-surface-50 rounded"
+					class="bg-inverse text-fg-inverse rounded"
 					onclick={() => {
 						pageToaster.add({
 							type: 'info',
@@ -124,7 +124,7 @@
 					Duration 0
 				</button>
 				<button
-					class="bg-surface-400 text-surface-50 rounded"
+					class="bg-inverse text-fg-inverse rounded"
 					onclick={() => {
 						console.log('onClick');
 						/* const promise = new Promise((resolve, reject) => {
@@ -154,7 +154,7 @@
 			<p class="p-3">App Toast</p>
 			<div class="grid w-full max-w-72 grid-cols-2 gap-2">
 				<button
-					class="bg-info-400 text-info-50 rounded"
+					class="bg-info text-info-fg rounded"
 					onclick={() => {
 						appToaster.add({
 							type: 'info',
@@ -173,7 +173,7 @@
 					Info
 				</button>
 				<button
-					class="bg-success-400 text-success-50 rounded"
+					class="bg-success text-success-fg rounded"
 					onclick={() => {
 						appToaster.add({
 							type: 'success',
@@ -185,7 +185,7 @@
 					Success
 				</button>
 				<button
-					class="bg-warning-400 text-warning-50 rounded"
+					class="bg-warning text-warning-fg rounded"
 					onclick={() => {
 						appToaster.add({
 							type: 'warning',
@@ -197,7 +197,7 @@
 					Warning
 				</button>
 				<button
-					class="bg-error-400 text-error-50 rounded"
+					class="bg-danger text-danger-fg rounded"
 					onclick={() => {
 						appToaster.add({
 							type: 'error',

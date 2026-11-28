@@ -121,8 +121,8 @@
 	</Page.Header>
 	<Page.Main>
 		<div class="flex h-full min-h-0 flex-col gap-3 p-3">
-			<p class="text-surface-600 px-1 text-sm">{t('acl_resources_hint')}</p>
-			<div class="border-surface-200 flex min-h-0 flex-[3] flex-col overflow-hidden rounded-lg border" data-testid="acl-resources">
+			<p class="text-fg-muted px-1 text-sm">{t('acl_resources_hint')}</p>
+			<div class="border-line flex min-h-0 flex-[3] flex-col overflow-hidden rounded-lg border" data-testid="acl-resources">
 				<dt.DataTable
 					bind:this={resourceTable}
 					list={resourceList}
@@ -143,7 +143,7 @@
 										<div class="flex h-full w-full items-center justify-center gap-1">
 											{#if allow.update}<dt.ActionButton label={t('update')} icon="update" onclick={() => drawer.show('update', dr.row.id)} />{/if}
 											{#if allow.delete}
-												<dt.ActionButton label={t('delete')} icon="delete" class="text-error-500!" onclick={() => resourceDelete.remove([dr.row.id])} />
+												<dt.ActionButton label={t('delete')} icon="delete" class="text-danger-text!" onclick={() => resourceDelete.remove([dr.row.id])} />
 											{/if}
 										</div>
 									</dt.DataCell>
@@ -164,7 +164,7 @@
 					{/snippet}
 				</dt.DataTable>
 			</div>
-			<div class="border-surface-200 flex min-h-0 flex-[2] flex-col overflow-hidden rounded-lg border" data-testid="acl-actions">
+			<div class="border-line flex min-h-0 flex-[2] flex-col overflow-hidden rounded-lg border" data-testid="acl-actions">
 				<dt.DataTable
 					bind:this={actionTable}
 					list={actionList}
@@ -176,7 +176,7 @@
 				>
 					{#snippet actions(row)}
 						{#if allow.delete}
-							<dt.ActionButton label={t('delete')} icon="delete" class="text-error-500!" onclick={() => actionDelete.remove([row.id])} />
+							<dt.ActionButton label={t('delete')} icon="delete" class="text-danger-text!" onclick={() => actionDelete.remove([row.id])} />
 						{/if}
 					{/snippet}
 				</dt.DataTable>
@@ -222,7 +222,7 @@
 							>
 								{#snippet inputs()}
 									<formInput.Hidden field={form.fields.id} value={record.id} />
-									<p class="text-surface-600 text-sm">{t('acl_res_key')}: <code>{record.key}</code> · {t(`acl_kind_${record.kind}`)}</p>
+									<p class="text-fg-muted text-sm">{t('acl_res_key')}: <code>{record.key}</code> · {t(`acl_kind_${record.kind}`)}</p>
 									{@render resourceInputs(form.fields, record)}
 								{/snippet}
 								{#snippet buttons({ isChanged } = {})}

@@ -63,23 +63,20 @@
 			<!-- Selamlama -->
 			<section class="slc-card relative overflow-hidden p-6 sm:p-8" aria-labelledby="dash-greeting">
 				<!-- Marka tonunda yumuşak vurgu -->
-				<div
-					class="from-primary-200/60 dark:from-primary-500/10 pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-radial to-transparent blur-2xl"
-					aria-hidden="true"
-				></div>
+				<div class="from-accent-glow pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-radial to-transparent blur-2xl" aria-hidden="true"></div>
 				<div class="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
 					<div class="max-w-2xl">
-						<p class="text-surface-500 h-5 text-sm first-letter:uppercase">{today}</p>
-						<h1 id="dash-greeting" class="text-surface-950 mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+						<p class="text-fg-subtle h-5 text-sm first-letter:uppercase">{today}</p>
+						<h1 id="dash-greeting" class="text-fg mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
 							{greeting}{user?.name ? `, ${user.name}` : ''}
 						</h1>
-						<p class="text-surface-600 mt-2 text-sm sm:text-base">{t('dash_intro')}</p>
+						<p class="text-fg-muted mt-2 text-sm sm:text-base">{t('dash_intro')}</p>
 					</div>
 					<div class="flex shrink-0 flex-wrap gap-2">
 						<button type="button" onclick={() => global.openSearch()} class="slc-btn-primary">
 							<Icon name="search" size={18} />
 							{t('dash_search')}
-							<kbd class="border-surface-token-950/30 hidden rounded border px-1 font-sans text-[11px] sm:inline">Ctrl K</kbd>
+							<kbd class="border-accent-fg/30 hidden rounded border px-1 font-sans text-[11px] sm:inline">Ctrl K</kbd>
 						</button>
 						<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" class="slc-btn-outline">
 							<Icon name="square_code" size={18} />
@@ -89,18 +86,18 @@
 				</div>
 
 				<!-- Özet -->
-				<dl class="border-surface-200 relative mt-6 grid grid-cols-3 gap-4 border-t pt-5">
+				<dl class="border-line relative mt-6 grid grid-cols-3 gap-4 border-t pt-5">
 					<div>
-						<dt class="text-surface-500 text-xs sm:text-sm">{t('dash_stat_modules')}</dt>
-						<dd class="text-surface-950 text-xl font-semibold tabular-nums sm:text-2xl">{menu.length}</dd>
+						<dt class="text-fg-subtle text-xs sm:text-sm">{t('dash_stat_modules')}</dt>
+						<dd class="text-fg text-xl font-semibold tabular-nums sm:text-2xl">{menu.length}</dd>
 					</div>
 					<div>
-						<dt class="text-surface-500 text-xs sm:text-sm">{t('dash_stat_pages')}</dt>
-						<dd class="text-surface-950 text-xl font-semibold tabular-nums sm:text-2xl">{pageCount}</dd>
+						<dt class="text-fg-subtle text-xs sm:text-sm">{t('dash_stat_pages')}</dt>
+						<dd class="text-fg text-xl font-semibold tabular-nums sm:text-2xl">{pageCount}</dd>
 					</div>
 					<div class="min-w-0">
-						<dt class="text-surface-500 text-xs sm:text-sm">{t('dash_stat_version')}</dt>
-						<dd class="text-surface-950 truncate text-sm font-semibold tabular-nums sm:text-base">{config.version}</dd>
+						<dt class="text-fg-subtle text-xs sm:text-sm">{t('dash_stat_version')}</dt>
+						<dd class="text-fg truncate text-sm font-semibold tabular-nums sm:text-base">{config.version}</dd>
 					</div>
 				</dl>
 			</section>
@@ -108,43 +105,43 @@
 			<div class="grid gap-6 lg:grid-cols-[1fr_18rem]">
 				<!-- Öne çıkanlar -->
 				<section aria-labelledby="dash-features">
-					<h2 id="dash-features" class="text-surface-950 text-lg font-semibold">{t('dash_features')}</h2>
-					<p class="text-surface-500 mb-4 text-sm">{t('dash_features_desc')}</p>
+					<h2 id="dash-features" class="text-fg text-lg font-semibold">{t('dash_features')}</h2>
+					<p class="text-fg-subtle mb-4 text-sm">{t('dash_features_desc')}</p>
 					{#if cards.length}
 						<ul class="grid gap-4 sm:grid-cols-2">
 							{#each cards as card (card.key)}
 								<li>
-									<a href={card.href} class="slc-card group hover:border-primary-400 flex h-full gap-4 p-4 transition-colors">
+									<a href={card.href} class="slc-card group hover:border-accent-line flex h-full gap-4 p-4 transition-colors">
 										<span class="{card.tone} inline-flex size-11 shrink-0 items-center justify-center rounded-lg" aria-hidden="true">
 											<Icon name={card.icon} size={22} />
 										</span>
 										<span class="min-w-0 flex-1">
-											<span class="text-surface-950 flex items-center gap-1 font-semibold">
+											<span class="text-fg flex items-center gap-1 font-semibold">
 												{t(card.title)}
-												<Icon name="chevron_right" size={16} class="text-surface-400 group-hover:text-primary-600 transition-transform group-hover:translate-x-0.5" />
+												<Icon name="chevron_right" size={16} class="text-fg-subtle group-hover:text-accent-text transition-transform group-hover:translate-x-0.5" />
 											</span>
-											<span class="text-surface-600 mt-1 block text-sm">{t(card.desc)}</span>
+											<span class="text-fg-muted mt-1 block text-sm">{t(card.desc)}</span>
 										</span>
 									</a>
 								</li>
 							{/each}
 						</ul>
 					{:else}
-						<p class="slc-card text-surface-600 p-6 text-sm">{t('dash_empty')}</p>
+						<p class="slc-card text-fg-muted p-6 text-sm">{t('dash_empty')}</p>
 					{/if}
 				</section>
 
 				<!-- Yan sütun -->
 				<aside class="flex flex-col gap-4">
 					<section class="slc-card p-4" aria-labelledby="dash-shortcuts">
-						<h2 id="dash-shortcuts" class="text-surface-950 mb-3 text-sm font-semibold">{t('dash_shortcuts')}</h2>
+						<h2 id="dash-shortcuts" class="text-fg mb-3 text-sm font-semibold">{t('dash_shortcuts')}</h2>
 						<ul class="flex flex-col gap-2.5">
 							{#each shortcuts as sc (sc.label)}
 								<li class="flex items-center justify-between gap-3 text-sm">
-									<span class="text-surface-700">{t(sc.label)}</span>
+									<span class="text-fg-muted">{t(sc.label)}</span>
 									<span class="flex gap-1">
 										{#each sc.keys as key (key)}
-											<kbd class="border-surface-300 bg-surface-100 text-surface-700 min-w-6 rounded border px-1.5 py-0.5 text-center font-sans text-xs">{key}</kbd>
+											<kbd class="border-line-strong bg-subtle text-fg-muted min-w-6 rounded border px-1.5 py-0.5 text-center font-sans text-xs">{key}</kbd>
 										{/each}
 									</span>
 								</li>
@@ -152,11 +149,11 @@
 						</ul>
 					</section>
 					<section class="slc-card p-4" aria-labelledby="dash-tip">
-						<h2 id="dash-tip" class="text-surface-950 mb-1 flex items-center gap-2 text-sm font-semibold">
-							<Icon name="info" size={16} class="text-primary-600" />
+						<h2 id="dash-tip" class="text-fg mb-1 flex items-center gap-2 text-sm font-semibold">
+							<Icon name="info" size={16} class="text-accent-text" />
 							{t('dash_tip_title')}
 						</h2>
-						<p class="text-surface-600 text-sm">{t('dash_tip')}</p>
+						<p class="text-fg-muted text-sm">{t('dash_tip')}</p>
 					</section>
 				</aside>
 			</div>

@@ -45,7 +45,7 @@
 					{/snippet}
 				</formInput.Form>
 			{:else}
-				<p class="text-surface-600 text-sm">{t('settings_not_found')}</p>
+				<p class="text-fg-muted text-sm">{t('settings_not_found')}</p>
 			{/if}
 		</Page.Main.Panel>
 	</Page.Main>

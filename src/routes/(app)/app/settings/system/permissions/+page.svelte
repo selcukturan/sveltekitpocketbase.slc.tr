@@ -111,9 +111,9 @@
 	</Page.Header>
 	<Page.Main>
 		<div class="flex h-full min-h-0 flex-col gap-2 p-3">
-			<div class="text-surface-600 flex flex-col gap-1 px-1 text-sm">
-				{#if !subjects.canEdit}<p role="status" class="text-warning-800">{t('acl_readonly')}</p>{/if}
-				{#if isSuper}<p role="status" class="text-warning-800">{t('acl_super_role')}</p>{/if}
+			<div class="text-fg-muted flex flex-col gap-1 px-1 text-sm">
+				{#if !subjects.canEdit}<p role="status" class="text-warning-text">{t('acl_readonly')}</p>{/if}
+				{#if isSuper}<p role="status" class="text-warning-text">{t('acl_super_role')}</p>{/if}
 				<p>{hint}</p>
 				<p class="flex flex-wrap items-center gap-3" aria-label={t('acl_legend')}>
 					<span class="slc-acl slc-allow">✓</span>{t('acl_allow')}
@@ -122,7 +122,7 @@
 					<span class="slc-acl">·</span>{t('acl_inherited_deny')}
 				</p>
 			</div>
-			<div class="border-surface-200 flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border" data-testid="acl-matrix">
+			<div class="border-line flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border" data-testid="acl-matrix">
 				<dt.DataTable
 					{list}
 					{columns}
@@ -149,7 +149,7 @@
 										<span class="truncate" style:padding-left="{dr.row.kind === 'feature' ? 0 : dr.row.depth * 1.25}rem">
 											{menuTitle({ id: dr.row.key, title: dr.row.label })}
 										</span>
-										{#if dr.row.kind === 'feature'}<span class="text-surface-500 ml-2 text-xs">({t('acl_feature')})</span>{/if}
+										{#if dr.row.kind === 'feature'}<span class="text-fg-subtle ml-2 text-xs">({t('acl_feature')})</span>{/if}
 									</dt.DataCell>
 								{:else}
 									{@const action = field.slice(ACTION_FIELD.length)}
@@ -194,23 +194,23 @@
 		height: 1.5rem;
 		align-items: center;
 		justify-content: center;
-		border: 1px solid var(--color-surface-300);
+		border: 1px solid var(--line-strong);
 		border-radius: 0.375rem;
-		color: var(--color-surface-400);
+		color: var(--fg-subtle);
 	}
 	.slc-allow {
-		border-color: var(--color-success-600);
-		background-color: var(--color-success-100);
-		color: var(--color-success-800);
+		border-color: var(--success);
+		background-color: var(--success-soft);
+		color: var(--success-text);
 		font-weight: 600;
 	}
 	.slc-deny {
-		border-color: var(--color-error-600);
-		background-color: var(--color-error-100);
-		color: var(--color-error-800);
+		border-color: var(--danger);
+		background-color: var(--danger-soft);
+		color: var(--danger-text);
 		font-weight: 600;
 	}
 	.slc-inherited {
-		color: var(--color-success-600);
+		color: var(--success-text);
 	}
 </style>

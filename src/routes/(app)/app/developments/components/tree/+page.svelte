@@ -97,7 +97,7 @@
     border-bottom-right-radius: 8px; */
 		padding: 10px 25px;
 		cursor: pointer;
-		color: var(--color-surface-600);
+		color: var(--fg-muted);
 		display: block;
 		-webkit-user-select: none;
 		-moz-user-select: none;
@@ -107,13 +107,13 @@
 	}
 
 	.slc-left-menu label:hover {
-		background-color: color-mix(in oklab, var(--color-quaternary-300) 20%, transparent);
+		background-color: var(--warning-soft);
 	}
 
 	.slc-left-menu li {
 		margin-left: 11px;
 		padding: 0px;
-		border-left: 1px solid var(--color-surface-300);
+		border-left: 1px solid var(--line-strong);
 		border-left-style: dashed;
 		position: relative;
 	}
@@ -239,7 +239,7 @@
 		top: 20px;
 		left: 10px;
 		border-radius: 50%;
-		background-color: var(--color-secondary-400);
+		background-color: var(--success);
 		display: inline-block;
 		position: absolute;
 		transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;

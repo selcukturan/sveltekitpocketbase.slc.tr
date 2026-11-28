@@ -1,14 +1,14 @@
 /* ##### Mobile First. `tailwind screens breakpoints` ########################################### */
 /* ##### BEGIN `mobile` ######################################################################### */
 .slc-screen-test::before {
-	content: 'CSS Screen Size: (width < 640px) - bg-error-500 - (mobile)';
+	content: 'CSS Screen Size: (width < 640px) - bg-danger - (mobile)';
 }
 /* ##### END `mobile` ########################################################################### */
 
 /* ##### BEGIN `sm` ############################################################################# */
 @media (width >= 640px) {
 	.slc-screen-test::before {
-		content: 'CSS Screen Size: (width >= 640px) - sm:bg-info-500';
+		content: 'CSS Screen Size: (width >= 640px) - sm:bg-info';
 	}
 }
 /* ##### END `sm` ############################################################################### */
@@ -16,7 +16,7 @@
 /* ##### BEGIN `md` ############################################################################# */
 @media (width >= 768px) {
 	.slc-screen-test::before {
-		content: 'CSS Screen Size: (width >= 768px) - md:bg-success-500';
+		content: 'CSS Screen Size: (width >= 768px) - md:bg-success';
 	}
 }
 /* ##### END `md` ############################################################################### */
@@ -24,7 +24,7 @@
 /* ##### BEGIN `lg` ############################################################################# */
 @media (width >= 1140px) {
 	.slc-screen-test::before {
-		content: 'CSS Screen Size: (width >= 1140px) - lg:bg-warning-500';
+		content: 'CSS Screen Size: (width >= 1140px) - lg:bg-warning';
 	}
 }
 /* ##### END `lg` ############################################################################### */

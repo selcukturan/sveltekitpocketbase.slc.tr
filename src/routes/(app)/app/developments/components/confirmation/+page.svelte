@@ -22,7 +22,7 @@
 								answer = 'false';
 							}
 						}}
-						class="bg-surface-300 hover:bg-surface-200 bg-info-500 rounded px-4 py-2"
+						class="bg-info text-info-fg hover:bg-info/85 rounded px-4 py-2"
 					>
 						Confirmation (html dialog)
 					</button>
