@@ -7,6 +7,63 @@
 	--breakpoint-lg: 1140px;
 }
 
+/* SLC Anlamsal renkler (s06_semantic.css): bg-canvas, text-fg-muted, border-line, bg-accent, text-danger-text… */
+@theme inline {
+	--color-chrome: var(--bg-chrome);
+	--color-canvas: var(--bg-canvas);
+	--color-card: var(--bg-card);
+	--color-overlay: var(--bg-overlay);
+	--color-input: var(--bg-input);
+	--color-muted: var(--bg-muted);
+	--color-inverse: var(--bg-inverse);
+
+	--color-fg: var(--fg);
+	--color-fg-muted: var(--fg-muted);
+	--color-fg-subtle: var(--fg-subtle);
+	--color-fg-inverse: var(--fg-inverse);
+
+	--color-line: var(--line);
+	--color-line-strong: var(--line-strong);
+
+	--color-hover: var(--bg-hover);
+	--color-active: var(--bg-active);
+	--color-selected: var(--bg-selected);
+	--color-focus: var(--focus);
+
+	--color-accent: var(--accent);
+	--color-accent-fg: var(--accent-fg);
+	--color-accent-hover: var(--accent-hover);
+	--color-accent-active: var(--accent-active);
+	--color-accent-soft: var(--accent-soft);
+	--color-accent-soft-hover: var(--accent-soft-hover);
+	--color-accent-text: var(--accent-text);
+	--color-accent-line: var(--accent-line);
+
+	--color-danger: var(--danger);
+	--color-danger-fg: var(--danger-fg);
+	--color-danger-soft: var(--danger-soft);
+	--color-danger-text: var(--danger-text);
+	--color-danger-line: var(--danger-line);
+
+	--color-success: var(--success);
+	--color-success-fg: var(--success-fg);
+	--color-success-soft: var(--success-soft);
+	--color-success-text: var(--success-text);
+	--color-success-line: var(--success-line);
+
+	--color-warning: var(--warning);
+	--color-warning-fg: var(--warning-fg);
+	--color-warning-soft: var(--warning-soft);
+	--color-warning-text: var(--warning-text);
+	--color-warning-line: var(--warning-line);
+
+	--color-info: var(--info);
+	--color-info-fg: var(--info-fg);
+	--color-info-soft: var(--info-soft);
+	--color-info-text: var(--info-text);
+	--color-info-line: var(--info-line);
+}
+
 /* SLC Colors Tailwind */
 @theme inline {
 	/* ==========================================================================

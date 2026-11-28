@@ -13,6 +13,15 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Anlamsal renkler (tema sadeleştirme Aşama 0–1, `docs/yapilacaklar.md`
+  "Tasarım"): `s06_semantic.css` her rolü iki tema için tek satırda tanımlar
+  (`light-dark()`, `oklch()`, saydam tonlar `color-mix(in oklab)`); Tailwind
+  sınıfları `bg-canvas`, `bg-card`, `bg-overlay`, `text-fg-muted`,
+  `border-line`, `bg-hover`, `bg-accent text-accent-fg`,
+  `bg-danger-soft text-danger-text`… Değerler bugünkü renkler; henüz bileşenler kullanmıyor,
+  görünüm değişmedi. Test: `color-contrast.spec.ts` (iki temada 41 metin/zemin
+  çifti, WCAG oranı).
+
 - Sayfa şablonu (tasarım Aşama 5, tutarlılık): `Page.Header.Title` (başlık ve
   sekme başlığı menüden, seçili dilde), `Page.Main.Index` (bölüm girişi:
   bölümdeki sayfalar izne göre kart olarak) ve `Page.Main.Empty` (boş durum,

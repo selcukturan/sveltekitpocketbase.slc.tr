@@ -47,17 +47,21 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
 
 ### Anlamsal renkler (tema sadeleştirme)
 
-- **Durum (alpha.245):** renkler üç katmanlı: `--token-*` (sabit) → `--provider-*` (koyu temada aynalanır: 50↔950) → Tailwind `bg-surface-100`. Tek sınıf iki temada çalışıyor, ama aynalama "anlamı" çevirmiyor: açık temada zeminden açık olan kart koyu temada koyu kalıyor. Bunun için yamalar birikti: koyu tema surface 50–400 elle (`s05`), 12 `dark:` varyantı, 8 `.dark` kuralı (`.slc-card`, `.slc-table-card`, rozet, hover'lar), ara değişkenler (`--slc-system-bg-surface`, `--slc-input-bg`). Yeni bileşende "hangi numara, koyuda ne olur" kararı gerekiyor.
-- **Plan (2026-11-28'de konuşuldu, ertelendi):** sayısal skalaların üstüne anlamsal katman (shadcn / Radix / Primer yaklaşımı); her tema için tek yerde tanım, bileşenler yalnızca anlamı kullanır. Sayısal skalalar grafik ve özel durumlar için kalır.
-  - Zeminler: `bg-app` (içerik), `bg-chrome` (üst çubuk, ray, ağaç), `bg-card` (kart, tablo), `bg-overlay` (popover, drawer, diyalog, toast), `bg-input`, `bg-hover`, `bg-selected`.
-  - Kenarlık: `border`, `border-strong`. Metin: `text`, `text-muted`, `text-subtle`.
-  - Marka: `accent`, `accent-soft`, `accent-fg`; durum renkleri (danger, success, warning, info) aynı kalıpla.
+- **Eski durum (alpha.245):** renkler üç katmanlı: `--token-*` (sabit) → `--provider-*` (koyu temada aynalanır: 50↔950) → Tailwind `bg-surface-100`. Tek sınıf iki temada çalışıyor, ama aynalama "anlamı" çevirmiyor: açık temada zeminden açık olan kart koyu temada koyu kalıyor. Bunun için yamalar birikti: koyu tema surface 50–400 elle (`s05`), 12 `dark:` varyantı, 8 `.dark` kuralı (`.slc-card`, `.slc-table-card`, rozet, hover'lar), ara değişkenler (`--slc-system-bg-surface`, `--slc-input-bg`). Yeni bileşende "hangi numara, koyuda ne olur" kararı gerekiyor.
+- **Hedef mimari (2026-11-29'da kararlaştırıldı):** palet (`--token-*`, sabit, aynalanmaz) → anlamsal (`s06_semantic.css`, her değişken `light-dark(açık, koyu)` ile tek satır) → bileşen (yalnızca gerekirse, ör. `--dt-*`). `--provider-*` aynalama katmanı kalkar.
+  - Teknikler: değerler `oklch()`; durum ve saydam tonlar `color-mix(in oklab, …)` (saydamla karışımda oklch ton kaydırabiliyor); hover/active/kenarlık saydam katman (her zeminde çalışır); hex yalnızca `<meta theme-color>`. Anlamsal değişkenler `@property` ile kaydedilmez (yerel `color-scheme` çevirmesi bozulur).
+  - Adlar (Tailwind sınıfı): zemin `bg-chrome`, `bg-canvas`, `bg-card`, `bg-overlay`, `bg-input`, `bg-muted`, `bg-inverse`; metin `text-fg`, `text-fg-muted`, `text-fg-subtle`, `text-fg-inverse`; kenarlık `border-line`, `border-line-strong`; etkileşim `bg-hover`, `bg-active`, `bg-selected`, `outline-focus`; marka `bg-accent text-accent-fg`, `hover:bg-accent-hover`, `bg-accent-soft`, `text-accent-text`, `border-accent-line`; durumlar `danger`, `success`, `warning`, `info` aynı kalıpla (`bg-danger text-danger-fg`, `bg-danger-soft text-danger-text`, `border-danger-line`).
+  - Kararlar: ana düğme parlak turuncu üstünde koyu yazı (bugünkü `.slc-btn-primary`; `Button`'daki primary-600 + beyaz yazı açık temada ~3:1, AA altında); secondary / tertiary / quaternary Tailwind'den çıkar (`Button` niyet tabanlı olur: accent, neutral, danger, success, warning, info; grafik/kategori için palet kalır); tarayıcı tabanı `light-dark()` (Safari 17.5+, Chrome 123+, Firefox 120+).
 - **Aşamalar:**
-  1. Anlamsal değişkenleri mevcut sistemin yanına ekle (görünüm değişmez); liste önce onaya sunulacak.
-  2. Ortak parçalar: iskelet (`layouts/app`), `form_inputs` / `inputs`, Toggler / popover, drawer, DataTable, bildirimler, toast.
-  3. Sayfalar ve geliştirme demoları (59 dosya, ~578 surface sınıfı).
-  4. Gereksiz kalan `dark:` varyantları, `.dark` kuralları ve ara değişkenleri sil.
-- **Kontrol:** her aşamada iki temada ekran görüntüsü (bilerek değiştirilmedikçe aynı) ve `theme.spec.ts` dahil tüm testler.
+
+  0. ~~Kontrast testi~~ (alpha.246): `tests/e2e/color-contrast.spec.ts`, iki temada 41 çift (ana metin 7, metin 4.5, ikincil ve metin dışı 3). Tüm oranlar: `CONTRAST_REPORT=1 npx playwright test color-contrast --no-deps`.
+  1. ~~Anlamsal değişkenler~~ (alpha.246): `s06_semantic.css` + `s08_theme.css` eşlemesi, değerler bugünkü çözülmüş renkler. Henüz hiçbir bileşen kullanmıyor (görünüm değişmez). Farklar: `--focus` açık temada primary-700 (eski primary-400 2:1 idi); hover/kenarlık saydam olduğu için koyu kart üstünde bugünküden bir ton belirgin.
+  2. Ortak parçalar: iskelet (`layouts/app`), `form_inputs` / `inputs`, Toggler / popover, drawer, DataTable (`--_dt-*` varsayılanları anlamsala), bildirimler, toast, tooltip, `s07_base` içindeki `.slc-*` sınıfları; iki ana düğme tanımı teke iner. Her parça geçtikçe ona ait `.dark` kuralı ve `--slc-system-*` / `--slc-input-bg` kullanımı silinir. Not: drawer bugün açık temada surface-100 (canvas tonu), `bg-overlay` surface-50; geçişte bakılacak.
+  3. Sayfalar ve demolar (59 dosya). Tek anlamlılar betikle: `border-surface-200` → `border-line`, `text-surface-800/900/950` → `text-fg`, `text-surface-600/700` → `text-fg-muted`, `text-surface-400/500` → `text-fg-subtle`. `bg-surface-*` bağlama göre (canvas / card / hover / muted) elle.
+  4. Temizlik: `--provider-*`, `s04`/`s05` aynalama, `dark:` varyantları, `s06_vars.css`; sayısal skalalar (`--token-*` → `--palette-*`) Tailwind'den çıkar; arayüzde numaralı renk sınıfı kullanılmadığını denetleyen test.
+  5. Ayar (bilerek görünüm değişir): değerler, koyu yükselti, `prefers-contrast: more`, `forced-colors`, JS'siz sistem teması (`color-scheme: light dark`, iki `<meta theme-color media>`), nötr tonun tek değişkenden (`--neutral-h`) türetilmesi.
+
+- **Kontrol:** her aşamada iki temada ekran görüntüsü (bilerek değiştirilmedikçe aynı), `color-contrast.spec.ts` ve `theme.spec.ts` dahil tüm testler.
 
 ### Diğer
 
