@@ -13,6 +13,19 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Geliştirme bölümü yeniden düzenlendi: Bileşenler girişi (bölüm dizini),
+  Renkler (anlamsal renkler ve palet), kendine bildirim gönderen Bildirimler
+  sayfası, `demo_crud`'a kayıt yapan sade Form sayfası; İpucu, Onay Penceresi,
+  Sayfalama ve Drawer demoları uygulama bileşenleriyle ve çevirilerle yeniden
+  yazıldı. Adresler sayfa adıyla aynı (`inputs`, `toggler`, `pagination`,
+  `form`, `icons`); Remote Functions ve Ağaç sayfaları kaldırıldı (migration
+  `1795740006_developments_pages.js`). Test: `developments.spec.ts`.
+
+- Kayıt görüntüleme (`RecordView`): alanlar tablo tanımındaki etiket, sıra ve
+  tiple gösterilir (`columns={TABLE.columns}`); tanımda olmayanlar `dt_<alan>`
+  çevirisiyle; sistem alanları (`collectionId`, `collectionName`, `expand`,
+  `search_label`) gizli.
+
 - Yüksek kontrast desteği: işletim sisteminde "kontrastı artır" açıksa ikincil
   metin, kenarlıklar ve odak halkası koyulaşır (girdi kenarlığı zeminle en az
   3:1). Test: `color-contrast.spec.ts` (yüksek kontrast kipi, iki tema).

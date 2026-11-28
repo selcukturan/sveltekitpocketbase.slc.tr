@@ -19,7 +19,7 @@ export const features: Feature[] = [
 	{ key: 'settings.system.resources', icon: 'file_symlink', title: 'dash_f_resources_title', desc: 'dash_f_resources_desc', tone: 'bg-warning-soft text-warning-text' },
 	{ key: 'developments.components.notifications', icon: 'bell', title: 'dash_f_notif_title', desc: 'dash_f_notif_desc', tone: 'bg-danger-soft text-danger-text' },
 	{
-		key: 'developments.components.form_slc',
+		key: 'developments.components.intro',
 		icon: 'square_code',
 		title: 'dash_f_components_title',
 		desc: 'dash_f_components_desc',

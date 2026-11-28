@@ -1,13 +1,9 @@
 <script lang="ts">
 	import { Page } from '#lib/components/templates/index.js';
-	import { AllIcons } from '#lib/components/icons/index.js';
 </script>
 
+<!-- Bölüm girişi: başlık ve bölümdeki sayfalar kullanıcının menüsünden (Page.Header.Title, Page.Main.Index) -->
 <Page>
 	<Page.Header><Page.Header.Title /></Page.Header>
-	<Page.Main>
-		<Page.Main.Panel>
-			<AllIcons />
-		</Page.Main.Panel>
-	</Page.Main>
+	<Page.Main><Page.Main.Index /></Page.Main>
 </Page>

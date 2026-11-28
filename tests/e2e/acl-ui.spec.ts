@@ -103,8 +103,8 @@ test('sunucu reddederse (403) hata yalnızca drawer içinde görünür, sayfa ay
 	deny = false;
 	await alert.getByRole('button', { name: 'Tekrar dene' }).click();
 	await expect(alert).toHaveCount(0);
-	// Görüntüle: kayıt görünümü (RecordView) alanları ham adlarıyla listeler
-	await expect(page.locator('dialog[open]').getByText('text_required', { exact: true })).toBeVisible();
+	// Görüntüle: kayıt görünümü (RecordView) alanları tablo tanımındaki etiketleriyle listeler
+	await expect(page.locator('dialog[open]').getByText('Metin (Gerekli)', { exact: true })).toBeVisible();
 });
 
 test('uygulama özellikleri: izin yoksa üst çubukta bildirimler, kullanıcı menüsünde dil seçimi görünmez', async ({ page }) => {

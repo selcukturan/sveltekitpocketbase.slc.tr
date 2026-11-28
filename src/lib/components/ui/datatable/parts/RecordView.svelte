@@ -1,17 +1,42 @@
-<script lang="ts">
-	import type { SvelteHTMLElements } from 'svelte/elements';
-	import Value from '../Value.svelte';
+<script lang="ts" module>
+	import type { ColumnType } from '../types.js';
 
-	type Props = SvelteHTMLElements['dl'] & { record: Record<string, unknown> };
+	// PocketBase'in kayda eklediği teknik alanlar ve arama için türetilen alan: görüntülemede gösterilmez
+	const SYSTEM_FIELDS = ['collectionId', 'collectionName', 'expand', 'search_label'];
 
-	let { record, class: classes, ...attributes }: Props = $props();
+	export type RecordViewColumns = Record<string, { label?: string; type?: ColumnType } | undefined>;
 </script>
 
-<!-- Kaydın tüm alanları: anahtar | değer. minmax(0,1fr): değer kolonu içeriğe göre büyüyüp yatay scroll üretmez;
+<script lang="ts">
+	import type { SvelteHTMLElements } from 'svelte/elements';
+	import { t } from '#lib/app/localization/index.js';
+	import Value from '../Value.svelte';
+
+	type Props = SvelteHTMLElements['dl'] & {
+		record: Record<string, unknown>;
+		// Tablo tanımı (TABLE.columns): sıra, etiket (çeviri anahtarı) ve tip buradan; tanımda olmayan alanlar sonra gelir
+		columns?: RecordViewColumns;
+		// Ek gizlenecek alanlar (sistem alanları zaten gizli)
+		omit?: string[];
+	};
+
+	let { record, columns = {}, omit = [], class: classes, ...attributes }: Props = $props();
+
+	// Etiket: tanımdaki anahtar, yoksa dt_<alan> çevirisi, o da yoksa alanın adı
+	const rows = $derived.by(() => {
+		const skip = new Set([...SYSTEM_FIELDS, ...omit]);
+		const keys = [...Object.keys(columns).filter((key) => key in record), ...Object.keys(record).filter((key) => !(key in columns))];
+		return keys
+			.filter((key) => !skip.has(key))
+			.map((key) => ({ key, label: t(columns[key]?.label ?? `dt_${key}`, undefined, key), type: columns[key]?.type, value: record[key] }));
+	});
+</script>
+
+<!-- Kaydın alanları: etiket | değer. minmax(0,1fr): değer kolonu içeriğe göre büyüyüp yatay scroll üretmez;
      uzun değerler satır kaydırır -->
 <dl class="grid grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)] content-start gap-x-6 gap-y-3 overflow-x-hidden overflow-y-auto p-6 text-sm {classes}" {...attributes}>
-	{#each Object.entries(record) as [key, value] (key)}
-		<dt class="text-fg-subtle font-medium break-all">{key}</dt>
-		<dd class="min-w-0"><Value {value} wrap /></dd>
+	{#each rows as row (row.key)}
+		<dt class="text-fg-muted font-medium break-words">{row.label}</dt>
+		<dd class="min-w-0"><Value value={row.value} type={row.type} wrap /></dd>
 	{/each}
 </dl>

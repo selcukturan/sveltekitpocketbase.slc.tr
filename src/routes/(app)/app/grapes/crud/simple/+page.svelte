@@ -197,7 +197,7 @@
 					<DrawerFormContent.Header label={`${t('view')} - ID: ${drawer.id}`}>{@render closeButton()}</DrawerFormContent.Header>
 					<DrawerFormContent.Content boundary>
 						{@const record = await getOne({ id: drawer.id, timestamp: Date.now() })}
-						<dt.RecordView {record} />
+						<dt.RecordView {record} columns={TABLE.columns} />
 					</DrawerFormContent.Content>
 				</DrawerFormContent>
 			{/if}

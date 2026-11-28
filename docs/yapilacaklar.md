@@ -65,5 +65,4 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
 
 ### Diğer
 
-- **Görüntüle drawer'ı (`RecordView`):** kaydın tüm alanlarını ham adlarıyla listeliyor (`collectionId` gibi sistem alanları dahil). Tablo kolonlarının etiketleri (`dt_<alan>`) ile gösterilebilir, sistem alanları gizlenebilir.
-- **Geliştirme bölümü:** kullanıcının talepleri gelecek (2026-11-28'de "sonra vereceğim" dedi).
+- **Kararsız test (`acl-ui.spec.ts` "menüde arama erişilemeyen sayfayı göstermez"):** tam test çalıştırmasında iki kez 30 sn zaman aşımı (alpha.248, alpha.251); dosya tek başına çalışınca geçiyor. Komut paletinin açılması ya da `withAccess` sonrası menü tazelemesi yük altında gecikiyor olabilir; trace ile bakılacak.

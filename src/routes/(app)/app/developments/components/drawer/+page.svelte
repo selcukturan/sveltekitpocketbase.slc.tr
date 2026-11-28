@@ -1,111 +1,65 @@
 <script lang="ts">
+	import { t } from '#lib/app/localization/index.js';
 	import { Drawer } from '#lib/components/ui/drawer/index.js';
 	import { confirm } from '#lib/components/ui/confirm/index.js';
 	import { Page } from '#lib/components/templates/index.js';
+	import { Button, Text } from '#lib/components/ui/inputs/index.js';
+	import type { Snippet } from 'svelte';
 
-	let drawer1: Drawer;
-	let drawer2: Drawer;
+	// Drawer: sağdan açılan native <dialog>; odak içeride kalır, Esc kapatır. İkinci panel kapanırken onay sorar
+	// (onBeforeClose), panel içi bildirim drawer.toast() ile.
+	let first: Drawer;
+	let second: Drawer;
 </script>
 
-<!-- Sayfa içeriği -->
 <Page>
 	<Page.Header><Page.Header.Title /></Page.Header>
 	<Page.Main>
 		<Page.Main.Panel>
-			<main class="p-8">
-				<div class="flex gap-4">
-					<button
-						onclick={() => {
-							drawer1.open();
-						}}
-						class="bg-info text-info-fg hover:bg-info/85 rounded px-4 py-2"
-					>
-						Open Panel (html dialog)
-					</button>
+			<div class="mx-auto flex w-2xl max-w-full flex-col gap-4 p-4 sm:p-6">
+				<p class="text-fg-muted text-sm">{t('dev_drawer_desc')}</p>
+				<div class="slc-card p-4">
+					<Button variant="filled" startIcon="panel_right_open" label={t('dev_drawer_open')} onclick={() => first.open()} />
 				</div>
-			</main>
+			</div>
 		</Page.Main.Panel>
 	</Page.Main>
 </Page>
 
-<Drawer bind:this={drawer1}>
-	<Page>
-		<Page.Header class="flex items-center justify-between border-b p-4">
-			<div class="flex w-full items-center justify-between">
-				<h2 class="text-lg font-semibold">Panel</h2>
-				<button onclick={() => drawer1.close()} class="bg-inverse text-fg-inverse rounded px-4 py-2"> X </button>
-			</div>
-		</Page.Header>
-		<Page.Main class="flex-1 overflow-y-auto p-4">
-			<p>Bu, sağdan kayarak açılan bir panel!</p>
-			<input type="text" class="mt-4 w-full rounded border bg-transparent p-2" placeholder="Odaklanılabilir alan 1" />
-			<button class="bg-info text-info-fg mt-4 rounded p-2">Buton</button>
-			<textarea class="mt-4 w-full rounded border bg-transparent p-2" placeholder="Odaklanılabilir alan 2"></textarea>
-			<button
-				onclick={() => {
-					drawer2.open();
-				}}
-				class="bg-info text-info-fg hover:bg-info/85 rounded px-4 py-2"
-			>
-				Open Panel
-			</button>
+{#snippet panel(drawer: Drawer, title: string, body: string, extra?: Snippet)}
+	<div class="flex h-full flex-col">
+		<header class="border-line flex items-center justify-between border-b px-4 py-3">
+			<h2 class="text-lg font-semibold">{title}</h2>
+			<Button icon="close" iconOnly label={t('close')} variant="ghost" color="neutral" class="rounded-full!" onclick={() => drawer.close()} />
+		</header>
+		<div class="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
+			<p class="text-fg-muted text-sm">{body}</p>
+			<Text placeholder={t('dev_drawer_field')} />
+			{@render extra?.()}
+		</div>
+		<footer class="border-line flex justify-end border-t px-4 py-3">
+			<Button variant="ghost" color="neutral" label={t('close')} onclick={() => drawer.close()} />
+		</footer>
+	</div>
+{/snippet}
 
-			<button
-				onclick={() => {
-					drawer1.toast({
-						type: 'info',
-						title: 'Silmek istediğinize emin misiniz?',
-						description: crypto.randomUUID(),
-						closable: true,
-						action: {
-							label: 'İptal',
-							onClick: () => {
-								console.log('onClick');
-							}
-						}
-					});
-				}}
-				class="bg-info text-info-fg hover:bg-info/85 rounded px-4 py-2"
-			>
-				Toast Message
-			</button>
-		</Page.Main>
-		<Page.Footer class="border-t p-4">
-			<div class="flex justify-end">
-				<button onclick={() => drawer1.close()} class="bg-inverse text-fg-inverse rounded px-4 py-2"> Close 1 </button>
-			</div>
-		</Page.Footer>
-	</Page>
+<!-- İlk panelin ek düğmeleri (Drawer'ın dışında tanımlı: içinde tanımlanan snippet Drawer'a prop olarak geçerdi) -->
+{#snippet firstExtra()}
+	<div class="flex flex-wrap gap-2">
+		<Button variant="light" label={t('dev_drawer_open_second')} onclick={() => second.open()} />
+		<Button
+			variant="light"
+			color="info"
+			label={t('dev_drawer_toast')}
+			onclick={() => first.toast({ type: 'info', title: t('dev_drawer_toast_title'), closable: true })}
+		/>
+	</div>
+{/snippet}
+
+<Drawer bind:this={first}>
+	{@render panel(first, t('dev_drawer_title'), t('dev_drawer_body'), firstExtra)}
 </Drawer>
 
-<Drawer
-	bind:this={drawer2}
-	onBeforeClose={async () => {
-		// any custom logic before closing
-		return await confirm({
-			message: 'Bu paneli kapatmak istediğinize emin misiniz?',
-			yes: 'Evet',
-			no: 'Hayır'
-		});
-	}}
->
-	<Page>
-		<Page.Header class="flex items-center justify-between border-b p-4">
-			<div class="flex w-full items-center justify-between">
-				<h2 class="text-lg font-semibold">Panel</h2>
-				<button onclick={() => drawer2.close()} class="bg-inverse text-fg-inverse rounded px-4 py-2"> X </button>
-			</div>
-		</Page.Header>
-		<Page.Main class="flex-1 overflow-y-auto p-4">
-			<p>Bu, sağdan kayarak açılan bir panel!</p>
-			<input type="text" class="mt-4 w-full rounded border bg-transparent p-2" placeholder="Odaklanılabilir alan 1" />
-			<button class="bg-info text-info-fg mt-4 rounded p-2">Buton</button>
-			<textarea class="mt-4 w-full rounded border bg-transparent p-2" placeholder="Odaklanılabilir alan 2"></textarea>
-		</Page.Main>
-		<Page.Footer class="border-t p-4">
-			<div class="flex justify-end">
-				<button onclick={() => drawer2.close()} class="bg-inverse text-fg-inverse rounded px-4 py-2"> Close 22 </button>
-			</div>
-		</Page.Footer>
-	</Page>
+<Drawer bind:this={second} onBeforeClose={() => confirm({ message: t('dev_drawer_close_confirm') })}>
+	{@render panel(second, t('dev_drawer_second_title'), t('dev_drawer_second_body'))}
 </Drawer>

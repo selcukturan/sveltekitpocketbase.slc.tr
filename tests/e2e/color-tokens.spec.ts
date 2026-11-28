@@ -47,8 +47,8 @@ test('palet yalnızca renk sistemi dosyalarında; bileşenler anlamsal adları k
 	const allowedFiles = [
 		...CSS_SYSTEM,
 		'src/lib/components/ui/inputs/Bool.svelte', // topuz iki temada beyaz
-		'src/routes/(app)/app/developments/+page.svelte', // palet görüntüleyici
-		'src/routes/(app)/app/developments/components/empty/+page.svelte' // orta gri demo düğmesi
+		'src/routes/(app)/app/developments/components/colors/+page.svelte', // palet görüntüleyici
+		'src/routes/(app)/app/developments/components/toggler/+page.svelte' // orta gri demo düğmesi
 	];
 	const allow = (path: string, line: string) => allowedFiles.includes(path) || !/--palette-(?!black\b)/.test(line);
 	expect(violations(/--palette-/, allow)).toEqual([]);

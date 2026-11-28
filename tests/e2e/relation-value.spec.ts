@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 // inputs/Relation: değer dışarıdan atanınca (başka kayda geçiş gibi) seçili kayıtların etiketleri sunucudan okunur.
 // Önceden yalnızca ilk değerin etiketleri okunuyordu; sonradan gelen id'ler "veri yok" görünürdü.
-const URL = '/app/developments/components/select';
+const URL = '/app/developments/components/inputs';
 const section = (page: Page, kind: 'Single' | 'Multiple') =>
 	page.locator('div.flex.flex-col.gap-4').filter({ has: page.getByRole('heading', { name: `Relation.svelte [${kind}] Component Test` }) });
 

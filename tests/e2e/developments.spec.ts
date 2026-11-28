@@ -1,0 +1,66 @@
+import { test, expect } from '@playwright/test';
+import { superuserLogin, list, remove } from './helpers/pb-admin';
+
+// Geliştirme → Bileşenler: kendine bildirim, sayfa içi form, kayıt görüntüleme etiketleri, bölüm dizini.
+// Testler yalnızca kendi oluşturduklarını siler.
+
+test.beforeAll(superuserLogin);
+
+test('bileşenler girişi: sayfalar kart olarak; kaldırılan sayfalar yok', async ({ page }) => {
+	await page.goto('/app/developments/components');
+	const main = page.getByRole('main');
+	for (const name of ['İkonlar', 'Renkler', 'Girdiler', 'Form', 'Bildirimler', 'Drawer', 'Sayfalama']) {
+		await expect(main.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
+	}
+	await expect(main.getByRole('link', { name: /Remote Functions|Ağaç/ })).toHaveCount(0);
+	await main.getByRole('link', { name: /^Girdiler/ }).click();
+	await expect(page).toHaveURL(/\/app\/developments\/components\/inputs$/);
+});
+
+test('bildirimler: kullanıcı kendine bildirim gönderir, üst çubuktaki panele düşer', async ({ page }) => {
+	const title = `e2e-bildirim-${Date.now()}`;
+	try {
+		await page.goto('/app/developments/components/notifications');
+		await page.getByLabel('Başlık').fill(title);
+		await page.getByLabel('Mesaj').fill('Satır 1\nSatır 2');
+		await page.getByRole('button', { name: 'Gönder' }).click();
+		await expect(page.getByText('Bildirim gönderildi')).toBeVisible();
+		await expect(page.getByLabel('Başlık')).toHaveValue(''); // form temizlenir
+
+		await page
+			.getByRole('banner')
+			.getByRole('button', { name: /Bildirimler/ })
+			.click();
+		await expect(page.getByText(title).first()).toBeVisible(); // panelde ve canlı bildirim toast'unda
+	} finally {
+		for (const item of await list('sys_notification', `title = "${title}"`)) await remove('sys_notification', item.id);
+	}
+});
+
+test('form: sayfa içi kayıt Basit CRUD koleksiyonuna eklenir; görüntülemede alan etiketleri', async ({ page }) => {
+	const text = `e2e-form-${Date.now()}`;
+	await page.goto('/app/developments/components/form');
+	await page.getByLabel('Metin (Gerekli)').fill(text);
+	await page.getByLabel('E-posta').fill('e2e@slc.tr');
+	await page.getByRole('button', { name: 'Oluştur' }).click();
+	const status = page.getByRole('status').filter({ hasText: 'Kayıt oluşturuldu' });
+	await expect(status).toBeVisible();
+	await expect(page.getByLabel('Metin (Gerekli)')).toHaveValue('');
+
+	const [record] = await list('demo_crud', `text_required = "${text}"`);
+	expect(record).toEqual(expect.objectContaining({ email_optional: 'e2e@slc.tr' }));
+
+	try {
+		// Basit CRUD'da görüntüle: etiketler tablo tanımından, sistem alanları gizli
+		await status.getByRole('link', { name: "Basit CRUD'da aç" }).click();
+		const view = page.getByRole('dialog').filter({ hasText: record.id });
+		await expect(view.getByText('Metin (Gerekli)', { exact: true })).toBeVisible();
+		await expect(view.getByText(text)).toBeVisible();
+		await expect(view.getByText('E-posta', { exact: true })).toBeVisible();
+		await expect(view.getByText('collectionId')).toHaveCount(0);
+		await expect(view.getByText('search_label')).toHaveCount(0);
+		await expect(view.getByText('text_required', { exact: true })).toHaveCount(0);
+	} finally {
+		await remove('demo_crud', record.id);
+	}
+});

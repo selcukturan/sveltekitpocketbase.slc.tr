@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 // inputs/File: tür (accept), boyut (maxSize), adet (maxCount) kısıtları, hata mesajı, tekli modda değiştirme,
 // dışarıdan value ataması. Demo sayfası: tekli (accept .png,.jpg,.jpeg,.pdf, en fazla 2 MB), çoklu (en fazla 3, 5 MB).
-const URL = '/app/developments/components/select';
+const URL = '/app/developments/components/inputs';
 const file = (name: string, mimeType: string, size = 10) => ({ name, mimeType, buffer: Buffer.alloc(size, 1) });
 
 const section = (page: Page, kind: 'Single' | 'Multiple') =>
