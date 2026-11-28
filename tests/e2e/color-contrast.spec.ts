@@ -69,14 +69,31 @@ async function measure(page: Page, pairs: Pair[]) {
 	}, pairs);
 }
 
-for (const theme of ['light', 'dark'] as const) {
-	test(`anlamsal renk kontrastı: ${theme}`, async ({ page }) => {
+// Yüksek kontrast kipi (prefers-contrast: more): ikincil metin AAA, önemsiz metin AA, girdi/kart kenarlığı 3:1
+const MORE_PAIRS: Pair[] = [
+	...SURFACES.flatMap((bg) => [
+		{ fg: '--fg-muted', bg, min: 7 },
+		{ fg: '--fg-subtle', bg, min: 4.5 },
+		{ fg: '--line-strong', bg, on: bg, min: 3 }
+	]),
+	{ fg: '--focus', bg: '--bg-canvas', min: 4.5 },
+	{ fg: '--focus', bg: '--bg-card', min: 4.5 }
+];
+
+for (const [theme, contrast] of [
+	['light', 'no-preference'],
+	['dark', 'no-preference'],
+	['light', 'more'],
+	['dark', 'more']
+] as const) {
+	test(`anlamsal renk kontrastı: ${theme}${contrast === 'more' ? ' (yüksek kontrast)' : ''}`, async ({ page }) => {
+		await page.emulateMedia({ contrast });
 		await page.addInitScript((t) => localStorage.setItem('slc:theme', JSON.stringify({ preference: t, current: t })), theme);
 		await page.goto('/');
 		await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(theme);
 		await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--fg').trim())).not.toBe('');
 
-		const results = await measure(page, PAIRS);
+		const results = await measure(page, contrast === 'more' ? [...PAIRS, ...MORE_PAIRS] : PAIRS);
 		// Değer ayarlarken tüm oranları görmek için: CONTRAST_REPORT=1 npx playwright test color-contrast --no-deps
 		if (process.env.CONTRAST_REPORT) console.table(results.map((r) => ({ fg: r.fg, bg: r.on ? `${r.bg} / ${r.on}` : r.bg, oran: r.ratio, hedef: r.min })));
 		const failed = results.filter((r) => r.ratio < r.min);

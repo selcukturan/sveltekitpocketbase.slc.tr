@@ -13,6 +13,10 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Yüksek kontrast desteği: işletim sisteminde "kontrastı artır" açıksa ikincil
+  metin, kenarlıklar ve odak halkası koyulaşır (girdi kenarlığı zeminle en az
+  3:1). Test: `color-contrast.spec.ts` (yüksek kontrast kipi, iki tema).
+
 - Anlamsal renkler Aşama 4 (temizlik): eski tema sistemi tamamen kaldırıldı.
   Renkler iki dosyada: `s03_palette.css` (ham renkler, renk adlarıyla:
   `--palette-orange-500`, `--palette-night-200`…) ve `s04_semantic.css`

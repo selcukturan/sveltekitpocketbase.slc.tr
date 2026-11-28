@@ -91,3 +91,15 @@
 	--info-text: light-dark(var(--palette-blue-700), var(--palette-blue-300));
 	--info-line: color-mix(in oklab, var(--info) 45%, transparent);
 }
+
+/* Yüksek kontrast (işletim sisteminde "kontrastı artır"): ikincil metin ve kenarlıklar koyulaşır, girdi/kart kenarlığı
+   zeminle en az 3:1 (WCAG 1.4.11). Hedefler tests/e2e/color-contrast.spec.ts içinde ("more" kipi). */
+@media (prefers-contrast: more) {
+	:root {
+		--fg-muted: light-dark(var(--palette-slate-700), var(--palette-slate-300));
+		--fg-subtle: light-dark(var(--palette-slate-600), var(--palette-slate-400));
+		--line: light-dark(color-mix(in oklab, var(--palette-slate-950) 20%, transparent), color-mix(in oklab, var(--palette-slate-50) 28%, transparent));
+		--line-strong: light-dark(color-mix(in oklab, var(--palette-slate-950) 45%, transparent), color-mix(in oklab, var(--palette-slate-50) 45%, transparent));
+		--focus: light-dark(var(--palette-orange-800), var(--palette-orange-400));
+	}
+}
