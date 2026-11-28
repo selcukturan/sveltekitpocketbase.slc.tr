@@ -8,8 +8,8 @@
 </script>
 
 <div class="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center" data-testid="forbidden">
-	<Icon name="circle_alert" size={48} class="text-surface-400" />
-	<h1 class="text-surface-800 text-xl font-semibold">{t('forbidden_title')}</h1>
-	<p class="text-surface-500">{t('forbidden_description')}</p>
-	<a href={resolve('/(app)/app')} class="text-primary-700 underline">{t('forbidden_back')}</a>
+	<Icon name="circle_alert" size={48} class="text-fg-subtle" />
+	<h1 class="text-fg text-xl font-semibold">{t('forbidden_title')}</h1>
+	<p class="text-fg-subtle">{t('forbidden_description')}</p>
+	<a href={resolve('/(app)/app')} class="text-accent-text underline">{t('forbidden_back')}</a>
 </div>

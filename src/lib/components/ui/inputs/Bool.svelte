@@ -73,8 +73,8 @@
 		aria-checked={value}
 		aria-describedby={text ? textId : undefined}
 		disabled={disabled || readonly}
-		class="{value ? 'bg-primary-500' : 'bg-surface-300'}
-			{!disabled && !readonly ? (value ? 'group-hover:bg-primary-400' : 'group-hover:bg-surface-400') : ''}
+		class="{value ? 'bg-accent' : 'bg-fg/20'}
+			{!disabled && !readonly ? (value ? 'group-hover:bg-accent-hover' : 'group-hover:bg-fg/30') : ''}
 			{disabled ? 'disabled:cursor-not-allowed disabled:opacity-50' : ''}
 			{readonly ? 'cursor-default' : 'cursor-pointer'}
 			relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors"
@@ -82,10 +82,10 @@
 		{...rest}
 	>
 		<!-- Anahtar: hap biçiminde iz, beyaz düğme; açıkken marka rengi -->
-		<span class="bg-surface-token-50 pointer-events-none size-4 rounded-full shadow-sm transition-transform" class:translate-x-4={value}></span>
+		<span class="pointer-events-none size-4 rounded-full bg-(--token-surface-50) shadow-sm transition-transform" class:translate-x-4={value}></span>
 	</button>
 
 	{#if text}
-		<span id={textId} class="text-surface-800 text-sm">{text}</span>
+		<span id={textId} class="text-fg text-sm">{text}</span>
 	{/if}
 </div>

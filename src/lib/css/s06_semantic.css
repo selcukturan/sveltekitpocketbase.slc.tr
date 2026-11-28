@@ -16,8 +16,15 @@
 	--bg-card: light-dark(var(--token-surface-50), oklch(27% 0.022 262deg)); /* kart, tablo kartı */
 	--bg-overlay: light-dark(var(--token-surface-50), oklch(22% 0.02 262deg)); /* popover, drawer, diyalog, toast */
 	--bg-input: light-dark(oklch(100% 0 0), oklch(25% 0.021 262deg));
-	--bg-muted: light-dark(var(--token-surface-200), oklch(34% 0.025 260deg)); /* tablo başlığı, ek kutusu */
+	--bg-muted: light-dark(var(--token-surface-200), oklch(34% 0.025 260deg)); /* tablo başlığı, etiket/çip, iskelet */
+	/* Hafif tonlu bant (diyalog alt çubuğu, girdi eki, liste alanı, kod): bulunduğu zeminden bir tık ayrışır */
+	--bg-subtle: color-mix(in oklab, var(--fg) 3%, transparent);
+	/* Gömük ray (bölümlü düğme): iki temada da zeminden koyu */
+	--bg-sunken: light-dark(color-mix(in oklab, var(--token-surface-950) 7%, transparent), color-mix(in oklab, black 25%, transparent));
 	--bg-inverse: light-dark(var(--token-surface-950), var(--token-surface-50)); /* tooltip */
+	--bg-backdrop: light-dark(var(--token-surface-300), oklch(34% 0.025 260deg)); /* diyalog arka perdesi (yarı opak) */
+	/* Gölge rengi: koyu temada gölge ancak siyaha yakın ve yoğunsa görünür */
+	--shadow-color: light-dark(color-mix(in oklab, var(--token-surface-950) 18%, transparent), color-mix(in oklab, black 55%, transparent));
 
 	/* Metin */
 	--fg: light-dark(var(--token-surface-950), var(--token-surface-50));

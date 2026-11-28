@@ -73,10 +73,9 @@
 	};
 </script>
 
-<!-- Görünüm: panel ve detay penceresi açılır yüzey rengindedir (--slc-system-bg-surface: açıkta surface-50, koyuda bir kat
-     açık surface-100). Okunmamış: solda marka renginde nokta ve kalın başlık. Satır eylemleri her zaman görünür (dokunmatik). -->
+<!-- Görünüm: panel ve detay penceresi açılır yüzey rengindedir (--bg-overlay: koyuda zeminden bir kat açık). Okunmamış: solda marka renginde nokta ve kalın başlık. Satır eylemleri her zaman görünür (dokunmatik). -->
 {#snippet typeTag(item: NotificationItem)}
-	<span class="bg-surface-200 text-surface-700 shrink-0 rounded px-1.5 py-px text-[10px] font-medium">
+	<span class="bg-muted text-fg-muted shrink-0 rounded px-1.5 py-px text-[10px] font-medium">
 		{typeLabels[item.type] ? t(typeLabels[item.type]) : item.type}
 	</span>
 {/snippet}
@@ -89,9 +88,7 @@
 	<button
 		type="button"
 		{onclick}
-		class="text-surface-500 hover:bg-surface-200 inline-flex size-7 cursor-pointer items-center justify-center rounded-md {danger
-			? 'hover:text-error-600'
-			: 'hover:text-surface-900'}"
+		class="text-fg-subtle hover:bg-hover inline-flex size-7 cursor-pointer items-center justify-center rounded-md {danger ? 'hover:text-danger-text' : 'hover:text-fg'}"
 		aria-label={label}
 		title={label}
 	>
@@ -101,26 +98,25 @@
 
 {#snippet listItem(item: NotificationItem)}
 	{@const busy = stream.isPending(item.id)}
-	<div class="hover:bg-surface-200/60 border-surface-200 flex w-full items-stretch gap-1 border-t px-2 py-1 transition-colors first:border-t-0">
+	<div class="hover:bg-hover border-line flex w-full items-stretch gap-1 border-t px-2 py-1 transition-colors first:border-t-0">
 		<!-- okunma durumu -->
 		<div class="flex w-4 shrink-0 justify-center pt-3.5">
-			<span class="size-2 rounded-full {item.read ? 'bg-transparent' : 'bg-primary-500'}" aria-label={item.read ? t('notif_status_read') : t('notif_status_unread')}
-			></span>
+			<span class="size-2 rounded-full {item.read ? 'bg-transparent' : 'bg-accent'}" aria-label={item.read ? t('notif_status_read') : t('notif_status_unread')}></span>
 		</div>
 		<!-- içerik -->
 		<button type="button" onclick={() => openItem(item)} class="flex min-w-0 flex-auto cursor-pointer flex-col gap-1 rounded-md px-1 py-2 text-left">
-			<span class="text-surface-950 truncate text-sm {item.read ? 'font-normal' : 'font-semibold'}">{item.title}</span>
-			<span class="text-surface-500 flex items-center gap-2 text-[11px]">
+			<span class="text-fg truncate text-sm {item.read ? 'font-normal' : 'font-semibold'}">{item.title}</span>
+			<span class="text-fg-subtle flex items-center gap-2 text-[11px]">
 				{@render typeTag(item)}
 				<span class="min-w-0 flex-auto truncate">{senderLabel(item)}</span>
 				<time class="shrink-0 tabular-nums" datetime={item.created}>{formatDate(item.created)}</time>
 			</span>
-			<span class="text-surface-600 line-clamp-2 text-xs">{item.message}</span>
+			<span class="text-fg-muted line-clamp-2 text-xs">{item.message}</span>
 		</button>
 		<!-- eylemler: işlem sürerken tek gösterge (aria-busy ile ekran okuyucuya da bildirilir) -->
 		<div class="flex shrink-0 flex-col items-center justify-center gap-0.5" aria-busy={busy}>
 			{#if busy}
-				<span class="text-surface-500 inline-flex size-7 items-center justify-center" role="status" aria-label={t('in_progress')}>{@render spinner()}</span>
+				<span class="text-fg-subtle inline-flex size-7 items-center justify-center" role="status" aria-label={t('in_progress')}>{@render spinner()}</span>
 			{:else}
 				{@render rowAction(item.read ? 'circle' : 'check', item.read ? t('notif_mark_unread') : t('notif_mark_read'), () => stream.toggleRead(item))}
 				{@render rowAction('close', t('remove_item_aria', { name: item.title }), () => stream.remove(item), true)}
@@ -134,10 +130,10 @@
 		type="button"
 		onclick={() => (filter = value)}
 		aria-pressed={filter === value}
-		class="text-surface-600 hover:text-surface-950 aria-pressed:bg-surface-50 aria-pressed:text-surface-950 dark:aria-pressed:bg-surface-300 inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium aria-pressed:shadow-sm"
+		class="text-fg-muted hover:text-fg aria-pressed:bg-card aria-pressed:text-fg inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium aria-pressed:shadow-sm"
 	>
 		{label}
-		<span class="bg-surface-300/70 text-surface-700 rounded-full px-1.5 text-[10px] tabular-nums">{count}</span>
+		<span class="bg-muted text-fg-muted rounded-full px-1.5 text-[10px] tabular-nums">{count}</span>
 	</button>
 {/snippet}
 
@@ -146,7 +142,7 @@
 	animation={false}
 	style="margin-inline: var(--gutter, 5px);"
 	placement="bottom-end"
-	--border="1px solid var(--color-surface-300)"
+	--border="1px solid var(--line-strong)"
 	--border-radius="12px"
 	--min-height="200px"
 	--max-height="min(560px, 80dvh)"
@@ -168,7 +164,7 @@
 			<Icon name="bell" size={20} />
 			{#if stream.unread.length}
 				<span
-					class="bg-error-token-600 dark:bg-error-token-700 ring-surface-50 text-surface-token-50 pointer-events-none absolute top-0.5 right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] leading-none font-bold tabular-nums ring-2"
+					class="bg-danger ring-chrome text-danger-fg pointer-events-none absolute top-0.5 right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] leading-none font-bold tabular-nums ring-2"
 					aria-hidden="true"
 				>
 					{badge}
@@ -181,7 +177,7 @@
 		<div class="flex min-h-0 flex-auto flex-col">
 			<!-- başlık -->
 			<div class="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
-				<h3 class="text-surface-950 flex items-center gap-2 text-base font-semibold">
+				<h3 class="text-fg flex items-center gap-2 text-base font-semibold">
 					{t('notif_title')}
 					<!-- Canlı bağlantı: bağlıyken yeşil ve dalgalanan, değilken kırmızı ve sabit -->
 					<span
@@ -191,9 +187,9 @@
 						title={stream.connected ? t('notif_live_on') : t('notif_live_off')}
 					>
 						{#if stream.connected}
-							<span class="bg-success-500 absolute inline-flex size-full animate-ping rounded-full opacity-75 motion-reduce:animate-none"></span>
+							<span class="bg-success absolute inline-flex size-full animate-ping rounded-full opacity-75 motion-reduce:animate-none"></span>
 						{/if}
-						<span class="relative inline-flex size-2 rounded-full {stream.connected ? 'bg-success-500' : 'bg-error-500'}"></span>
+						<span class="relative inline-flex size-2 rounded-full {stream.connected ? 'bg-success' : 'bg-danger'}"></span>
 					</span>
 				</h3>
 				<button type="button" onclick={close} class="slc-icon-button size-8" aria-label={t('close')} title={t('close')}>
@@ -202,7 +198,7 @@
 			</div>
 			<!-- filtre (bölümlü düğme) -->
 			<div class="px-3 pb-2">
-				<div class="bg-surface-200/70 dark:bg-surface-50 flex gap-1 rounded-lg p-0.5">
+				<div class="bg-sunken flex gap-1 rounded-lg p-0.5">
 					{@render filterButton('all', t('notif_filter_all_label'), stream.all.length)}
 					{@render filterButton('unread', t('notif_filter_unread_label'), stream.unread.length)}
 					{@render filterButton('read', t('notif_filter_read_label'), stream.read.length)}
@@ -210,18 +206,18 @@
 			</div>
 			<!-- hata: akış durur, son liste (varsa) görünmeye devam eder; periyodik reconnect de yeniden dener -->
 			{#if stream.error}
-				<div class="border-error-300 bg-error-50 text-error-800 mx-3 mb-2 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs">
+				<div class="border-danger-line bg-danger-soft text-danger-text mx-3 mb-2 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs">
 					<span>{t(stream.error.message, undefined, stream.error.message)}</span>
-					<button type="button" class="hover:bg-error-100 cursor-pointer rounded-md px-2 py-1 font-semibold" onclick={() => stream.reconnect()}>{t('retry')}</button>
+					<button type="button" class="hover:bg-danger-soft cursor-pointer rounded-md px-2 py-1 font-semibold" onclick={() => stream.reconnect()}>{t('retry')}</button>
 				</div>
 			{/if}
 			<!-- liste -->
-			<div class="border-surface-200 min-h-0 flex-auto overflow-y-auto border-t">
+			<div class="border-line min-h-0 flex-auto overflow-y-auto border-t">
 				{#if stream.ready}
 					{#each filteredItems as item (item.id)}
 						{@render listItem(item)}
 					{:else}
-						<div class="text-surface-500 flex flex-col items-center gap-2 p-8 text-center text-sm">
+						<div class="text-fg-subtle flex flex-col items-center gap-2 p-8 text-center text-sm">
 							<Icon name="inbox" size={28} />
 							{emptyText}
 						</div>
@@ -230,20 +226,20 @@
 					<!-- yükleniyor -->
 					<div class="animate-pulse">
 						{#each Array(4) as _, i (i)}
-							<div class="border-surface-200 flex flex-col gap-1.5 border-t py-3 pr-3 pl-8 first:border-t-0">
-								<div class="bg-surface-200 h-3.5 w-1/3 rounded"></div>
-								<div class="bg-surface-200 h-2.5 w-1/2 rounded"></div>
-								<div class="bg-surface-200 h-2.5 w-5/6 rounded"></div>
+							<div class="border-line flex flex-col gap-1.5 border-t py-3 pr-3 pl-8 first:border-t-0">
+								<div class="bg-muted h-3.5 w-1/3 rounded"></div>
+								<div class="bg-muted h-2.5 w-1/2 rounded"></div>
+								<div class="bg-muted h-2.5 w-5/6 rounded"></div>
 							</div>
 						{/each}
 					</div>
 				{/if}
 			</div>
 			<!-- alt çubuk. İşlem sürerken ikon dönen yükleme göstergesine dönüşür; `disabled` toggler'da popover'ı kapatmaz. -->
-			<div class="border-surface-200 flex items-center justify-between gap-2 border-t px-2 py-2">
+			<div class="border-line flex items-center justify-between gap-2 border-t px-2 py-2">
 				<button
 					type="button"
-					class="text-primary-700 hover:bg-primary-100 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+					class="text-accent-text hover:bg-accent-soft inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
 					aria-busy={readingAll}
 					disabled={readingAll || !stream.unread.length}
 					onclick={() => stream.markAllRead()}
@@ -251,7 +247,7 @@
 					<Icon name={readingAll ? 'loader' : 'check_check'} size={16} class={readingAll ? 'animate-spin' : ''} />
 					{t('notif_read_all')}
 				</button>
-				<span class="text-surface-500 hidden text-[11px] sm:inline">{t('notif_last_100')}</span>
+				<span class="text-fg-subtle hidden text-[11px] sm:inline">{t('notif_last_100')}</span>
 				<div class="flex items-center">
 					<button
 						type="button"
@@ -266,7 +262,7 @@
 					</button>
 					<button
 						type="button"
-						class="slc-icon-button hover:text-error-600 size-8 disabled:cursor-not-allowed disabled:opacity-50"
+						class="slc-icon-button hover:text-danger-text size-8 disabled:cursor-not-allowed disabled:opacity-50"
 						aria-busy={removingAll}
 						disabled={removingAll || !stream.all.length}
 						title={t('notif_remove_all')}
@@ -282,27 +278,22 @@
 </Toggler>
 
 <!-- detay penceresi -->
-<Dialog
-	bind:this={dialog}
-	onClose={onDialogClose}
-	{@attach focustrap}
-	class="border-surface-300 m-auto w-11/12 max-w-lg rounded-xl border bg-(--slc-system-bg-surface) shadow-2xl"
->
+<Dialog bind:this={dialog} onClose={onDialogClose} {@attach focustrap} class="border-line-strong bg-overlay m-auto w-11/12 max-w-lg rounded-xl border shadow-2xl">
 	{#if selected}
 		<div class="flex flex-col">
 			<div class="flex items-start justify-between gap-3 px-5 pt-4 pb-3">
-				<h4 class="text-surface-950 min-w-0 text-base font-semibold break-words">{selected.title}</h4>
+				<h4 class="text-fg min-w-0 text-base font-semibold break-words">{selected.title}</h4>
 				<button type="button" onclick={() => dialog?.hide(false)} class="slc-icon-button -mt-1 -mr-2 size-8" aria-label={t('close')} title={t('close')}>
 					<Icon name="close" size={18} />
 				</button>
 			</div>
-			<div class="text-surface-500 border-surface-200 flex items-center gap-2 border-b px-5 pb-3 text-xs">
+			<div class="text-fg-subtle border-line flex items-center gap-2 border-b px-5 pb-3 text-xs">
 				{@render typeTag(selected)}
-				<span class="min-w-0 flex-auto truncate">{t('notif_from')} <span class="text-surface-800 font-medium">{senderLabel(selected)}</span></span>
+				<span class="min-w-0 flex-auto truncate">{t('notif_from')} <span class="text-fg font-medium">{senderLabel(selected)}</span></span>
 				<time class="shrink-0 tabular-nums" datetime={selected.created}>{formatDate(selected.created)}</time>
 			</div>
-			<p class="text-surface-800 max-h-[60dvh] overflow-y-auto px-5 py-4 text-sm leading-relaxed whitespace-pre-line">{selected.message}</p>
-			<div class="border-surface-200 flex items-center justify-end border-t px-5 py-3">
+			<p class="text-fg max-h-[60dvh] overflow-y-auto px-5 py-4 text-sm leading-relaxed whitespace-pre-line">{selected.message}</p>
+			<div class="border-line flex items-center justify-end border-t px-5 py-3">
 				<button type="button" class="slc-btn-outline h-9" onclick={() => dialog?.hide(false)}>{t('close')}</button>
 			</div>
 		</div>

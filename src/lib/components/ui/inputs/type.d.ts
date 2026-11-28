@@ -202,7 +202,7 @@ export type DateProps = Omit<SvelteHTMLElements['input'], 'type' | 'value' | 'si
 
 // ################# BEGIN Button.svelte Props ###############################
 type ButtonVariant = 'filled' | 'light' | 'ghost';
-type ButtonColor = 'primary' | 'secondary' | 'tertiary' | 'quaternary' | 'surface' | 'success' | 'warning' | 'error' | 'info';
+type ButtonColor = 'accent' | 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 export type ButtonProps = Omit<SvelteHTMLElements['button'], 'type'> & {

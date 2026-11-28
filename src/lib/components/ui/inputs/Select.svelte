@@ -403,7 +403,7 @@
 		`slc-input inline-flex w-full touch-manipulation items-center justify-center text-start select-none ${canInteract ? 'cursor-pointer' : 'cursor-default'} 
 		disabled:cursor-not-allowed disabled:opacity-50 ${isValid ? inputClasses.variants[status] : inputClasses.variants.error} ${inputClasses.sizes[size]}`
 	);
-	// Açılır liste bildirim paneliyle aynı yüzey (--slc-system-bg-surface, kenarlık, gölge); seçili öğe marka tonunda
+	// Açılır liste bildirim paneliyle aynı yüzey (--bg-overlay, kenarlık, gölge); seçili öğe marka tonunda
 	// (.slc-nav-current) ve ✓ ile, klavyeyle gelinen öğe hafif zeminle işaretli.
 	const internalListboxClasses = 'slc-input pointer-events-auto scroll-py-2 p-1! select-none';
 	const internalOptionClasses = 'flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-sm touch-manipulation';
@@ -414,8 +414,8 @@
 	{placement}
 	{matchTriggerWidth}
 	--container-width="100%"
-	--border="1px solid var(--color-surface-300)"
-	--background-color="var(--slc-system-bg-surface)"
+	--border="1px solid var(--line-strong)"
+	--background-color="var(--bg-overlay)"
 	--box-shadow="0 12px 32px -8px color-mix(in oklab, black 25%, transparent)"
 	--gutter="4px"
 	--max-height="320px"
@@ -449,7 +449,7 @@
 			disabled={disabled || displayOptions.length === 0}
 		>
 			<span class="flex-1 {textEllipsisClasses}">{selectedLabels}</span>
-			<Icon name="chevron_down" size={16} class="text-surface-500 shrink-0 transition-transform {isOpenPopup ? 'rotate-180' : ''}" />
+			<Icon name="chevron_down" size={16} class="text-fg-subtle shrink-0 transition-transform {isOpenPopup ? 'rotate-180' : ''}" />
 		</button>
 	{/snippet}
 
@@ -466,14 +466,14 @@
 					class="{internalOptionClasses} {isSelected
 						? 'slc-nav-current font-medium'
 						: isActive && isKeyboardNav
-							? 'bg-surface-200 text-surface-950'
-							: 'text-surface-800 hover:bg-surface-200/70'} {isActive && isKeyboardNav ? 'ring-primary-500/60 ring-1 ring-inset' : ''} {optionClass}"
+							? 'bg-hover text-fg'
+							: 'text-fg hover:bg-hover'} {isActive && isKeyboardNav ? 'ring-accent/60 ring-1 ring-inset' : ''} {optionClass}"
 					{@attach optionEvents(i)}
 				>
 					<span class="flex-1 {textEllipsisClasses}">
 						{option.label}
 					</span>
-					<Icon name="check" size={16} class="text-primary-600 shrink-0 {isSelected ? '' : 'invisible'}" />
+					<Icon name="check" size={16} class="text-accent-text shrink-0 {isSelected ? '' : 'invisible'}" />
 				</li>
 			{/each}
 		</ul>

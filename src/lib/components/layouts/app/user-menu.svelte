@@ -64,7 +64,7 @@
 </script>
 
 {#snippet avatar(size: string, text: string)}
-	<span class="bg-primary-500 text-surface-token-950 inline-flex {size} shrink-0 items-center justify-center rounded-full font-semibold select-none" aria-hidden="true">
+	<span class="bg-accent text-accent-fg inline-flex {size} shrink-0 items-center justify-center rounded-full font-semibold select-none" aria-hidden="true">
 		{text}
 	</span>
 {/snippet}
@@ -74,12 +74,12 @@
 		<Icon name={icon} size={18} />
 		<span class="flex-1 truncate">{label}</span>
 		{#if badge}
-			<span class="bg-primary-100 text-primary-800 rounded-full px-1.5 text-xs font-semibold tabular-nums">{badge}</span>
+			<span class="bg-accent-soft text-accent-text rounded-full px-1.5 text-xs font-semibold tabular-nums">{badge}</span>
 		{/if}
 	</button>
 {/snippet}
 
-<Toggler bind:this={toggler} placement="bottom-end" --border="1px solid var(--color-surface-300)" --border-radius="12px" --min-width="260px" --max-width="300px">
+<Toggler bind:this={toggler} placement="bottom-end" --border="1px solid var(--line-strong)" --border-radius="12px" --min-width="260px" --max-width="300px">
 	{#snippet trigger({ attr })}
 		<button {...attr} class="slc-icon-button rounded-full!" aria-label={t('user_menu')} {@attach tooltip(fullName)}>
 			{@render avatar('size-8 text-sm', initials)}
@@ -92,8 +92,8 @@
 			<div class="flex items-center gap-3 px-2.5 pt-2 pb-3">
 				{@render avatar('size-10 text-base', initials)}
 				<div class="min-w-0">
-					<p class="text-surface-900 truncate text-sm font-semibold">{fullName}</p>
-					{#if fullName !== user?.email}<p class="text-surface-500 truncate text-xs">{user?.email}</p>{/if}
+					<p class="text-fg truncate text-sm font-semibold">{fullName}</p>
+					{#if fullName !== user?.email}<p class="text-fg-subtle truncate text-xs">{user?.email}</p>{/if}
 				</div>
 			</div>
 
@@ -133,13 +133,13 @@
 					}
 				})}
 			>
-				<button type="submit" role="menuitem" tabindex="-1" class="slc-menu-item text-error-600! w-full">
+				<button type="submit" role="menuitem" tabindex="-1" class="slc-menu-item text-danger-text! w-full">
 					<Icon name="log_out" size={18} />
 					<span class="flex-1">{t('logout')}</span>
 				</button>
 			</form>
 
-			<p class="text-surface-500 px-2.5 pt-2 pb-1 text-[11px] tabular-nums">{config.version}</p>
+			<p class="text-fg-subtle px-2.5 pt-2 pb-1 text-[11px] tabular-nums">{config.version}</p>
 		</div>
 	{/snippet}
 </Toggler>
@@ -152,18 +152,18 @@
 		padding: 0.5rem 0.625rem;
 		border-radius: 0.5rem;
 		font-size: 0.875rem;
-		color: var(--color-surface-800);
+		color: var(--fg);
 		text-align: left;
 		cursor: pointer;
 		outline: none;
 	}
 	.slc-menu-item:hover,
 	.slc-menu-item:focus-visible {
-		background-color: var(--color-surface-200);
-		color: var(--color-surface-950);
+		background-color: var(--bg-hover);
+		color: var(--fg);
 	}
 	.slc-menu-separator {
 		margin: 0.25rem 0.5rem;
-		border-color: var(--color-surface-200);
+		border-color: var(--line);
 	}
 </style>

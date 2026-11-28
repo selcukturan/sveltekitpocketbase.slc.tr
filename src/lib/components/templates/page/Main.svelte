@@ -15,7 +15,7 @@
 </script>
 
 <!-- Sayfanın kaydırılan içerik alanı. <main> değil: sayfadaki tek <main> uygulama iskeletinde (app-layout) -->
-<div class="{classes} bg-surface-100" style="{internalStyles} {style} " {...attributes}>
+<div class="{classes} bg-canvas" style="{internalStyles} {style} " {...attributes}>
 	{#if boundary}
 		<Boundary>
 			{#if children}

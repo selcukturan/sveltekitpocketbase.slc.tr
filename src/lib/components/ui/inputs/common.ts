@@ -9,13 +9,13 @@ export const inputClasses = {
 
 	// Durum (variant): kenarlık ve odak halkası rengi
 	variants: {
-		default: `bg-(--slc-input-bg) text-surface-950 placeholder-surface-400 border border-surface-300 hover:border-surface-400 focus:border-primary-500 focus:ring-primary-500/20 ${focus}`,
-		success: `bg-(--slc-input-bg) text-surface-950 placeholder-surface-400 border border-success-500 focus:ring-success-500/20 ${focus}`,
-		error: `bg-(--slc-input-bg) text-surface-950 placeholder-surface-400 border border-error-500 focus:ring-error-500/20 ${focus}`,
-		warning: `bg-(--slc-input-bg) text-surface-950 placeholder-surface-400 border border-warning-500 focus:ring-warning-500/20 ${focus}`,
-		info: `bg-(--slc-input-bg) text-surface-950 placeholder-surface-400 border border-info-500 focus:ring-info-500/20 ${focus}`,
+		default: `bg-input text-fg placeholder-fg-subtle border border-line-strong hover:border-fg/30 focus:border-accent focus:ring-accent/20 ${focus}`,
+		success: `bg-input text-fg placeholder-fg-subtle border border-success focus:ring-success/20 ${focus}`,
+		error: `bg-input text-fg placeholder-fg-subtle border border-danger focus:ring-danger/20 ${focus}`,
+		warning: `bg-input text-fg placeholder-fg-subtle border border-warning focus:ring-warning/20 ${focus}`,
+		info: `bg-input text-fg placeholder-fg-subtle border border-info focus:ring-info/20 ${focus}`,
 		// Form alanı kutusunun (.slc-field) içinde: kutu çerçeveyi ve odağı çizer, girdi saydam
-		'with-field': 'outline-none focus-visible:outline-none bg-transparent text-surface-950 placeholder-surface-400'
+		'with-field': 'outline-none focus-visible:outline-none bg-transparent text-fg placeholder-fg-subtle'
 	},
 
 	// Boyut (padding, yazı boyutu, köşe)

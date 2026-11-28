@@ -137,9 +137,9 @@
 <style>
 	/* "container" adı Tailwind'in .container sınıfıyla (width: 100%) çakışıyordu */
 	.slc-toggler {
-		--default-background-color: var(--slc-system-bg-surface);
-		--default-box-shadow: 0px 0px 16px -1px var(--slc-system-color-shadow);
-		--default-border: solid 1px var(--slc-system-border);
+		--default-background-color: var(--bg-overlay);
+		--default-box-shadow: 0px 0px 16px -1px var(--shadow-color);
+		--default-border: solid 1px var(--line-strong);
 		--default-border-radius: 10px;
 		--default-overflow: auto;
 		--default-display: inline-block;

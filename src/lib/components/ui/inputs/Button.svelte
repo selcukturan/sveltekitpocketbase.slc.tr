@@ -4,7 +4,7 @@
 
 	let {
 		variant = 'light',
-		color = 'primary',
+		color = 'accent',
 		size = 'md',
 		label = '',
 		startIcon,
@@ -19,7 +19,7 @@
 
 	// Temel buton sınıfları (geçiş efekti yok)
 	const baseClasses =
-		'inline-flex items-center justify-center font-semibold select-none cursor-pointer disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 border';
+		'inline-flex items-center justify-center font-semibold select-none cursor-pointer disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 border border-transparent';
 
 	// Boyut sınıfları
 	const sizeClasses = $derived(
@@ -39,43 +39,33 @@
 		}[size]
 	);
 
-	// Renk paleti eşlemeleri (Normal, Hover, Active durumları dahil)
+	// Niyet renkleri (s06_semantic.css). filled: dolgu + üstünde okunur metin; light: yumuşak zemin + renkli metin;
+	// ghost: zeminsiz, üzerine gelince yumuşak zemin. Durum dolgularında hover/active saydamlıkla (iki temada doğru yön).
 	const colorClasses = $derived(
 		{
 			filled: {
-				primary: 'bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-surface-50 border-primary-600 hover:border-primary-700 active:border-primary-800',
-				secondary:
-					'bg-secondary-500 hover:bg-secondary-600 active:bg-secondary-700 text-secondary-50 border-secondary-500 hover:border-secondary-600 active:border-secondary-700',
-				tertiary: 'bg-tertiary-500 hover:bg-tertiary-600 active:bg-tertiary-700 text-surface-50 border-tertiary-500 hover:border-tertiary-600 active:border-tertiary-700',
-				quaternary:
-					'bg-quaternary-500 hover:bg-quaternary-600 active:bg-quaternary-700 text-quaternary-50 border-quaternary-500 hover:border-quaternary-600 active:border-quaternary-700',
-				surface: 'bg-surface-700 hover:bg-surface-800 active:bg-surface-900 text-surface-50 border-surface-700 hover:border-surface-800 active:border-surface-900',
-				success: 'bg-success-500 hover:bg-success-600 active:bg-success-700 text-success-50 border-success-500 hover:border-success-600 active:border-success-700',
-				warning: 'bg-warning-500 hover:bg-warning-600 active:bg-warning-700 text-warning-50 border-warning-500 hover:border-warning-600 active:border-warning-700',
-				error: 'bg-error-500 hover:bg-error-600 active:bg-error-700 text-surface-50 border-error-500 hover:border-error-600 active:border-error-700',
-				info: 'bg-info-500 hover:bg-info-600 active:bg-info-700 text-surface-50 border-info-500 hover:border-info-600 active:border-info-700'
+				accent: 'bg-accent hover:bg-accent-hover active:bg-accent-active text-accent-fg',
+				neutral: 'bg-inverse hover:bg-inverse/85 active:bg-inverse/75 text-fg-inverse',
+				success: 'bg-success hover:bg-success/85 active:bg-success/75 text-success-fg',
+				warning: 'bg-warning hover:bg-warning/85 active:bg-warning/75 text-warning-fg',
+				danger: 'bg-danger hover:bg-danger/85 active:bg-danger/75 text-danger-fg',
+				info: 'bg-info hover:bg-info/85 active:bg-info/75 text-info-fg'
 			},
 			light: {
-				primary: 'bg-primary-200 hover:bg-primary-300 active:bg-primary-400 text-primary-950 border-transparent',
-				secondary: 'bg-secondary-200 hover:bg-secondary-300 active:bg-secondary-400 text-secondary-950 border-transparent',
-				tertiary: 'bg-tertiary-200 hover:bg-tertiary-300 active:bg-tertiary-400 text-tertiary-950 border-transparent',
-				quaternary: 'bg-quaternary-200 hover:bg-quaternary-300 active:bg-quaternary-400 text-quaternary-950 border-transparent',
-				surface: 'bg-surface-200 hover:bg-surface-300 active:bg-surface-400 text-surface-950 border-transparent',
-				success: 'bg-success-200 hover:bg-success-300 active:bg-success-400 text-success-950 border-transparent',
-				warning: 'bg-warning-200 hover:bg-warning-300 active:bg-warning-400 text-warning-950 border-transparent',
-				error: 'bg-error-200 hover:bg-error-300 active:bg-error-400 text-error-950 border-transparent',
-				info: 'bg-info-200 hover:bg-info-300 active:bg-info-400 text-info-950 border-transparent'
+				accent: 'bg-accent-soft hover:bg-accent-soft-hover active:bg-accent/30 text-accent-text',
+				neutral: 'bg-hover hover:bg-active active:bg-fg/20 text-fg',
+				success: 'bg-success-soft hover:bg-success/22 active:bg-success/30 text-success-text',
+				warning: 'bg-warning-soft hover:bg-warning/22 active:bg-warning/30 text-warning-text',
+				danger: 'bg-danger-soft hover:bg-danger/22 active:bg-danger/30 text-danger-text',
+				info: 'bg-info-soft hover:bg-info/22 active:bg-info/30 text-info-text'
 			},
 			ghost: {
-				primary: 'bg-transparent hover:bg-primary-200 active:bg-primary-300 text-primary-600 active:text-primary-700 border-transparent',
-				secondary: 'bg-transparent hover:bg-secondary-200 active:bg-secondary-300 text-secondary-600 active:text-secondary-700 border-transparent',
-				tertiary: 'bg-transparent hover:bg-tertiary-200 active:bg-tertiary-300 text-tertiary-600 active:text-tertiary-700 border-transparent',
-				quaternary: 'bg-transparent hover:bg-quaternary-200 active:bg-quaternary-300 text-quaternary-600 active:text-quaternary-700 border-transparent',
-				surface: 'bg-transparent hover:bg-surface-200 active:bg-surface-300 text-surface-600 active:text-surface-700 border-transparent',
-				success: 'bg-transparent hover:bg-success-200 active:bg-success-300 text-success-600 active:text-success-700 border-transparent',
-				warning: 'bg-transparent hover:bg-warning-200 active:bg-warning-300 text-warning-600 active:text-warning-700 border-transparent',
-				error: 'bg-transparent hover:bg-error-200 active:bg-error-300 text-error-600 active:text-error-700 border-transparent',
-				info: 'bg-transparent hover:bg-info-200 active:bg-info-300 text-info-600 active:text-info-700 border-transparent'
+				accent: 'hover:bg-accent-soft active:bg-accent-soft-hover text-accent-text',
+				neutral: 'hover:bg-hover active:bg-active text-fg-muted hover:text-fg',
+				success: 'hover:bg-success-soft active:bg-success/22 text-success-text',
+				warning: 'hover:bg-warning-soft active:bg-warning/22 text-warning-text',
+				danger: 'hover:bg-danger-soft active:bg-danger/22 text-danger-text',
+				info: 'hover:bg-info-soft active:bg-info/22 text-info-text'
 			}
 		}[variant][color]
 	);

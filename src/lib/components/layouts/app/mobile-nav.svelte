@@ -37,12 +37,12 @@
 </script>
 
 <dialog bind:this={dialog} class="slc-mobile-nav" aria-label={t('menu')} {onclick}>
-	<div class="flex h-full w-full flex-col overflow-hidden bg-(--slc-system-bg-surface)">
-		<div class="border-surface-200 flex items-center justify-between border-b px-3 py-2">
-			<span class="text-surface-700 font-semibold">{t('menu')}</span>
+	<div class="bg-overlay flex h-full w-full flex-col overflow-hidden">
+		<div class="border-line flex items-center justify-between border-b px-3 py-2">
+			<span class="text-fg-muted font-semibold">{t('menu')}</span>
 			<button
 				type="button"
-				class="text-surface-600 hover:bg-surface-200 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full"
+				class="text-fg-muted hover:bg-hover inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full"
 				aria-label={t('close')}
 				onclick={close}
 			>
@@ -50,7 +50,7 @@
 			</button>
 		</div>
 
-		<nav aria-label={t('menu_modules')} class="border-surface-200 border-b px-2 py-2">
+		<nav aria-label={t('menu_modules')} class="border-line border-b px-2 py-2">
 			<ul class="flex flex-col gap-0.5">
 				{#each modules as m (m.id)}
 					<li>
@@ -121,23 +121,23 @@
 		min-height: 2.75rem;
 		padding: 0.25rem 0.75rem;
 		border-radius: 0.375rem;
-		color: var(--color-surface-600);
+		color: var(--fg-muted);
 		cursor: pointer;
 	}
 	.slc-mobile-nav-item:hover {
-		background-color: color-mix(in oklab, var(--color-surface-200) 70%, transparent);
-		color: var(--color-surface-900);
+		background-color: color-mix(in oklab, var(--bg-hover) 70%, transparent);
+		color: var(--fg);
 	}
 	/* Ağacı gösterilen modül */
 	.slc-mobile-nav-item[aria-pressed='true'] {
-		background-color: var(--color-surface-200);
-		color: var(--color-surface-900);
+		background-color: var(--bg-hover);
+		color: var(--fg);
 	}
 	/* Bulunulan sayfanın modülü: rayla aynı (marka tonu; .slc-nav-current) */
 	.slc-mobile-nav-current,
 	.slc-mobile-nav-item[aria-current='page'] {
 		font-weight: 600;
-		background-color: color-mix(in oklab, var(--color-primary-500) 15%, transparent);
-		color: var(--color-primary-800);
+		background-color: var(--bg-selected);
+		color: var(--accent-text);
 	}
 </style>

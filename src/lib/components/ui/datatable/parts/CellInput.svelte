@@ -124,16 +124,16 @@
 		user-select: text;
 	}
 	.slc-table-editor[aria-invalid='true'] {
-		border-color: var(--color-error-500);
+		border-color: var(--danger);
 	}
 	.slc-table-editor-error {
 		position-area: block-end span-inline-end;
 		margin: 2px 0 0;
 		padding: 0.25rem 0.5rem;
-		border: 1px solid var(--color-error-400);
+		border: 1px solid var(--danger-line);
 		border-radius: 0.375rem;
-		background-color: var(--color-error-50);
-		color: var(--color-error-700);
+		background-color: color-mix(in oklab, var(--danger) 14%, var(--_dt-bg));
+		color: var(--danger-text);
 		font-size: 0.8125rem;
 		box-shadow: 0 4px 12px -4px color-mix(in srgb, black 25%, transparent);
 	}

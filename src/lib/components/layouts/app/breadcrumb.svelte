@@ -15,7 +15,7 @@
 </script>
 
 {#if items.length > 0}
-	<nav aria-label={t('breadcrumb')} class="slc-breadcrumb text-surface-600 flex h-9 shrink-0 items-end px-4 text-sm">
+	<nav aria-label={t('breadcrumb')} class="slc-breadcrumb text-fg-muted flex h-9 shrink-0 items-end px-4 text-sm">
 		<ol class="flex min-w-0 items-center gap-1">
 			{#if items.length > 2}
 				<li class="flex items-center gap-1 sm:hidden" aria-hidden="true">
@@ -27,13 +27,13 @@
 				{@const last = i === items.length - 1}
 				<li class="flex min-w-0 items-center gap-1" class:max-sm:hidden={i < items.length - 2}>
 					{#if last}
-						<span aria-current="page" class="text-surface-900 truncate font-medium">{item.title}</span>
+						<span aria-current="page" class="text-fg truncate font-medium">{item.title}</span>
 					{:else if item.href}
-						<a href={item.href} class="hover:text-surface-900 truncate hover:underline">{item.title}</a>
+						<a href={item.href} class="hover:text-fg truncate hover:underline">{item.title}</a>
 					{:else}
 						<span class="truncate">{item.title}</span>
 					{/if}
-					{#if !last}<Icon name="chevron_right" size={14} class="text-surface-400 shrink-0" />{/if}
+					{#if !last}<Icon name="chevron_right" size={14} class="text-fg-subtle shrink-0" />{/if}
 				</li>
 			{/each}
 		</ol>

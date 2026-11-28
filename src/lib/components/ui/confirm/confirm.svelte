@@ -136,7 +136,7 @@
 	style="--confirm-animation-duration: {animationDuration / 1000}s"
 	{closedby}
 	{@attach dialogAttach}
-	class="bg-surface-50 text-surface-900 border-surface-200 m-auto w-11/12 max-w-md overflow-hidden rounded-xl border p-0 shadow-2xl"
+	class="bg-overlay text-fg border-line m-auto w-11/12 max-w-md overflow-hidden rounded-xl border p-0 shadow-2xl"
 	aria-labelledby={titleId}
 	bind:this={dialog}
 	class:closing={isClosing}
@@ -145,21 +145,21 @@
 	<div class="flex gap-4 p-6">
 		<div
 			class="flex size-10 shrink-0 items-center justify-center rounded-full text-lg font-bold {danger
-				? 'bg-error-100 text-error-600'
-				: 'bg-primary-100 text-primary-600'}"
+				? 'bg-danger-soft text-danger-text'
+				: 'bg-accent-soft text-accent-text'}"
 			aria-hidden="true"
 		>
 			{danger ? '!' : '?'}
 		</div>
 		<div class="min-w-0 flex-1">
 			<h2 id={titleId} class="text-base font-semibold">{title ?? t('confirm_title')}</h2>
-			<p class="text-surface-600 mt-1 text-sm break-words">{message ?? t('confirm_default')}</p>
+			<p class="text-fg-muted mt-1 text-sm break-words">{message ?? t('confirm_default')}</p>
 		</div>
 	</div>
-	<div class="bg-surface-100 border-surface-200 flex justify-end gap-2 border-t px-6 py-3">
+	<div class="bg-subtle border-line flex justify-end gap-2 border-t px-6 py-3">
 		<!-- Güvenli seçenek (Hayır) varsayılan odakta: Enter yanlışlıkla onaylamaz -->
-		<Button autofocus variant="ghost" color="surface" label={no ?? t('no')} onclick={() => hide('no button clicked', false)} />
-		<Button variant="filled" color={danger ? 'error' : 'primary'} label={yes ?? t('yes')} onclick={() => hide('yes button clicked', true)} />
+		<Button autofocus variant="ghost" color="neutral" label={no ?? t('no')} onclick={() => hide('no button clicked', false)} />
+		<Button variant="filled" color={danger ? 'danger' : 'accent'} label={yes ?? t('yes')} onclick={() => hide('yes button clicked', true)} />
 	</div>
 </dialog>
 
@@ -170,7 +170,7 @@
 	}
 
 	dialog::backdrop {
-		background-color: color-mix(in srgb, var(--color-surface-950, #000) 30%, transparent);
+		background-color: color-mix(in oklab, var(--bg-backdrop) 50%, transparent);
 		backdrop-filter: blur(2px);
 		/* Başlangıçta backdrop görünmez ve animasyona hazır */
 		opacity: 0;

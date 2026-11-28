@@ -92,9 +92,9 @@
 {/snippet}
 
 {#snippet content()}
-	<!-- İçerik yüzeyi: konum çubuğu, sayfa başlığı ve içerik aynı zeminde (surface-100); çerçeve (üst çubuk, ray, ağaç)
-	     surface-50. Gezinme ile içerik iki ayrı yüzey olarak okunur. -->
-	<div class="bg-surface-100 flex h-full w-full flex-col overflow-hidden">
+	<!-- İçerik yüzeyi: konum çubuğu, sayfa başlığı ve içerik aynı zeminde (bg-canvas); çerçeve (üst çubuk, ray, ağaç)
+	     bg-chrome. Gezinme ile içerik iki ayrı yüzey olarak okunur. -->
+	<div class="bg-canvas flex h-full w-full flex-col overflow-hidden">
 		<Breadcrumb items={crumbs} />
 		<main class="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden">
 			{#if allowed}
@@ -109,7 +109,7 @@
 <div class="{classes} flex h-full w-full flex-col" {...attributes}>
 	<AppHeader onMenu={() => mobileNav?.open()} onSearch={() => palette?.open()} />
 	<div class="flex flex-1 flex-row overflow-hidden">
-		<div class="{global.hideSidebar || global.screen === 'mobile' ? 'hidden' : 'block'} bg-surface-50 overflow-hidden border-r">
+		<div class="{global.hideSidebar || global.screen === 'mobile' ? 'hidden' : 'block'} bg-chrome overflow-hidden border-r">
 			<AppSidebar modules={menu} activeId={module?.id} />
 		</div>
 		<div class="relative flex-1 overflow-hidden">
@@ -126,7 +126,7 @@
 					onchange={(position) => global.setTreeWidth(parseInt(position, 10))}
 				>
 					{#snippet slotA()}
-						<div class="bg-surface-50 text-surface-700 h-full w-full overflow-hidden border-r">
+						<div class="bg-chrome text-fg-muted h-full w-full overflow-hidden border-r">
 							{#if global.screen === 'desktop'}
 								<button
 									type="button"
@@ -154,7 +154,7 @@
 					{#if tabletOpen}
 						<!-- Dışarı tıklama paneli kapatır (klavyede Esc) -->
 						<div class="slc-tree-backdrop" aria-hidden="true" onclick={() => (tabletOpen = false)}></div>
-						<div class="slc-tree-overlay bg-surface-50 text-surface-700">
+						<div class="slc-tree-overlay bg-chrome text-fg-muted">
 							{@render tree()}
 						</div>
 					{/if}
@@ -193,11 +193,11 @@
 		align-items: center;
 		justify-content: center;
 		padding: 1px;
-		border: 1px solid var(--color-surface-300);
+		border: 1px solid var(--line-strong);
 		border-radius: 9999px;
 		/* Açılır yüzey rengi (bildirim paneliyle aynı): iki zeminin (ağaç / içerik) sınırında ikisinden de ayrışır */
-		background-color: var(--slc-system-bg-surface);
-		color: var(--color-surface-600);
+		background-color: var(--bg-overlay);
+		color: var(--fg-muted);
 		box-shadow: 0 1px 3px color-mix(in oklab, black 18%, transparent);
 		cursor: pointer;
 		transform: translate(-50%, -50%);
@@ -207,10 +207,10 @@
 			background-color 120ms;
 		user-select: none;
 	}
-	/* Üzerine gelince marka rengi (önceden sarı quaternary-50 zemin: paletin geri kalanıyla uyumsuzdu) */
+	/* Üzerine gelince marka rengi */
 	.slc-tree-toggle:hover {
-		border-color: var(--color-primary-500);
-		color: var(--color-primary-700);
+		border-color: var(--accent);
+		color: var(--accent-text);
 	}
 	/* Tablet paneli: içeriğin üstünde, solda */
 	.slc-tree-overlay {
@@ -219,7 +219,7 @@
 		left: 0;
 		z-index: 50;
 		width: min(20rem, 80%);
-		border-right: 1px solid var(--color-surface-300);
+		border-right: 1px solid var(--line-strong);
 		box-shadow: 8px 0 24px -8px rgb(0 0 0 / 0.3);
 	}
 	.slc-tree-backdrop {

@@ -92,13 +92,13 @@
 {/snippet}
 
 {#snippet closeButton()}
-	<input.Button icon="close" iconOnly label={t('close')} class="rounded-full!" variant="ghost" color="surface" onclick={drawer.close} />
+	<input.Button icon="close" iconOnly label={t('close')} class="rounded-full!" variant="ghost" color="neutral" onclick={drawer.close} />
 {/snippet}
 
 {#snippet formButtons(pending: boolean, isChanged: boolean | undefined, create: boolean)}
-	<formInput.Button variant="ghost" color="surface" label={t('close')} onclick={drawer.close} />
+	<formInput.Button variant="ghost" color="neutral" label={t('close')} onclick={drawer.close} />
 	<formInput.ButtonGroup>
-		<formInput.Button type="reset" variant="ghost" color="surface" label={t('form_reset')} disabled={!isChanged} />
+		<formInput.Button type="reset" variant="ghost" color="neutral" label={t('form_reset')} disabled={!isChanged} />
 		<formInput.Button type="submit" label={create ? t('create') : t('update')} disabled={pending || (!create && !isChanged)} />
 	</formInput.ButtonGroup>
 {/snippet}
@@ -114,8 +114,8 @@
 		<h1 class="text-lg font-semibold">{t('acl_resources_title')}</h1>
 		<div class="ml-auto flex gap-2">
 			{#if allow.create}
-				<input.Button variant="filled" color="primary" label={t('acl_resource_create')} onclick={() => drawer.show('create')} />
-				<input.Button variant="ghost" color="surface" label={t('acl_action_create')} onclick={() => drawer.show('create-action')} />
+				<input.Button variant="filled" color="accent" label={t('acl_resource_create')} onclick={() => drawer.show('create')} />
+				<input.Button variant="ghost" color="neutral" label={t('acl_action_create')} onclick={() => drawer.show('create-action')} />
 			{/if}
 		</div>
 	</Page.Header>

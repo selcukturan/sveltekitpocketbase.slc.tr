@@ -13,6 +13,16 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Anlamsal renkler Aşama 2 (ortak parçalar): iskelet, girdiler, açılır
+  menüler, drawer, DataTable, bildirimler, toast, onay penceresi ve sayfa
+  şablonları numaralı renk yerine anlamsal adları kullanır; koyu tema
+  yamaları (`.dark` kuralları, `s06_vars.css`) kalktı. `Button` renkleri
+  niyet adlı: `accent`, `neutral`, `success`, `warning`, `danger`, `info`
+  (secondary/tertiary/quaternary kaldırıldı). Görünüm büyük ölçüde aynı;
+  bilerek değişenler: form gönder düğmesi dolu marka rengi, açık temada odak
+  halkası daha koyu (WCAG 3:1), koyu temada kenarlıklar biraz daha belirgin,
+  ilerleme çubuğu marka renginde.
+
 - Anlamsal renkler (tema sadeleştirme Aşama 0–1, `docs/yapilacaklar.md`
   "Tasarım"): `s06_semantic.css` her rolü iki tema için tek satırda tanımlar
   (`light-dark()`, `oklch()`, saydam tonlar `color-mix(in oklab)`); Tailwind

@@ -58,5 +58,5 @@
 <input bind:value={proxy.value} {type} {disabled} class="{classes} {inputClasses.base} {inputClasses.variants[status]} {inputClasses.sizes[size]}" {...rest} />
 
 {#if dev}
-	<p class="text-surface-500 text-xs">Component Value: {value}</p>
+	<p class="text-fg-subtle text-xs">Component Value: {value}</p>
 {/if}

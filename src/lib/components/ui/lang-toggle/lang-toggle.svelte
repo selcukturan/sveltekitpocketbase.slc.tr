@@ -45,7 +45,7 @@
 		width: 22px;
 		height: 15px;
 		border-radius: 3px;
-		outline: 1px solid var(--color-surface-300);
+		outline: 1px solid var(--line-strong);
 		display: block;
 	}
 </style>

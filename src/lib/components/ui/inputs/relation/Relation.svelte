@@ -117,7 +117,7 @@
 	<!-- list-item -->
 	<div
 		transition:slide={{ duration: animationDuration }}
-		class="hover:bg-surface-200/60 dark:hover:bg-surface-300/40 border-surface-200 relative flex min-h-8 w-full items-center gap-2.5 border-t px-3 py-1.5 wrap-break-word outline-none first:border-t-0"
+		class="hover:bg-hover border-line relative flex min-h-8 w-full items-center gap-2.5 border-t px-3 py-1.5 wrap-break-word outline-none first:border-t-0"
 	>
 		<!-- content -->
 		<div class="flex w-full max-w-full min-w-0 items-center gap-2 select-text">
@@ -132,7 +132,7 @@
 					stroke-width="2"
 					stroke-linecap="round"
 					stroke-linejoin="round"
-					class="text-surface-500 h-4 w-4 shrink-0"
+					class="text-fg-subtle h-4 w-4 shrink-0"
 				>
 					<path d="M20 6 9 17l-5-5" />
 				</svg>
@@ -147,7 +147,7 @@
 					disabled={isLoading}
 					type="button"
 					onclick={() => removeInputSelectedItem(id)}
-					class="slc-input text-surface-500 hover:bg-surface-200 dark:hover:bg-surface-300 hover:text-error-600 focus-visible:text-error-600 focus-visible:ring-primary-500 cursor-pointer rounded-md p-1 outline-none focus-visible:ring-2"
+					class="slc-input text-fg-subtle hover:bg-hover hover:text-danger-text focus-visible:text-danger-text focus-visible:ring-focus cursor-pointer rounded-md p-1 outline-none focus-visible:ring-2"
 					aria-label={t('remove_item_aria', { name: label })}
 				>
 					{#if isLoading}
@@ -168,19 +168,19 @@
 	{@const listItems = (Array.isArray(value) ? [...value].reverse() : value ? [value] : []) as string[]}
 	{@const isEmpty = listItems.length === 0}
 	<output class="{inform ? '' : 'mt-1'} flex flex-col gap-0 rounded-lg {defaultClasses}">
-		<div class="border-surface-300 max-h-48 overflow-y-auto" class:border-t={!inform && !isEmpty}>
+		<div class="border-line-strong max-h-48 overflow-y-auto" class:border-t={!inform && !isEmpty}>
 			{#each listItems as item (item)}
 				{@const pending = isPending(item)}
 				{@render listItem({ id: item, label: pending ? item : (context.itemDetailCache.get(item)?.label ?? t('relation_no_data')), isLoading: pending })}
 			{/each}
 		</div>
-		<div class="border-surface-200 p-1" class:border-t={!isEmpty}>
+		<div class="border-line p-1" class:border-t={!isEmpty}>
 			<button
 				disabled={isLoading || disabled}
 				type="button"
 				{id}
 				onclick={pickerOpen}
-				class="slc-input text-surface-700 hover:bg-surface-200 dark:hover:bg-surface-300 hover:text-surface-950 focus-visible:ring-primary-500 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-start text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-inset"
+				class="slc-input text-fg-muted hover:bg-hover hover:text-fg focus-visible:ring-focus inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-start text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-inset"
 				{@attach watchValueChange}
 				tabindex={disabled || readonly ? -1 : 0}
 			>
@@ -200,13 +200,7 @@
 
 {@render list()}
 
-<Dialog
-	bind:this={dialog}
-	{animationDuration}
-	{@attach focustrap}
-	{@attach portal}
-	class="bg-surface-50 shadow-surface-400 m-auto w-11/12 max-w-lg rounded-md shadow-2xl"
->
+<Dialog bind:this={dialog} {animationDuration} {@attach focustrap} {@attach portal} class="bg-overlay m-auto w-11/12 max-w-lg rounded-md shadow-2xl">
 	{#if dialog}
 		<RelationDialogContent hide={dialog.hide} {multiple} {yes} {no} />
 	{/if}

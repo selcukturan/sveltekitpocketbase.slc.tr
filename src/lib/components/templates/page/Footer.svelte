@@ -13,7 +13,7 @@
 </script>
 
 <footer
-	class="bg-surface-50 text-surface-600 border-surface-200 flex min-h-10 items-center gap-2 border-t px-4 py-2 text-sm {classes}"
+	class="bg-chrome text-fg-muted border-line flex min-h-10 items-center gap-2 border-t px-4 py-2 text-sm {classes}"
 	style:border-bottom="0px"
 	style:border-left="0px"
 	{...attributes}

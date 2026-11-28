@@ -32,7 +32,7 @@
 	const access = $derived(getMyAccess().current?.access ?? {});
 </script>
 
-<header class="{classes} bg-surface-50 flex h-12 shrink-0 items-center gap-2 border-b px-2 sm:gap-4 sm:px-3" {...attributes}>
+<header class="{classes} bg-chrome flex h-12 shrink-0 items-center gap-2 border-b px-2 sm:gap-4 sm:px-3" {...attributes}>
 	<!-- Sol: panel düğmesi ve uygulama adı -->
 	<div class="flex min-w-0 items-center gap-2 md:flex-1">
 		{#if global.isMobileBreakpoint}
@@ -45,7 +45,7 @@
 				<Icon name={global.hideSidebar ? 'panel_right_close' : 'panel_right_open'} size={20} />
 			</button>
 		{/if}
-		<span class="text-surface-800 hidden truncate text-sm font-semibold md:inline">{t('app_name')}</span>
+		<span class="text-fg hidden truncate text-sm font-semibold md:inline">{t('app_name')}</span>
 	</div>
 
 	<!-- Orta: menüde arama (Ctrl+K / ⌘K ile de açılır) -->
@@ -55,11 +55,11 @@
 			onclick={onSearch}
 			aria-haspopup="dialog"
 			aria-keyshortcuts="Control+K Meta+K"
-			class="slc-icon-button sm:border-surface-300 sm:bg-surface-100 sm:hover:border-surface-400 sm:hover:bg-surface-100 sm:text-surface-500 sm:w-full sm:max-w-sm sm:justify-start sm:gap-2 sm:border sm:px-3"
+			class="slc-icon-button sm:border-line-strong sm:bg-input sm:hover:border-fg/30 sm:text-fg-subtle sm:w-full sm:max-w-sm sm:justify-start sm:gap-2 sm:border sm:px-3"
 		>
 			<Icon name="search" size={18} />
 			<span class="sr-only flex-1 text-left text-sm sm:not-sr-only">{t('menu_search_placeholder')}</span>
-			<kbd class="border-surface-300 text-surface-500 hidden rounded border px-1.5 font-sans text-[11px] md:inline">Ctrl K</kbd>
+			<kbd class="border-line-strong text-fg-subtle hidden rounded border px-1.5 font-sans text-[11px] md:inline">Ctrl K</kbd>
 		</button>
 	</div>
 
@@ -67,7 +67,7 @@
 	<div class="flex items-center justify-end gap-1 md:flex-1">
 		{#if can(access, 'app.notifications')}<Notifications />{/if}
 		<ThemeToggle />
-		<span class="bg-surface-200 mx-1 hidden h-6 w-px sm:block" aria-hidden="true"></span>
+		<span class="bg-line mx-1 hidden h-6 w-px sm:block" aria-hidden="true"></span>
 		<UserMenu />
 	</div>
 </header>

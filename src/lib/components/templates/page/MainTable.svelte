@@ -12,7 +12,7 @@
 	let { children, class: classes, boundary = false, ...attributes }: Props = $props();
 </script>
 
-<!-- Tablo kartı: sayfa zemininden (surface-100) kenarlık ve yüzey rengiyle ayrılır; DataTable kartın tamamını doldurur -->
+<!-- Tablo kartı: sayfa zemininden (bg-canvas) kenarlık ve yüzey rengiyle ayrılır; DataTable kartın tamamını doldurur -->
 <div class="flex h-full min-h-0 flex-col p-3">
 	<div class="slc-table-card flex min-h-0 flex-1 flex-col overflow-hidden {classes}" {...attributes}>
 		{#if boundary}

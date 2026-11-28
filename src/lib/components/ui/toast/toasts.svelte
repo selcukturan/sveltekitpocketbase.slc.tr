@@ -23,12 +23,12 @@
 	// koyu temada ve farklı monitörlerde göz yoruyordu; metin her türde aynı (okunaklı) renkte.
 	type ToastType = Required<Toast>['type'];
 	const tones: Record<ToastType, { bar: string; icon: string }> = {
-		info: { bar: 'bg-info-500', icon: 'bg-info-100 text-info-700' },
-		success: { bar: 'bg-success-500', icon: 'bg-success-100 text-success-700' },
-		warning: { bar: 'bg-warning-500', icon: 'bg-warning-100 text-warning-700' },
-		error: { bar: 'bg-error-500', icon: 'bg-error-100 text-error-700' },
-		loading: { bar: 'bg-surface-400', icon: 'bg-surface-200 text-surface-700' },
-		default: { bar: 'bg-surface-400', icon: 'bg-surface-200 text-surface-700' }
+		info: { bar: 'bg-info', icon: 'bg-info-soft text-info-text' },
+		success: { bar: 'bg-success', icon: 'bg-success-soft text-success-text' },
+		warning: { bar: 'bg-warning', icon: 'bg-warning-soft text-warning-text' },
+		error: { bar: 'bg-danger', icon: 'bg-danger-soft text-danger-text' },
+		loading: { bar: 'bg-fg-subtle', icon: 'bg-muted text-fg-muted' },
+		default: { bar: 'bg-fg-subtle', icon: 'bg-muted text-fg-muted' }
 	};
 	const icons: Record<ToastType, IconKey> = {
 		info: 'info',
@@ -51,7 +51,7 @@
 			in:slide={{ duration: 200 }}
 			out:fly={{ y: toaster.options.position.startsWith('top') ? -20 : 20, duration: 200 }}
 			animate:flip={{ duration: 200 }}
-			class="border-surface-300 relative flex w-full items-start gap-3 overflow-hidden rounded-xl border bg-(--slc-system-bg-surface) p-3 pl-4 shadow-lg sm:w-96"
+			class="border-line-strong bg-overlay relative flex w-full items-start gap-3 overflow-hidden rounded-xl border p-3 pl-4 shadow-lg sm:w-96"
 			role={toastType === 'error' ? 'alert' : 'status'}
 		>
 			<span class="{tones[toastType].bar} absolute inset-y-0 left-0 w-1" aria-hidden="true"></span>
@@ -59,8 +59,8 @@
 				<Icon name={icons[toastType]} size={18} class={toastType === 'loading' ? 'animate-spin' : ''} />
 			</span>
 			<div class="min-w-0 flex-1 pt-0.5">
-				<h3 class="text-surface-950 text-sm font-semibold">{toast.title}</h3>
-				{#if toast.description}<p class="text-surface-600 mt-0.5 text-sm break-words">{toast.description}</p>{/if}
+				<h3 class="text-fg text-sm font-semibold">{toast.title}</h3>
+				{#if toast.description}<p class="text-fg-muted mt-0.5 text-sm break-words">{toast.description}</p>{/if}
 				{#if toastId && toast.action}
 					<button class="slc-btn-outline mt-2 h-8 px-3 text-xs" onclick={() => toast.action?.onClick(toastId)}>
 						{toast.action.label}
@@ -70,7 +70,7 @@
 			{#if toastId && toast.closable !== false}
 				<button
 					type="button"
-					class="text-surface-500 hover:bg-surface-200 hover:text-surface-900 -mt-1 -mr-1 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md"
+					class="text-fg-subtle hover:bg-hover hover:text-fg -mt-1 -mr-1 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md"
 					onclick={() => toaster.remove(toastId)}
 					aria-label={t('close')}
 				>

@@ -61,7 +61,7 @@
 {/snippet}
 
 {#snippet closeButton()}
-	<input.Button icon="close" iconOnly label={t('close')} class="rounded-full!" variant="ghost" color="surface" onclick={drawer.close} />
+	<input.Button icon="close" iconOnly label={t('close')} class="rounded-full!" variant="ghost" color="neutral" onclick={drawer.close} />
 {/snippet}
 
 <Head title="create-read-update-delete" />
@@ -156,9 +156,9 @@
 								{@render recordInputs(form.fields, {})}
 							{/snippet}
 							{#snippet buttons({ isChanged } = {})}
-								<formInput.Button variant="ghost" color="surface" label={t('close')} onclick={drawer.close} />
+								<formInput.Button variant="ghost" color="neutral" label={t('close')} onclick={drawer.close} />
 								<formInput.ButtonGroup>
-									<formInput.Button type="reset" variant="ghost" color="surface" label={t('form_reset')} disabled={!isChanged} />
+									<formInput.Button type="reset" variant="ghost" color="neutral" label={t('form_reset')} disabled={!isChanged} />
 									<formInput.Button type="submit" label={t('create')} disabled={Boolean(form.pending)} />
 								</formInput.ButtonGroup>
 							{/snippet}
@@ -183,10 +183,10 @@
 								{@render recordInputs(form.fields, record)}
 							{/snippet}
 							{#snippet buttons({ isChanged } = {})}
-								<formInput.Button variant="ghost" color="surface" label={t('close')} onclick={drawer.close} />
+								<formInput.Button variant="ghost" color="neutral" label={t('close')} onclick={drawer.close} />
 								<formInput.ButtonGroup>
-									<formInput.Button type="reset" variant="ghost" color="surface" label={t('form_reset')} disabled={!isChanged} />
-									<formInput.Button type="submit" variant="filled" color="surface" label={t('update')} disabled={Boolean(form.pending) || !isChanged} />
+									<formInput.Button type="reset" variant="ghost" color="neutral" label={t('form_reset')} disabled={!isChanged} />
+									<formInput.Button type="submit" variant="filled" color="neutral" label={t('update')} disabled={Boolean(form.pending) || !isChanged} />
 								</formInput.ButtonGroup>
 							{/snippet}
 						</DrawerFormContent.Content.Form>

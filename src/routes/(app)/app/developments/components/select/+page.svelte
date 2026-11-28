@@ -1086,14 +1086,11 @@
 					<div class="space-y-2">
 						<h5 class="text-surface-700 text-sm font-semibold">Filled Variant</h5>
 						<div class="flex flex-wrap items-center gap-2">
-							<input.Button variant="filled" color="primary" label="Primary" />
-							<input.Button variant="filled" color="secondary" label="Secondary" />
-							<input.Button variant="filled" color="tertiary" label="Tertiary" />
-							<input.Button variant="filled" color="quaternary" label="Quaternary" />
-							<input.Button variant="filled" color="surface" label="Surface" />
+							<input.Button variant="filled" color="accent" label="Accent" />
+							<input.Button variant="filled" color="neutral" label="Neutral" />
 							<input.Button variant="filled" color="success" label="Success" />
 							<input.Button variant="filled" color="warning" label="Warning" />
-							<input.Button variant="filled" color="error" label="Error" />
+							<input.Button variant="filled" color="danger" label="Danger" />
 							<input.Button variant="filled" color="info" label="Info" />
 						</div>
 					</div>
@@ -1102,14 +1099,11 @@
 					<div class="space-y-2">
 						<h5 class="text-surface-700 text-sm font-semibold">Light Variant (Default)</h5>
 						<div class="flex flex-wrap items-center gap-2">
-							<input.Button variant="light" color="primary" label="Primary" />
-							<input.Button variant="light" color="secondary" label="Secondary" />
-							<input.Button variant="light" color="tertiary" label="Tertiary" />
-							<input.Button variant="light" color="quaternary" label="Quaternary" />
-							<input.Button variant="light" color="surface" label="Surface" />
+							<input.Button variant="light" color="accent" label="Accent" />
+							<input.Button variant="light" color="neutral" label="Neutral" />
 							<input.Button variant="light" color="success" label="Success" />
 							<input.Button variant="light" color="warning" label="Warning" />
-							<input.Button variant="light" color="error" label="Error" />
+							<input.Button variant="light" color="danger" label="Danger" />
 							<input.Button variant="light" color="info" label="Info" />
 						</div>
 					</div>
@@ -1118,14 +1112,11 @@
 					<div class="space-y-2">
 						<h5 class="text-surface-700 text-sm font-semibold">Ghost Variant</h5>
 						<div class="flex flex-wrap items-center gap-2">
-							<input.Button variant="ghost" color="primary" label="Primary" />
-							<input.Button variant="ghost" color="secondary" label="Secondary" />
-							<input.Button variant="ghost" color="tertiary" label="Tertiary" />
-							<input.Button variant="ghost" color="quaternary" label="Quaternary" />
-							<input.Button variant="ghost" color="surface" label="Surface" />
+							<input.Button variant="ghost" color="accent" label="Accent" />
+							<input.Button variant="ghost" color="neutral" label="Neutral" />
 							<input.Button variant="ghost" color="success" label="Success" />
 							<input.Button variant="ghost" color="warning" label="Warning" />
-							<input.Button variant="ghost" color="error" label="Error" />
+							<input.Button variant="ghost" color="danger" label="Danger" />
 							<input.Button variant="ghost" color="info" label="Info" />
 						</div>
 					</div>
@@ -1134,9 +1125,9 @@
 					<div class="space-y-2">
 						<h5 class="text-surface-700 text-sm font-semibold">Sizes</h5>
 						<div class="flex flex-wrap items-center gap-4">
-							<input.Button size="sm" variant="filled" color="primary" label="Small (sm)" />
-							<input.Button size="md" variant="filled" color="primary" label="Medium (md)" />
-							<input.Button size="lg" variant="filled" color="primary" label="Large (lg)" />
+							<input.Button size="sm" variant="filled" color="accent" label="Small (sm)" />
+							<input.Button size="md" variant="filled" color="accent" label="Medium (md)" />
+							<input.Button size="lg" variant="filled" color="accent" label="Large (lg)" />
 						</div>
 					</div>
 
@@ -1144,10 +1135,10 @@
 					<div class="space-y-2">
 						<h5 class="text-surface-700 text-sm font-semibold">Icon Combinations ("grape" Icon)</h5>
 						<div class="flex flex-wrap items-center gap-4">
-							<input.Button variant="filled" color="primary" startIcon="grape" label="Start Icon" />
-							<input.Button variant="filled" color="secondary" endIcon="grape" label="End Icon" />
-							<input.Button variant="light" color="tertiary" icon="grape" iconOnly={true} />
-							<input.Button variant="ghost" color="error" startIcon="grape" label="Ghost with Icon" />
+							<input.Button variant="filled" color="accent" startIcon="grape" label="Start Icon" />
+							<input.Button variant="filled" color="info" endIcon="grape" label="End Icon" />
+							<input.Button variant="light" color="success" icon="grape" iconOnly={true} />
+							<input.Button variant="ghost" color="danger" startIcon="grape" label="Ghost with Icon" />
 							<input.Button size="sm" variant="filled" color="success" icon="grape" iconOnly={true} />
 							<input.Button size="lg" variant="filled" color="warning" icon="grape" iconOnly={true} />
 						</div>
@@ -1157,9 +1148,9 @@
 					<div class="space-y-2">
 						<h5 class="text-surface-700 text-sm font-semibold">States (Disabled)</h5>
 						<div class="flex flex-wrap items-center gap-2">
-							<input.Button variant="filled" color="primary" disabled label="Filled Disabled" />
-							<input.Button variant="light" color="secondary" disabled label="Light Disabled" />
-							<input.Button variant="ghost" color="tertiary" disabled label="Ghost Disabled" />
+							<input.Button variant="filled" color="accent" disabled label="Filled Disabled" />
+							<input.Button variant="light" color="info" disabled label="Light Disabled" />
+							<input.Button variant="ghost" color="success" disabled label="Ghost Disabled" />
 						</div>
 					</div>
 				</div>

@@ -177,7 +177,7 @@
 		outline: none;
 	}
 	.divider:focus-visible::after {
-		background-color: var(--color-primary-500);
+		background-color: var(--accent);
 		width: 3px !important;
 		left: calc(50% - 1px) !important;
 	}

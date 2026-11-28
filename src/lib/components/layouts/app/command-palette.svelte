@@ -73,9 +73,9 @@
 </script>
 
 <dialog bind:this={dialog} class="slc-palette" aria-label={t('menu_search')} {onclick}>
-	<div class="flex max-h-[min(32rem,80dvh)] flex-col overflow-hidden rounded-xl bg-(--slc-system-bg-surface)">
-		<div class="border-surface-200 flex items-center gap-2 border-b px-4">
-			<Icon name="search" size={18} class="text-surface-500 shrink-0" />
+	<div class="bg-overlay flex max-h-[min(32rem,80dvh)] flex-col overflow-hidden rounded-xl">
+		<div class="border-line flex items-center gap-2 border-b px-4">
+			<Icon name="search" size={18} class="text-fg-subtle shrink-0" />
 			<input
 				bind:this={input}
 				bind:value={query}
@@ -91,7 +91,7 @@
 				placeholder={t('menu_search_placeholder')}
 				autocomplete="off"
 				spellcheck="false"
-				class="text-surface-900 h-12 min-w-0 flex-1 bg-transparent outline-none"
+				class="text-fg h-12 min-w-0 flex-1 bg-transparent outline-none"
 			/>
 		</div>
 		<ul id="{id}-listbox" role="listbox" aria-label={t('menu_search')} class="min-h-0 flex-1 overflow-y-auto p-2">
@@ -107,14 +107,14 @@
 					onclick={() => choose(entry)}
 					{@attach intoView(i === active)}
 				>
-					<span class="text-surface-950 truncate">{entry.title}</span>
-					{#if entry.path.length}<span class="text-surface-600 truncate text-xs">{entry.path.join(' › ')}</span>{/if}
+					<span class="text-fg truncate">{entry.title}</span>
+					{#if entry.path.length}<span class="text-fg-muted truncate text-xs">{entry.path.join(' › ')}</span>{/if}
 				</li>
 			{:else}
-				<li role="presentation" class="text-surface-500 px-3 py-6 text-center text-sm">{t('menu_search_empty')}</li>
+				<li role="presentation" class="text-fg-subtle px-3 py-6 text-center text-sm">{t('menu_search_empty')}</li>
 			{/each}
 		</ul>
-		<div class="border-surface-200 text-surface-500 hidden gap-4 border-t px-4 py-2 text-xs sm:flex">
+		<div class="border-line text-fg-subtle hidden gap-4 border-t px-4 py-2 text-xs sm:flex">
 			<span><kbd>↑</kbd> <kbd>↓</kbd> {t('menu_search_move')}</span>
 			<span><kbd>Enter</kbd> {t('menu_search_open')}</span>
 			<span><kbd>Esc</kbd> {t('close')}</span>
@@ -130,21 +130,15 @@
 		width: min(36rem, calc(100vw - 2rem));
 		max-width: none;
 		background: transparent;
-		/* Kenarlık temaya göre (surface-300 koyu temada orta ton): koyu zeminde pencere arka plandan ayrışır */
-		outline: 1px solid var(--color-surface-300);
-		box-shadow: 0 16px 48px -8px rgb(0 0 0 / 0.4);
+		/* Kenarlık: koyu zeminde pencere arka plandan ayrışır */
+		outline: 1px solid var(--line-strong);
+		box-shadow: 0 16px 48px -8px light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.9));
 		border-radius: 0.75rem;
 	}
 	/* Arka plan: açık temada sayfa hafifçe kararır; koyu temada sayfa zaten koyu olduğu için daha çok karartılır ki
-	   pencere (surface-50) öne çıksın */
+	   pencere öne çıksın */
 	.slc-palette::backdrop {
-		background-color: rgb(0 0 0 / 0.35);
-	}
-	:global(.dark) .slc-palette::backdrop {
-		background-color: rgb(0 0 0 / 0.7);
-	}
-	:global(.dark) .slc-palette {
-		box-shadow: 0 16px 48px -8px rgb(0 0 0 / 0.9);
+		background-color: light-dark(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.7));
 	}
 	.slc-palette-option {
 		display: flex;
@@ -154,15 +148,14 @@
 		border-radius: 0.5rem;
 		cursor: pointer;
 	}
-	/* Seçili: hafif marka tonu + solda marka şeridi. Tam dolu primary-100 koyu temada kahveye dönüyor, gri yol metni
-	   üzerinde okunmuyordu; bu ton her iki temada metni (surface-950 / surface-600) okunur bırakır. */
+	/* Seçili: hafif marka tonu + solda marka şeridi; yarı saydam ton iki temada metni okunur bırakır */
 	.slc-palette-option[aria-selected='true'] {
-		background-color: color-mix(in oklab, var(--color-primary-500) 14%, transparent);
-		box-shadow: inset 3px 0 0 var(--color-primary-500);
+		background-color: var(--accent-soft);
+		box-shadow: inset 3px 0 0 var(--accent);
 	}
 	kbd {
 		padding: 0 0.25rem;
-		border: 1px solid var(--color-surface-300);
+		border: 1px solid var(--line-strong);
 		border-radius: 0.25rem;
 		font-family: inherit;
 	}

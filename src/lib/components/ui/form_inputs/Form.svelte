@@ -74,14 +74,14 @@
 		{/key}
 
 		{#if formIssues.length > 0}
-			<div role="alert" class="bg-error-50 text-error-700 border-error-200 mt-2 rounded-sm border px-3 py-2 text-xs font-medium">
+			<div role="alert" class="bg-danger-soft text-danger-text border-danger-line mt-2 rounded-sm border px-3 py-2 text-xs font-medium">
 				{#each formIssues as message, i (i)}
 					<p>{message}</p>
 				{/each}
 			</div>
 		{/if}
 	</div>
-	<div class="border-surface-200 flex border-t p-4 {context.props.buttonsClass ?? 'justify-between'}">
+	<div class="border-line flex border-t p-4 {context.props.buttonsClass ?? 'justify-between'}">
 		{@render context.props.buttons?.({ isChanged: context.isChanged })}
 	</div>
 	{@render context.props.children?.({ isChanged: context.isChanged })}

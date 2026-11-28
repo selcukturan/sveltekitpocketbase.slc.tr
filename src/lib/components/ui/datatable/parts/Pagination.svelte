@@ -90,7 +90,7 @@
 	}
 	.slc-page-btn.active {
 		background-color: var(--_dt-accent);
-		color: var(--color-surface-50);
+		color: var(--accent-fg);
 		font-weight: 600;
 		cursor: default;
 	}

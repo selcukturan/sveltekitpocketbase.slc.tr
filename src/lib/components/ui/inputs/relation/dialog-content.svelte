@@ -61,7 +61,7 @@
 			value={context.pickerParams.search}
 			type="text"
 			placeholder={t('relation_search_placeholder')}
-			class="{inputClasses.base} {inputClasses.variants.default} {inputClasses.sizes.md} border-surface-300! bg-surface-100!"
+			class="{inputClasses.base} {inputClasses.variants.default} {inputClasses.sizes.md} border-line-strong! bg-subtle!"
 			onkeydown={(e) => {
 				if (e.key === 'Enter' && !isLoading) {
 					e.preventDefault();
@@ -74,9 +74,9 @@
 	<!-- all records -->
 	<div class="px-3">
 		<p class="pb-1 text-xs font-semibold tracking-wider">{t('relation_all_records')}</p>
-		<div class="bg-surface-100 border-surface-300 relative flex h-48 flex-col overflow-y-auto rounded-md border">
+		<div class="bg-subtle border-line-strong relative flex h-48 flex-col overflow-y-auto rounded-md border">
 			{#if isLoading}
-				<div class="bg-surface-100/50 absolute inset-0 flex items-center justify-center">
+				<div class="bg-overlay/50 absolute inset-0 flex items-center justify-center">
 					<div class="flex items-center gap-2">
 						<LoadingSvg />
 						<span>{t('please_wait')}</span>
@@ -89,7 +89,7 @@
 						{@const isMultiple = Array.isArray(context.pickerValue)}
 						{@const isRadio = !isMultiple}
 						{@const isSelected = isMultiple ? context.pickerValue.includes(item.id) : context.pickerValue === item.id}
-						<div class="border-b-surface-300 hover:bg-surface-200/50 active:bg-surface-200 touch-manipulation border-b">
+						<div class="border-b-line-strong hover:bg-hover active:bg-hover touch-manipulation border-b">
 							<button
 								type="button"
 								aria-checked={isSelected}
@@ -98,9 +98,9 @@
 								class="flex w-full cursor-pointer touch-manipulation items-center gap-2 rounded-lg px-2.5 py-1.5 -outline-offset-5 select-none"
 							>
 								<span
-									class="text-surface-50 border-surface-600 flex h-3.5 w-3.5 shrink-0 items-center justify-center border p-px {isRadio
+									class="text-success-fg border-fg-subtle flex h-3.5 w-3.5 shrink-0 items-center justify-center border p-px {isRadio
 										? 'rounded-full'
-										: 'rounded-sm'} {isSelected ? 'bg-success-700! border-success-700!' : ''}"
+										: 'rounded-sm'} {isSelected ? 'bg-success! border-success!' : ''}"
 								>
 									{#if isSelected}
 										<svg
@@ -124,7 +124,7 @@
 					{/if}
 				{/each}
 			{:else if !isLoading}
-				<div class="bg-surface-100/50 absolute inset-0 flex items-center justify-center">
+				<div class="bg-overlay/50 absolute inset-0 flex items-center justify-center">
 					<div class="flex items-center gap-2">
 						<span>{t('relation_no_records')}</span>
 					</div>
@@ -140,12 +140,12 @@
 
 		<div class="px-3">
 			<p class="pb-1 text-xs font-semibold tracking-wider">{t('relation_selected_records', { count: listItems.length })}</p>
-			<div tabindex="-1" class="bg-surface-100 border-surface-300 flex items-center gap-2 overflow-x-auto overflow-y-hidden rounded-md border p-2.5">
+			<div tabindex="-1" class="bg-subtle border-line-strong flex items-center gap-2 overflow-x-auto overflow-y-hidden rounded-md border p-2.5">
 				{#if !isEmpty}
 					{#each listItems as item, i (i)}
 						{@const label = context.itemDetailCache.get(item)?.label ?? item}
 						<div
-							class="bg-success-100 border-success-600 text-success-800 inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-px text-xs whitespace-nowrap select-none"
+							class="bg-success-soft border-success-line text-success-text inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-px text-xs whitespace-nowrap select-none"
 						>
 							<span>{label}</span>
 							<button
@@ -153,22 +153,22 @@
 								tabindex="-1"
 								aria-label={t('remove_item_aria', { name: label })}
 								onclick={() => removePickerSelectedItem(item)}
-								class="text-success-800 hover:text-success-600 ml-1 cursor-pointer font-bold"
+								class="text-success-text hover:text-success-text ml-1 cursor-pointer font-bold"
 							>
 								✕
 							</button>
 						</div>
 					{/each}
 				{:else}
-					<p class="text-surface-400 border border-transparent py-px text-xs font-bold whitespace-nowrap">{t('relation_no_selection')}</p>
+					<p class="text-fg-subtle border border-transparent py-px text-xs font-bold whitespace-nowrap">{t('relation_no_selection')}</p>
 				{/if}
 			</div>
 		</div>
 	{/if}
 
-	<div class="bg-surface-100 inset-shadow-surface-200 mt-2 flex items-center justify-between border-t p-3 inset-shadow-sm">
-		<Button label={no ?? t('cancel')} onclick={() => hide(false)} variant="ghost" color="surface" />
+	<div class="bg-subtle inset-shadow-line mt-2 flex items-center justify-between border-t p-3 inset-shadow-sm">
+		<Button label={no ?? t('cancel')} onclick={() => hide(false)} variant="ghost" color="neutral" />
 
-		<Button label={yes ?? t('relation_save')} variant="filled" color="surface" onclick={() => hide(true)} />
+		<Button label={yes ?? t('relation_save')} variant="filled" color="neutral" onclick={() => hide(true)} />
 	</div>
 </div>

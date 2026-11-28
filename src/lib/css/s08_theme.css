@@ -15,7 +15,11 @@
 	--color-overlay: var(--bg-overlay);
 	--color-input: var(--bg-input);
 	--color-muted: var(--bg-muted);
+	--color-subtle: var(--bg-subtle);
+	--color-sunken: var(--bg-sunken);
 	--color-inverse: var(--bg-inverse);
+	--color-backdrop: var(--bg-backdrop);
+	--color-shadow: var(--shadow-color);
 
 	--color-fg: var(--fg);
 	--color-fg-muted: var(--fg-muted);

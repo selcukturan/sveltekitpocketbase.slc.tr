@@ -34,6 +34,6 @@
 		cursor: default;
 	}
 	.slc-table-menu-item.danger {
-		color: var(--color-error-600);
+		color: var(--danger-text);
 	}
 </style>

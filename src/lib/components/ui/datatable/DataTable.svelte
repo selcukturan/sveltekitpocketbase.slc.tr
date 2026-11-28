@@ -249,25 +249,26 @@
 	/* ---------------------------------------------------------------------------
 	   Tema: tablonun tüm renkleri buradan gelir. Alt bileşenler (HeaderCell, DataCell...)
 	   yalnızca bu değişkenleri kullanır. Sayfa düzeyinde ezmek için (iç adlar --_dt-*, dış adlar --dt-*):
-	   <dt.DataTable --dt-header-bg="var(--color-primary-100)" ... />
+	   <dt.DataTable --dt-header-bg="var(--accent-soft)" ... />
 	--------------------------------------------------------------------------- */
 	.slc-table-main {
-		--_dt-bg: var(--dt-bg, var(--color-surface-50));
-		--_dt-text: var(--dt-text, var(--color-surface-900));
-		--_dt-muted: var(--dt-muted, var(--color-surface-500));
-		--_dt-header-bg: var(--dt-header-bg, var(--color-surface-200));
-		--_dt-bar-bg: var(--dt-bar-bg, var(--color-surface-100));
-		--_dt-header-text: var(--dt-header-text, var(--color-surface-700));
-		--_dt-header-hover: var(--dt-header-hover, var(--color-surface-300));
-		--_dt-row-hover: var(--dt-row-hover, color-mix(in srgb, var(--color-primary-500) 7%, var(--_dt-bg)));
-		--_dt-row-active: var(--dt-row-active, color-mix(in srgb, var(--color-primary-500) 11%, var(--_dt-bg)));
-		--_dt-row-selected: var(--dt-row-selected, color-mix(in srgb, var(--color-primary-500) 15%, var(--_dt-bg)));
-		--_dt-range: var(--dt-range, color-mix(in srgb, var(--color-primary-500) 26%, var(--_dt-bg)));
-		--_dt-border: var(--dt-border, var(--color-surface-200));
-		--_dt-border-strong: var(--dt-border-strong, var(--color-surface-300));
+		--_dt-bg: var(--dt-bg, var(--bg-card));
+		--_dt-text: var(--dt-text, var(--fg));
+		--_dt-muted: var(--dt-muted, var(--fg-subtle));
+		--_dt-header-bg: var(--dt-header-bg, var(--bg-muted));
+		/* araç/durum çubuğu: tablo zemininden bir tık ayrışır */
+		--_dt-bar-bg: var(--dt-bar-bg, color-mix(in oklab, var(--_dt-bg), var(--fg) 2%));
+		--_dt-header-text: var(--dt-header-text, var(--fg-muted));
+		--_dt-header-hover: var(--dt-header-hover, color-mix(in oklab, var(--_dt-header-bg), var(--fg) 8%));
+		--_dt-row-hover: var(--dt-row-hover, color-mix(in srgb, var(--accent) 7%, var(--_dt-bg)));
+		--_dt-row-active: var(--dt-row-active, color-mix(in srgb, var(--accent) 11%, var(--_dt-bg)));
+		--_dt-row-selected: var(--dt-row-selected, color-mix(in srgb, var(--accent) 15%, var(--_dt-bg)));
+		--_dt-range: var(--dt-range, color-mix(in srgb, var(--accent) 26%, var(--_dt-bg)));
+		--_dt-border: var(--dt-border, var(--line));
+		--_dt-border-strong: var(--dt-border-strong, var(--line-strong));
 		/* freeze sınırı: koyu temada gölge görünmediği için ayrımı 2px çizgi sağlar */
-		--_dt-freeze-line: 2px solid var(--dt-freeze-border, var(--color-surface-400));
-		--_dt-accent: var(--dt-accent, var(--color-primary-500));
+		--_dt-freeze-line: 2px solid var(--dt-freeze-border, color-mix(in oklab, var(--fg) 30%, var(--_dt-bg)));
+		--_dt-accent: var(--dt-accent, var(--accent));
 		/* gölge: surface ölçeği koyu temada döndüğü için siyah üzerinden */
 		--_dt-shadow: var(--dt-shadow, color-mix(in srgb, black 18%, transparent));
 		--_dt-freeze-shadow-left: 6px 0 8px -4px var(--_dt-shadow);
@@ -321,7 +322,7 @@
 		pointer-events: none;
 	}
 	.slc-table-notice[data-warning] {
-		border-left-color: var(--color-warning-500);
+		border-left-color: var(--warning);
 	}
 	/******************************************************/
 	.slc-table {
@@ -372,8 +373,8 @@
 		background-color: color-mix(in srgb, var(--_dt-bg) 55%, transparent);
 	}
 	.slc-table-message-error p {
-		border-color: var(--color-error-400);
-		color: var(--color-error-600);
+		border-color: var(--danger-line);
+		color: var(--danger-text);
 	}
 	/******************************************************/
 	.slc-table-bar {

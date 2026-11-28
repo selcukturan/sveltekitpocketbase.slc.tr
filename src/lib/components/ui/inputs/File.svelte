@@ -392,11 +392,11 @@
 	<!-- list-item -->
 	<div
 		transition:slide={{ duration: 150 }}
-		class="hover:bg-surface-200/60 dark:hover:bg-surface-300/40 border-surface-200 relative flex min-h-8 w-full items-center gap-2.5 border-t px-3 py-1.5 wrap-break-word outline-none first:border-t-0"
+		class="hover:bg-hover border-line relative flex min-h-8 w-full items-center gap-2.5 border-t px-3 py-1.5 wrap-break-word outline-none first:border-t-0"
 	>
 		<!-- content -->
 		<div class="flex w-full max-w-full min-w-0 items-center gap-2 select-text" class:opacity-50={file.deleted}>
-			<svg class="text-surface-500 h-4 w-4 shrink-0" stroke="currentColor" fill="none" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+			<svg class="text-fg-subtle h-4 w-4 shrink-0" stroke="currentColor" fill="none" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
 				<path
 					stroke-linecap="round"
 					stroke-linejoin="round"
@@ -404,12 +404,12 @@
 				/>
 			</svg>
 			{#if !file.uploaded}
-				<span class="bg-success-200 border-success-400 text-success-800 shrink-0 rounded-sm border px-1 py-px text-xs font-medium">{t('file_new')}</span>
+				<span class="bg-success-soft border-success-line text-success-text shrink-0 rounded-sm border px-1 py-px text-xs font-medium">{t('file_new')}</span>
 			{/if}
 			<!-- label -->
 			<span class="truncate text-sm" class:line-through={file.deleted}>{file.name}</span>
 			{#if file.size !== undefined}
-				<span class="text-surface-500 shrink-0 text-xs">{formatBytes(file.size)}</span>
+				<span class="text-fg-subtle shrink-0 text-xs">{formatBytes(file.size)}</span>
 			{/if}
 		</div>
 		<!-- action -->
@@ -419,7 +419,7 @@
 					<button
 						type="button"
 						onclick={() => restoreFile(file)}
-						class="slc-input text-warning-700 hover:bg-warning-400/50 focus:bg-warning-500/50 inline-flex cursor-pointer items-center gap-1 rounded-md p-1 text-xs font-bold outline-none"
+						class="slc-input text-warning-text hover:bg-warning/30 focus:bg-warning/40 inline-flex cursor-pointer items-center gap-1 rounded-md p-1 text-xs font-bold outline-none"
 						aria-label={t('file_restore_aria', { name: file.name })}
 					>
 						<svg class="h-4 w-4" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -431,7 +431,7 @@
 					<button
 						type="button"
 						onclick={() => removeFile(file)}
-						class="slc-input text-surface-500 hover:bg-surface-200 dark:hover:bg-surface-300 hover:text-error-600 focus-visible:text-error-600 focus-visible:ring-primary-500 cursor-pointer rounded-md p-1 outline-none focus-visible:ring-2"
+						class="slc-input text-fg-subtle hover:bg-hover hover:text-danger-text focus-visible:text-danger-text focus-visible:ring-focus cursor-pointer rounded-md p-1 outline-none focus-visible:ring-2"
 						aria-label={t('file_remove_aria', { name: file.name })}
 					>
 						<svg class="h-4 w-4" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -446,11 +446,11 @@
 
 <output
 	class="{inform ? '' : 'mt-1'} flex flex-col gap-0 rounded-lg transition-colors {defaultClasses} {isDragging
-		? 'outline-primary-500 bg-primary-100/30 outline-2 outline-dashed'
+		? 'outline-accent bg-accent-soft outline-2 outline-dashed'
 		: ''} {classes}"
 	{@attach dropzoneEvents}
 >
-	<div class="border-surface-300 max-h-48 overflow-y-auto" class:border-t={!inform && !isEmpty} {@attach preventDefaultClick}>
+	<div class="border-line-strong max-h-48 overflow-y-auto" class:border-t={!inform && !isEmpty} {@attach preventDefaultClick}>
 		{#each displayFiles as file (keyOf(file))}
 			{@render listItem(file)}
 		{/each}
@@ -461,7 +461,7 @@
 		<div
 			transition:slide={{ duration: 200 }}
 			role="alert"
-			class="bg-error-50 text-error-700 border-error-100 mx-1 mt-1 flex items-center gap-2 rounded-sm border px-3 py-1.5 text-xs font-semibold"
+			class="bg-danger-soft text-danger-text border-danger-line mx-1 mt-1 flex items-center gap-2 rounded-sm border px-3 py-1.5 text-xs font-semibold"
 		>
 			<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-4 w-4 shrink-0">
 				<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
@@ -470,13 +470,13 @@
 		</div>
 	{/if}
 
-	<div class="border-surface-200 p-1" class:border-t={!isEmpty}>
+	<div class="border-line p-1" class:border-t={!isEmpty}>
 		<button
 			{id}
 			type="button"
 			{disabled}
 			onclick={() => !readonly && inputElement?.click()}
-			class="slc-input text-surface-700 hover:bg-surface-200 dark:hover:bg-surface-300 hover:text-surface-950 focus-visible:ring-primary-500 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-start text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-50"
+			class="slc-input text-fg-muted hover:bg-hover hover:text-fg focus-visible:ring-focus inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-start text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-50"
 			class:opacity-50={isFull || readonly}
 			tabindex={disabled || readonly ? -1 : 0}
 		>
@@ -489,7 +489,7 @@
 
 	<!-- Açıklayıcı Alt Bilgiler -->
 	{#if (accept && accept !== '*') || maxSize !== Infinity || (multiple && maxCount !== Infinity)}
-		<span class="text-surface-500 flex flex-wrap justify-center gap-x-2 gap-y-0.5 px-3 pt-0.5 text-xs">
+		<span class="text-fg-subtle flex flex-wrap justify-center gap-x-2 gap-y-0.5 px-3 pt-0.5 text-xs">
 			{#if accept && accept !== '*'}
 				<span>{t('file_format')}: <code class="font-semibold">{accept}</code></span>
 			{/if}

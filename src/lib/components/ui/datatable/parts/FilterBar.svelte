@@ -76,7 +76,7 @@
 	{#each inline as f (f.field)}
 		{@const label = labelOf(f)}
 		<div class="relative w-56">
-			<Icon name="search" size={16} class="text-surface-400 pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2" />
+			<Icon name="search" size={16} class="text-fg-subtle pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2" />
 			<input.Text
 				bind:value={draft[f.field]}
 				placeholder={t('search_contains', { field: label })}
@@ -93,7 +93,7 @@
 			{#snippet trigger({ active, attr })}
 				<button
 					{...attr}
-					class="slc-btn-outline h-9 px-3 {active ? 'bg-surface-200' : ''} {applied > 0 ? 'border-primary-500' : ''}"
+					class="slc-btn-outline h-9 px-3 {active ? 'bg-hover' : ''} {applied > 0 ? 'border-accent' : ''}"
 					aria-label={applied > 0 ? t('dt_filters_applied', { count: applied }) : t('dt_filters')}
 				>
 					<Icon name="filter" size={16} />
@@ -121,7 +121,7 @@
 					<div class="slc-filter-buttons">
 						<input.Button
 							variant="ghost"
-							color="surface"
+							color="neutral"
 							label={t('dt_filter_clear')}
 							onclick={() => {
 								list.clear();
@@ -164,8 +164,8 @@
 		height: 1.25rem;
 		padding: 0 0.375rem;
 		border-radius: 9999px;
-		background-color: var(--color-primary-500);
-		color: var(--color-surface-token-950);
+		background-color: var(--accent);
+		color: var(--accent-fg);
 		font-size: 0.75rem;
 		font-weight: 600;
 	}
@@ -178,7 +178,7 @@
 		font-size: 0.875rem;
 	}
 	.slc-filter-label {
-		color: var(--color-surface-600);
+		color: var(--fg-muted);
 		font-weight: 500;
 	}
 	.slc-filter-range {

@@ -29,11 +29,11 @@
 				aria-current={current ? 'page' : undefined}
 				class="group relative flex w-full flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 select-none {current
 					? 'slc-nav-current'
-					: 'text-surface-600 hover:bg-surface-200 hover:text-surface-900'}"
+					: 'text-fg-muted hover:bg-hover hover:text-fg'}"
 			>
 				<!-- bulunulan modül: rayın sol kenarında şerit -->
 				<span
-					class="bg-primary-500 absolute top-1/2 -left-1.5 h-6 w-1 -translate-y-1/2 rounded-r transition-opacity {current ? 'opacity-100' : 'opacity-0'}"
+					class="bg-accent absolute top-1/2 -left-1.5 h-6 w-1 -translate-y-1/2 rounded-r transition-opacity {current ? 'opacity-100' : 'opacity-0'}"
 					aria-hidden="true"
 				></span>
 				{#if d.icon}<Icon name={d.icon} size={22} />{/if}

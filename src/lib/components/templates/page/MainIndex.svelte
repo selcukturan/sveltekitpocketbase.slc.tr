@@ -36,8 +36,8 @@
 	{#each sections as section (section.id)}
 		<section aria-label={section.title}>
 			{#if section.title}
-				<h2 class="text-surface-500 mb-3 text-xs font-semibold tracking-wide uppercase">
-					{#if section.href}<a href={section.href} class="hover:text-primary-600 inline-flex items-center gap-1">
+				<h2 class="text-fg-subtle mb-3 text-xs font-semibold tracking-wide uppercase">
+					{#if section.href}<a href={section.href} class="hover:text-accent-text inline-flex items-center gap-1">
 							{section.title}<Icon name="chevron_right" size={14} />
 						</a>
 					{:else}{section.title}{/if}
@@ -46,21 +46,18 @@
 			<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 				{#each section.pages as node (node.id)}
 					<li>
-						<a href={node.href} class="slc-card group hover:border-primary-400 flex h-full items-center gap-3 p-4 transition-colors">
-							<span
-								class="bg-surface-100 text-surface-600 group-hover:text-primary-600 inline-flex size-10 shrink-0 items-center justify-center rounded-lg"
-								aria-hidden="true"
-							>
+						<a href={node.href} class="slc-card group hover:border-accent-line flex h-full items-center gap-3 p-4 transition-colors">
+							<span class="bg-subtle text-fg-muted group-hover:text-accent-text inline-flex size-10 shrink-0 items-center justify-center rounded-lg" aria-hidden="true">
 								<Icon name={node.icon || 'file'} size={20} />
 							</span>
-							<span class="text-surface-900 min-w-0 flex-1 truncate font-medium">{menuTitle(node)}</span>
-							<Icon name="chevron_right" size={16} class="text-surface-400 group-hover:text-primary-600 shrink-0" />
+							<span class="text-fg min-w-0 flex-1 truncate font-medium">{menuTitle(node)}</span>
+							<Icon name="chevron_right" size={16} class="text-fg-subtle group-hover:text-accent-text shrink-0" />
 						</a>
 					</li>
 				{/each}
 			</ul>
 		</section>
 	{:else}
-		<p class="text-surface-500 text-sm">{t('no_content')}</p>
+		<p class="text-fg-subtle text-sm">{t('no_content')}</p>
 	{/each}
 </div>

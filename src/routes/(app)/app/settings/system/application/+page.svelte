@@ -40,7 +40,7 @@
 						<formInput.Text label={t('settings_application_name')} field={updateSettings.fields.application_name} value={settings.application_name} />
 					{/snippet}
 					{#snippet buttons({ isChanged } = {})}
-						<formInput.Button type="reset" variant="ghost" color="surface" label={t('form_reset')} disabled={!isChanged} />
+						<formInput.Button type="reset" variant="ghost" color="neutral" label={t('form_reset')} disabled={!isChanged} />
 						<formInput.Button type="submit" label={t('update')} disabled={!canUpdate || Boolean(updateSettings.pending) || !isChanged} />
 					{/snippet}
 				</formInput.Form>

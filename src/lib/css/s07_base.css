@@ -8,21 +8,21 @@
 	::before,
 	::backdrop,
 	::file-selector-button {
-		@apply border-surface-300;
+		@apply border-line-strong;
 	}
 
 	* {
-		@apply border-surface-200;
+		@apply border-line;
 		scrollbar-width: thin;
-		scrollbar-color: var(--color-surface-300) transparent;
+		scrollbar-color: var(--line-strong) transparent;
 	}
 
 	html {
-		-webkit-tap-highlight-color: color-mix(in oklab, var(--color-primary-500) 30%, transparent);
+		-webkit-tap-highlight-color: color-mix(in oklab, var(--accent) 30%, transparent);
 	}
 
 	body {
-		@apply bg-surface-50 text-surface-950 font-sans text-base font-normal;
+		@apply bg-chrome text-fg font-sans text-base font-normal;
 	}
 
 	html,
@@ -33,21 +33,21 @@
 	/* Tarayıcı <dialog> ve popover'a CanvasText rengi verir; tema rengini kullansınlar (koyu temada okunur kalır) */
 	dialog,
 	[popover] {
-		color: var(--color-surface-950);
+		color: var(--fg);
 	}
 
 	::selection {
-		background-color: color-mix(in srgb, var(--color-primary-200) 50%, transparent);
+		background-color: color-mix(in oklab, var(--accent) 30%, transparent);
 	}
 
 	.slc-animate-color-change {
-		color: var(--color-surface-50);
+		color: var(--bg-chrome);
 		animation: slcColorChange 500ms ease 500ms forwards;
 	}
 
 	@keyframes slcColorChange {
 		to {
-			color: var(--color-surface-900);
+			color: var(--fg);
 		}
 	}
 
@@ -71,79 +71,61 @@
 	}
 
 	*:not(body):not(.focus-override):focus-visible {
-		@apply outline-primary-400 outline-2 outline-offset-2;
+		@apply outline-focus outline-2 outline-offset-2;
 	}
 
-	/* Kart: içerik zemininin (surface-100) üstünde. Koyu temada zeminden bir kat açık (yükselti), açıkta beyaza yakın. */
+	/* Kart: içerik zemininin (bg-canvas) üstünde. Koyu temada zeminden bir kat açık (yükselti), açıkta beyaza yakın. */
 	.slc-card {
-		@apply bg-surface-50 border-surface-200 rounded-xl border shadow-sm;
-	}
-	.dark .slc-card {
-		@apply bg-surface-200 border-surface-300 shadow-none;
+		@apply bg-card border-line rounded-xl border shadow-sm;
 	}
 
-	/* Menü (modül rayı, menü ağacı, mobil menü): bulunulan öğe hafif marka tonu ve marka renginde metin. Tam dolu
-	   primary-50/100 koyu temada kahveye dönüyordu; yarı saydam ton her iki temada okunur. */
+	/* Menü (modül rayı, menü ağacı, mobil menü): bulunulan öğe hafif marka tonu ve marka renginde metin */
 	.slc-nav-current {
-		background-color: color-mix(in oklab, var(--color-primary-500) 15%, transparent);
-		color: var(--color-primary-800);
+		background-color: var(--bg-selected);
+		color: var(--accent-text);
 	}
 
-	/* Tablo kartı (Page.Main.Table): zeminden ayrışsın. Açıkta belirgin kenarlık ve gölge; koyuda kartlar gibi bir kat
-	   açık (yükselti) ve tablonun iç renkleri (--dt-*) buna göre. */
+	/* Tablo kartı (Page.Main.Table): zeminden ayrışsın. Belirgin kenarlık ve gölge; tablonun iç renkleri (--_dt-*)
+	   kart zemininden (bg-card) türer. */
 	.slc-table-card {
-		@apply bg-surface-50 border-surface-300 rounded-lg border shadow-md;
-	}
-	.dark .slc-table-card {
-		@apply bg-surface-200 border-surface-300 shadow-none;
-		--dt-bg: var(--color-surface-200);
-		--dt-bar-bg: var(--color-surface-200);
-		--dt-header-bg: var(--color-surface-300);
-		--dt-header-hover: var(--color-surface-400);
-		--dt-border: var(--color-surface-300);
-		--dt-border-strong: var(--color-surface-400);
+		@apply bg-card border-line-strong rounded-lg border shadow-md;
 	}
 
-	/* Form alanı (form_inputs/Field): çerçeveli kutu; zemin ne olursa olsun (kart, drawer) sınırı görünür. Koyu temada
-	   kutu zeminden bir ton koyu (içe gömük), açıkta beyaza yakın. Odakta marka renginde kenarlık ve halka. */
+	/* Form alanı (form_inputs/Field): çerçeveli kutu; zemin ne olursa olsun (kart, drawer) sınırı görünür. Odakta marka
+	   renginde kenarlık ve halka. */
 	.slc-field {
-		@apply border-surface-300 hover:border-surface-400 border transition-colors;
-		background-color: var(--slc-input-bg);
+		@apply border-line-strong hover:border-fg/30 bg-input border transition-colors;
 	}
 	.slc-field:focus-within {
-		border-color: var(--color-primary-500);
-		box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary-500) 20%, transparent);
+		border-color: var(--accent);
+		box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 20%, transparent);
 	}
 	.slc-field-addon {
-		@apply bg-surface-100 border-surface-300 text-surface-700 border border-l-0;
+		@apply bg-subtle border-line-strong text-fg-muted border border-l-0;
 	}
 
 	/* Ana eylem düğmesi (marka rengi) ve ikincil (kenarlıklı) düğme: pano, giriş ve tanıtım sayfaları */
 	.slc-btn-primary {
-		@apply bg-primary-500 text-surface-token-950 hover:bg-primary-400 active:bg-primary-600 inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-60;
+		@apply bg-accent text-accent-fg hover:bg-accent-hover active:bg-accent-active inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-60;
 	}
 	/* Yumuşak marka düğmesi: bir grubun ana eylemi (ör. filtre çubuğunda "Ara"); sayfanın ana eylemiyle (dolu primary) yarışmaz */
 	.slc-btn-soft {
-		@apply text-primary-800 inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors select-none;
-		background-color: color-mix(in oklab, var(--color-primary-500) 14%, transparent);
-	}
-	.slc-btn-soft:hover {
-		background-color: color-mix(in oklab, var(--color-primary-500) 22%, transparent);
+		@apply text-accent-text bg-accent-soft hover:bg-accent-soft-hover inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors select-none;
 	}
 	/* Sade metin düğmesi (ör. "Temizle") */
 	.slc-btn-ghost {
-		@apply text-surface-600 hover:bg-surface-200 hover:text-surface-950 inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50;
+		@apply text-fg-muted hover:bg-hover hover:text-fg inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50;
 	}
 	.slc-btn-outline {
-		@apply border-surface-300 text-surface-800 hover:bg-surface-100 active:bg-surface-200 inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium whitespace-nowrap transition-colors select-none;
+		@apply border-line-strong text-fg hover:bg-hover active:bg-active inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium whitespace-nowrap transition-colors select-none;
 	}
 
 	/* Üst çubuktaki ikon düğmeleri (tema, bildirimler, panel…): hepsi aynı boyut ve hover */
 	.slc-icon-button {
-		@apply text-surface-600 hover:bg-surface-200 hover:text-surface-900 active:bg-surface-300 relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors select-none;
+		@apply text-fg-muted hover:bg-hover hover:text-fg active:bg-active relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors select-none;
 	}
 	.slc-icon-button[aria-expanded='true'],
 	.slc-icon-button[aria-pressed='true'] {
-		@apply bg-surface-200 text-surface-900;
+		@apply bg-hover text-fg;
 	}
 }

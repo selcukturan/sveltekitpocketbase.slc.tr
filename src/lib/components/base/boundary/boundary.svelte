@@ -27,8 +27,8 @@
 
 	{#snippet failed(error, reset)}
 		<div role="alert" class="flex flex-col items-start gap-2 p-4">
-			<p class="text-error-700">{messageOf(error)}</p>
-			<button type="button" class="text-primary-700 cursor-pointer underline" onclick={reset}>{t('retry')}</button>
+			<p class="text-danger-text">{messageOf(error)}</p>
+			<button type="button" class="text-accent-text cursor-pointer underline" onclick={reset}>{t('retry')}</button>
 		</div>
 	{/snippet}
 </svelte:boundary>
