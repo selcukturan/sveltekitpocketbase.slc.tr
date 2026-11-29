@@ -12,8 +12,9 @@
 	//   alt menüsü olmayan modül (ör. ana sayfa) doğrudan açılır.
 	// - Sayfaya gidince, Esc'ye basınca ya da dışarı dokununca kapanır. Native <dialog> (showModal): odak içeride kalır,
 	//   kapanınca açan düğmeye döner.
-	type Props = { modules: AppMenuNode[]; activePath: AppMenuNode[] };
-	let { modules, activePath }: Props = $props();
+	// open: durumla açılır (bind:open); bkz. command-palette.svelte (ilk yüklemede tıklama kaybolmasın)
+	type Props = { modules: AppMenuNode[]; activePath: AppMenuNode[]; open?: boolean };
+	let { modules, activePath, open = $bindable(false) }: Props = $props();
 
 	const global = getGlobalContext();
 	let dialog = $state<HTMLDialogElement>();
@@ -22,10 +23,11 @@
 	const activeIds = $derived(new Set(activePath.map((node) => node.id)));
 	const shown = $derived(modules.find((m) => m.id === shownId) ?? activePath[0]);
 
-	export const open = () => {
+	$effect(() => {
+		if (!open || !dialog || dialog.open) return;
 		shownId = activePath[0]?.id;
-		dialog?.showModal();
-	};
+		dialog.showModal();
+	});
 	const close = () => dialog?.close();
 
 	afterNavigate(close);
@@ -36,7 +38,7 @@
 	};
 </script>
 
-<dialog bind:this={dialog} class="slc-mobile-nav" aria-label={t('menu')} {onclick}>
+<dialog bind:this={dialog} class="slc-mobile-nav" aria-label={t('menu')} {onclick} onclose={() => (open = false)}>
 	<div class="bg-overlay flex h-full w-full flex-col overflow-hidden">
 		<div class="border-line flex items-center justify-between border-b px-3 py-2">
 			<span class="text-fg-muted font-semibold">{t('menu')}</span>

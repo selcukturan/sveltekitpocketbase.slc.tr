@@ -77,3 +77,27 @@ test('arama penceresi: ↑ ↓ ile gezinir (aria-activedescendant), Türkçe kar
 	await expect(palette(page)).toBeHidden();
 	await expect(page.getByRole('banner').getByRole('button', { name: 'Ara' })).toBeFocused();
 });
+
+// Kararsız testin kökü (acl-ui ve bu dosya, tam koşuda ara sıra): ilk yüklemede sayfanın beklediği sorgu bitene kadar
+// async modda efektler ertelenir; pencere bileşen örneğiyle (bind:this → open()) açılıyordu ve örnek henüz atanmamışsa
+// tıklama sessizce kayboluyordu. Artık durumla açılır: erken tıklama, veriler gelince pencereyi açar.
+test('ilk yüklemede erken tıklama kaybolmaz: sayfa verisi gecikse de arama penceresi açılır', async ({ page }) => {
+	await page.route(/\/_app\/remote\/[^?]*getUser/, async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 1500));
+		await route.continue();
+	});
+	await page.goto('/app');
+	await page.getByRole('banner').getByRole('button', { name: 'Ara' }).click();
+	await expect(palette(page).getByRole('combobox')).toBeFocused();
+});
+
+test('mobil: ilk yüklemede erken dokunulan menü düğmesi kaybolmaz', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 800 });
+	await page.route(/\/_app\/remote\/[^?]*getUser/, async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 1500));
+		await route.continue();
+	});
+	await page.goto('/app');
+	await page.getByRole('button', { name: 'Menü', exact: true }).click();
+	await expect(page.getByRole('dialog', { name: 'Menü' })).toBeVisible();
+});

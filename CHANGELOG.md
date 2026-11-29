@@ -711,6 +711,15 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- İlk yüklemede "Sayfa ara" düğmesi, Ctrl+K ve mobil menü düğmesi bazen hiçbir
+  şey yapmıyordu: async modda sayfanın beklediği sorgu (ör. panoda `getUser`)
+  bitene kadar efektler ertelenir; pencereler bileşen örneğinin yöntemiyle
+  (`bind:this` → `open()`) açıldığından örnek henüz atanmamışken tıklama
+  kayboluyordu. Komut paleti ve mobil menü artık durumla açılır (`bind:open`);
+  erken tıklama veriler gelince pencereyi açar. Tam test koşusunda ara sıra 30
+  sn zaman aşımına uğrayan `acl-ui` ve `menu-search` testlerinin kökü buydu.
+  Test: `menu-search.spec.ts` (sorgu geciktirilerek).
+
 - Tooltip nesne biçiminde verilince (`tooltip({ text, position })`) tıklamada
   kapanmıyordu: `hideOnClick` varsayılanı yalnızca metin biçiminde
   uygulanıyordu.

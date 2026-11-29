@@ -86,5 +86,3 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
 - **Kontrol:** her aşamada iki temada görsel kontrol; testler: tooltip klavye/Esc/drawer içinde, toast aynı id ile güncelleme, duraklatma, en fazla görünür.
 
 ### Diğer
-
-- **Kararsız test (`acl-ui.spec.ts` "menüde arama erişilemeyen sayfayı göstermez"):** tam test çalıştırmasında üç kez 30 sn zaman aşımı (alpha.248, alpha.251, alpha.257); dosya tek başına çalışınca geçiyor. Komut paletinin açılması ya da `withAccess` sonrası menü tazelemesi yük altında gecikiyor olabilir; trace ile bakılacak.

@@ -34,11 +34,12 @@
 	let tabletOpen = $state(false);
 	const tabletLabel = $derived(tabletOpen ? t('hide_menu') : t('show_menu'));
 
-	let mobileNav = $state<ReturnType<typeof MobileNav>>();
-	let palette = $state<ReturnType<typeof CommandPalette>>();
+	// Pencereler durumla açılır (bileşen örneği async modda ilk yüklemede geç atanır; bkz. command-palette.svelte)
+	let mobileNavOpen = $state(false);
+	let searchOpen = $state(false);
 
 	afterNavigate(() => (tabletOpen = false));
-	global.openSearch = () => palette?.open();
+	global.openSearch = () => (searchOpen = true);
 
 	// Masaüstü: ağaç daraltılmış (kendi düğmesiyle ya da üst çubuktaki odak moduyla)
 	const collapsed = $derived(global.hideSidebar || global.hidePageSidebar);
@@ -80,7 +81,7 @@
 		// Ctrl+K / ⌘K: menüde arama (tarayıcının kendi Ctrl+K'sı yerine)
 		if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
 			e.preventDefault();
-			palette?.open();
+			searchOpen = true;
 		}
 	}}
 />
@@ -107,7 +108,7 @@
 {/snippet}
 
 <div class="{classes} flex h-full w-full flex-col" {...attributes}>
-	<AppHeader onMenu={() => mobileNav?.open()} onSearch={() => palette?.open()} />
+	<AppHeader onMenu={() => (mobileNavOpen = true)} onSearch={() => (searchOpen = true)} />
 	<div class="flex flex-1 flex-row overflow-hidden">
 		<div class="{global.hideSidebar || global.screen === 'mobile' ? 'hidden' : 'block'} bg-chrome overflow-hidden border-r">
 			<AppSidebar modules={menu} activeId={module?.id} />
@@ -178,8 +179,8 @@
 	</div>
 </div>
 
-<MobileNav bind:this={mobileNav} modules={menu} {activePath} />
-<CommandPalette bind:this={palette} entries={searchEntries} />
+<MobileNav bind:open={mobileNavOpen} modules={menu} {activePath} />
+<CommandPalette bind:open={searchOpen} entries={searchEntries} />
 
 <style>
 	/* Ağacı aç/kapat düğmesi: bölücünün (ya da panelin) kenarında, dikeyde ortada */

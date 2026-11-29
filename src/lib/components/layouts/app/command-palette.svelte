@@ -10,7 +10,11 @@
 	// dışarı tıklama kapatır, kapanınca odak açan öğeye döner. WAI combobox kalıbı: arama kutusu (role=combobox) odakta
 	// kalır, ↑ ↓ ile listede (role=listbox) gezilir (aria-activedescendant), Enter seçili sayfayı açar.
 	// Liste kullanıcının menüsüdür: erişemediği sayfa hiç görünmez (app/menu/search.ts).
-	let { entries }: { entries: MenuSearchEntry[] } = $props();
+	// open: durumla açılır (bind:open). Bileşen örneğinin yöntemiyle (bind:this → open()) açmak ilk yüklemede tıklamayı
+	// kaybettiriyordu: async modda sayfanın beklediği sorgular bitene kadar efektler (bind:this ataması dahil) ertelenir,
+	// düğme görünür ve tıklanabilirken örnek henüz undefined. Durum tıklamada yazılır; pencereyi efekt açar (ertelenirse
+	// veriler hazır olunca açılır, tıklama kaybolmaz).
+	let { entries, open = $bindable(false) }: { entries: MenuSearchEntry[]; open?: boolean } = $props();
 
 	const id = $props.id();
 	let dialog = $state<HTMLDialogElement>();
@@ -21,12 +25,13 @@
 	const results = $derived(searchMenu(entries, query));
 	const optionId = (i: number) => `${id}-option-${i}`;
 
-	export const open = () => {
+	$effect(() => {
+		if (!open || !dialog || dialog.open) return;
 		query = '';
 		active = 0;
-		dialog?.showModal();
+		dialog.showModal();
 		input?.focus();
-	};
+	});
 	const close = () => dialog?.close();
 
 	async function choose(entry: MenuSearchEntry | undefined) {
@@ -72,7 +77,7 @@
 	};
 </script>
 
-<dialog bind:this={dialog} class="slc-palette" aria-label={t('menu_search')} {onclick}>
+<dialog bind:this={dialog} class="slc-palette" aria-label={t('menu_search')} {onclick} onclose={() => (open = false)}>
 	<div class="bg-overlay flex max-h-[min(32rem,80dvh)] flex-col overflow-hidden rounded-xl">
 		<div class="border-line flex items-center gap-2 border-b px-4">
 			<Icon name="search" size={18} class="text-fg-subtle shrink-0" />
