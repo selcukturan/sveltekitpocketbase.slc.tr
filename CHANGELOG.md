@@ -13,6 +13,11 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Menü genişliği bölücüsü fareyle üzerine gelince ve sürüklerken marka renginde
+  kalın çizgi olur (ağaç aç/kapat düğmesinin hover rengiyle aynı; önceden
+  yalnızca klavye odağında). Kısa gecikmeyle: fare üzerinden geçerken yanıp
+  sönmez.
+
 - Belge: `docs/d03_toast_tooltip_2026-11-29.md` (toast ve tooltip: API,
   seçenekler, davranış, erişilebilirlik, üst katman, tarifler, testlerde
   kullanım). README belge listesine d02 (yerleşim, yetki, renkler, ayarlar) ve

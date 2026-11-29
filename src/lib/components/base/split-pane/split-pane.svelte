@@ -106,6 +106,7 @@
 		<div
 			class="{type} divider"
 			class:disabled
+			class:dragging
 			role="separator"
 			tabindex={disabled ? -1 : 0}
 			aria-label={dividerLabel}
@@ -176,12 +177,21 @@
 	.divider:focus-visible {
 		outline: none;
 	}
-	.divider:focus-visible::after {
+	/* Vurgu: klavye odağında, fareyle üzerine gelince ve sürüklerken marka renginde kalın çizgi (ağaç aç/kapat düğmesinin
+	   hover rengiyle aynı). Hover kısa gecikmeyle: fare çizginin üzerinden geçerken yanıp sönmez. */
+	.divider:focus-visible::after,
+	.divider:not(.disabled):hover::after,
+	.divider.dragging::after {
 		background-color: var(--accent);
 		width: 3px !important;
 		left: calc(50% - 1px) !important;
 	}
-	.vertical > .divider:focus-visible::after {
+	.divider:not(.disabled):hover::after {
+		transition-delay: 120ms;
+	}
+	.vertical > .divider:focus-visible::after,
+	.vertical > .divider:not(.disabled):hover::after,
+	.vertical > .divider.dragging::after {
 		width: 100% !important;
 		height: 3px !important;
 		left: 0 !important;
@@ -192,6 +202,13 @@
 		content: '';
 		position: absolute;
 		background-color: var(--sp-color);
+		transition-property: background-color, width, height, left, top;
+		transition-duration: 120ms;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.divider::after {
+			transition: none;
+		}
 	}
 
 	.horizontal > .divider {
