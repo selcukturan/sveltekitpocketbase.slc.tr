@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { appName, appLogo } from '#lib/app/settings.js';
 	import { resolve } from '$app/paths';
 	import { t } from '#lib/app/localization/index.js';
 	import { config } from '#lib/app/config.js';
@@ -16,7 +17,7 @@
 </script>
 
 <svelte:head>
-	<title>{t('app_name')}</title>
+	<title>{appName()}</title>
 	<meta name="description" content={t('landing_subtitle')} />
 </svelte:head>
 
@@ -26,8 +27,8 @@
 	<header class="bg-chrome/85 sticky top-0 z-10 border-b backdrop-blur">
 		<div class="mx-auto flex h-14 w-6xl max-w-full items-center gap-3 px-4 sm:px-6">
 			<a href={resolve('/(site)')} class="flex min-w-0 items-center gap-2">
-				<img class="size-8 select-none" src="/images/logo/logo_512.png" alt="" />
-				<span class="text-fg truncate font-semibold">{t('app_name')}</span>
+				<img class="size-8 select-none" src={appLogo()} alt="" />
+				<span class="text-fg truncate font-semibold">{appName()}</span>
 			</a>
 			<div class="ml-auto flex items-center gap-1">
 				<ThemeToggle />

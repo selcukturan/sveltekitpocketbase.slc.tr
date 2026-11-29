@@ -22,9 +22,9 @@ export const supportedLanguages: readonly Language[] = supported;
 // ------------------------------ BEGIN Get Initial Language Method -------------------------------
 function getInitialLang(): SupportedLangs {
 	if (typeof window !== 'undefined') {
-		const storedLang = localStorage.getItem('slc:lang');
-		if (storedLang && supportedLanguages.some((lang) => lang.code === storedLang)) {
-			return storedLang as SupportedLangs;
+		// Önce kullanıcının tarayıcıdaki tercihi, yoksa uygulama ayarlarındaki varsayılan dil (app.html: window.__slc)
+		for (const lang of [localStorage.getItem('slc:lang'), window.__slc?.lang]) {
+			if (lang && supportedLanguages.some((s) => s.code === lang)) return lang as SupportedLangs;
 		}
 	}
 

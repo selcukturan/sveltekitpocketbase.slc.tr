@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { appName } from '#lib/app/settings.js';
 	// DataTable'ın en temel hali: başlık, veri ve footer satırları açıkça yazılmış (snippet'ler).
 	// Snippet'ler verilmeseydi tablo aynı şeyi kendisi çizerdi: <dt.DataTable {list} {columns} {footers} />
 	// Veri kaynağı Simple CRUD sayfasının remote fonksiyonları.
@@ -25,7 +26,7 @@
 </script>
 
 <Head>
-	<title>Data Table - {t('app_name')}</title>
+	<title>Data Table - {appName()}</title>
 	<meta name="description" content="SLC Web Applications" />
 </Head>
 

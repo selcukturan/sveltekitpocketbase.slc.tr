@@ -4,24 +4,25 @@ import { requirePermission } from '#lib/server/acl.js';
 import { ResultAsync } from 'neverthrow';
 import { throwError, throwFormError, mapUnknownToError } from '#lib/server/error.js';
 import { toPbPayload } from '#lib/utils/transform-params-helper.js';
+import { SETTINGS_ID, invalidateAppSettings } from '#lib/server/settings.js';
 
 import { settingsFormSchema } from './page.shared';
 
 const RESOURCE = 'settings.system.application'; // yetki kaynağı (acl_resources.key)
 
-// Tek ayar kaydı; yoksa null (createRule kapalı olduğu için istemci oluşturamaz)
+// Tek kayıt, sabit id (migration 1795740007)
 export const getSettings = query(async () => {
 	await requirePermission(RESOURCE, 'view'); // 🔒
 
 	const { locals } = getRequestEvent();
 
-	const result = await ResultAsync.fromPromise(locals.pb.collection(Collections.SysSettings).getList(1, 1, { sort: 'created' }), mapUnknownToError);
+	const result = await ResultAsync.fromPromise(locals.pb.collection(Collections.SysSettings).getOne(SETTINGS_ID), mapUnknownToError);
 
 	if (result.isErr()) {
 		throwError(result.error);
 	}
 
-	return result.value.items[0] ?? null;
+	return result.value;
 });
 
 export const updateSettings = form(settingsFormSchema, async (params) => {
@@ -29,12 +30,13 @@ export const updateSettings = form(settingsFormSchema, async (params) => {
 
 	const { locals } = getRequestEvent();
 
-	const result = await ResultAsync.fromPromise(locals.pb.collection(Collections.SysSettings).update(params.id, toPbPayload(params, ['id'])), mapUnknownToError);
+	const result = await ResultAsync.fromPromise(locals.pb.collection(Collections.SysSettings).update(SETTINGS_ID, toPbPayload(params)), mapUnknownToError);
 
 	if (result.isErr()) {
 		throwFormError(result.error, params);
 	}
 
+	invalidateAppSettings(); // sonraki istek (başlık, logo, bakım modu) yeni değerleri okur
 	await requested(getSettings, 1).refreshAll();
 
 	return result.value;

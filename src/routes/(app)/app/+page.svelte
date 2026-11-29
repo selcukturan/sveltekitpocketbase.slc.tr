@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { appName } from '#lib/app/settings.js';
 	/* eslint-disable svelte/no-navigation-without-resolve -- kart href'leri menü verisinden (acl_resources) gelen uygulama içi tam yollar */
 	import { onMount } from 'svelte';
 	import { t, getSelectedLang } from '#lib/app/localization/index.js';
@@ -53,8 +54,8 @@
 </script>
 
 <Head>
-	<title>{`${t('menu.home')} - ${t('app_name')}`}</title>
-	<meta name="description" content={t('app_name')} />
+	<title>{`${t('menu.home')} - ${appName()}`}</title>
+	<meta name="description" content={appName()} />
 </Head>
 
 <Page>

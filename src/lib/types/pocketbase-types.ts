@@ -259,10 +259,27 @@ export type SysNotificationRecord = {
 	updated: IsoAutoDateString
 }
 
+export const SysSettingsDefaultLanguageOptions = {
+	"tr": "tr",
+	"en": "en",
+} as const
+export type SysSettingsDefaultLanguageOptions = typeof SysSettingsDefaultLanguageOptions[keyof typeof SysSettingsDefaultLanguageOptions]
+
+export const SysSettingsDefaultThemeOptions = {
+	"system": "system",
+	"light": "light",
+	"dark": "dark",
+} as const
+export type SysSettingsDefaultThemeOptions = typeof SysSettingsDefaultThemeOptions[keyof typeof SysSettingsDefaultThemeOptions]
 export type SysSettingsRecord = {
 	application_name?: string
 	created: IsoAutoDateString
+	default_language?: SysSettingsDefaultLanguageOptions
+	default_theme?: SysSettingsDefaultThemeOptions
 	id: string
+	logo?: FileNameString
+	maintenance_message?: string
+	maintenance_mode?: boolean
 	updated: IsoAutoDateString
 }
 

@@ -1,0 +1,107 @@
+/// <reference types="node" /> // Buffer (setInputFiles)
+import { test, expect, type Page } from '@playwright/test';
+import { superuserLogin, api, list, createUser, remove, roleOf, loginAs } from './helpers/pb-admin';
+
+// Uygulama ayarları (sys_settings; src/lib/server/settings.ts) uygulamaya yansır: ad üst çubukta, varsayılan tema
+// tercihi olmayan tarayıcıda, bakım modu yetkisi olmayan kullanıcıda. Ayarlar arayüzden değiştirilir (sunucudaki
+// önbellek ancak kaydetmeyle boşalır) ve test sonunda eski değerlerine döner.
+const URL = '/app/settings/system/application';
+
+test.describe.configure({ mode: 'serial' }); // aynı tek kaydı değiştirirler
+test.beforeAll(superuserLogin);
+
+async function saveSettings(page: Page, change: (page: Page) => Promise<void>) {
+	await page.goto(URL);
+	await expect(page.getByLabel('Uygulama adı')).toBeVisible();
+	await change(page);
+	await page.getByRole('button', { name: 'Güncelle' }).click();
+	await expect(page.getByText('Başarıyla kaydedildi!').last()).toBeVisible();
+}
+
+const pickTheme = (label: string) => async (page: Page) => {
+	await page.getByRole('combobox', { name: 'Varsayılan tema' }).click();
+	await page.getByRole('option', { name: label }).click();
+};
+
+const setMaintenance =
+	(on: boolean, message = '') =>
+	async (page: Page) => {
+		const toggle = page.getByLabel('Bakım modu');
+		if ((await toggle.getAttribute('aria-checked')) !== String(on)) await toggle.click();
+		await page.getByLabel('Bakım mesajı').fill(message);
+	};
+
+test('ad üst çubukta ve sekme başlığında görünür; boşsa varsayılan ad', async ({ page }) => {
+	await page.goto(URL);
+	const original = await page.getByLabel('Uygulama adı').inputValue();
+	const name = `e2e-ad-${Date.now().toString(36)}`;
+	try {
+		await saveSettings(page, (p) => p.getByLabel('Uygulama adı').fill(name));
+		await expect(page.getByRole('banner')).toContainText(name);
+		await expect(page).toHaveTitle(new RegExp(`${name}$`));
+		await saveSettings(page, (p) => p.getByLabel('Uygulama adı').fill(''));
+		await expect(page.getByRole('banner')).toContainText('SLC Web Uygulamaları');
+	} finally {
+		await saveSettings(page, (p) => p.getByLabel('Uygulama adı').fill(original));
+	}
+});
+
+test('varsayılan tema, tarayıcıda tercih yokken uygulanır', async ({ page, browser }) => {
+	try {
+		await saveSettings(page, pickTheme('Koyu'));
+		const fresh = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+		const other = await fresh.newPage();
+		await other.goto('/login');
+		await expect(other.locator('html')).toHaveClass(/dark/);
+		await fresh.close();
+	} finally {
+		await saveSettings(page, pickTheme('Sistem (işletim sistemine göre)'));
+	}
+});
+
+test('bakım modu: ayarları güncelleyemeyen kullanıcı bakım ekranını görür; güncelleyebilen uygulamayı kullanır', async ({ page, browser }) => {
+	const email = `e2e-bakim-${Date.now()}@slc.tr`;
+	const userId = await createUser(email, 'E2E Bakım', await roleOf('user'));
+	try {
+		// Kişisel deny: bu kullanıcı ayarları güncelleyemez (Herkes'e verilen izni ezer)
+		const [resource] = await list('acl_resources', 'key = "settings.system.application"');
+		const [action] = await list('acl_actions', 'key = "update"');
+		await api('collections/acl_permissions/records', {
+			method: 'POST',
+			body: JSON.stringify({ resource: resource.id, action: action.id, user: userId, effect: 'deny', label: 'e2e bakım deny' })
+		});
+
+		await saveSettings(page, setMaintenance(true, 'e2e bakım mesajı'));
+		await page.goto('/app');
+		await expect(page.getByRole('banner')).toBeVisible(); // demo kullanıcı güncelleyebilir: uygulama açık
+
+		const other = await loginAs(browser, email);
+		await expect(other.getByRole('heading', { name: 'Bakımdayız' })).toBeVisible();
+		await expect(other.getByText('e2e bakım mesajı')).toBeVisible();
+		await expect(other.getByRole('banner')).toHaveCount(0);
+		await other.getByRole('button', { name: 'Çıkış Yap' }).click();
+		await expect(other).toHaveURL(/\/login$/);
+		await other.context().close();
+	} finally {
+		await saveSettings(page, setMaintenance(false));
+		await remove('sys_users', userId); // kişisel izinleri cascade ile silinir
+	}
+});
+
+// 1×1 saydam PNG
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+
+test('logo: yüklenince rayda ve girişte ayarlardaki logo (/app-logo); kaldırılınca varsayılan', async ({ page }) => {
+	const logo = page.locator('img[src^="/app-logo"], img[src^="/images/logo/"]').first(); // raydaki logo
+	try {
+		await saveSettings(page, (p) => p.locator('input[type=file]').setInputFiles({ name: 'e2e-logo.png', mimeType: 'image/png', buffer: PNG }));
+		await expect(logo).toHaveAttribute('src', /^\/app-logo\?v=/);
+		const response = await page.request.get((await logo.getAttribute('src'))!);
+		expect(response.status()).toBe(200);
+		expect(response.headers()['content-type']).toBe('image/png');
+		expect(response.headers()['content-security-policy']).toContain('sandbox');
+	} finally {
+		await saveSettings(page, (p) => p.getByRole('button', { name: /dosyasını kaldır/ }).click());
+	}
+	await expect(logo).toHaveAttribute('src', '/images/logo/logo_512.png');
+});

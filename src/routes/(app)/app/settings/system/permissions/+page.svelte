@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { appName } from '#lib/app/settings.js';
 	import { t } from '#lib/app/localization/index.js';
 	import { Page, Head } from '#lib/components/templates/index.js';
 	import * as input from '#lib/components/ui/inputs/index.js';
@@ -91,7 +92,7 @@
 </script>
 
 <Head>
-	<title>{t('acl_title')} - {t('app_name')}</title>
+	<title>{t('acl_title')} - {appName()}</title>
 </Head>
 
 <Toasts toasterName="permissions-toaster" />

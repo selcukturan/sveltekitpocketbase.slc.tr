@@ -169,7 +169,9 @@ test('karşılama panosu: kartlar izne göre; kart sayfaya götürür; "Sayfa ar
 test('bölüm girişi: başlık ve sekme menüden; bölümdeki sayfalar izne göre kart olarak listelenir', async ({ page }) => {
 	await page.goto('/app/settings');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ayarlar');
-	await expect(page).toHaveTitle('Ayarlar - SLC Web Uygulamaları');
+	// Uygulama adı ayarlardan (herkese açık okunur); boşsa çeviri dosyasındaki ad
+	const settings = await (await fetch('http://localhost:8099/api/collections/sys_settings/records/appsettings0001')).json();
+	await expect(page).toHaveTitle(`Ayarlar - ${settings.application_name || 'SLC Web Uygulamaları'}`);
 	const main = page.getByRole('main');
 	for (const name of ['Uygulama', 'Yetkiler', 'Kaynaklar']) await expect(main.getByRole('link', { name, exact: true })).toBeVisible();
 

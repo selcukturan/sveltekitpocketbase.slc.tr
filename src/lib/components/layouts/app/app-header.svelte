@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { appName } from '#lib/app/settings.js';
 	import { getGlobalContext } from '#lib/app/global.svelte.js';
 	import { t } from '#lib/app/localization/localization.svelte.js';
 	import { ThemeToggle } from '#lib/components/ui/theme-toggle/index.js';
@@ -45,7 +46,7 @@
 				<Icon name={global.hideSidebar ? 'panel_right_close' : 'panel_right_open'} size={20} />
 			</button>
 		{/if}
-		<span class="text-fg hidden truncate text-sm font-semibold md:inline">{t('app_name')}</span>
+		<span class="text-fg hidden truncate text-sm font-semibold md:inline">{appName()}</span>
 	</div>
 
 	<!-- Orta: menüde arama (Ctrl+K / ⌘K ile de açılır) -->

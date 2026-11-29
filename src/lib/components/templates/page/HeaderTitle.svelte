@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { appName } from '#lib/app/settings.js';
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { t } from '#lib/app/localization/index.js';
@@ -29,8 +30,8 @@
 </script>
 
 <svelte:head>
-	<title>{text ? `${text} - ${t('app_name')}` : t('app_name')}</title>
-	<meta name="description" content={description ?? t('app_name')} />
+	<title>{text ? `${text} - ${appName()}` : appName()}</title>
+	<meta name="description" content={description ?? appName()} />
 </svelte:head>
 
 <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">

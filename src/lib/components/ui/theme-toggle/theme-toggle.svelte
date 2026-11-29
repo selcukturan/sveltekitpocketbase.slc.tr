@@ -10,7 +10,10 @@
 	};
 	let theme: ThemeStateType = $state({
 		preference: 'system',
-		current: browser ? JSON.parse(localStorage.getItem('slc:theme') as string)?.current || 'light' : 'light'
+		// Tercih yoksa app.html'in uyguladığı tema (uygulama ayarlarındaki varsayılan)
+		current: browser
+			? JSON.parse(localStorage.getItem('slc:theme') as string)?.current || (document.documentElement.classList.contains('dark') ? 'dark' : 'light')
+			: 'light'
 	});
 
 	function getMediaTheme(): string {
@@ -25,6 +28,8 @@
 			theme.preference = upcoming_theme;
 		}
 		theme.current = upcoming_theme;
+		// Yalnızca kullanıcı seçince kaydedilir: tercih yoksa uygulama ayarlarındaki varsayılan geçerli kalır
+		localStorage.setItem('slc:theme', JSON.stringify(theme));
 	}
 
 	$effect(() => {
@@ -32,7 +37,6 @@
 		document.documentElement.classList.toggle('dark', theme.current === 'dark');
 		// Mobil tarayıcı çubuğu: --bg-chrome (palette-slate-50 / palette-night-100; app.html ile aynı değerler)
 		document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.current === 'dark' ? '#0d121a' : '#f8fafc');
-		localStorage.setItem('slc:theme', JSON.stringify(theme));
 	});
 </script>
 

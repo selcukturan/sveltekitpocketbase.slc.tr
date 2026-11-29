@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { appName, appLogo } from '#lib/app/settings.js';
 	import { ThemeToggle } from '#lib/components/ui/theme-toggle/index.js';
 	import { LangToggle } from '#lib/components/ui/lang-toggle/index.js';
 	import { config } from '#lib/app/config.js';
@@ -23,8 +24,8 @@
 </script>
 
 <svelte:head>
-	<title>{`${t('login_page_title')} - ${t('app_name')}`}</title>
-	<meta name="description" content={`${t('login_page_title')} - ${t('app_name')}`} />
+	<title>{`${t('login_page_title')} - ${appName()}`}</title>
+	<meta name="description" content={`${t('login_page_title')} - ${appName()}`} />
 </svelte:head>
 
 <!-- body overflow: hidden (uygulama iskeleti için); sayfa kendi içinde kayar -->
@@ -34,8 +35,8 @@
 		<div class="from-accent-glow pointer-events-none absolute -top-40 -left-40 size-[32rem] rounded-full bg-radial to-transparent blur-2xl" aria-hidden="true"></div>
 
 		<a href={resolve('/(site)')} class="relative flex items-center gap-3 self-start">
-			<img class="size-10 select-none" src="/images/logo/logo_512.png" alt="" />
-			<span class="text-fg font-semibold">{t('app_name')}</span>
+			<img class="size-10 select-none" src={appLogo()} alt="" />
+			<span class="text-fg font-semibold">{appName()}</span>
 		</a>
 
 		<div class="relative my-auto flex flex-col gap-8 py-10">
@@ -72,7 +73,7 @@
 
 		<div class="flex flex-1 items-center justify-center py-8">
 			<div class="slc-card w-full max-w-sm p-6 sm:p-8">
-				<img class="mb-6 size-10 select-none lg:hidden" src="/images/logo/logo_512.png" alt={t('app_name')} />
+				<img class="mb-6 size-10 select-none lg:hidden" src={appLogo()} alt={appName()} />
 				<h2 class="text-fg text-2xl font-bold tracking-tight">{t('login_title')}</h2>
 				<p class="text-fg-muted mt-1 text-sm">{t('login_subtitle')}</p>
 
@@ -141,6 +142,6 @@
 			</div>
 		</div>
 
-		<p class="text-fg-subtle text-center text-xs tabular-nums lg:hidden">{`${t('app_name')} · ${config.version}`}</p>
+		<p class="text-fg-subtle text-center text-xs tabular-nums lg:hidden">{`${appName()} · ${config.version}`}</p>
 	</main>
 </div>

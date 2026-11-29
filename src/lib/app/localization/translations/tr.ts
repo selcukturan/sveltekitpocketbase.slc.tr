@@ -113,9 +113,7 @@ export const tr = {
 	dt_per_page: '{count} / sayfa',
 	form_reset: 'Sıfırla',
 	confirm_title: 'Onay',
-	settings_application: 'Uygulama Ayarları',
 	settings_application_name: 'Uygulama adı',
-	settings_not_found: 'Ayar kaydı bulunamadı. PocketBase yönetim panelinden "sys_settings" koleksiyonuna bir kayıt ekleyin.',
 	// error messages
 	error_generic: 'Bir hata oluştu!',
 	error_unauthorized: 'Yetkisiz erişim!',
@@ -458,7 +456,24 @@ export const tr = {
 	dev_drawer_toast_title: 'Bu bildirim panelin içinde görünür.',
 	dev_drawer_second_title: 'İkinci panel',
 	dev_drawer_second_body: 'Bu panel kapanırken onay sorar.',
-	dev_drawer_close_confirm: 'Panel kapatılsın mı?'
+	dev_drawer_close_confirm: 'Panel kapatılsın mı?',
+	settings_group_general: 'Genel',
+	settings_group_general_desc: 'Ad ve logo üst çubukta, sekme başlığında, giriş ve tanıtım sayfasında görünür. Ad boşsa varsayılan ad kullanılır.',
+	settings_logo: 'Logo',
+	settings_group_appearance: 'Görünüm',
+	settings_group_appearance_desc: 'Kullanıcı kendi dilini ya da temasını seçmediyse bunlar uygulanır.',
+	settings_default_language: 'Varsayılan dil',
+	settings_default_theme: 'Varsayılan tema',
+	settings_theme_system: 'Sistem (işletim sistemine göre)',
+	settings_theme_light: 'Açık',
+	settings_theme_dark: 'Koyu',
+	settings_group_maintenance: 'Bakım',
+	settings_group_maintenance_desc: 'Açıkken uygulamaya yalnızca bu ayarları güncelleyebilenler girebilir; diğerleri bakım ekranını görür.',
+	settings_maintenance_mode: 'Bakım modu',
+	settings_maintenance_mode_text: 'Uygulama bakımda',
+	settings_maintenance_message: 'Bakım mesajı',
+	maintenance_title: 'Bakımdayız',
+	maintenance_default_message: 'Uygulama kısa bir süre bakımda. Lütfen daha sonra tekrar deneyin.',
 } as const;
 
 export type BaseTranslationKeys = keyof typeof tr;

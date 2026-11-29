@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="%slc.lang%">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -19,8 +19,11 @@
 		<meta name="theme-color" content="#f8fafc" />
 
 		<script>
+			// Uygulama ayarlarındaki varsayılanlar (hooks.server.ts doldurur): kullanıcının tarayıcıda tercihi yoksa kullanılır
+			window.__slc = { lang: '%slc.lang%', theme: '%slc.theme%' };
 			// setInitialMode (theme-color: --bg-chrome = palette-slate-50 / palette-night-100; theme-toggle.svelte ile aynı)
-			const current = JSON.parse(localStorage.getItem('slc:theme'))?.current || 'light';
+			const fallback = window.__slc.theme === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : window.__slc.theme;
+			const current = JSON.parse(localStorage.getItem('slc:theme'))?.current || fallback;
 			document.documentElement.classList.toggle('dark', current === 'dark');
 			document.querySelector('meta[name="theme-color"]')?.setAttribute('content', current === 'dark' ? '#0d121a' : '#f8fafc');
 		</script>

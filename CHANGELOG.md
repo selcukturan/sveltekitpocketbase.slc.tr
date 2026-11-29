@@ -13,6 +13,15 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Uygulama ayarları uygulamaya bağlandı (Ayarlar → Sistem → Uygulama; gruplu
+  form): ad ve logo üst çubukta, rayda, sekme başlığında, giriş ve tanıtım
+  sayfasında; varsayılan dil ve tema (kullanıcı seçmediyse); bakım modu
+  (ayarları güncelleyemeyenler bakım ekranını görür). `sys_settings` tek kayıt,
+  sabit id, herkese açık okuma (migration `1795740007_app_settings.js`);
+  sunucuda önbellek (`src/lib/server/settings.ts`), logo `/app-logo`
+  rotasından. Tema artık yalnızca kullanıcı düğmeye basınca kaydedilir. Belge:
+  `docs/d02_layout` "Uygulama ayarları". Test: `app-settings.spec.ts`.
+
 - Geliştirme bölümü yeniden düzenlendi: Bileşenler girişi (bölüm dizini),
   Renkler (anlamsal renkler ve palet), kendine bildirim gönderen Bildirimler
   sayfası, `demo_crud`'a kayıt yapan sade Form sayfası; İpucu, Onay Penceresi,

@@ -3,6 +3,10 @@ import type { AuthRecord } from 'pocketbase';
 import { CustomAuthStore } from '#lib/server/pb.js';
 
 declare global {
+	// Uygulama ayarlarındaki varsayılanlar (app.html'e hooks.server.ts yazar)
+	interface Window {
+		__slc?: { lang: string; theme: string };
+	}
 	namespace App {
 		interface Error {
 			type: 'pb' | 'general';

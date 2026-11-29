@@ -4,6 +4,7 @@ import { NODE_ENV } from '$app/env/private';
 import { Collections } from '#lib/types/pocketbase-types.js';
 import { createPocketBaseInstance } from '#lib/server/pb.js';
 import { shouldSkipAuthRefresh } from '#lib/server/authRefresh.js';
+import { getAppSettings } from '#lib/server/settings.js';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	console.log(new Date().getTime() + ' - hook.server.ts - ' + event.request.url + ' - NODE_ENV:' + NODE_ENV);
@@ -31,7 +32,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// 📡 before resolving the request ################################################################################################
 	// 🔼 - istek sunucu tarafından işlenmeden önceki kodlar yukarıdadır.
-	const response = await resolve(event);
+	// Uygulama ayarlarındaki varsayılan dil ve tema HTML'e yazılır (app.html: %slc.lang%, %slc.theme%); ilk boyamada doğru tema
+	const settings = await getAppSettings(event.locals.pb);
+	const response = await resolve(event, {
+		transformPageChunk: ({ html }) => html.replaceAll('%slc.lang%', settings.default_language).replaceAll('%slc.theme%', settings.default_theme)
+	});
 	// 🔽 - istek sunucu tarafından işlendikten sonraki kodlar aşağıdadır.
 	// 📡 after resolving the request #################################################################################################
 

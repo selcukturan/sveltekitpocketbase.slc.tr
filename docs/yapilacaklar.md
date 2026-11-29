@@ -4,6 +4,12 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
 
 ## Yetki
 
+### Bildirimlerde "Tümünü kaldır": kim, hangi yetkiyle, nasıl
+
+- **Soru:** paneldeki "Tümünü kaldır" (`removeAllNotifications`) şu an her kullanıcıda var ve görünür bildirimlerin hepsini o kullanıcı için gizler (`remove_by+`; kayıt silinmez). Kim kullanabilmeli, hangi yetkiyle, nasıl çalışmalı?
+- **Düşünülecekler:** ayrı bir işlem mi olmalı (ör. `app.notifications` → `delete`), yoksa herkesin kendi listesini temizlemesi doğal mı; onay penceresi (`confirm`, `danger`) gerekli mi; geri alma ("Kaldırılanlar" görünümü ya da birkaç saniyelik "Geri al" toast'u); herkese giden duyuruları (to boş) yönetici gerçekten silebilmeli mi (kayıt silme, PocketBase `deleteRule`); okunmamışlar da kaldırılsın mı.
+- **Nereye dokunulur:** `src/lib/remotes/notifications.remote.ts` (`removeAllNotifications`, `requirePermission`), `Notifications.svelte` (düğme görünürlüğü `can()` ile), `sys_notification` kuralları, yetki migration'ı (yeni işlem gerekirse).
+
 ### Bildirimler sunucuda engellenmiyor
 
 - **Durum:** `app.notifications` izni yoksa üst çubukta bildirim düğmesi görünmüyor (`app-header.svelte`, `can()`), ama sunucu tarafı kontrol etmiyor. İzni olmayan kullanıcı remote fonksiyonları doğrudan çağırarak bildirimlerini okuyabilir ve işaretleyebilir.

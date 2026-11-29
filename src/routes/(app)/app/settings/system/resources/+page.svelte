@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { appName } from '#lib/app/settings.js';
 	import { t } from '#lib/app/localization/index.js';
 	import { Page, Head, DrawerFormContent } from '#lib/components/templates/index.js';
 	import * as input from '#lib/components/ui/inputs/index.js';
@@ -104,7 +105,7 @@
 {/snippet}
 
 <Head>
-	<title>{t('acl_resources_title')} - {t('app_name')}</title>
+	<title>{t('acl_resources_title')} - {appName()}</title>
 </Head>
 
 <Toasts toasterName="resources-toaster" />

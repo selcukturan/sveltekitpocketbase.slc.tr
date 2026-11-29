@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { appLogo } from '#lib/app/settings.js';
 	/* eslint-disable svelte/no-navigation-without-resolve -- href'ler menü verisinden gelen uygulama içi tam yollar */
 	import { t } from '#lib/app/localization/index.js';
 	import type { PropsAppSidebarType } from './types';
@@ -16,7 +17,7 @@
 <section class="{classes} flex h-full w-[4.5rem] flex-col overflow-hidden" {...attributes}>
 	<header class="flex items-center justify-center py-3">
 		<a href={resolve('app')} class="flex size-10 items-center justify-center select-none" aria-label={t('menu.home')}>
-			<img class="size-9 select-none" src="/images/logo/logo_512.png" alt="" />
+			<img class="size-9 select-none" src={appLogo()} alt="" />
 		</a>
 	</header>
 	<nav aria-label={t('menu_modules')} class="flex flex-1 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto px-1.5 pb-3">
