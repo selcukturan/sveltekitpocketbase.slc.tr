@@ -20,8 +20,8 @@
 
 	// Footer: kısayollar yüklü satırlardan (bu sayfa) hesaplanır; diğer değerler metin olarak gösterilir
 	const footers: dt.Footer<Item>[] = [
-		{ text_optional: 'Toplam', number_optional: 'sum(2)', date_optional: 'count()' },
-		{ text_optional: 'Ortalama', number_optional: 'avg(2)' }
+		{ text_optional: 'dt_footer_sum', number_optional: 'sum(2)', date_optional: 'count()' },
+		{ text_optional: 'dt_footer_avg', number_optional: 'avg(2)' }
 	];
 </script>
 

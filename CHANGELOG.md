@@ -13,6 +13,12 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Tablo footer metinleri çevrilir: metin bir çeviri anahtarıysa seçili dile
+  çevrilir, değilse olduğu gibi gösterilir. Hazır anahtarlar `dt_footer_sum`
+  (Toplam), `dt_footer_avg`, `dt_footer_min`, `dt_footer_max`,
+  `dt_footer_count`; Basit CRUD ve Veri Tablosu sayfaları bunları kullanır
+  (önceden İngilizcede de Türkçe kalıyordu).
+
 - Toaster seçeneği `dedupe` (varsayılan açık): kapatılınca aynı mesaj
   birleştirilmez, her bildirim ayrı toast. Drawer'ın kendi toaster'ı artık
   birleştirmez.

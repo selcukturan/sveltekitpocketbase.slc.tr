@@ -110,9 +110,9 @@
 					]
 				})}
 				footers={[
-					{ text_optional: 'Toplam', number_optional: 'sum(2)', date_optional: 'count()' },
-					{ text_optional: 'Ortalama', number_optional: 'avg(2)', bool_optional: (items) => `${items.filter((item) => item.bool_optional).length} ✓` },
-					{ text_optional: 'En büyük', number_optional: 'max()' }
+					{ text_optional: 'dt_footer_sum', number_optional: 'sum(2)', date_optional: 'count()' },
+					{ text_optional: 'dt_footer_avg', number_optional: 'avg(2)', bool_optional: (items) => `${items.filter((item) => item.bool_optional).length} ✓` },
+					{ text_optional: 'dt_footer_max', number_optional: 'max()' }
 				]}
 				onKeyDown={allow.delete ? rowDelete.onKeyDown : undefined}
 				onRowActivate={(row) => (allow.update ? drawer.show('update', row.id) : allow.view && drawer.show('view', row.id))}

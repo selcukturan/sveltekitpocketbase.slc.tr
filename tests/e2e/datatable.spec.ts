@@ -593,7 +593,7 @@ test('footer: sum(2), avg(2), max(), count() ve fonksiyon yüklü satırlardan h
 	await page.keyboard.press('Control+v');
 	await expect(cell(page, 1, 5)).toHaveText('20,5');
 
-	await expect(footer(0, 4)).toHaveText('Toplam'); // metin olduğu gibi
+	await expect(footer(0, 4)).toHaveText('Toplam'); // çeviri anahtarı (dt_footer_sum)
 	await expect(footer(0, 5)).toHaveText('30,50'); // sum(2)
 	await expect(footer(1, 5)).toHaveText('15,25'); // avg(2)
 	await expect(footer(2, 5)).toHaveText('20,5'); // max(): en fazla 2 basamak, sondaki sıfır yok
@@ -744,4 +744,13 @@ test('başlıkta Ctrl + tıklama çoklu sıralar; PocketBase iki alana göre sı
 	await expect(header(4)).toHaveAttribute('aria-sort', 'ascending');
 	await expect(header(5)).toHaveAttribute('aria-sort', 'none');
 	await expect(grid(page).locator('.slc-table-sort-index')).toHaveCount(0);
+});
+
+test('footer metni çeviri anahtarıysa seçili dile çevrilir, değilse olduğu gibi', async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem('slc:lang', 'en'));
+	await page.goto('/app/data-table');
+	const footers = page.getByRole('grid').locator('[data-slc-table-footercell]');
+	await expect(footers.filter({ hasText: 'Total' })).toHaveCount(1);
+	await expect(footers.filter({ hasText: 'Average' })).toHaveCount(1);
+	await expect(footers.filter({ hasText: 'Toplam' })).toHaveCount(0);
 });

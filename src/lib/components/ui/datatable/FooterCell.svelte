@@ -40,7 +40,9 @@
 			const text = result === undefined ? '' : agg.fn === 'count' ? formatAggregate(result, 0, locale) : formatAggregate(result, agg.digits, locale);
 			return { text, title: pageHint };
 		}
-		return { text: value === null || value === undefined ? '' : String(value) };
+		// Metin: çeviri anahtarıysa çevrilir (dt_footer_sum…), değilse olduğu gibi (sunucudan gelen değer, serbest metin)
+		if (value === null || value === undefined) return { text: '' };
+		return { text: t(String(value), undefined, String(value)) };
 	});
 </script>
 
