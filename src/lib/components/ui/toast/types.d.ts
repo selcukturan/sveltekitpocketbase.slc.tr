@@ -20,9 +20,9 @@ export type ToastsProps = {
 	toasterName: ToasterOptions['name'];
 };
 
-// Her bir toast'ın zamanlayıcı verilerini tutmak için bir tip tanımı
+// Her bir toast'ın zamanlayıcı verileri; süre durmuşken timeoutId yok
 export type ToastTimerData = {
-	timeoutId: ReturnType<typeof setTimeout>;
+	timeoutId: ReturnType<typeof setTimeout> | undefined;
 	remainingMs: number;
 	startedAt: number;
 };

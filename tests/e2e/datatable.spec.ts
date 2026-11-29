@@ -1,4 +1,5 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
+import { toast } from './helpers/toast';
 
 // Simple CRUD sayfasındaki DataTable: hücre gezinmesi, seçim ve odak.
 const URL = '/app/grapes/crud/simple';
@@ -127,7 +128,7 @@ test('silinen satırla kaybolan odak gride geri verilir (toast sonrasında da)',
 	await cell(page, 0, 3).click(); // aktif hücre: 1. satır, text_optional kolonu
 	await deleteFirstRow(page);
 
-	await expect(page.getByText('Başarıyla silindi!').first()).toBeVisible();
+	await expect(toast(page, 'Başarıyla silindi!').first()).toBeVisible();
 	await expect(grid(page).getByText(`${stamp}-1`, { exact: true })).toHaveCount(0);
 	await page.waitForTimeout(800); // toast animasyonu ve gecikmeli DOM değişiklikleri bitsin
 	await expect(grid(page)).toBeFocused();
@@ -366,7 +367,7 @@ test('onLoad: yeni sorgu boş dönerse bilgi verilir', async ({ page }) => {
 	const search = page.getByRole('textbox', { name: 'Metin (İsteğe Bağlı)', exact: true });
 	await search.fill(`yok-${Date.now()}`);
 	await search.press('Enter');
-	await expect(page.locator('h3', { hasText: 'Gösterilecek veri yok.' })).toBeVisible();
+	await expect(toast(page, 'Gösterilecek veri yok.')).toBeVisible();
 });
 
 test('onKeyDown ile Delete toplu siler, sağ tık menüsü ve rowClass çalışır', async ({ page, context }) => {
@@ -402,7 +403,7 @@ test('onKeyDown ile Delete toplu siler, sağ tık menüsü ve rowClass çalış�
 	await page.keyboard.press('Delete');
 	await expect(page.getByText('2 seçili')).toBeVisible();
 	await page.locator('dialog[open]').getByRole('button', { name: 'Sil' }).click();
-	await expect(page.getByText('2 kayıt silindi.')).toBeVisible();
+	await expect(toast(page, '2 kayıt silindi.')).toBeVisible();
 	await expect(rows).toHaveCount(1);
 	await expect(page.getByText(/\d+ seçili/)).toHaveCount(0); // silinenler seçimden çıkarıldı (table.helpers.deselect)
 

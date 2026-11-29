@@ -6,16 +6,36 @@ import type { Toast, ToastTimerData, ToasterOptions } from './types.js';
 import { isHttpError } from '@sveltejs/kit';
 import { t } from '#lib/app/localization/index.js';
 
+// Varsayılan süreler (ms): okumaya yetecek kadar; hata en uzun. Eylem düğmeli toast kendiliğinden kapanmaz (WCAG
+// 2.2.1: kullanıcı eylemi yetiştirebilmeli); süre açıkça verilirse o geçerli. 0: kendiliğinden kapanmaz.
+const DURATIONS: Record<NonNullable<Toast['type']>, number> = {
+	default: 4000,
+	success: 4000,
+	info: 6000,
+	warning: 6000,
+	error: 8000,
+	loading: 0
+};
+
+// Süre ne zaman durur: fare üstünde, klavye odağı içinde, sekme arka planda. Herhangi biri sürdükçe durur.
+type PauseReason = 'hover' | 'focus' | 'hidden';
+
 class Toaster {
 	options: Required<ToasterOptions>;
 	toasts = $state<Toast[]>([]);
+	// Ekran okuyucu duyuruları (Toasts bileşenindeki gizli canlı bölgelere yazılır): hatalar öncelikli
+	announcement = $state({ polite: '', assertive: '' });
 	#toastTimerData = new Map<string, ToastTimerData>();
+	#pauseReasons = new Set<PauseReason>();
 
 	constructor({ name, position }: Required<ToasterOptions>) {
 		this.options = { name, position };
 
+		const onVisibility = () => this.#setPaused('hidden', document.hidden);
+		document.addEventListener('visibilitychange', onVisibility);
+
 		onDestroy(() => {
-			// console.log('1 destroyed: Toaster');
+			document.removeEventListener('visibilitychange', onVisibility);
 			// Bileşen yok edildiğinde tüm zamanlayıcıları temizle
 			for (const timerData of this.#toastTimerData.values()) {
 				clearTimeout(timerData.timeoutId);
@@ -34,145 +54,122 @@ class Toaster {
 		this.add({
 			type: 'error',
 			title: t('error'),
-			description: description ?? (message ? t(message, undefined, message) : t('error_generic')),
-			action: { label: t('close'), onClick: (id) => this.remove(id) }
+			description: description ?? (message ? t(message, undefined, message) : t('error_generic'))
 		});
 	};
 
-	// Tüm toast'ların zamanlayıcılarını duraklatan bir metot
-	readonly pauseAll = () => {
-		for (const id of this.#toastTimerData.keys()) {
-			this.pauseTimer(id);
-		}
-	};
-
-	// Tüm toast'ların zamanlayıcılarını devam ettiren bir metot
-	readonly resumeAll = () => {
-		for (const id of this.#toastTimerData.keys()) {
-			this.resumeTimer(id);
-		}
-	};
-
-	readonly add = (data: Toast) => {
+	/** Ekler; aynı id'li toast varsa onu günceller (yerinde kalır, süresi yeniden başlar). id'yi döndürür. */
+	readonly add = (data: Toast): string => {
 		const id = data.id || crypto.randomUUID();
 		const type = data.type || 'default';
+		const duration = data.duration ?? (data.action ? 0 : DURATIONS[type]);
+		const toast: Toast = { ...data, id, type, duration };
 
-		const longDurationTypes = ['info', 'error', 'warning'];
-		const defaultDuration = longDurationTypes.includes(type) ? 5000 : 2000;
-		const duration = data.duration ?? defaultDuration;
-
-		if (this.options.position.startsWith('top')) {
-			// Dizinin başına eleman ekler.
-			this.toasts.unshift({ id, type, duration, ...data });
-			// this.toasts = [{ id, type, duration, ...data }, ...this.toasts];
+		const index = this.toasts.findIndex((item) => item.id === id);
+		if (index >= 0) {
+			this.toasts[index] = toast;
+		} else if (this.options.position.startsWith('top')) {
+			this.toasts.unshift(toast);
 		} else {
-			// Dizinin sonuna eleman ekler.
-			// this.toasts = [...this.toasts, { id, type, duration, ...data }];
-			this.toasts.push({ id, type, duration, ...data });
+			this.toasts.push(toast);
 		}
 
-		// Zamanlayıcıyı başlat
-		if (duration > 0) {
-			this.startTimer(id, duration);
-		}
+		this.#clearTimer(id);
+		if (duration > 0) this.#startTimer(id, duration);
+		this.#announce(toast);
+		return id;
 	};
 
 	readonly remove = (id: string) => {
-		// Önce zamanlayıcıyı temizle ve Map'ten sil
-		const timerData = this.#toastTimerData.get(id);
-		if (timerData) {
-			clearTimeout(timerData.timeoutId);
-			this.#toastTimerData.delete(id);
-		}
-		// Sonra toast'ı listeden kaldır
+		this.#clearTimer(id);
 		this.toasts = this.toasts.filter((toast) => toast.id !== id);
 	};
 
 	readonly removeAll = () => {
-		// Önce zamanlayıcıyı temizle ve Map'ten sil
-		for (const id of this.#toastTimerData.keys()) {
-			this.remove(id);
-		}
+		for (const id of [...this.#toastTimerData.keys()]) this.#clearTimer(id);
 		this.toasts = [];
 	};
 
-	// --- Özel Zamanlayıcı Metotları ---
+	// --- Duyuru ---
 
-	private startTimer(id: string, durationMs: number) {
-		const timeoutId = setTimeout(() => {
-			this.remove(id);
-		}, durationMs);
+	// Aynı metin art arda gelirse de duyurulsun: önce boşaltılır, sonraki karede yazılır
+	#announce(toast: Toast) {
+		const text = [toast.title, toast.description].filter(Boolean).join('. ');
+		if (!text) return;
+		const key = toast.type === 'error' ? 'assertive' : 'polite';
+		this.announcement[key] = '';
+		requestAnimationFrame(() => (this.announcement[key] = text));
+	}
 
+	// --- Zamanlayıcılar ---
+
+	#startTimer(id: string, durationMs: number) {
+		const paused = this.#pauseReasons.size > 0;
 		this.#toastTimerData.set(id, {
-			timeoutId,
+			timeoutId: paused ? undefined : setTimeout(() => this.remove(id), durationMs),
 			remainingMs: durationMs,
 			startedAt: Date.now()
 		});
 	}
 
-	private pauseTimer(id: string) {
+	#clearTimer(id: string) {
 		const timerData = this.#toastTimerData.get(id);
 		if (!timerData) return;
-
-		// Mevcut zamanlayıcıyı iptal et
 		clearTimeout(timerData.timeoutId);
-
-		// Ne kadar süre geçtiğini hesapla ve kalan süreyi güncelle
-		const elapsed = Date.now() - timerData.startedAt;
-		const newRemainingMs = timerData.remainingMs - elapsed;
-
-		// Yeni veriyi Map'e kaydet
-		this.#toastTimerData.set(id, {
-			...timerData,
-			remainingMs: newRemainingMs > 0 ? newRemainingMs : 0
-		});
+		this.#toastTimerData.delete(id);
 	}
 
-	private resumeTimer(id: string) {
-		const timerData = this.#toastTimerData.get(id);
-		if (!timerData) return;
-
-		// Yeni bir başlangıç zamanı belirle
-		const newStartedAt = Date.now();
-
-		// Kalan süre ile yeni bir zamanlayıcı başlat
-		const newTimeoutId = setTimeout(() => {
-			this.remove(id);
-		}, timerData.remainingMs);
-
-		// Map'teki veriyi yeni zamanlayıcı bilgileriyle güncelle
-		this.#toastTimerData.set(id, {
-			...timerData,
-			startedAt: newStartedAt,
-			timeoutId: newTimeoutId
-		});
+	#setPaused(reason: PauseReason, on: boolean) {
+		const wasPaused = this.#pauseReasons.size > 0;
+		if (on) this.#pauseReasons.add(reason);
+		else this.#pauseReasons.delete(reason);
+		const isPaused = this.#pauseReasons.size > 0;
+		if (!wasPaused && isPaused) this.#pauseAll();
+		if (wasPaused && !isPaused) this.#resumeAll();
 	}
 
-	// --- Attachment Metotları ---
+	#pauseAll() {
+		const now = Date.now();
+		for (const [id, timerData] of this.#toastTimerData) {
+			if (timerData.timeoutId === undefined) continue; // zaten duruyor
+			clearTimeout(timerData.timeoutId);
+			const remainingMs = Math.max(0, timerData.remainingMs - (now - timerData.startedAt));
+			this.#toastTimerData.set(id, { ...timerData, timeoutId: undefined, remainingMs });
+		}
+	}
+
+	#resumeAll() {
+		const now = Date.now();
+		for (const [id, timerData] of this.#toastTimerData) {
+			if (timerData.timeoutId !== undefined) continue;
+			this.#toastTimerData.set(id, { ...timerData, startedAt: now, timeoutId: setTimeout(() => this.remove(id), timerData.remainingMs) });
+		}
+	}
+
+	// --- Attachment: toaster kabı (fare ve klavye odağı içindeyken süre durur) ---
 
 	readonly attach: Attachment = (element) => {
-		// element DOM'a monte edilmiştir
-		// setup buraya
 		if (!(element instanceof HTMLElement)) {
 			throw new Error('toast must be attached to an HTMLElement');
 		}
 
-		const handlePause = (e: MouseEvent) => {
-			//console.log('pauseAll - handlePause');
-			this.pauseAll();
-		};
-		const handleResume = (e: MouseEvent) => {
-			// console.log('resumeAll - handleResume');
-			this.resumeAll();
+		const onEnter = () => this.#setPaused('hover', true);
+		const onLeave = () => this.#setPaused('hover', false);
+		const onFocusIn = () => this.#setPaused('focus', true);
+		const onFocusOut = (e: FocusEvent) => {
+			if (!element.contains(e.relatedTarget as Node | null)) this.#setPaused('focus', false);
 		};
 
-		element.addEventListener('mouseenter', handlePause);
-		element.addEventListener('mouseleave', handleResume);
+		element.addEventListener('mouseenter', onEnter);
+		element.addEventListener('mouseleave', onLeave);
+		element.addEventListener('focusin', onFocusIn);
+		element.addEventListener('focusout', onFocusOut);
 
 		return () => {
-			// destroy buraya
-			element.removeEventListener('mouseenter', handlePause);
-			element.removeEventListener('mouseleave', handleResume);
+			element.removeEventListener('mouseenter', onEnter);
+			element.removeEventListener('mouseleave', onLeave);
+			element.removeEventListener('focusin', onFocusIn);
+			element.removeEventListener('focusout', onFocusOut);
 		};
 	};
 }
@@ -184,13 +181,7 @@ export function createToaster({ name, position }: ToasterOptions) {
 
 	const defaultPosition: Required<ToasterOptions>['position'] = position ?? 'bottom-right';
 
-	const toasterInstance = new Toaster({ name, position: defaultPosition });
-
-	if (!toasterInstance) {
-		throw new Error('Failed to create toaster instance');
-	}
-
-	return setContext(name, toasterInstance);
+	return setContext(name, new Toaster({ name, position: defaultPosition }));
 }
 
 export function getToaster(toasterName: string) {

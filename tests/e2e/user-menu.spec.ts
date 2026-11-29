@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { toast } from './helpers/toast';
 
 // Üst çubuktaki kullanıcı menüsü: WAI menu deseni (klavye), örnek öğeler, dil, ayarlar bağlantısı.
 
@@ -34,7 +35,7 @@ test('örnek öğe "Yakında" bildirimi gösterir; ayarlar bağlantısı ve dil 
 	await trigger.click();
 	await page.getByRole('menuitem', { name: 'Profilim' }).click();
 	await expect(page.getByRole('menu')).toBeHidden();
-	await expect(page.getByText('Bu bölüm henüz hazır değil.')).toBeVisible();
+	await expect(toast(page, 'Bu bölüm henüz hazır değil.')).toBeVisible();
 
 	await trigger.click();
 	await page.getByRole('menuitem', { name: 'Ayarlar' }).click();

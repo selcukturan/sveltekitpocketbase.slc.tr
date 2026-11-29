@@ -13,6 +13,15 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Toast erişilebilirlik ve kararlılık: ekran okuyucu duyurusu sayfada hep
+  duran canlı bölgelerden (hatalar öncelikli); aynı `id` ile eklenen toast
+  yenisini açmaz, yerinde güncellenir (bildirim akışı artık tek toast
+  günceller); süre fare üstünde, klavye odağı içindeyken ve sekme arka
+  plandayken durur; eylem düğmeli toast kendiliğinden kapanmaz; varsayılan
+  süreler uzadı (başarı 4, bilgi/uyarı 6, hata 8 sn); hareketi azalt tercihine
+  uyulur; hata toast'undaki yinelenen "Kapat" eylemi kaldırıldı. Test:
+  `toast.spec.ts`.
+
 - Tooltip yenilendi (`src/lib/attachments/tooltip.svelte.ts`, kullanım aynı):
   klavye odağında açılır ve Esc ile kapanır; `role="tooltip"`, metin
   düğmenin adından farklıysa `aria-describedby`; konum CSS anchor positioning

@@ -1,6 +1,7 @@
 /// <reference types="node" /> // Buffer (setInputFiles)
 import { test, expect, type Page } from '@playwright/test';
 import { superuserLogin, api, list, createUser, remove, roleOf, loginAs } from './helpers/pb-admin';
+import { toast } from './helpers/toast';
 
 // Uygulama ayarları (sys_settings; src/lib/server/settings.ts) uygulamaya yansır: ad üst çubukta, varsayılan tema
 // tercihi olmayan tarayıcıda, bakım modu yetkisi olmayan kullanıcıda. Ayarlar arayüzden değiştirilir (sunucudaki
@@ -32,7 +33,7 @@ async function saveSettings(page: Page, change: (page: Page) => Promise<void>) {
 	await expect(page.getByLabel('Uygulama adı')).toBeVisible();
 	await change(page);
 	await page.getByRole('button', { name: 'Güncelle' }).click();
-	await expect(page.getByText('Başarıyla kaydedildi!').last()).toBeVisible();
+	await expect(toast(page, 'Başarıyla kaydedildi!').last()).toBeVisible();
 }
 
 const pickTheme = (label: string) => async (page: Page) => {

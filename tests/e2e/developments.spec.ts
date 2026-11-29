@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { superuserLogin, list, remove } from './helpers/pb-admin';
+import { toast } from './helpers/toast';
 
 // Geliştirme → Bileşenler: kendine bildirim, sayfa içi form, kayıt görüntüleme etiketleri, bölüm dizini.
 // Testler yalnızca kendi oluşturduklarını siler.
@@ -24,7 +25,7 @@ test('bildirimler: kullanıcı kendine bildirim gönderir, üst çubuktaki panel
 		await page.getByLabel('Başlık').fill(title);
 		await page.getByLabel('Mesaj').fill('Satır 1\nSatır 2');
 		await page.getByRole('button', { name: 'Gönder' }).click();
-		await expect(page.getByText('Bildirim gönderildi')).toBeVisible();
+		await expect(toast(page, 'Bildirim gönderildi')).toBeVisible();
 		await expect(page.getByLabel('Başlık')).toHaveValue(''); // form temizlenir
 
 		await page
@@ -69,12 +70,12 @@ test("toast: sayfa ve uygulama toaster'ı türleri gösterir; hepsini kapat temi
 	await page.goto('/app/developments/components/toast');
 	const pageSection = page.getByRole('region', { name: "Sayfa toast'u" });
 	await pageSection.getByRole('button', { name: 'Başarılı', exact: true }).click();
-	await expect(page.getByText('Örnek bildirim metni.').first()).toBeVisible();
+	await expect(toast(page, 'Örnek bildirim metni.').first()).toBeVisible();
 	await pageSection.getByRole('button', { name: 'Hepsini kapat' }).click();
-	await expect(page.getByText('Örnek bildirim metni.')).toHaveCount(0);
+	await expect(toast(page, 'Örnek bildirim metni.')).toHaveCount(0);
 
 	await page.getByRole('region', { name: "Uygulama toast'u" }).getByRole('button', { name: 'Hata', exact: true }).click();
-	await expect(page.getByText('Örnek bildirim metni.').first()).toBeVisible();
+	await expect(toast(page, 'Örnek bildirim metni.').first()).toBeVisible();
 });
 
 test('toggler: konumdan ve dışarıdan açılır, seçim kapatır', async ({ page }) => {

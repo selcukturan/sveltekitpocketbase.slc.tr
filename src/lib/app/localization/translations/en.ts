@@ -545,5 +545,7 @@ export const en = {
 	dev_tooltip_in_dialog_desc: 'The tooltip is in the top layer: it appears above an open dialog, drawer or popover too.',
 	dev_tooltip_open_dialog: 'Open dialog',
 	dev_tooltip_dialog_body: "This is a modal dialog. The button's tooltip below should appear above the dialog.",
-	dev_tooltip_dialog_hint: 'I am above the dialog'
+	dev_tooltip_dialog_hint: 'I am above the dialog',
+	dev_toast_update: 'Update with the same id',
+	dev_toast_update_count: 'Update #{count}'
 } as const satisfies Record<BaseTranslationKeys, string>;

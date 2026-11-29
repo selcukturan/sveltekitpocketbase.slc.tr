@@ -24,6 +24,8 @@
 	type Toaster = (typeof toasters)[number]['toaster'];
 	const show = (toaster: Toaster, toast: Toast) => toaster.add(toast);
 	const sample = (type: Toast['type']) => ({ type, title: t(`dev_toast_type_${type}`), description: t('dev_toast_sample') });
+	// Aynı id ile eklenen toast yenisi açılmadan güncellenir (ör. "yükleniyor" → "tamamlandı", sayaç)
+	let updates = $state(0);
 </script>
 
 <Toasts toasterName="page-toaster" />
@@ -63,6 +65,13 @@
 								color="neutral"
 								label={t('dev_toast_long')}
 								onclick={() => show(toaster, { ...sample('info'), description: t('dev_toast_long_text') })}
+							/>
+							<Button
+								variant="ghost"
+								color="neutral"
+								label={t('dev_toast_update')}
+								onclick={() =>
+									show(toaster, { id: `demo-${id}`, type: 'info', title: t('dev_toast_update'), description: t('dev_toast_update_count', { count: ++updates }) })}
 							/>
 							<Button variant="ghost" color="danger" label={t('dev_toast_clear')} onclick={() => toaster.removeAll()} />
 						</div>

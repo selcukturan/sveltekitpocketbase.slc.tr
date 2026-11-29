@@ -30,6 +30,10 @@
 		loading: { bar: 'bg-fg-subtle', icon: 'bg-muted text-fg-muted' },
 		default: { bar: 'bg-fg-subtle', icon: 'bg-muted text-fg-muted' }
 	};
+	// Hareketi azalt tercihinde geçişler anında
+	const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const motion = reduceMotion ? 0 : 200;
+
 	const icons: Record<ToastType, IconKey> = {
 		info: 'info',
 		success: 'circle_check',
@@ -40,26 +44,31 @@
 	};
 </script>
 
-<!-- Toaster -->
-<div class={toasterRootClasses} {@attach toaster.attach}>
+<!-- Ekran okuyucu: sayfada hep duran iki canlı bölge (sonradan eklenen bölge güvenilir duyurulmaz). Görünür toast'lar
+     duyuru yapmaz; metin bir kez okunur. Hatalar öncelikli (assertive). -->
+<div class="sr-only" aria-live="polite" aria-atomic="true">{toaster.announcement.polite}</div>
+<div class="sr-only" aria-live="assertive" aria-atomic="true">{toaster.announcement.assertive}</div>
+
+<!-- Toaster: fare ya da klavye odağı içindeyken süreler durur -->
+<div class={toasterRootClasses} {@attach toaster.attach} data-slc-toaster={toaster.options.name}>
 	<!-- Toasts -->
 	{#each toaster.toasts as toast (toast.id)}
 		{@const toastId = toast.id}
 		{@const toastType = toast.type ?? 'default'}
 		<!-- Toast -->
 		<div
-			in:slide={{ duration: 200 }}
-			out:fly={{ y: toaster.options.position.startsWith('top') ? -20 : 20, duration: 200 }}
-			animate:flip={{ duration: 200 }}
+			in:slide={{ duration: motion }}
+			out:fly={{ y: toaster.options.position.startsWith('top') ? -20 : 20, duration: motion }}
+			animate:flip={{ duration: motion }}
 			class="border-line-strong bg-overlay relative flex w-full items-start gap-3 overflow-hidden rounded-xl border p-3 pl-4 shadow-lg sm:w-96"
-			role={toastType === 'error' ? 'alert' : 'status'}
+			data-slc-toast={toastType}
 		>
 			<span class="{tones[toastType].bar} absolute inset-y-0 left-0 w-1" aria-hidden="true"></span>
 			<span class="{tones[toastType].icon} inline-flex size-8 shrink-0 items-center justify-center rounded-full" aria-hidden="true">
-				<Icon name={icons[toastType]} size={18} class={toastType === 'loading' ? 'animate-spin' : ''} />
+				<Icon name={icons[toastType]} size={18} class={toastType === 'loading' ? 'animate-spin motion-reduce:animate-none' : ''} />
 			</span>
 			<div class="min-w-0 flex-1 pt-0.5">
-				<h3 class="text-fg text-sm font-semibold">{toast.title}</h3>
+				<p class="text-fg text-sm font-semibold">{toast.title}</p>
 				{#if toast.description}<p class="text-fg-muted mt-0.5 text-sm break-words">{toast.description}</p>{/if}
 				{#if toastId && toast.action}
 					<button class="slc-btn-outline mt-2 h-8 px-3 text-xs" onclick={() => toast.action?.onClick(toastId)}>

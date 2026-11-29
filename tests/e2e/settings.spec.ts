@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { toast } from './helpers/toast';
 
 // Uygulama ayarları: sayfada açık kalan form (drawer yok). createFormSave + Form'un markClean'i (form.result) birlikte:
 // kayıttan sonra form "değişiklik yok" durumuna döner. Test sonunda eski ad geri yazılır.
@@ -12,7 +13,7 @@ async function save(page: Page, value: string) {
 	await nameInput(page).fill(value);
 	await expect(updateButton(page)).toBeEnabled();
 	await updateButton(page).click();
-	await expect(page.getByText('Başarıyla kaydedildi!').last()).toBeVisible();
+	await expect(toast(page, 'Başarıyla kaydedildi!').last()).toBeVisible();
 }
 
 test('ayarlar: değişince düğmeler açılır, Sıfırla geri alır; kayıttan sonra form temiz, yenilemede değer kalıcı', async ({ page }) => {

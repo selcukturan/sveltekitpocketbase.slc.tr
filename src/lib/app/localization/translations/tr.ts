@@ -542,7 +542,9 @@ export const tr = {
 	dev_tooltip_in_dialog_desc: 'Tooltip üst katmanda: açık bir diyaloğun, drawer ya da açılır panelin içinde de üstte görünür.',
 	dev_tooltip_open_dialog: 'Diyaloğu aç',
 	dev_tooltip_dialog_body: "Bu bir modal diyalog. Aşağıdaki düğmenin tooltip'i diyaloğun üstünde görünmeli.",
-	dev_tooltip_dialog_hint: 'Diyaloğun üstündeyim'
+	dev_tooltip_dialog_hint: 'Diyaloğun üstündeyim',
+	dev_toast_update: 'Aynı id ile güncelle',
+	dev_toast_update_count: '{count}. güncelleme'
 } as const;
 
 export type BaseTranslationKeys = keyof typeof tr;

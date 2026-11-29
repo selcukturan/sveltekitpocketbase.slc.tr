@@ -32,6 +32,10 @@
 	const stream = createNotificationStream({
 		onNew: (items) =>
 			toast.add({
+				// Tek toast: art arda gelen bildirimler yığılmaz, aynı toast güncellenir. Eylem düğmeli toast varsayılan
+				// olarak kapanmaz; bildirimler zilde de durduğu için süre verilir.
+				id: 'notifications-new',
+				duration: 10000,
 				type: 'info',
 				title: t('notif_title'),
 				description: items.length === 1 ? items[0].title : t('notif_new_count', { count: items.length }),
