@@ -9,11 +9,20 @@ export type Toast = {
 		label: string;
 		onClick: (id: string) => void;
 	};
+	count?: number; // aynı mesaj kaç kez geldi (birleştirme; 2 ve üstü rozetle gösterilir)
+};
+
+// promise(): her durumun metni; başarı/hata sonuca göre üretilebilir
+export type ToastPromiseOptions<T> = {
+	loading: string | Toast;
+	success: string | Toast | ((value: T) => string | Toast);
+	error: string | Toast | ((error: unknown) => string | Toast);
 };
 
 export type ToasterOptions = {
 	name: string;
 	position?: 'top-center' | 'bottom-center' | 'bottom-right' | 'bottom-left' | 'top-left';
+	max?: number; // aynı anda en fazla görünen toast (fazlası kuyrukta); varsayılan 3
 };
 
 export type ToastsProps = {

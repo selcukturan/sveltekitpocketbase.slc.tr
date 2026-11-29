@@ -32,7 +32,7 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
 
 - ~~**1. Tooltip: erişilebilirlik ve konum**~~ (alpha.255): klavye odağı (`:focus-visible`) ve Esc, `role="tooltip"` + `aria-describedby` (metin addan farklıysa), CSS anchor positioning + `position-try-fallbacks` + `position-visibility`, Popover API ile üst katman, dokunuşta açılmaz, 400 ms gecikme ve ısınma; nesne biçiminde de `hideOnClick` varsayılanı. Test: `tooltip.spec.ts` (7).
 - ~~**2. Toast: erişilebilirlik ve kararlılık**~~ (alpha.256): sayfada hep duran iki gizli canlı bölge (`polite`, hatalar `assertive`), görünür toast'lar duyuru yapmaz; aynı `id` gelirse yerinde güncellenir (`add` id döndürür); süre fare, klavye odağı ve sekme arka plandayken durur; eylem düğmeli toast kendiliğinden kapanmaz (süre verilmedikçe); varsayılan süreler 4/6/8 sn; `prefers-reduced-motion`; hata toast'undaki "Kapat" eylemi ve `<h3>` kalktı. Testlerde toast metni `helpers/toast.ts` ile aranır (metin gizli canlı bölgede de var). Test: `toast.spec.ts`.
-- **3. Toast: API:** `update(id, patch)`, `promise(p, { loading, success, error })`; en fazla birkaç görünür toast (fazlası kuyrukta), aynı mesaj tekrarında sayaçla birleştirme; süre metin uzunluğuna göre (en az 4 sn).
+- ~~**3. Toast: API**~~ (alpha.257): `update(id, patch)`, `promise(p, { loading, success, error })`; en fazla 3 görünür (`max` seçeneği), fazlası kuyrukta; id'siz aynı mesaj birleşir (`×n` rozeti); süre metin uzunluğuna göre (tür süresinin altına inmez, en fazla 15 sn). Test: `toast.spec.ts`.
 - **4. Toast: katman ve konum (isteğe bağlı):** kap Popover API ile üst katmanda (diyalog/drawer üstünde; Drawer'ın ayrı toaster'ı kalkar); varsayılan konum form düğmelerini örtmesin (sağ alt "Güncelle"yi örtüyordu).
 - **Kontrol:** her aşamada iki temada görsel kontrol; testler: tooltip klavye/Esc/drawer içinde, toast aynı id ile güncelleme, duraklatma, en fazla görünür.
 
@@ -87,4 +87,4 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
 
 ### Diğer
 
-- **Kararsız test (`acl-ui.spec.ts` "menüde arama erişilemeyen sayfayı göstermez"):** tam test çalıştırmasında iki kez 30 sn zaman aşımı (alpha.248, alpha.251); dosya tek başına çalışınca geçiyor. Komut paletinin açılması ya da `withAccess` sonrası menü tazelemesi yük altında gecikiyor olabilir; trace ile bakılacak.
+- **Kararsız test (`acl-ui.spec.ts` "menüde arama erişilemeyen sayfayı göstermez"):** tam test çalıştırmasında üç kez 30 sn zaman aşımı (alpha.248, alpha.251, alpha.257); dosya tek başına çalışınca geçiyor. Komut paletinin açılması ya da `withAccess` sonrası menü tazelemesi yük altında gecikiyor olabilir; trace ile bakılacak.

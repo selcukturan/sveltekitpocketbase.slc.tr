@@ -26,6 +26,21 @@
 	const sample = (type: Toast['type']) => ({ type, title: t(`dev_toast_type_${type}`), description: t('dev_toast_sample') });
 	// Aynı id ile eklenen toast yenisi açılmadan güncellenir (ör. "yükleniyor" → "tamamlandı", sayaç)
 	let updates = $state(0);
+
+	// promise(): "yükleniyor" toast'u, işlem bitince aynı toast sonuçla güncellenir
+	const work = (ok: boolean) => new Promise<void>((resolve, reject) => setTimeout(() => (ok ? resolve() : reject(new Error('demo'))), 2000));
+	const runPromise = (toaster: Toaster, ok: boolean) =>
+		toaster
+			.promise(work(ok), {
+				loading: t('dev_toast_loading'),
+				success: t('dev_toast_done'),
+				error: { title: t('dev_toast_failed'), description: t('dev_toast_failed_desc') }
+			})
+			.catch(() => {});
+	// Görünür sınır (3): fazlası kuyrukta bekler, yer açıldıkça çıkar
+	const burst = (toaster: Toaster) => {
+		for (let i = 1; i <= 5; i++) toaster.add({ type: 'default', title: t('dev_toast_burst_item', { n: i }) });
+	};
 </script>
 
 <Toasts toasterName="page-toaster" />
@@ -35,6 +50,7 @@
 	<Page.Main>
 		<Page.Main.Panel>
 			<div class="mx-auto flex w-3xl max-w-full flex-col gap-6 p-4 sm:p-6">
+				<p class="text-fg-muted text-sm">{t('dev_toast_desc')}</p>
 				{#each toasters as { id, title, desc, toaster } (id)}
 					<section aria-label={t(title)} class="slc-card flex flex-col gap-4 p-4">
 						<div>
@@ -73,6 +89,9 @@
 								onclick={() =>
 									show(toaster, { id: `demo-${id}`, type: 'info', title: t('dev_toast_update'), description: t('dev_toast_update_count', { count: ++updates }) })}
 							/>
+							<Button variant="ghost" color="neutral" label={t('dev_toast_promise')} onclick={() => runPromise(toaster, true)} />
+							<Button variant="ghost" color="neutral" label={t('dev_toast_promise_fail')} onclick={() => runPromise(toaster, false)} />
+							<Button variant="ghost" color="neutral" label={t('dev_toast_burst')} onclick={() => burst(toaster)} />
 							<Button variant="ghost" color="danger" label={t('dev_toast_clear')} onclick={() => toaster.removeAll()} />
 						</div>
 					</section>

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { toast } from './helpers/toast';
 
 // Toast (src/lib/components/ui/toast): süre ve duraklatma, aynı id ile güncelleme, eylem düğmeli toast'ın kalıcılığı,
 // ekran okuyucu duyurusu. Zaman sahte saatle ilerletilir (page.clock).
@@ -76,4 +77,39 @@ test('ekran okuyucu: duyuru canlı bölgede; hatalar öncelikli bölgede', async
 	await expect(assertive.filter({ hasText: 'Hata. Örnek bildirim metni.' })).toHaveCount(1);
 	// Görünür toast'ların kendisi canlı bölge değil (metin iki kez okunmasın)
 	await expect(toasts(page).and(page.locator('[role="status"], [role="alert"], [aria-live]'))).toHaveCount(0);
+});
+
+test('görünür sınır: en fazla 3 toast, fazlası kuyrukta; biri kapanınca sıradaki çıkar', async ({ page }) => {
+	await pageSection(page).getByRole('button', { name: '5 toast birden' }).click();
+	await expect(toasts(page)).toHaveCount(3);
+	await expect(toasts(page).first()).toContainText('1. toast');
+	await toasts(page).first().getByRole('button', { name: 'Kapat' }).click();
+	await expect(toasts(page)).toHaveCount(3);
+	await expect(toasts(page).last()).toContainText('4. toast');
+	await page.mouse.move(0, 0); // fare toast'un üstünde kalırsa süre durur
+	await page.clock.runFor(30_000); // hepsi süresiyle kapanır, kuyruk boşalır
+	await expect(toasts(page)).toHaveCount(0);
+});
+
+test('aynı mesaj tekrar gelince birleştirilir (sayaç)', async ({ page }) => {
+	const info = pageSection(page).getByRole('button', { name: 'Bilgi', exact: true });
+	await info.click();
+	await info.click();
+	await info.click();
+	await expect(toasts(page)).toHaveCount(1);
+	await expect(toasts(page).locator('[data-slc-toast-count]')).toHaveText('×3');
+});
+
+test('promise: yükleniyor, bitince aynı toast başarı ya da hata olur', async ({ page }) => {
+	await pageSection(page).getByRole('button', { name: 'İşlem (promise)' }).click();
+	await expect(toasts(page)).toHaveAttribute('data-slc-toast', 'loading');
+	await expect(toasts(page)).toContainText('İşleniyor…');
+	await page.clock.runFor(2_100);
+	await expect(toasts(page)).toHaveCount(1);
+	await expect(toasts(page)).toHaveAttribute('data-slc-toast', 'success');
+	await expect(toasts(page)).toContainText('İşlem tamamlandı');
+
+	await pageSection(page).getByRole('button', { name: 'Başarısız işlem' }).click();
+	await page.clock.runFor(2_100);
+	await expect(toast(page, 'İşlem başarısız')).toHaveAttribute('data-slc-toast', 'error');
 });

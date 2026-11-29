@@ -13,6 +13,13 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Toast API: `update(id, patch)` ve `promise(p, { loading, success, error })`
+  (yükleniyor toast'u işlem bitince aynı yerde başarı ya da hataya döner); aynı
+  anda en fazla 3 toast görünür, fazlası kuyrukta sırayla çıkar (`max`
+  seçeneği); aynı mesaj tekrar gelirse birleşir (`×n`); süre metin uzunluğuna
+  göre uzar (en fazla 15 sn). Demo: Toast sayfasında işlem ve "5 toast birden"
+  düğmeleri. Test: `toast.spec.ts`.
+
 - Toast erişilebilirlik ve kararlılık: ekran okuyucu duyurusu sayfada hep
   duran canlı bölgelerden (hatalar öncelikli); aynı `id` ile eklenen toast
   yenisini açmaz, yerinde güncellenir (bildirim akışı artık tek toast

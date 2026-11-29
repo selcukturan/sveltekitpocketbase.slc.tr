@@ -544,7 +544,17 @@ export const tr = {
 	dev_tooltip_dialog_body: "Bu bir modal diyalog. Aşağıdaki düğmenin tooltip'i diyaloğun üstünde görünmeli.",
 	dev_tooltip_dialog_hint: 'Diyaloğun üstündeyim',
 	dev_toast_update: 'Aynı id ile güncelle',
-	dev_toast_update_count: '{count}. güncelleme'
+	dev_toast_update_count: '{count}. güncelleme',
+	dev_toast_desc:
+		'Aynı anda en fazla 3 toast görünür, fazlası sırayla çıkar. Aynı mesaj tekrar gelirse yeni toast açılmaz, sayaç artar. Süre fare üstünde, klavye odağında ve sekme arka plandayken durur.',
+	dev_toast_promise: 'İşlem (promise)',
+	dev_toast_promise_fail: 'Başarısız işlem',
+	dev_toast_loading: 'İşleniyor…',
+	dev_toast_done: 'İşlem tamamlandı',
+	dev_toast_failed: 'İşlem başarısız',
+	dev_toast_failed_desc: 'Sunucu yanıt vermedi; tekrar deneyin.',
+	dev_toast_burst: '5 toast birden',
+	dev_toast_burst_item: '{n}. toast'
 } as const;
 
 export type BaseTranslationKeys = keyof typeof tr;

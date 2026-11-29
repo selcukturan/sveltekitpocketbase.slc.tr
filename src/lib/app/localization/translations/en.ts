@@ -547,5 +547,15 @@ export const en = {
 	dev_tooltip_dialog_body: "This is a modal dialog. The button's tooltip below should appear above the dialog.",
 	dev_tooltip_dialog_hint: 'I am above the dialog',
 	dev_toast_update: 'Update with the same id',
-	dev_toast_update_count: 'Update #{count}'
+	dev_toast_update_count: 'Update #{count}',
+	dev_toast_desc:
+		'At most 3 toasts are visible at once; the rest come in order. A repeated message does not open a new toast, its counter goes up. Time stops on hover, keyboard focus and while the tab is in the background.',
+	dev_toast_promise: 'Task (promise)',
+	dev_toast_promise_fail: 'Failing task',
+	dev_toast_loading: 'Working…',
+	dev_toast_done: 'Task completed',
+	dev_toast_failed: 'Task failed',
+	dev_toast_failed_desc: 'The server did not respond; try again.',
+	dev_toast_burst: '5 toasts at once',
+	dev_toast_burst_item: 'Toast {n}'
 } as const satisfies Record<BaseTranslationKeys, string>;

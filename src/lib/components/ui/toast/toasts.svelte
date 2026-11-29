@@ -68,7 +68,13 @@
 				<Icon name={icons[toastType]} size={18} class={toastType === 'loading' ? 'animate-spin motion-reduce:animate-none' : ''} />
 			</span>
 			<div class="min-w-0 flex-1 pt-0.5">
-				<p class="text-fg text-sm font-semibold">{toast.title}</p>
+				<p class="text-fg text-sm font-semibold">
+					{toast.title}
+					<!-- Aynı mesaj tekrarlandı (birleştirildi) -->
+					{#if (toast.count ?? 1) > 1}<span class="bg-muted text-fg-muted ml-1 rounded-full px-1.5 py-px text-xs tabular-nums" data-slc-toast-count>
+							×{toast.count}
+						</span>{/if}
+				</p>
 				{#if toast.description}<p class="text-fg-muted mt-0.5 text-sm break-words">{toast.description}</p>{/if}
 				{#if toastId && toast.action}
 					<button class="slc-btn-outline mt-2 h-8 px-3 text-xs" onclick={() => toast.action?.onClick(toastId)}>
