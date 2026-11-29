@@ -47,9 +47,22 @@
 		'aria-haspopup': 'true' as const
 	});
 
+	// Gerçek durum panelden okunur: `active` tarayıcının gecikmeli toggle olayıyla güncellenir; dışarı tıklamayla
+	// (light dismiss) kapanan panel o anda hâlâ açık görünürdü (open() bir şey yapmaz, toggle() yeniden açardı).
+	const isOpen = () => popoverEl?.matches(':popover-open') ?? false;
 	export const toggle = () => popoverEl?.togglePopover();
-	export const open = () => !active && popoverEl?.showPopover();
-	export const close = () => active && popoverEl?.hidePopover();
+	export const open = () => !isOpen() && popoverEl?.showPopover();
+	export const close = () => isOpen() && popoverEl?.hidePopover();
+	/**
+	 * Dışarıdaki bir düğmeyle kontrol: <button {...toggler.controlAttr('show')}>. Tarayıcı bu düğmeyi panelin
+	 * kontrolcüsü sayar; ona basmak paneli dışarı tıklama gibi kapatmaz (onclick ile open()/toggle() çağırmak yerine).
+	 */
+	export const controlAttr = (action: 'show' | 'hide' | 'toggle' = 'toggle') => ({
+		type: 'button' as const,
+		popovertarget,
+		popovertargetaction: action,
+		'aria-controls': popovertarget
+	});
 	export const states = {
 		get active() {
 			return active;
@@ -106,6 +119,8 @@
 	style:--anchor={anchorname}
 	onfocusout={(e: FocusEvent) => {
 		if (e.relatedTarget && container?.contains(e.relatedTarget as Node)) return;
+		// Odak panelin dışarıdaki kontrol düğmesine (controlAttr) geçti: kapatmayı düğmenin kendisi yapar
+		if ((e.relatedTarget as HTMLElement | null)?.getAttribute?.('popovertarget') === popovertarget) return;
 		const target = e.target as Node;
 		queueMicrotask(() => {
 			// Odaktaki eleman DOM'dan kaldırıldıysa (ör. listeden silinen satır) ya da devre dışı kaldıysa

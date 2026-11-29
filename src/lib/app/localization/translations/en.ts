@@ -425,7 +425,7 @@ export const en = {
 	dev_form_desc: 'A simple in-page form: the record is added to the Simple CRUD table.',
 	dev_form_saved: 'Record created ({id}).',
 	dev_form_open_in_crud: 'Open in Simple CRUD',
-	dev_tooltip_desc: 'A short hint shown on hover or keyboard focus (tooltip attachment).',
+	dev_tooltip_desc: 'A short hint shown on hover or keyboard focus.',
 	dev_tooltip_text: 'Tooltip text',
 	dev_tooltip_position: 'Position',
 	dev_tooltip_target: 'Hover me',
@@ -525,7 +525,8 @@ export const en = {
 	dev_toggler_match_width_desc: 'The panel takes the width of the trigger button (matchTriggerWidth).',
 	dev_toggler_wide_trigger: 'Wide trigger',
 	dev_toggler_external: 'External control',
-	dev_toggler_external_desc: "Opened from another button with the component's open(), close() and toggle() methods.",
+	dev_toggler_external_desc:
+		'Control from other buttons (controlAttr): the browser treats them as controls of the panel, so pressing them does not close it like an outside click.',
 	dev_toggler_open: 'Open',
 	dev_toggler_toggle: 'Toggle',
 	dev_toggler_target: 'Target panel',

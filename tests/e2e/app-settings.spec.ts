@@ -8,7 +8,24 @@ import { superuserLogin, api, list, createUser, remove, roleOf, loginAs } from '
 const URL = '/app/settings/system/application';
 
 test.describe.configure({ mode: 'serial' }); // aynı tek kaydı değiştirirler
-test.beforeAll(superuserLogin);
+// Paralel testlerden gelen canlı bildirim toast'u "Güncelle"nin üstüne düşebilir (kaybolana kadar beklenir)
+test.setTimeout(90_000);
+
+// Güvence: test yarıda kesilse (zaman aşımı) bile ayarlar başlangıç değerlerine döner. API ile yazılır; sunucudaki
+// önbellek en geç 60 sn'de tazelenir.
+const SETTINGS = 'collections/sys_settings/records/appsettings0001';
+const FIELDS = ['application_name', 'logo', 'default_language', 'default_theme', 'maintenance_mode', 'maintenance_message'] as const;
+let original: Record<string, unknown> = {};
+test.beforeAll(async () => {
+	await superuserLogin();
+	const record = await api(SETTINGS);
+	original = Object.fromEntries(FIELDS.map((f) => [f, record[f]]));
+});
+test.afterAll(async () => {
+	const record = await api(SETTINGS);
+	const changed = FIELDS.filter((f) => JSON.stringify(record[f]) !== JSON.stringify(original[f]));
+	if (changed.length) await api(SETTINGS, { method: 'PATCH', body: JSON.stringify(Object.fromEntries(changed.map((f) => [f, original[f] || null]))) });
+});
 
 async function saveSettings(page: Page, change: (page: Page) => Promise<void>) {
 	await page.goto(URL);

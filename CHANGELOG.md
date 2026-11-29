@@ -681,6 +681,15 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Toggler dışarıdan kontrol: dışarıdaki bir düğme paneli açmak/kapatmak için
+  bastığında tarayıcı paneli önce "dışarı tıklama" olarak kapatıyordu; "Aç"
+  aç/kapat gibi, "Aç/kapat" yalnızca açar gibi davranıyordu. `open()`/`close()`
+  gerçek durumu panelden okur; dış düğmeler için `controlAttr('show' | 'hide' |
+'toggle')` (yerel `popovertarget`; bu düğmeye basmak paneli kapatmaz).
+  Test: `developments.spec.ts`.
+- Ayarlar testleri yarıda kesilince ayarlar eski değerine dönmüyordu: başlangıç
+  değerleri `afterAll`'da API ile geri yazılır.
+
 - `datatable.spec.ts` Ctrl+V testi tam koşuda ara sıra düşüyordu: varsayılan
   sıralama (-sayı) yapıştırmadan sonra satırların yerini değiştirebiliyordu;
   kontroller satır sırasından bağımsız.

@@ -76,8 +76,9 @@
 						<p class="text-fg-muted text-sm">{t('dev_toggler_external_desc')}</p>
 					</div>
 					<div class="flex flex-wrap items-center gap-2">
-						<Button variant="light" label={t('dev_toggler_open')} onclick={() => external?.open()} />
-						<Button variant="light" color="neutral" label={t('dev_toggler_toggle')} onclick={() => external?.toggle()} />
+						<!-- controlAttr: tarayıcı bu düğmeleri panelin kontrolcüsü sayar (dışarı tıklama gibi kapatmaz) -->
+						<Button variant="light" label={t('dev_toggler_open')} {...external?.controlAttr('show')} />
+						<Button variant="light" color="neutral" label={t('dev_toggler_toggle')} {...external?.controlAttr('toggle')} />
 						<Toggler bind:this={external} placement="right-start" --min-width="180px">
 							{#snippet trigger({ attr })}
 								<button {...attr} class="slc-btn-outline h-9">{t('dev_toggler_target')}</button>

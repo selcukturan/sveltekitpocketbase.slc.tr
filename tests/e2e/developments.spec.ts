@@ -84,9 +84,22 @@ test('toggler: konumdan ve dışarıdan açılır, seçim kapatır', async ({ pa
 	await expect(page.getByRole('status')).toHaveText('Son seçim: Ankara');
 	await expect(page.getByRole('button', { name: 'Ankara' })).toBeHidden();
 
-	await page.getByRole('button', { name: 'Aç', exact: true }).click();
+	// Dış kontrol: "Aç" açık paneli kapatmaz; "Aç/kapat" açıkken kapatır, kapalıyken açar
+	const external = page.getByRole('region', { name: 'Dışarıdan kontrol' });
+	const panel = page.locator('[popover]:popover-open');
+	const open = external.getByRole('button', { name: 'Aç', exact: true });
+	const toggle = external.getByRole('button', { name: 'Aç/kapat' });
+	await open.click();
+	await expect(panel).toHaveCount(1);
+	await open.click();
+	await expect(panel).toHaveCount(1);
+	await toggle.click();
+	await expect(panel).toHaveCount(0);
+	await toggle.click();
+	await expect(panel).toHaveCount(1);
 	await page.getByRole('button', { name: 'İzmir' }).click();
 	await expect(page.getByRole('status')).toHaveText('Son seçim: İzmir');
+	await expect(panel).toHaveCount(0);
 });
 
 test('ikonlar: arama süzer', async ({ page }) => {
