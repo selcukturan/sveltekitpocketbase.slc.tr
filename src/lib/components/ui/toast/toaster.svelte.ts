@@ -44,8 +44,8 @@ class Toaster {
 	#toastTimerData = new Map<string, ToastTimerData>();
 	#pauseReasons = new Set<PauseReason>();
 
-	constructor({ name, position, max }: Required<ToasterOptions>) {
-		this.options = { name, position, max };
+	constructor({ name, position, max, dedupe }: Required<ToasterOptions>) {
+		this.options = { name, position, max, dedupe };
 
 		const onVisibility = () => this.#setPaused('hidden', document.hidden);
 		document.addEventListener('visibilitychange', onVisibility);
@@ -81,7 +81,7 @@ class Toaster {
 	 */
 	readonly add = (data: Toast): string => {
 		const type = data.type || 'default';
-		if (!data.id) {
+		if (!data.id && this.options.dedupe) {
 			const same = [...this.toasts, ...this.#queue].find((item) => this.#autoIds.has(item.id!) && sameMessage(item, { ...data, type }));
 			if (same) return this.#put({ ...same, count: (same.count ?? 1) + 1 });
 		}
@@ -257,14 +257,14 @@ class Toaster {
 	};
 }
 
-export function createToaster({ name, position, max }: ToasterOptions) {
+export function createToaster({ name, position, max, dedupe }: ToasterOptions) {
 	if (!name) {
 		throw new Error('Toaster name is required');
 	}
 
 	const defaultPosition: Required<ToasterOptions>['position'] = position ?? 'bottom-right';
 
-	return setContext(name, new Toaster({ name, position: defaultPosition, max: max ?? 3 }));
+	return setContext(name, new Toaster({ name, position: defaultPosition, max: max ?? 3, dedupe: dedupe ?? true }));
 }
 
 export function getToaster(toasterName: string) {

@@ -67,6 +67,7 @@ Sayfa toaster'ı kurmak:
 
 - `position`: `'bottom-right'` (varsayılan), `'bottom-center'`, `'bottom-left'`, `'top-center'`, `'top-left'`. Üstteki konumlarda yeni toast listenin başına eklenir.
 - `max`: aynı anda görünen en fazla toast (varsayılan 3).
+- `dedupe`: `id`'siz aynı mesajı birleştir (`×n`; varsayılan `true`). `false`: her `add` ayrı toast (Drawer'ın toaster'ı böyle).
 - Aynı adla alt bileşenlerden: `getToaster('page-toaster')`.
 
 ### API
@@ -112,7 +113,7 @@ Sayfa toaster'ı kurmak:
 ### Görünür sınır, kuyruk ve birleştirme
 
 - **Sınır:** aynı anda en fazla `max` (varsayılan 3) toast görünür; fazlası kuyrukta bekler, biri kapanınca sıradaki çıkar. Kuyruktaki toast'un süresi ekrana gelince başlar.
-- **Birleştirme:** `id` verilmeden eklenen ve **tür, başlık, açıklaması aynı** bir toast zaten görünür ya da kuyruktaysa yeni toast açılmaz: sayaç artar (`×2`, `×3`), süre yeniden başlar. Eylemli toast'lar birleştirilmez.
+- **Birleştirme:** `id` verilmeden eklenen ve **tür, başlık, açıklaması aynı** bir toast zaten görünür ya da kuyruktaysa yeni toast açılmaz: sayaç artar (`×2`, `×3`), süre yeniden başlar. Eylemli toast'lar birleştirilmez (eylemler karşılaştırılamaz; birleştirmek öncekinin eylemini kaybettirirdi). `dedupe: false` olan toaster'da (Drawer'ınki) hiç birleştirilmez.
 - **Aynı id:** `add({ id: 'x', … })` ikinci kez çağrılırsa toast yerinde güncellenir. Örnek: bildirim akışı her yeni bildirimde `id: 'notifications-new'` ile tek toast'u günceller, toast'lar yığılmaz.
 
 <a id="toast-erişilebilirlik"></a>

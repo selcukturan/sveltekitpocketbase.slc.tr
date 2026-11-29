@@ -13,6 +13,10 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Toaster seçeneği `dedupe` (varsayılan açık): kapatılınca aynı mesaj
+  birleştirilmez, her bildirim ayrı toast. Drawer'ın kendi toaster'ı artık
+  birleştirmez.
+
 - Menü genişliği bölücüsü fareyle üzerine gelince ve sürüklerken marka renginde
   kalın çizgi olur (ağaç aç/kapat düğmesinin hover rengiyle aynı; önceden
   yalnızca klavye odağında). Kısa gecikmeyle: fare üzerinden geçerken yanıp

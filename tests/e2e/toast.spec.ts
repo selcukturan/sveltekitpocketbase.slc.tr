@@ -139,3 +139,14 @@ test('üst katman: modal diyalog açıkken toast diyaloğun üstünde ve tıklan
 	await expect(dialog).toBeHidden();
 	await expect.poll(() => page.locator('[data-slc-toaster="page-toaster"]').evaluate((el) => el.closest('dialog') === null)).toBe(true);
 });
+
+test("drawer toaster'ı birleştirmez: aynı bildirim her seferinde ayrı toast", async ({ page }) => {
+	await page.goto('/app/developments/components/drawer');
+	await page.getByRole('button', { name: 'Paneli aç' }).click();
+	const drawer = page.getByRole('dialog');
+	const button = drawer.getByRole('button', { name: 'Panel içinde bildirim' });
+	await button.click();
+	await button.click();
+	await expect(drawer.locator('[data-slc-toast]')).toHaveCount(2);
+	await expect(drawer.locator('[data-slc-toast-count]')).toHaveCount(0);
+});

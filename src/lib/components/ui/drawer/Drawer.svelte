@@ -37,7 +37,8 @@
 	let isOpen = $state(false);
 	let isClosing = $state(false); // Kapanma animasyonu durumunu tutmak için bir state
 
-	const drawerToaster = createToaster({ name: toasterId, position: 'top-center' });
+	// Drawer'a özgü toaster: her bildirim ayrı toast (aynı mesaj birleştirilmez)
+	const drawerToaster = createToaster({ name: toasterId, position: 'top-center', dedupe: false });
 	/**
 	 * KISITLI TARAYICI UYUMLULUĞU:
 	 * https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/closedBy#browser_compatibility
