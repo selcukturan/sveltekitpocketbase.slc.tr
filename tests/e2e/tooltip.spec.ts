@@ -44,3 +44,96 @@ test('tıklama gizler; fare içeride kaldıkça yeniden açılmaz', async ({ pag
 
 	await toggle.click(); // temayı geri al
 });
+
+// Tooltip'in tetikleyiciye göre konumu: tooltip ve tetikleyicinin dikdörtgenleri
+async function rects(page: Page, trigger: ReturnType<Page['locator']>) {
+	return { tip: (await tip(page).boundingBox())!, trigger: (await trigger.boundingBox())! };
+}
+
+test('klavye: Tab ile odakta açılır, Esc kapatır; fareyle tıklayınca odakta açılmaz; ad farklıysa aria-describedby', async ({ page }) => {
+	await page.goto('/app/developments/components/tooltip');
+	const target = page.getByRole('region', { name: 'Dene' }).getByRole('button', { name: 'Üzerime gelin' });
+	await expect(target).toBeVisible();
+
+	// Klavye: önceki öğeden Tab ile gelinir
+	await page.getByRole('region', { name: 'Dene' }).getByRole('button', { name: 'Alt sağ' }).focus();
+	await page.keyboard.press('Tab');
+	await expect(target).toBeFocused();
+	await expect(tip(page)).toHaveClass(/active/);
+	await expect(tip(page)).toHaveAttribute('role', 'tooltip');
+	await expect(target).toHaveAttribute('aria-describedby', 'slc-tooltip'); // metin ("Bu bir ipucu") addan farklı
+
+	await page.keyboard.press('Escape');
+	await expect(tip(page)).not.toHaveClass(/active/);
+	await expect(target).not.toHaveAttribute('aria-describedby');
+
+	// Fareyle tıklama odak verir ama :focus-visible değildir: fare çıkınca tooltip açık kalmaz
+	await target.click();
+	await page.mouse.move(0, 0);
+	await expect(tip(page)).not.toHaveClass(/active/);
+
+	// Aynı metinli düğme: aria-describedby eklenmez (ad tekrar okunmasın)
+	const theme = page.getByRole('button', { name: 'Temayı Değiştir' });
+	await theme.hover();
+	await expect(tip(page)).toHaveText('Temayı Değiştir');
+	await expect(theme).not.toHaveAttribute('aria-describedby');
+});
+
+test("üst katman: modal diyalog içindeki öğenin tooltip'i diyaloğun üstünde görünür", async ({ page }) => {
+	await page.goto('/app/developments/components/tooltip');
+	await page.getByRole('button', { name: 'Diyaloğu aç' }).click();
+	const inner = page.getByRole('dialog').getByRole('button', { name: 'Üzerime gelin' });
+	await inner.hover();
+	await expect(tip(page)).toHaveText('Diyaloğun üstündeyim');
+	// Görünürlük: tooltip alanının ekran görüntüsü, tooltip gizlenince değişmeli (diyaloğun altında kalsaydı aynı olurdu).
+	// elementFromPoint kullanılamaz: modal diyalog dışındaki öğeler inert, isabet testine katılmaz.
+	const clip = (await tip(page).boundingBox())!;
+	const shown = await page.screenshot({ clip });
+	await tip(page).evaluate((el) => (el.style.visibility = 'hidden'));
+	const hidden = await page.screenshot({ clip });
+	await tip(page).evaluate((el) => (el.style.visibility = ''));
+	expect(shown.equals(hidden)).toBe(false);
+});
+
+test('konum: tetikleyiciye yapışık; yer yoksa karşı tarafa döner; kaydırmada birlikte hareket eder', async ({ page }) => {
+	await page.goto('/app/developments/components/tooltip');
+	const region = page.getByRole('region', { name: 'Dene' });
+	const target = region.getByRole('button', { name: 'Üzerime gelin' });
+	await region.getByRole('button', { name: 'Üst', exact: true }).click();
+	// Klavye odağında açık kalır (fare imleci kaydırmada düğmeden çıkınca kapanırdı)
+	await region.getByRole('button', { name: 'Alt sağ' }).focus();
+	await page.keyboard.press('Tab');
+	await expect(tip(page)).toHaveClass(/active/);
+	let r = await rects(page, target);
+	expect(r.tip.y + r.tip.height).toBeLessThanOrEqual(r.trigger.y); // üstte
+
+	// Sayfa kayınca tooltip tetikleyiciyle birlikte gider (JS hesaplaması yok, CSS anchor)
+	await target.evaluate((el) => {
+		let box = el.parentElement;
+		while (box && box.scrollHeight <= box.clientHeight) box = box.parentElement;
+		box?.scrollBy(0, 60);
+	});
+	await expect.poll(async () => (await rects(page, target)).trigger.y).toBeLessThan(r.trigger.y - 30);
+	r = await rects(page, target);
+	expect(Math.abs(r.tip.y + r.tip.height + 6 - r.trigger.y)).toBeLessThan(3);
+	await page.keyboard.press('Escape');
+
+	// Üst çubuktaki düğme: üstte yer yok, "top" istense de alta döner
+	const theme = page.getByRole('button', { name: 'Temayı Değiştir' });
+	await theme.hover();
+	await expect(tip(page)).toHaveText('Temayı Değiştir');
+	r = await rects(page, theme);
+	expect(r.tip.y).toBeGreaterThanOrEqual(r.trigger.y + r.trigger.height); // altta (varsayılan bottom)
+	expect(r.tip.x + r.tip.width).toBeLessThanOrEqual(page.viewportSize()!.width); // sağ kenardan taşmaz
+});
+
+test('dokunmatik: dokunuşla açılmaz', async ({ browser }) => {
+	const context = await browser.newContext({ hasTouch: true, storageState: 'tests/e2e/.auth/user.json' });
+	const page = await context.newPage();
+	await page.goto('/app/developments/components/tooltip');
+	const target = page.getByRole('region', { name: 'Dene' }).getByRole('button', { name: 'Üzerime gelin' });
+	await target.tap();
+	await page.waitForTimeout(600);
+	await expect(page.locator('.slc-app-tooltip.active')).toHaveCount(0); // öğe hiç oluşmamış olabilir
+	await context.close();
+});

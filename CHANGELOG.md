@@ -13,6 +13,14 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Tooltip yenilendi (`src/lib/attachments/tooltip.svelte.ts`, kullanım aynı):
+  klavye odağında açılır ve Esc ile kapanır; `role="tooltip"`, metin
+  düğmenin adından farklıysa `aria-describedby`; konum CSS anchor positioning
+  ile (kaydırmada tetikleyiciye yapışık, sığmazsa karşı tarafa döner, JS konum
+  hesabı kalktı); Popover API ile üst katmanda (diyalog, drawer, açılır panel
+  içinde de görünür); dokunuşta açılmaz; 400 ms gecikme, komşu tooltip'e
+  gecikmesiz geçiş. Demo: 8 konum ve diyalog içi örnek. Test: `tooltip.spec.ts`.
+
 - Geliştirme demoları derlendi ve çevrildi: Girdiler (tekrar eden durum paneli
   `DemoSection` bileşenine; 1160 → 290 satır; bölümler erişilebilir bölge),
   Toast (sayfa ve uygulama toaster'ı, türler ve seçenekler), Toggler (konumlar,
@@ -680,6 +688,10 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   ikon solda, ortalıda absolute); hücre ve alt satırda `tabular-nums`.
 
 ### Düzeltildi
+
+- Tooltip nesne biçiminde verilince (`tooltip({ text, position })`) tıklamada
+  kapanmıyordu: `hideOnClick` varsayılanı yalnızca metin biçiminde
+  uygulanıyordu.
 
 - Toggler dışarıdan kontrol: dışarıdaki bir düğme paneli açmak/kapatmak için
   bastığında tarayıcı paneli önce "dışarı tıklama" olarak kapatıyordu; "Aç"

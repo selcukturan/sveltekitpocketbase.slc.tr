@@ -531,7 +531,18 @@ export const tr = {
 	dev_icons_desc: 'Uygulamadaki {count} ikon. Tıklayınca kullanım satırı panoya kopyalanır.',
 	dev_icons_search: 'İkon ara',
 	dev_icons_none: 'Eşleşen ikon yok.',
-	dev_icons_copied: 'Panoya kopyalandı'
+	dev_icons_copied: 'Panoya kopyalandı',
+	'dev_pos_top-left': 'Üst sol',
+	'dev_pos_top-right': 'Üst sağ',
+	'dev_pos_bottom-left': 'Alt sol',
+	'dev_pos_bottom-right': 'Alt sağ',
+	dev_tooltip_try: 'Dene',
+	dev_tooltip_keyboard: 'Klavyeyle: Tab ile düğmeye gelince açılır, Esc kapatır. Yer yoksa karşı tarafa döner; sayfa kayınca düğmeyle birlikte hareket eder.',
+	dev_tooltip_in_dialog: 'Diyalog içinde',
+	dev_tooltip_in_dialog_desc: 'Tooltip üst katmanda: açık bir diyaloğun, drawer ya da açılır panelin içinde de üstte görünür.',
+	dev_tooltip_open_dialog: 'Diyaloğu aç',
+	dev_tooltip_dialog_body: "Bu bir modal diyalog. Aşağıdaki düğmenin tooltip'i diyaloğun üstünde görünmeli.",
+	dev_tooltip_dialog_hint: 'Diyaloğun üstündeyim'
 } as const;
 
 export type BaseTranslationKeys = keyof typeof tr;

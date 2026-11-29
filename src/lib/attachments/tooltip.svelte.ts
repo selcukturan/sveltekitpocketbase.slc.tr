@@ -1,166 +1,120 @@
 import type { Attachment } from 'svelte/attachments';
 import { isFocusable } from '#lib/utils/common.js';
 
-// tooltip element type [extended div]
-type TooltipElementType = HTMLDivElement & {
-	activeNode?: HTMLElement;
-};
+// ---------------------------------------------------------------------------------------------------------------------
+// Tooltip: {@attach tooltip('Metin')} ya da {@attach tooltip({ text, position, delay, hideOnClick, class })}
+//
+// - Tek tooltip öğesi (popover="manual", role="tooltip"): Popover API ile üst katmanda; drawer, diyalog ve popover
+//   içindeki öğelerde de üstte görünür. Her gösterimde yeniden açılır: sonradan açılan bir diyaloğun da üstüne çıkar.
+// - Konum CSS anchor positioning ile (s11_tooltip.css; Toggler'la aynı teknik): tetikleyiciye yapışık kalır (kaydırma,
+//   yeniden boyutlanma), sığmazsa karşı tarafa döner, tetikleyici görünmez olunca gizlenir. JS konum hesaplaması yok.
+// - Açılır: fare üzerine gelince (gecikmeyle; dokunuşta açılmaz) ve klavye odağında (:focus-visible, gecikmesiz).
+//   Kapanır: fare çıkınca, odak gidince, tıklayınca (odaklanabilir öğelerde varsayılan) ve Esc ile (WCAG 1.4.13).
+// - Metin tetikleyicinin erişilebilir adından farklıysa aria-describedby ile bağlanır (aynıysa tekrar okunmasın).
+// - Olaylar belge düzeyinde tek dinleyici setiyle (olay delegasyonu): yüzlerce tooltip'li öğede de dinleyici sayısı
+//   sabit. Capture fazında: uygulamadaki stopPropagation etkilemez.
+// ---------------------------------------------------------------------------------------------------------------------
 
-// tooltip options type
-type TooltipOptionType = {
+export type TooltipPosition = 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+
+export type TooltipOptions = {
 	text?: string;
-	position?: string;
-	class?: string;
-	delay?: number;
-	hideOnClick?: boolean | null;
+	position?: TooltipPosition | (string & {});
+	class?: string; // ör. 'code' (eş aralıklı, sola dayalı)
+	delay?: number; // fareyle açılma gecikmesi (ms); varsayılan 400
+	hideOnClick?: boolean | null; // null: odaklanabilir öğelerde evet
 };
 
-let showTimeoutId: ReturnType<typeof setTimeout>;
-let tooltipContainer: TooltipElementType;
-const defaultTooltipClass = 'slc-app-tooltip';
+const TOOLTIP_ID = 'slc-tooltip';
+const ANCHOR = '--slc-tooltip-anchor';
+const DEFAULT_DELAY = 400;
+const WARM_MS = 500; // bir tooltip kapandıktan sonra bu süre içinde komşusu gecikmesiz açılır
 
-function normalize(rawData: string | object) {
-	if (typeof rawData == 'string') {
-		return {
-			text: rawData,
-			position: 'bottom',
-			hideOnClick: null // auto
-		};
-	}
-	return rawData || {};
-}
-
-function getTooltip() {
-	tooltipContainer = tooltipContainer || document.querySelector('.' + defaultTooltipClass);
-
-	if (!tooltipContainer) {
-		// create
-		tooltipContainer = document.createElement('div');
-		tooltipContainer.classList.add(defaultTooltipClass);
-		document.body.appendChild(tooltipContainer);
-	}
-
-	return tooltipContainer;
-}
-
-function refreshTooltip(node: HTMLElement, data: TooltipOptionType) {
-	const tooltip = getTooltip();
-	if (!tooltip.classList.contains('active') || !data?.text) {
-		hideTooltip();
-		return; // aktif olmadığında veya görüntülenecek metin olmadığından güncellemeye gerek yoktur
-	}
-
-	// set tooltip content
-	tooltip.textContent = data.text;
-
-	// reset tooltip styling
-	tooltip.className = `${defaultTooltipClass} ${data.position || ''} active ${data.class || ''}`.trim();
-
-	// reset tooltip position
-	tooltip.style.top = '0px';
-	tooltip.style.left = '0px';
-
-	// not: burada getBoundingClientRect() kullanılmaz çünkü
-	// tooltip [animated/scaled/transformed]->hareketlendirilebilir/ölçeklendirilebilir/dönüştürülebilir ve gerçek boyuta ihtiyacımız vardır
-	const tooltipHeight = tooltip.offsetHeight;
-	const tooltipWidth = tooltip.offsetWidth;
-
-	const nodeRect = node.getBoundingClientRect();
-	let top;
-	let left;
-	const tolerance = 5;
-
-	// calculate tooltip position position
-	if (data.position == 'left') {
-		top = nodeRect.top + nodeRect.height / 2 - tooltipHeight / 2;
-		left = nodeRect.left - tooltipWidth - tolerance;
-	} else if (data.position == 'right') {
-		top = nodeRect.top + nodeRect.height / 2 - tooltipHeight / 2;
-		left = nodeRect.right + tolerance;
-	} else if (data.position == 'top') {
-		top = nodeRect.top - tooltipHeight - tolerance;
-		left = nodeRect.left + nodeRect.width / 2 - tooltipWidth / 2;
-	} else if (data.position == 'top-left') {
-		top = nodeRect.top - tooltipHeight - tolerance;
-		left = nodeRect.left;
-	} else if (data.position == 'top-right') {
-		top = nodeRect.top - tooltipHeight - tolerance;
-		left = nodeRect.right - tooltipWidth;
-	} else if (data.position == 'bottom-left') {
-		top = nodeRect.top + nodeRect.height + tolerance;
-		left = nodeRect.left;
-	} else if (data.position == 'bottom-right') {
-		top = nodeRect.top + nodeRect.height + tolerance;
-		left = nodeRect.right - tooltipWidth;
-	} else {
-		// bottom
-		top = nodeRect.top + nodeRect.height + tolerance;
-		left = nodeRect.left + nodeRect.width / 2 - tooltipWidth / 2;
-	}
-
-	// right edge boundary
-	// sağ kenar sınırı
-	if (left + tooltipWidth > document.documentElement.clientWidth) {
-		left = document.documentElement.clientWidth - tooltipWidth;
-	}
-
-	// left edge boundary
-	// sol kenar sınırı
-	left = left >= 0 ? left : 0;
-
-	// bottom edge boundary
-	// alt kenar sınırı
-	if (top + tooltipHeight > document.documentElement.clientHeight) {
-		top = document.documentElement.clientHeight - tooltipHeight;
-	}
-
-	// top edge boundary
-	// üst kenar sınırı
-	top = top >= 0 ? top : 0;
-
-	// apply new tooltip position
-	tooltip.style.top = top + 'px';
-	tooltip.style.left = left + 'px';
-}
-
-function hideTooltip() {
-	const tooltip = getTooltip();
-	clearTimeout(showTimeoutId);
-
-	tooltip.classList.remove('active');
-	tooltip.activeNode = undefined;
-}
-
-function showTooltip(node: HTMLElement, data: TooltipOptionType) {
-	const tooltip = getTooltip();
-
-	tooltip.activeNode = node;
-
-	clearTimeout(showTimeoutId);
-	showTimeoutId = setTimeout(
-		() => {
-			tooltip.classList.add('active');
-
-			refreshTooltip(node, data);
-		},
-		// !isNaN(data.delay) ? data.delay : 0
-		Number.isFinite(data.delay) ? data.delay : 0
-	);
-}
-
-// ---------------------------------------------------------------------------
-// Olay dinleyicileri: eleman başına 4 dinleyici yerine belge düzeyinde TEK set (olay delegasyonu).
-// Attachment yalnızca elemanı ve seçeneklerini kaydeder; sayfada yüzlerce tooltip'li eleman (örn. tablo satırlarındaki
-// işlem butonları) olsa da dinleyici sayısı sabit kalır. Capture fazında dinlenir: uygulamadaki stopPropagation etkilemez.
-// mouseenter/mouseleave/blur'ün karşılığı: mouseover/mouseout (relatedTarget ile)/focusout; bunlar kabarcıklanır.
-// ---------------------------------------------------------------------------
-
-type Registered = { data: TooltipOptionType; hideOnClick: boolean };
+type Registered = { data: TooltipOptions; hideOnClick: boolean };
 const registry = new WeakMap<Element, Registered>();
-let listening = false;
-let hovered: HTMLElement | undefined; // farenin içinde olduğu tooltip'li eleman (mouseenter/leave durumu)
 
-// Hedeften yukarı doğru tooltip'i olan en yakın eleman (iç içe tooltip'te içteki kazanır)
+let tooltipEl: HTMLDivElement | undefined;
+let active: { node: HTMLElement; anchorName: string; describedBy: string | null } | undefined;
+let showTimer: ReturnType<typeof setTimeout> | undefined;
+let lastHiddenAt = 0;
+let hovered: HTMLElement | undefined; // farenin içinde olduğu tooltip'li öğe (mouseenter/leave durumu)
+let listening = false;
+
+function normalize(raw: string | TooltipOptions): TooltipOptions {
+	return typeof raw === 'string' ? { text: raw, position: 'bottom', hideOnClick: null } : (raw ?? {});
+}
+
+function getTooltip(): HTMLDivElement {
+	if (tooltipEl?.isConnected) return tooltipEl;
+	tooltipEl = document.createElement('div');
+	tooltipEl.id = TOOLTIP_ID;
+	tooltipEl.className = 'slc-app-tooltip';
+	tooltipEl.setAttribute('role', 'tooltip');
+	tooltipEl.popover = 'manual';
+	document.body.appendChild(tooltipEl);
+	return tooltipEl;
+}
+
+// Tetikleyicinin erişilebilir adı (yaklaşık): aria-label, yoksa görünen metin
+const accessibleName = (node: HTMLElement) => (node.getAttribute('aria-label') ?? node.textContent ?? '').trim();
+
+/** Tooltip'i öğeye bağla ve göster (zaten bu öğedeyse yalnızca içeriği yenile) */
+function show(node: HTMLElement, data: TooltipOptions) {
+	clearTimeout(showTimer);
+	if (!data.text || !node.isConnected) return hide();
+	const tooltip = getTooltip();
+	if (active && active.node !== node) release();
+
+	if (!active) {
+		// anchor-name listeye eklenir: tetikleyicinin kendi çapası (ör. Toggler) bozulmaz
+		const anchorName = node.style.getPropertyValue('anchor-name');
+		const current = getComputedStyle(node).getPropertyValue('anchor-name');
+		node.style.setProperty('anchor-name', current && current !== 'none' ? `${current}, ${ANCHOR}` : ANCHOR);
+		const describedBy = node.getAttribute('aria-describedby');
+		active = { node, anchorName, describedBy };
+	}
+
+	tooltip.textContent = data.text;
+	tooltip.className = `slc-app-tooltip ${data.position || 'bottom'} ${data.class ?? ''}`.trim();
+	if (data.text !== accessibleName(node)) {
+		node.setAttribute('aria-describedby', [active.describedBy, TOOLTIP_ID].filter(Boolean).join(' '));
+	}
+	// Yeniden açmak: sonradan açılan bir diyaloğun/popover'ın da üstüne çıkar (üst katmanda son açılan üsttedir)
+	if (tooltip.matches(':popover-open')) tooltip.hidePopover();
+	tooltip.showPopover();
+	tooltip.classList.add('active');
+}
+
+/** Öğeden ayır: çapa ve aria-describedby eski hâline */
+function release() {
+	if (!active) return;
+	const { node, anchorName, describedBy } = active;
+	if (anchorName) node.style.setProperty('anchor-name', anchorName);
+	else node.style.removeProperty('anchor-name');
+	if (describedBy) node.setAttribute('aria-describedby', describedBy);
+	else node.removeAttribute('aria-describedby');
+	active = undefined;
+}
+
+function hide() {
+	clearTimeout(showTimer);
+	if (!active) return;
+	release();
+	const tooltip = getTooltip();
+	tooltip.classList.remove('active');
+	if (tooltip.matches(':popover-open')) tooltip.hidePopover();
+	lastHiddenAt = Date.now();
+}
+
+function scheduleShow(node: HTMLElement, data: TooltipOptions) {
+	clearTimeout(showTimer);
+	const warm = active !== undefined || Date.now() - lastHiddenAt < WARM_MS;
+	const delay = Number.isFinite(data.delay) ? data.delay! : warm ? 0 : DEFAULT_DELAY;
+	if (delay <= 0) return show(node, data);
+	showTimer = setTimeout(() => show(node, data), delay);
+}
+
+// Hedeften yukarı doğru tooltip'i olan en yakın öğe (iç içe tooltip'te içteki kazanır)
 function registeredFrom(target: EventTarget | null): HTMLElement | undefined {
 	for (let el = target instanceof Element ? target : null; el; el = el.parentElement) {
 		if (registry.has(el)) return el as HTMLElement;
@@ -173,32 +127,43 @@ function listen() {
 	listening = true;
 	const options = { capture: true, passive: true };
 
+	// Fare (dokunuş değil): pointerover/pointerout kabarcıklanır; mouseenter/leave karşılığı relatedTarget ile
 	document.addEventListener(
-		'mouseover',
+		'pointerover',
 		(e) => {
+			if (e.pointerType === 'touch') return;
 			const node = registeredFrom(e.target);
-			// Aynı elemanın çocukları arasında gezinme yeni giriş değildir (mouseenter gibi): tıklamayla gizlenen
-			// tooltip, fare ikonun üzerine geçince yeniden açılmaz
+			// Aynı öğenin çocukları arasında gezinme yeni giriş değildir: tıklamayla gizlenen tooltip ikonun üzerinde yeniden açılmaz
 			if (node === hovered) return;
 			hovered = node;
-			if (node) showTooltip(node, registry.get(node)!.data);
+			if (node) scheduleShow(node, registry.get(node)!.data);
 		},
 		options
 	);
 	document.addEventListener(
-		'mouseout',
+		'pointerout',
 		(e) => {
-			// mouseleave karşılığı: fare elemandan (ve çocuklarından) tamamen çıktı
 			if (!hovered || registeredFrom(e.target) !== hovered || hovered.contains(e.relatedTarget as Node | null)) return;
+			const left = hovered;
 			hovered = undefined;
-			hideTooltip();
+			// Klavye odağı hâlâ bu öğedeyse açık kalır
+			if (!left.matches(':focus-visible')) hide();
+		},
+		options
+	);
+	// Klavye: yalnızca görünür odakta (fareyle tıklayınca açılmaz), gecikmesiz
+	document.addEventListener(
+		'focusin',
+		(e) => {
+			const node = e.target instanceof HTMLElement && registry.has(e.target) ? e.target : undefined;
+			if (node?.matches(':focus-visible')) show(node, registry.get(node)!.data);
 		},
 		options
 	);
 	document.addEventListener(
 		'focusout',
 		(e) => {
-			if (e.target instanceof Element && registry.has(e.target)) hideTooltip();
+			if (e.target === active?.node && hovered !== active?.node) hide();
 		},
 		options
 	);
@@ -206,14 +171,21 @@ function listen() {
 		'click',
 		(e) => {
 			const node = registeredFrom(e.target);
-			if (node && registry.get(node)!.hideOnClick) hideTooltip();
+			if (node && registry.get(node)!.hideOnClick) hide();
+		},
+		options
+	);
+	document.addEventListener(
+		'keydown',
+		(e) => {
+			if (e.key === 'Escape' && active) hide(); // varsayılan engellenmez: Esc diyaloğu da kapatabilir
 		},
 		options
 	);
 }
 
-export function tooltip(tooltipData: string | TooltipOptionType): Attachment {
-	const data: TooltipOptionType = normalize(tooltipData);
+export function tooltip(tooltipData: string | TooltipOptions): Attachment {
+	const data = normalize(tooltipData);
 
 	return (node) => {
 		if (!(node instanceof HTMLElement)) {
@@ -221,20 +193,18 @@ export function tooltip(tooltipData: string | TooltipOptionType): Attachment {
 		}
 		listen();
 
-		registry.set(node, { data, hideOnClick: data.hideOnClick === true || (data.hideOnClick === null && isFocusable(node)) });
+		registry.set(node, { data, hideOnClick: data.hideOnClick === true || (data.hideOnClick == null && isFocusable(node)) });
 
-		// Seçenekler değişti (örn. dil) ve tooltip bu elemanda açık: yeni metinle yenile
-		if (getTooltip()?.activeNode?.contains(node)) {
-			refreshTooltip(node, data);
-		}
+		// Seçenekler değişti (ör. dil) ve tooltip bu öğede açık: yeni metinle yenile
+		if (active?.node === node) show(node, data);
 
 		return () => {
 			registry.delete(node);
-			// Eleman DOM'dan kalktıysa ve tooltip'i açıksa gizle; yoksa ekranda takılı kalırdı. (Seçenekler değişince de
-			// temizlik çalışır ama eleman DOM'dadır: attachment hemen yeniden kaydeder ve açık tooltip'i yeniler.)
+			// Öğe DOM'dan kalktıysa ve tooltip'i açıksa gizle; yoksa ekranda takılı kalırdı. (Seçenekler değişince de
+			// temizlik çalışır ama öğe DOM'dadır: attachment hemen yeniden kaydeder ve açık tooltip'i yeniler.)
 			if (!node.isConnected) {
 				if (hovered === node) hovered = undefined;
-				if (getTooltip().activeNode === node) hideTooltip();
+				if (active?.node === node) hide();
 			}
 		};
 	};

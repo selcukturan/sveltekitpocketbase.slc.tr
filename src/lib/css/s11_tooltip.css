@@ -1,12 +1,24 @@
+/* Tooltip (src/lib/attachments/tooltip.svelte.ts): tek öğe, popover="manual" (üst katman), CSS anchor positioning.
+   Tetikleyiciye anchor-name: --slc-tooltip-anchor verilir; konum sınıfı position-area'yı seçer, sığmazsa karşı tarafa
+   döner (position-try-fallbacks), tetikleyici görünmez olunca gizlenir (position-visibility). */
 .slc-app-tooltip {
+	/* popover'ın tarayıcı varsayılanları (ortalanmış, kenarlıklı) sıfırlanır */
 	position: fixed;
-	z-index: 999999;
-	top: 0;
-	left: 0;
-	display: inline-block;
-	vertical-align: top;
-	max-width: 275px;
-	padding: 3px 5px;
+	inset: auto;
+	margin: 6px;
+	border: 0;
+	overflow: visible;
+
+	position-anchor: --slc-tooltip-anchor;
+	position-area: bottom;
+	position-try-fallbacks:
+		flip-block,
+		flip-inline,
+		flip-block flip-inline;
+	position-visibility: anchors-visible;
+
+	max-width: min(275px, calc(100vw - 12px));
+	padding: 3px 6px;
 	text-align: center;
 	font-size: var(--text-sm);
 	font-weight: var(--font-weight-semibold);
@@ -15,32 +27,57 @@
 	border-radius: var(--radius-sm);
 	pointer-events: none;
 	user-select: none;
-	transition:
-		opacity 150ms,
-		visibility 150ms,
-		transform 150ms;
-	transform: translateY(2px);
-	backface-visibility: hidden;
 	white-space: pre-line;
 	word-break: break-word;
-	/* hide */
-	opacity: 0;
-	visibility: hidden;
 
-	/* styles */
+	opacity: 0;
+	transition: opacity 120ms;
+
+	&.active {
+		opacity: 1;
+		/* popover açılınca ilk karede 0'dan başlar (görünür olan öğede transition yalnızca @starting-style ile çalışır) */
+		@starting-style {
+			opacity: 0;
+		}
+	}
+
+	&.top {
+		position-area: top;
+	}
+	&.bottom {
+		position-area: bottom;
+	}
+	&.left {
+		position-area: left;
+	}
+	&.right {
+		position-area: right;
+	}
+	/* kenara hizalı: tetikleyicinin sol/sağ kenarından başlar */
+	&.top-left {
+		position-area: top span-right;
+	}
+	&.top-right {
+		position-area: top span-left;
+	}
+	&.bottom-left {
+		position-area: bottom span-right;
+	}
+	&.bottom-right {
+		position-area: bottom span-left;
+	}
+
 	&.code {
 		font-family: monospace;
 		white-space: pre-wrap;
 		text-align: left;
 		min-width: 150px;
-		max-width: 340px;
+		max-width: min(340px, calc(100vw - 12px));
 	}
+}
 
-	/* states */
-	&.active {
-		transform: scale(1);
-		/* show */
-		opacity: 1;
-		visibility: visible;
+@media (prefers-reduced-motion: reduce) {
+	.slc-app-tooltip {
+		transition: none;
 	}
 }

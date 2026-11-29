@@ -533,5 +533,17 @@ export const en = {
 	dev_icons_desc: '{count} icons in the app. Click one to copy its usage line to the clipboard.',
 	dev_icons_search: 'Search icons',
 	dev_icons_none: 'No matching icon.',
-	dev_icons_copied: 'Copied to clipboard'
+	dev_icons_copied: 'Copied to clipboard',
+	'dev_pos_top-left': 'Top left',
+	'dev_pos_top-right': 'Top right',
+	'dev_pos_bottom-left': 'Bottom left',
+	'dev_pos_bottom-right': 'Bottom right',
+	dev_tooltip_try: 'Try it',
+	dev_tooltip_keyboard:
+		'Keyboard: opens when the button is reached with Tab, Esc closes it. It flips to the other side when there is no room and moves with the button when the page scrolls.',
+	dev_tooltip_in_dialog: 'Inside a dialog',
+	dev_tooltip_in_dialog_desc: 'The tooltip is in the top layer: it appears above an open dialog, drawer or popover too.',
+	dev_tooltip_open_dialog: 'Open dialog',
+	dev_tooltip_dialog_body: "This is a modal dialog. The button's tooltip below should appear above the dialog.",
+	dev_tooltip_dialog_hint: 'I am above the dialog'
 } as const satisfies Record<BaseTranslationKeys, string>;

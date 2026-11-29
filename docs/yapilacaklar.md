@@ -28,6 +28,14 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
   - Sınır: normal kullanıcı rolleri okuyamadığı için rolün pasif yapılması canlı gelmez (odaklanmada yakalanır).
   - Test: iki tarayıcı oturumu; superuser hedefe engel yazar, hedefin açık sayfasında yenilemeden menü bağlantısı kaybolur ve sayfa 403 olur.
 
+### Toast ve tooltip (inceleme 2026-11-29)
+
+- ~~**1. Tooltip: erişilebilirlik ve konum**~~ (alpha.255): klavye odağı (`:focus-visible`) ve Esc, `role="tooltip"` + `aria-describedby` (metin addan farklıysa), CSS anchor positioning + `position-try-fallbacks` + `position-visibility`, Popover API ile üst katman, dokunuşta açılmaz, 400 ms gecikme ve ısınma; nesne biçiminde de `hideOnClick` varsayılanı. Test: `tooltip.spec.ts` (7).
+- **2. Toast: erişilebilirlik ve kararlılık:** kalıcı canlı bölge (hatalar ayrı, `assertive`); aynı `id` gelirse güncelle (bugün anahtarlı `each` çökerdi); süre klavye odağında ve sekme gizliyken dursun; eylem düğmeli toast kendiliğinden kapanmasın; `prefers-reduced-motion`; hata toast'undaki gereksiz "Kapat" eylemi ve başlıktaki `<h3>` kalksın.
+- **3. Toast: API:** `update(id, patch)`, `promise(p, { loading, success, error })`; en fazla birkaç görünür toast (fazlası kuyrukta), aynı mesaj tekrarında sayaçla birleştirme; süre metin uzunluğuna göre (en az 4 sn).
+- **4. Toast: katman ve konum (isteğe bağlı):** kap Popover API ile üst katmanda (diyalog/drawer üstünde; Drawer'ın ayrı toaster'ı kalkar); varsayılan konum form düğmelerini örtmesin (sağ alt "Güncelle"yi örtüyordu).
+- **Kontrol:** her aşamada iki temada görsel kontrol; testler: tooltip klavye/Esc/drawer içinde, toast aynı id ile güncelleme, duraklatma, en fazla görünür.
+
 ### Diğer
 
 - **`getAcl()` önbelleği yok:** her korunan remote çağrısında PocketBase'e 4 okuma. Gerekirse kısa süreli (ör. 30 sn) kullanıcı bazlı önbellek; yetki ekranındaki yazma önbelleği temizler.
@@ -68,6 +76,14 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
   5. Ayar: ~~`prefers-contrast: more`~~ (alpha.250: `s04_semantic.css` sonunda tek blok; ikincil metin 7:1, önemsiz metin 4.5:1, girdi/kart kenarlığı 3:1, `color-contrast.spec.ts` "yüksek kontrast" kipinde denetler). Kalanlar isteğe bağlı, ihtiyaç doğunca: `forced-colors` (yalnızca zemin rengiyle anlam taşıyan öğeler: Bool, seçili öğe, rozet), JS'siz sistem teması (`color-scheme: light dark` + üç durumlu tema düğmesi + iki `<meta theme-color media>`), değer ince ayarı, `--neutral-h`.
 
 - **Kontrol:** her aşamada iki temada ekran görüntüsü (bilerek değiştirilmedikçe aynı), `color-contrast.spec.ts` ve `theme.spec.ts` dahil tüm testler.
+
+### Toast ve tooltip (inceleme 2026-11-29)
+
+- **1. Tooltip: erişilebilirlik ve konum** (sürüyor): klavye odağında göster (yalnızca `:focus-visible`), Esc ile kapat, `role="tooltip"` ve `aria-describedby` (metin erişilebilir addan farklıysa); konum CSS anchor positioning + `position-try-fallbacks` (Toggler gibi; kaydırmada yapışık, sığmazsa döner, JS hesaplaması kalkar); Popover API ile üst katman (drawer/diyalog/popover içinde de görünür); dokunuşta açılmaz; varsayılan gecikme ~400 ms, açık tooltip'ten komşuya gecikmesiz.
+- **2. Toast: erişilebilirlik ve kararlılık:** kalıcı canlı bölge (hatalar ayrı, `assertive`); aynı `id` gelirse güncelle (bugün anahtarlı `each` çökerdi); süre klavye odağında ve sekme gizliyken dursun; eylem düğmeli toast kendiliğinden kapanmasın; `prefers-reduced-motion`; hata toast'undaki gereksiz "Kapat" eylemi ve başlıktaki `<h3>` kalksın.
+- **3. Toast: API:** `update(id, patch)`, `promise(p, { loading, success, error })`; en fazla birkaç görünür toast (fazlası kuyrukta), aynı mesaj tekrarında sayaçla birleştirme; süre metin uzunluğuna göre (en az 4 sn).
+- **4. Toast: katman ve konum (isteğe bağlı):** kap Popover API ile üst katmanda (diyalog/drawer üstünde; Drawer'ın ayrı toaster'ı kalkar); varsayılan konum form düğmelerini örtmesin (sağ alt "Güncelle"yi örtüyordu).
+- **Kontrol:** her aşamada iki temada görsel kontrol; testler: tooltip klavye/Esc/drawer içinde, toast aynı id ile güncelleme, duraklatma, en fazla görünür.
 
 ### Diğer
 
