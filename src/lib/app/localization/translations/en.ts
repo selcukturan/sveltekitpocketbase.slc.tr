@@ -557,5 +557,9 @@ export const en = {
 	dev_toast_failed: 'Task failed',
 	dev_toast_failed_desc: 'The server did not respond; try again.',
 	dev_toast_burst: '5 toasts at once',
-	dev_toast_burst_item: 'Toast {n}'
+	dev_toast_burst_item: 'Toast {n}',
+	dev_toast_in_dialog: 'While a dialog is open',
+	dev_toast_in_dialog_desc: 'Toasts are in the top layer: they appear above an open modal dialog or drawer and their buttons stay clickable.',
+	dev_toast_dialog_body: 'This is a modal dialog. The toast should appear above it and its action button should work.',
+	dev_toast_show: 'Show toast'
 } as const satisfies Record<BaseTranslationKeys, string>;

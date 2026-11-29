@@ -87,7 +87,7 @@ test('toggler: konumdan ve dışarıdan açılır, seçim kapatır', async ({ pa
 
 	// Dış kontrol: "Aç" açık paneli kapatmaz; "Aç/kapat" açıkken kapatır, kapalıyken açar
 	const external = page.getByRole('region', { name: 'Dışarıdan kontrol' });
-	const panel = page.locator('[popover]:popover-open');
+	const panel = page.locator('.slc-toggler [popover]:popover-open'); // toaster kabı da bir popover
 	const open = external.getByRole('button', { name: 'Aç', exact: true });
 	const toggle = external.getByRole('button', { name: 'Aç/kapat' });
 	await open.click();

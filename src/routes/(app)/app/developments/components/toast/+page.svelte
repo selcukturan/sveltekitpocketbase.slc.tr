@@ -37,6 +37,8 @@
 				error: { title: t('dev_toast_failed'), description: t('dev_toast_failed_desc') }
 			})
 			.catch(() => {});
+	let dialog = $state<HTMLDialogElement>();
+
 	// Görünür sınır (3): fazlası kuyrukta bekler, yer açıldıkça çıkar
 	const burst = (toaster: Toaster) => {
 		for (let i = 1; i <= 5; i++) toaster.add({ type: 'default', title: t('dev_toast_burst_item', { n: i }) });
@@ -96,7 +98,30 @@
 						</div>
 					</section>
 				{/each}
+
+				<!-- Üst katman: modal diyalog açıkken toast diyaloğun üstünde ve tıklanabilir (toaster diyaloğun içine taşınır) -->
+				<section aria-label={t('dev_toast_in_dialog')} class="slc-card flex flex-col gap-3 p-4">
+					<div>
+						<h2 class="font-semibold">{t('dev_toast_in_dialog')}</h2>
+						<p class="text-fg-muted text-sm">{t('dev_toast_in_dialog_desc')}</p>
+					</div>
+					<div><Button variant="light" label={t('dev_tooltip_open_dialog')} onclick={() => dialog?.showModal()} /></div>
+				</section>
 			</div>
 		</Page.Main.Panel>
 	</Page.Main>
 </Page>
+
+<dialog bind:this={dialog} class="bg-overlay text-fg border-line backdrop:bg-backdrop/50 m-auto w-sm max-w-[calc(100%-2rem)] rounded-xl border p-6 shadow-2xl">
+	<div class="flex flex-col gap-4">
+		<p class="text-sm">{t('dev_toast_dialog_body')}</p>
+		<div class="flex justify-end gap-2">
+			<Button
+				variant="light"
+				label={t('dev_toast_show')}
+				onclick={() => show(toasters[0].toaster, { ...sample('info'), action: { label: t('close'), onClick: (id) => toasters[0].toaster.remove(id) } })}
+			/>
+			<Button variant="ghost" color="neutral" label={t('close')} onclick={() => dialog?.close()} />
+		</div>
+	</div>
+</dialog>

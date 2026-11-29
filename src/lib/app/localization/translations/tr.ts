@@ -554,7 +554,11 @@ export const tr = {
 	dev_toast_failed: 'İşlem başarısız',
 	dev_toast_failed_desc: 'Sunucu yanıt vermedi; tekrar deneyin.',
 	dev_toast_burst: '5 toast birden',
-	dev_toast_burst_item: '{n}. toast'
+	dev_toast_burst_item: '{n}. toast',
+	dev_toast_in_dialog: 'Diyalog açıkken',
+	dev_toast_in_dialog_desc: "Toast üst katmanda: açık bir modal diyaloğun ya da drawer'ın üstünde görünür ve düğmeleri tıklanabilir.",
+	dev_toast_dialog_body: 'Bu bir modal diyalog. Gösterilen toast diyaloğun üstünde çıkmalı ve eylem düğmesi çalışmalı.',
+	dev_toast_show: 'Toast göster'
 } as const;
 
 export type BaseTranslationKeys = keyof typeof tr;

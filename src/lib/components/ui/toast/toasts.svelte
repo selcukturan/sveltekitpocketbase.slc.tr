@@ -5,6 +5,7 @@
 	import { slide, fly } from 'svelte/transition';
 	import { flip } from 'svelte/animate';
 	import { Icon, type IconKey } from '#lib/components/icons/index.js';
+	import { createTopLayer } from './top-layer.js';
 
 	const { toasterName = 'app-toaster' }: ToastsProps = $props();
 
@@ -18,7 +19,13 @@
 		'top-center': 'top-2 left-1/2 -translate-x-1/2 items-center',
 		'bottom-center': 'bottom-2 left-1/2 -translate-x-1/2 items-center'
 	};
-	const toasterRootClasses = `w-full sm:w-auto fixed z-4000 flex flex-col gap-2 px-2 ${positionClasses[toaster.options.position]}`;
+	// Kap popover="manual" (üst katman): tarayıcının popover varsayılanları (ortada, kenarlıklı, zeminli) sıfırlanır
+	const toasterRootClasses = `fixed inset-auto m-0 w-full overflow-visible border-0 bg-transparent p-0 px-2 text-fg sm:w-auto flex flex-col gap-2 ${positionClasses[toaster.options.position]}`;
+
+	// Üst katman ve modal diyalog içine taşıma (top-layer.ts)
+	let popoverEl = $state<HTMLDivElement>();
+	const layer = createTopLayer(() => popoverEl);
+	toaster.onRaise = layer.raise;
 	// Toast: nötr kart (açılır yüzey rengi), türün rengi yalnızca soldaki şeritte ve ikonda. Doygun renkli zeminler
 	// koyu temada ve farklı monitörlerde göz yoruyordu; metin her türde aynı (okunaklı) renkte.
 	type ToastType = Required<Toast>['type'];
@@ -44,54 +51,57 @@
 	};
 </script>
 
-<!-- Ekran okuyucu: sayfada hep duran iki canlı bölge (sonradan eklenen bölge güvenilir duyurulmaz). Görünür toast'lar
+<!-- Tek kök: modal diyalog açıkken bütünüyle diyaloğun içine taşınır (top-layer.ts) -->
+<div class="contents" {@attach layer.attach}>
+	<!-- Ekran okuyucu: sayfada hep duran iki canlı bölge (sonradan eklenen bölge güvenilir duyurulmaz). Görünür toast'lar
      duyuru yapmaz; metin bir kez okunur. Hatalar öncelikli (assertive). -->
-<div class="sr-only" aria-live="polite" aria-atomic="true">{toaster.announcement.polite}</div>
-<div class="sr-only" aria-live="assertive" aria-atomic="true">{toaster.announcement.assertive}</div>
+	<div class="sr-only" aria-live="polite" aria-atomic="true">{toaster.announcement.polite}</div>
+	<div class="sr-only" aria-live="assertive" aria-atomic="true">{toaster.announcement.assertive}</div>
 
-<!-- Toaster: fare ya da klavye odağı içindeyken süreler durur -->
-<div class={toasterRootClasses} {@attach toaster.attach} data-slc-toaster={toaster.options.name}>
-	<!-- Toasts -->
-	{#each toaster.toasts as toast (toast.id)}
-		{@const toastId = toast.id}
-		{@const toastType = toast.type ?? 'default'}
-		<!-- Toast -->
-		<div
-			in:slide={{ duration: motion }}
-			out:fly={{ y: toaster.options.position.startsWith('top') ? -20 : 20, duration: motion }}
-			animate:flip={{ duration: motion }}
-			class="border-line-strong bg-overlay relative flex w-full items-start gap-3 overflow-hidden rounded-xl border p-3 pl-4 shadow-lg sm:w-96"
-			data-slc-toast={toastType}
-		>
-			<span class="{tones[toastType].bar} absolute inset-y-0 left-0 w-1" aria-hidden="true"></span>
-			<span class="{tones[toastType].icon} inline-flex size-8 shrink-0 items-center justify-center rounded-full" aria-hidden="true">
-				<Icon name={icons[toastType]} size={18} class={toastType === 'loading' ? 'animate-spin motion-reduce:animate-none' : ''} />
-			</span>
-			<div class="min-w-0 flex-1 pt-0.5">
-				<p class="text-fg text-sm font-semibold">
-					{toast.title}
-					<!-- Aynı mesaj tekrarlandı (birleştirildi) -->
-					{#if (toast.count ?? 1) > 1}<span class="bg-muted text-fg-muted ml-1 rounded-full px-1.5 py-px text-xs tabular-nums" data-slc-toast-count>
-							×{toast.count}
-						</span>{/if}
-				</p>
-				{#if toast.description}<p class="text-fg-muted mt-0.5 text-sm break-words">{toast.description}</p>{/if}
-				{#if toastId && toast.action}
-					<button class="slc-btn-outline mt-2 h-8 px-3 text-xs" onclick={() => toast.action?.onClick(toastId)}>
-						{toast.action.label}
+	<!-- Toaster: üst katmanda (popover); fare ya da klavye odağı içindeyken süreler durur -->
+	<div bind:this={popoverEl} popover="manual" class={toasterRootClasses} {@attach toaster.attach} data-slc-toaster={toaster.options.name}>
+		<!-- Toasts -->
+		{#each toaster.toasts as toast (toast.id)}
+			{@const toastId = toast.id}
+			{@const toastType = toast.type ?? 'default'}
+			<!-- Toast -->
+			<div
+				in:slide={{ duration: motion }}
+				out:fly={{ y: toaster.options.position.startsWith('top') ? -20 : 20, duration: motion }}
+				animate:flip={{ duration: motion }}
+				class="border-line-strong bg-overlay relative flex w-full items-start gap-3 overflow-hidden rounded-xl border p-3 pl-4 shadow-lg sm:w-96"
+				data-slc-toast={toastType}
+			>
+				<span class="{tones[toastType].bar} absolute inset-y-0 left-0 w-1" aria-hidden="true"></span>
+				<span class="{tones[toastType].icon} inline-flex size-8 shrink-0 items-center justify-center rounded-full" aria-hidden="true">
+					<Icon name={icons[toastType]} size={18} class={toastType === 'loading' ? 'animate-spin motion-reduce:animate-none' : ''} />
+				</span>
+				<div class="min-w-0 flex-1 pt-0.5">
+					<p class="text-fg text-sm font-semibold">
+						{toast.title}
+						<!-- Aynı mesaj tekrarlandı (birleştirildi) -->
+						{#if (toast.count ?? 1) > 1}<span class="bg-muted text-fg-muted ml-1 rounded-full px-1.5 py-px text-xs tabular-nums" data-slc-toast-count>
+								×{toast.count}
+							</span>{/if}
+					</p>
+					{#if toast.description}<p class="text-fg-muted mt-0.5 text-sm break-words">{toast.description}</p>{/if}
+					{#if toastId && toast.action}
+						<button class="slc-btn-outline mt-2 h-8 px-3 text-xs" onclick={() => toast.action?.onClick(toastId)}>
+							{toast.action.label}
+						</button>
+					{/if}
+				</div>
+				{#if toastId && toast.closable !== false}
+					<button
+						type="button"
+						class="text-fg-subtle hover:bg-hover hover:text-fg -mt-1 -mr-1 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md"
+						onclick={() => toaster.remove(toastId)}
+						aria-label={t('close')}
+					>
+						<Icon name="close" size={16} />
 					</button>
 				{/if}
 			</div>
-			{#if toastId && toast.closable !== false}
-				<button
-					type="button"
-					class="text-fg-subtle hover:bg-hover hover:text-fg -mt-1 -mr-1 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md"
-					onclick={() => toaster.remove(toastId)}
-					aria-label={t('close')}
-				>
-					<Icon name="close" size={16} />
-				</button>
-			{/if}
-		</div>
-	{/each}
+		{/each}
+	</div>
 </div>

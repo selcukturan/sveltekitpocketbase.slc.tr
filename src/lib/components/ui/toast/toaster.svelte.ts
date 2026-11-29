@@ -37,6 +37,8 @@ class Toaster {
 	toasts = $state<Toast[]>([]); // görünenler (en fazla options.max)
 	#queue: Toast[] = []; // sırası bekleyenler (görünür yer açılınca çıkar)
 	#autoIds = new Set<string>(); // id'si verilmeden eklenenler (birleştirmeye açık)
+	// Toasts bileşeni bağlar (top-layer.ts): toast eklenince/güncellenince kabı üst katmanın en üstüne çıkarır
+	onRaise: (() => void) | undefined;
 	// Ekran okuyucu duyuruları (Toasts bileşenindeki gizli canlı bölgelere yazılır): hatalar öncelikli
 	announcement = $state({ polite: '', assertive: '' });
 	#toastTimerData = new Map<string, ToastTimerData>();
@@ -151,6 +153,7 @@ class Toaster {
 			this.#queue.push(toast);
 		}
 		this.#announce(toast);
+		this.onRaise?.();
 		return id;
 	}
 

@@ -13,6 +13,12 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Toast'lar üst katmanda: toaster kabı popover olarak açılır, açık diyalog,
+  drawer ve açılır panellerin üstünde görünür. Modal diyalog açıkken diyaloğun
+  içine taşınır; böylece düğmeleri tıklanabilir ve duyurusu okunur kalır,
+  diyalog kapanınca yerine döner. Demo: Toast sayfasında "Diyalog açıkken".
+  Test: `toast.spec.ts`.
+
 - Toast API: `update(id, patch)` ve `promise(p, { loading, success, error })`
   (yükleniyor toast'u işlem bitince aynı yerde başarı ya da hataya döner); aynı
   anda en fazla 3 toast görünür, fazlası kuyrukta sırayla çıkar (`max`

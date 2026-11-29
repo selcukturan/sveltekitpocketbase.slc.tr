@@ -113,3 +113,29 @@ test('promise: yükleniyor, bitince aynı toast başarı ya da hata olur', async
 	await page.clock.runFor(2_100);
 	await expect(toast(page, 'İşlem başarısız')).toHaveAttribute('data-slc-toast', 'error');
 });
+
+test('üst katman: modal diyalog açıkken toast diyaloğun üstünde ve tıklanabilir; diyalog kapanınca yerine döner', async ({ page }) => {
+	await page.getByRole('region', { name: 'Diyalog açıkken' }).getByRole('button', { name: 'Diyaloğu aç' }).click();
+	const dialog = page.getByRole('dialog');
+	await dialog.getByRole('button', { name: 'Toast göster' }).click();
+	const item = toast(page).first();
+	await expect(item).toBeVisible();
+
+	// Diyaloğun içine taşınmış (inert değil) ve üstte: alanın ekran görüntüsü toast gizlenince değişir
+	expect(await item.evaluate((el) => el.closest('dialog') !== null)).toBe(true);
+	const clip = (await item.boundingBox())!;
+	const shown = await page.screenshot({ clip });
+	await item.evaluate((el) => ((el as HTMLElement).style.visibility = 'hidden'));
+	const hidden = await page.screenshot({ clip });
+	await item.evaluate((el) => ((el as HTMLElement).style.visibility = ''));
+	expect(shown.equals(hidden)).toBe(false);
+
+	// Eylem düğmesi çalışır (diyalog dışında kalsaydı inert olurdu)
+	await item.getByRole('button', { name: 'Kapat' }).first().click();
+	await expect(toast(page)).toHaveCount(0);
+
+	// Diyalog kapanınca toaster diyalogdan çıkar
+	await dialog.getByRole('button', { name: 'Kapat' }).click();
+	await expect(dialog).toBeHidden();
+	await expect.poll(() => page.locator('[data-slc-toaster="page-toaster"]').evaluate((el) => el.closest('dialog') === null)).toBe(true);
+});
