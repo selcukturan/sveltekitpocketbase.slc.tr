@@ -6,8 +6,8 @@ import { test, expect, type Page } from '@playwright/test';
 const URL = '/app/developments/components/inputs';
 const file = (name: string, mimeType: string, size = 10) => ({ name, mimeType, buffer: Buffer.alloc(size, 1) });
 
-const section = (page: Page, kind: 'Single' | 'Multiple') =>
-	page.locator('div.flex.flex-col.gap-4').filter({ has: page.getByRole('heading', { name: `File.svelte [${kind}] Component Test` }) });
+// DemoSection: bölge adı "<Bileşen> (tekli|çoklu)"
+const section = (page: Page, kind: 'Single' | 'Multiple') => page.getByRole('region', { name: `File (${kind === 'Single' ? 'tekli' : 'çoklu'})` });
 
 test('tekli: izin verilmeyen tür ve büyük dosya reddedilir; yeni dosya öncekinin yerini alır', async ({ page }) => {
 	await page.goto(URL);
@@ -31,10 +31,10 @@ test('tekli: izin verilmeyen tür ve büyük dosya reddedilir; yeni dosya öncek
 	await expect(box.getByText('"b.pdf"')).toBeVisible(); // bağlı value
 
 	// Dışarıdan value: kayıtlı dosya olarak gösterilir, yerel seçim temizlenir
-	await box.getByRole('button', { name: /Varsayılan Yükle/ }).click();
+	await box.getByRole('button', { name: 'Varsayılanları yükle' }).click();
 	await expect(box.locator('output').getByText('ornek-dosya-1.pdf')).toBeVisible();
 	await expect(box.locator('output').getByText('b.pdf')).toHaveCount(0);
-	await expect(box.getByText('Hiç yeni dosya seçilmedi.')).toBeVisible();
+	await expect(box.getByText('Yeni dosya seçilmedi.')).toBeVisible();
 });
 
 test('çoklu: adet sınırı aşılınca fazlası eklenmez; kaldırılan yerine yenisi eklenebilir', async ({ page }) => {

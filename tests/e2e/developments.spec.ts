@@ -64,3 +64,38 @@ test('form: sayfa içi kayıt Basit CRUD koleksiyonuna eklenir; görüntülemede
 		await remove('demo_crud', record.id);
 	}
 });
+
+test("toast: sayfa ve uygulama toaster'ı türleri gösterir; hepsini kapat temizler", async ({ page }) => {
+	await page.goto('/app/developments/components/toast');
+	const pageSection = page.getByRole('region', { name: "Sayfa toast'u" });
+	await pageSection.getByRole('button', { name: 'Başarılı', exact: true }).click();
+	await expect(page.getByText('Örnek bildirim metni.').first()).toBeVisible();
+	await pageSection.getByRole('button', { name: 'Hepsini kapat' }).click();
+	await expect(page.getByText('Örnek bildirim metni.')).toHaveCount(0);
+
+	await page.getByRole('region', { name: "Uygulama toast'u" }).getByRole('button', { name: 'Hata', exact: true }).click();
+	await expect(page.getByText('Örnek bildirim metni.').first()).toBeVisible();
+});
+
+test('toggler: konumdan ve dışarıdan açılır, seçim kapatır', async ({ page }) => {
+	await page.goto('/app/developments/components/toggler');
+	await page.getByRole('button', { name: 'bottom-start' }).click();
+	await page.getByRole('button', { name: 'Ankara' }).click();
+	await expect(page.getByRole('status')).toHaveText('Son seçim: Ankara');
+	await expect(page.getByRole('button', { name: 'Ankara' })).toBeHidden();
+
+	await page.getByRole('button', { name: 'Aç', exact: true }).click();
+	await page.getByRole('button', { name: 'İzmir' }).click();
+	await expect(page.getByRole('status')).toHaveText('Son seçim: İzmir');
+});
+
+test('ikonlar: arama süzer', async ({ page }) => {
+	await page.goto('/app/developments/components/icons');
+	const items = page.getByRole('main').getByRole('listitem');
+	await expect(items.first()).toBeVisible();
+	expect(await items.count()).toBeGreaterThan(30);
+	await page.getByLabel('İkon ara').fill('chevron');
+	await expect(items).toHaveCount(4);
+	await page.getByLabel('İkon ara').fill('yok-boyle-ikon');
+	await expect(page.getByText('Eşleşen ikon yok.')).toBeVisible();
+});

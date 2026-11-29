@@ -13,6 +13,13 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Geliştirme demoları derlendi ve çevrildi: Girdiler (tekrar eden durum paneli
+  `DemoSection` bileşenine; 1160 → 290 satır; bölümler erişilebilir bölge),
+  Toast (sayfa ve uygulama toaster'ı, türler ve seçenekler), Toggler (konumlar,
+  tetikleyici genişliği, dışarıdan kontrol), İkonlar (arama, tıklayınca
+  kullanım satırını kopyalama). Kullanılmayan `AllIcons` kaldırıldı. Test:
+  `developments.spec.ts`.
+
 - Uygulama ayarları uygulamaya bağlandı (Ayarlar → Sistem → Uygulama; gruplu
   form): ad ve logo üst çubukta, rayda, sekme başlığında, giriş ve tanıtım
   sayfasında; varsayılan dil ve tema (kullanıcı seçmediyse); bakım modu

@@ -1,10 +1,29 @@
 <script lang="ts">
+	import { t } from '#lib/app/localization/index.js';
 	import { Page } from '#lib/components/templates/index.js';
-
+	import { Button } from '#lib/components/ui/inputs/index.js';
 	import { Toasts, createToaster, getToaster } from '#lib/components/ui/toast/index.js';
+	import type { Toast } from '#lib/components/ui/toast/types.js';
 
-	const appToaster = getToaster('app-toaster');
-	const pageToaster = createToaster({ name: 'page-toaster', position: 'bottom-center' });
+	// İki toaster: sayfaya ait (alt ortada, sayfadan çıkınca kaybolur) ve uygulamanın ortak toaster'ı (kök layout).
+	// Türler ve seçenekler (eylem düğmesi, kapatılamaz, kalıcı) her ikisinde aynı.
+	const toasters = [
+		{ id: 'page', title: 'dev_toast_page', desc: 'dev_toast_page_desc', toaster: createToaster({ name: 'page-toaster', position: 'bottom-center' }) },
+		{ id: 'app', title: 'dev_toast_app', desc: 'dev_toast_app_desc', toaster: getToaster('app-toaster') }
+	];
+
+	const TYPES = [
+		{ type: 'info', color: 'info' },
+		{ type: 'success', color: 'success' },
+		{ type: 'warning', color: 'warning' },
+		{ type: 'error', color: 'danger' },
+		{ type: 'default', color: 'neutral' },
+		{ type: 'loading', color: 'neutral' }
+	] as const;
+
+	type Toaster = (typeof toasters)[number]['toaster'];
+	const show = (toaster: Toaster, toast: Toast) => toaster.add(toast);
+	const sample = (type: Toast['type']) => ({ type, title: t(`dev_toast_type_${type}`), description: t('dev_toast_sample') });
 </script>
 
 <Toasts toasterName="page-toaster" />
@@ -13,201 +32,42 @@
 	<Page.Header><Page.Header.Title /></Page.Header>
 	<Page.Main>
 		<Page.Main.Panel>
-			<p class="p-3">Page Toast</p>
-			<div class="grid w-full max-w-72 grid-cols-2 gap-2">
-				<button
-					class="bg-info text-info-fg rounded"
-					onclick={() => {
-						pageToaster.add({
-							type: 'info',
-							title: 'Bilgi',
-							description:
-								'Info lorem ipsum dolor sit amet, consectetur adipisicing elit. Info lorem ipsum dolor sit amet, consectetur adipisicing elit. Info lorem ipsum dolor sit amet, consectetur adipisicing elit. Info lorem ipsum dolor sit amet, consectetur adipisicing elit. Info lorem ipsum dolor sit amet, consectetur adipisicing elit. Info lorem ipsum dolor sit amet, consectetur adipisicing elit. Info lorem ipsum dolor sit amet, consectetur adipisicing elit. Info lorem ipsum dolor sit amet, consectetur adipisicing elit.',
-							action: {
-								label: 'Detay',
-								onClick: () => {
-									console.log('onClick');
-								}
-							}
-						});
-					}}
-				>
-					Info
-				</button>
-				<button
-					class="bg-success text-success-fg rounded"
-					onclick={() => {
-						pageToaster.add({
-							type: 'success',
-							title: 'Başarılı',
-							description: 'Success lorem ipsum dolor sit amet.',
-							action: {
-								label: 'Detay',
-								onClick: () => {
-									console.log('onClick');
-								}
-							}
-						});
-					}}
-				>
-					Success
-				</button>
-				<button
-					class="bg-warning text-warning-fg rounded"
-					onclick={() => {
-						pageToaster.add({
-							type: 'warning',
-							title: 'Uyarı',
-							description: 'Warning lorem ipsum dolor sit amet.',
-							closable: false
-						});
-					}}
-				>
-					Warning
-				</button>
-				<button
-					class="bg-danger text-danger-fg rounded"
-					onclick={() => {
-						pageToaster.add({
-							type: 'error',
-							title: 'Hata',
-							description: 'Error lorem ipsum dolor sit amet, consectetur adipisicing elit.',
-							action: {
-								label: 'Detay',
-								onClick: () => {
-									console.log('onClick');
-								}
-							}
-						});
-					}}
-				>
-					Error
-				</button>
-
-				<button
-					class="bg-inverse text-fg-inverse rounded"
-					onclick={() =>
-						pageToaster.add({
-							type: 'info',
-							title: 'Silmek istediğinize emin misiniz?',
-							description: 'Loading lorem ipsum dolor sit amet, consectetur adipisicing elit.',
-							closable: false,
-							action: {
-								label: 'İptal',
-								onClick: () => {
-									console.log('onClick');
-								}
-							}
-						})}
-				>
-					Action
-				</button>
-
-				<button
-					class="bg-inverse text-fg-inverse rounded"
-					onclick={() => {
-						pageToaster.add({
-							type: 'info',
-							title: 'Silmek istediğinize emin misiniz?',
-							description: 'Loading lorem ipsum dolor sit amet, consectetur adipisicing elit.',
-							duration: 0,
-							closable: true,
-							action: {
-								label: 'İptal',
-								onClick: () => {
-									console.log('onClick');
-								}
-							}
-						});
-					}}
-				>
-					Duration 0
-				</button>
-				<button
-					class="bg-inverse text-fg-inverse rounded"
-					onclick={() => {
-						console.log('onClick');
-						/* const promise = new Promise((resolve, reject) => {
-							setTimeout(() => {
-								resolve('Success');
-							}, 3000);
-						});
-						pageToaster.promise(promise, {
-							loading: {
-								title: 'Yükleniyor',
-								description: 'Lütfen bekleyin...'
-							},
-							success: (data) => ({
-								title: 'Başarılı',
-								description: 'İşleminiz tamamlandı'
-							}),
-							error: (err) => ({
-								title: 'Hata',
-								description: 'Bir hata oluştu'
-							})
-						}); */
-					}}
-				>
-					Promise
-				</button>
-			</div>
-			<p class="p-3">App Toast</p>
-			<div class="grid w-full max-w-72 grid-cols-2 gap-2">
-				<button
-					class="bg-info text-info-fg rounded"
-					onclick={() => {
-						appToaster.add({
-							type: 'info',
-							title: 'This is a APP toast!.',
-							description:
-								'Info lorem ipsum dolor sit amet, consectetur adipisicing elit. Info lorem ipsum dolor sit amet, consectetur adipisicing elit. Info lorem ipsum dolor sit amet, consectetur adipisicing elit. Info lorem ipsum dolor sit amet, consectetur adipisicing elit. Info lorem ipsum dolor sit amet, consectetur adipisicing elit. Info lorem ipsum dolor sit amet, consectetur adipisicing elit. Info lorem ipsum dolor sit amet, consectetur adipisicing elit. Info lorem ipsum dolor sit amet, consectetur adipisicing elit.',
-							action: {
-								label: 'Detay',
-								onClick: (id) => {
-									appToaster.remove(id);
-								}
-							}
-						});
-					}}
-				>
-					Info
-				</button>
-				<button
-					class="bg-success text-success-fg rounded"
-					onclick={() => {
-						appToaster.add({
-							type: 'success',
-							title: 'This is a APP toast!',
-							description: 'Success lorem ipsum dolor sit amet, consectetur adipisicing elit.'
-						});
-					}}
-				>
-					Success
-				</button>
-				<button
-					class="bg-warning text-warning-fg rounded"
-					onclick={() => {
-						appToaster.add({
-							type: 'warning',
-							title: 'This is a APP toast!',
-							description: 'Warning lorem ipsum dolor sit amet, consectetur adipisicing elit.'
-						});
-					}}
-				>
-					Warning
-				</button>
-				<button
-					class="bg-danger text-danger-fg rounded"
-					onclick={() => {
-						appToaster.add({
-							type: 'error',
-							title: 'This is a APP toast!',
-							description: 'Error lorem ipsum dolor sit amet, consectetur adipisicing elit.'
-						});
-					}}
-				>
-					Error
-				</button>
+			<div class="mx-auto flex w-3xl max-w-full flex-col gap-6 p-4 sm:p-6">
+				{#each toasters as { id, title, desc, toaster } (id)}
+					<section aria-label={t(title)} class="slc-card flex flex-col gap-4 p-4">
+						<div>
+							<h2 class="font-semibold">{t(title)}</h2>
+							<p class="text-fg-muted text-sm">{t(desc)}</p>
+						</div>
+						<div class="flex flex-wrap gap-2">
+							{#each TYPES as { type, color } (type)}
+								<Button variant="light" {color} label={t(`dev_toast_type_${type}`)} onclick={() => show(toaster, sample(type))} />
+							{/each}
+						</div>
+						<div class="flex flex-wrap gap-2">
+							<Button
+								variant="ghost"
+								color="neutral"
+								label={t('dev_toast_with_action')}
+								onclick={() => show(toaster, { ...sample('info'), action: { label: t('close'), onClick: (toastId) => toaster.remove(toastId) } })}
+							/>
+							<Button variant="ghost" color="neutral" label={t('dev_toast_not_closable')} onclick={() => show(toaster, { ...sample('warning'), closable: false })} />
+							<Button
+								variant="ghost"
+								color="neutral"
+								label={t('dev_toast_persistent')}
+								onclick={() => show(toaster, { ...sample('info'), duration: 0, closable: true })}
+							/>
+							<Button
+								variant="ghost"
+								color="neutral"
+								label={t('dev_toast_long')}
+								onclick={() => show(toaster, { ...sample('info'), description: t('dev_toast_long_text') })}
+							/>
+							<Button variant="ghost" color="danger" label={t('dev_toast_clear')} onclick={() => toaster.removeAll()} />
+						</div>
+					</section>
+				{/each}
 			</div>
 		</Page.Main.Panel>
 	</Page.Main>
