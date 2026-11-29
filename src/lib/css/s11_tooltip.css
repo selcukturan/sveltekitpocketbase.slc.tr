@@ -15,7 +15,7 @@
 		flip-block,
 		flip-inline,
 		flip-block flip-inline;
-	position-visibility: anchors-visible;
+	position-visibility: anchor-visible;
 
 	max-width: min(275px, calc(100vw - 12px));
 	padding: 3px 6px;

@@ -13,6 +13,11 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Belge: `docs/d03_toast_tooltip_2026-11-29.md` (toast ve tooltip: API,
+  seçenekler, davranış, erişilebilirlik, üst katman, tarifler, testlerde
+  kullanım). README belge listesine d02 (yerleşim, yetki, renkler, ayarlar) ve
+  d03 eklendi.
+
 - Toast'lar üst katmanda: toaster kabı popover olarak açılır, açık diyalog,
   drawer ve açılır panellerin üstünde görünür. Modal diyalog açıkken diyaloğun
   içine taşınır; böylece düğmeleri tıklanabilir ve duyurusu okunur kalır,
@@ -710,6 +715,9 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   ikon solda, ortalıda absolute); hücre ve alt satırda `tabular-nums`.
 
 ### Düzeltildi
+
+- Tooltip: kullanımdan kalkan `position-visibility: anchors-visible` yerine
+  `anchor-visible` (Chrome konsol uyarısı).
 
 - İlk yüklemede "Sayfa ara" düğmesi, Ctrl+K ve mobil menü düğmesi bazen hiçbir
   şey yapmıyordu: async modda sayfanın beklediği sorgu (ör. panoda `getUser`)
