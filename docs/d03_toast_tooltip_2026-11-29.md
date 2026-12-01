@@ -186,7 +186,7 @@ Görünür toast `[data-slc-toast="<tür>"]`, toaster kabı `[data-slc-toaster="
 
 Bir öğenin üzerine gelince ya da klavyeyle odaklanınca görünen kısa açıklama. Tek bir tooltip öğesi (`#slc-tooltip`) tüm uygulamaya hizmet eder; olaylar belge düzeyinde tek dinleyici setiyle dinlenir (yüzlerce tooltip'li öğede de dinleyici sayısı sabit).
 
-Uygulamada **native `title` özelliği kullanılmaz**: ipuçlarının hepsi bu attachment ile (aynı görünüm, klavyede de açılır, tema renginde). Tablo hücresi ve başlığında `hideOnClick: true` (tıklayınca kapanır). Testlerde ipucu `expectTooltip(page, öğe, metin)` ile denetlenir (`tests/e2e/helpers/tooltip.ts`).
+Uygulamada **native `title` özelliği kullanılmaz**: ipuçlarının hepsi bu attachment ile (aynı görünüm, klavyede de açılır, tema renginde). Tablo başlığında `hideOnClick: true` (tıklayınca kapanır). Tablo hücreleri (`Value`) için öğe başına attachment yerine `tooltipDelegate` (aşağıda). Testlerde ipucu `expectTooltip(page, öğe, metin)` ile denetlenir (`tests/e2e/helpers/tooltip.ts`).
 
 ### Kullanım
 
@@ -203,6 +203,19 @@ Uygulamada **native `title` özelliği kullanılmaz**: ipuçlarının hepsi bu a
 ```
 
 Seçenekler (örn. dil değişince metin) değişirse ek yeniden bağlanır; tooltip o öğede açıksa yeni metinle yenilenir.
+
+### Çok sayıda öğe: `tooltipDelegate`
+
+Sık kurulup kaldırılan çok sayıda öğede (sanal tablonun hücreleri) öğe başına attachment kurulmaz; kaba bir kez bağlanır:
+
+```svelte
+<div {@attach tooltipDelegate({ selector: '[data-slc-value]', text: (el) => (el.scrollWidth > el.clientWidth ? el.textContent : undefined) })}>
+```
+
+- Fare seçiciye uyan bir öğenin üzerine gelince `text(öğe)` okunur; boşsa ipucu açılmaz (DataTable: yalnızca kesilmiş metin).
+- Tıklayınca ve sayfada herhangi bir kaydırmada kapanır: sanal satır geri dönüştürülünce hücrenin metni değişir.
+- Yalnızca fareyle; klavye odağı öğenin kendisinde olmadığı için açılmaz.
+- Neden: 1000 satırlık tabloda baştan sona kaydırırken hücre başına attachment betik süresini ~%18 artırıyordu (satır geri dönüşümünde her hücrenin attachment'ı yeniden kurulur); `tooltipDelegate` ile süre ipucusuz tabloyla aynı.
 
 ### Seçenekler
 

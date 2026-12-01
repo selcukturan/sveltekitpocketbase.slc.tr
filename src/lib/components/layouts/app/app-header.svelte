@@ -5,7 +5,7 @@
 	import { ThemeToggle } from '#lib/components/ui/theme-toggle/index.js';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { tooltip } from '#lib/attachments/index.js';
-	import { Icon } from '#lib/components/icons/index.js';
+	import { Icon, Flag } from '#lib/components/icons/index.js';
 	import { Notifications } from '#lib/components/ui/notifications/index.js';
 	import { can } from '#lib/app/acl/access.js';
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';
@@ -29,7 +29,7 @@
 
 	const tooltipText = $derived(global.hideSidebar ? t('show_panel') : t('hide_panel'));
 
-	// Dil: iki dil arasında geçiş. Ad bulunulan dil ("Dil: Türkçe"), ipucu yapılacak iş ("Switch to English").
+	// Dil: iki dil arasında geçiş. Bayrak ve ad bulunulan dil ("Dil: Türkçe"), ipucu yapılacak iş ("Switch to English").
 	const isTr = $derived(getSelectedLang() === 'tr');
 	const toggleLanguage = () => setSelectedLang(isTr ? 'en' : 'tr');
 
@@ -105,7 +105,7 @@
 				data-testid="app-language"
 				{@attach tooltip(isTr ? t('change_language_english') : t('change_language_turkish'))}
 			>
-				<Icon name="languages" size={18} />
+				<Flag lang={isTr ? 'tr' : 'en'} size={20} />
 			</button>
 		{/if}
 		<ThemeToggle />

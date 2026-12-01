@@ -1,5 +1,5 @@
 <script lang="ts" generics="TData extends Row">
-	import { tooltip } from '#lib/attachments/index.js';
+	import { tooltip, tooltipDelegate } from '#lib/attachments/index.js';
 	import { t } from '#lib/app/localization/index.js';
 	import type { Row, HeaderRowType, DataRowType, FooterRowType } from './types.js';
 	import Pagination from './parts/Pagination.svelte';
@@ -72,6 +72,13 @@
 			return context.headerRowHeight;
 		}
 	};
+
+	// Kesilmiş hücre metninin tamamı ipucunda. Tek kayıt (hücre başına attachment yok): sanal satırlar kaydırırken geri
+	// dönüştürülür, hücre başına attachment her kaydırmada yeniden kurulurdu. Metin fare üzerine gelince okunur.
+	const cellTooltip = tooltipDelegate({
+		selector: '[data-slc-value]',
+		text: (el) => (el.scrollWidth > el.clientWidth ? (el.textContent ?? undefined) : undefined)
+	});
 </script>
 
 <!-- Varsayılan satırlar: sayfada headerRow/dataRow/footerRow verilmezse kullanılır -->
@@ -144,6 +151,7 @@
 			{@attach context.watchCurrentChanged}
 			{@attach context.trackTableScroll}
 			{@attach context.trackInteractions}
+			{@attach cellTooltip}
 			class={context.tableClass}
 			style:grid-template-rows={context.gridTemplateRows}
 			style:grid-template-columns={context.gridTemplateColumns}

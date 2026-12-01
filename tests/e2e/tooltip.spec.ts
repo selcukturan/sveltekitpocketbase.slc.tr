@@ -137,3 +137,35 @@ test('dokunmatik: dokunuşla açılmaz', async ({ browser }) => {
 	await expect(page.locator('.slc-app-tooltip.active')).toHaveCount(0); // öğe hiç oluşmamış olabilir
 	await context.close();
 });
+
+// Tablo hücresi (tooltipDelegate): hücre başına attachment yok; yalnızca kesilmiş metinde tam metin ipucunda,
+// kaydırınca kapanır (sanal satır geri dönüştürülür, ipucu eski metinde kalmaz).
+test('tablo hücresi: kesilmiş metinde ipucu, kesilmemişte yok; kaydırınca kapanır', async ({ page }) => {
+	await page.goto('/app/data-table');
+	const tip = page.locator('#slc-tooltip');
+	const grid = page.locator('[role="grid"]');
+	await expect(grid.locator('[data-slc-value]').first()).toBeVisible();
+	// En geniş kolon: ilk satırda metin uzatılır (kesilir), ikinci satırda kısa kalır
+	const col = await grid.locator('[data-slc-table-datacell][data-row="0"]').evaluateAll((cells) => {
+		const withValue = cells.filter((c) => c.querySelector('[data-slc-value]'));
+		return withValue.sort((a, b) => b.clientWidth - a.clientWidth)[0].getAttribute('data-col');
+	});
+	const value = (row: number) => grid.locator(`[data-slc-table-datacell][data-row="${row}"][data-col="${col}"] [data-slc-value]`);
+	const long = 'Uzun metin '.repeat(30).trim();
+	await value(0).evaluate((el, text) => (el.textContent = text), long);
+	const short = value(1);
+	await short.evaluate((el) => (el.textContent = 'Kısa'));
+
+	await page.mouse.move(0, 0);
+	await short.hover();
+	await page.waitForTimeout(600); // gecikme (400 ms) geçti, ipucu açılmadı
+	await expect(tip).toBeHidden();
+
+	await page.mouse.move(0, 0);
+	await value(0).hover();
+	await expect(tip).toHaveText(long);
+	await expect(tip).toBeVisible();
+
+	await page.mouse.wheel(0, 200);
+	await expect(tip).toBeHidden();
+});

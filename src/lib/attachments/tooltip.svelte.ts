@@ -13,6 +13,8 @@ import { isFocusable } from '#lib/utils/common.js';
 // - Metin tetikleyicinin erişilebilir adından farklıysa aria-describedby ile bağlanır (aynıysa tekrar okunmasın).
 // - Olaylar belge düzeyinde tek dinleyici setiyle (olay delegasyonu): yüzlerce tooltip'li öğede de dinleyici sayısı
 //   sabit. Capture fazında: uygulamadaki stopPropagation etkilemez.
+// - Çok sayıda, sık kurulup kaldırılan öğe için (sanal tablo hücreleri) tooltipDelegate: kaba bir kez bağlanır, öğe
+//   başına attachment yok; hangi öğenin ipucu olduğu ve metni fare üzerine gelince bulunur.
 // ---------------------------------------------------------------------------------------------------------------------
 
 export type TooltipPosition = 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
@@ -30,7 +32,16 @@ const ANCHOR = '--slc-tooltip-anchor';
 const DEFAULT_DELAY = 400;
 const WARM_MS = 500; // bir tooltip kapandıktan sonra bu süre içinde komşusu gecikmesiz açılır
 
-type Registered = { data: TooltipOptions; hideOnClick: boolean };
+export type TooltipDelegate = {
+	selector: string; // ipucu gösterilecek öğeler (kabın içinde)
+	text: (el: HTMLElement) => string | undefined; // fare üzerine gelince okunur; boşsa ipucu yok
+	position?: TooltipPosition | (string & {});
+	delay?: number;
+};
+
+type Registered = { data: TooltipOptions; hideOnClick: boolean; delegate?: TooltipDelegate };
+// Olayın hedefinden bulunan tooltip'li öğe. data tembel: devredilmiş öğede metin yalnızca gösterilecekken okunur.
+type Hit = { node: HTMLElement; hideOnClick: boolean; data: () => TooltipOptions };
 const registry = new WeakMap<Element, Registered>();
 
 let tooltipEl: HTMLDivElement | undefined;
@@ -114,10 +125,18 @@ function scheduleShow(node: HTMLElement, data: TooltipOptions) {
 	showTimer = setTimeout(() => show(node, data), delay);
 }
 
-// Hedeften yukarı doğru tooltip'i olan en yakın öğe (iç içe tooltip'te içteki kazanır)
-function registeredFrom(target: EventTarget | null): HTMLElement | undefined {
-	for (let el = target instanceof Element ? target : null; el; el = el.parentElement) {
-		if (registry.has(el)) return el as HTMLElement;
+// Hedeften yukarı doğru tooltip'i olan en yakın öğe (iç içe tooltip'te içteki kazanır). Devredilmiş kapta: kabın
+// içindeki, seçiciye uyan en yakın öğe.
+function hitFrom(target: EventTarget | null): Hit | undefined {
+	const start = target instanceof Element ? target : null;
+	for (let el = start; el; el = el.parentElement) {
+		const entry = registry.get(el);
+		if (!entry) continue;
+		const { delegate } = entry;
+		if (!delegate) return { node: el as HTMLElement, hideOnClick: entry.hideOnClick, data: () => entry.data };
+		const node = start!.closest<HTMLElement>(delegate.selector);
+		if (!node || !el.contains(node)) return undefined;
+		return { node, hideOnClick: true, data: () => ({ text: delegate.text(node), position: delegate.position, delay: delegate.delay }) };
 	}
 	return undefined;
 }
@@ -132,18 +151,18 @@ function listen() {
 		'pointerover',
 		(e) => {
 			if (e.pointerType === 'touch') return;
-			const node = registeredFrom(e.target);
+			const hit = hitFrom(e.target);
 			// Aynı öğenin çocukları arasında gezinme yeni giriş değildir: tıklamayla gizlenen tooltip ikonun üzerinde yeniden açılmaz
-			if (node === hovered) return;
-			hovered = node;
-			if (node) scheduleShow(node, registry.get(node)!.data);
+			if (hit?.node === hovered) return;
+			hovered = hit?.node;
+			if (hit) scheduleShow(hit.node, hit.data());
 		},
 		options
 	);
 	document.addEventListener(
 		'pointerout',
 		(e) => {
-			if (!hovered || registeredFrom(e.target) !== hovered || hovered.contains(e.relatedTarget as Node | null)) return;
+			if (!hovered || hitFrom(e.target)?.node !== hovered || hovered.contains(e.relatedTarget as Node | null)) return;
 			const left = hovered;
 			hovered = undefined;
 			// Klavye odağı hâlâ bu öğedeyse açık kalır
@@ -170,8 +189,18 @@ function listen() {
 	document.addEventListener(
 		'click',
 		(e) => {
-			const node = registeredFrom(e.target);
-			if (node && registry.get(node)!.hideOnClick) hide();
+			if (hitFrom(e.target)?.hideOnClick) hide();
+		},
+		options
+	);
+	// Kaydırınca devredilmiş öğenin (sanal satırda geri dönüştürülen hücre) içeriği değişir: ipucu eski metinde kalmasın
+	document.addEventListener(
+		'scroll',
+		() => {
+			if (hovered && !registry.has(hovered)) {
+				hovered = undefined;
+				hide();
+			}
 		},
 		options
 	);
@@ -206,6 +235,26 @@ export function tooltip(tooltipData: string | TooltipOptions): Attachment {
 				if (hovered === node) hovered = undefined;
 				if (active?.node === node) hide();
 			}
+		};
+	};
+}
+
+/**
+ * Kabın içindeki çok sayıda öğe için tek kayıt (öğe başına attachment yok): `{@attach tooltipDelegate({ selector, text })}`.
+ * Sanal tablo hücreleri gibi sık kurulup kaldırılan öğelerde kullanılır. Fare öğenin üzerine gelince `text(öğe)` okunur;
+ * boşsa ipucu açılmaz. Tıklayınca ve kaydırınca kapanır. Yalnızca fareyle (klavye odağı öğenin kendisinde değildir).
+ */
+export function tooltipDelegate(delegate: TooltipDelegate): Attachment {
+	return (node) => {
+		if (!(node instanceof HTMLElement)) {
+			throw new Error('Node is not an HTMLElement');
+		}
+		listen();
+		registry.set(node, { data: {}, hideOnClick: true, delegate });
+		return () => {
+			registry.delete(node);
+			if (!node.isConnected && hovered && node.contains(hovered)) hovered = undefined;
+			if (!node.isConnected && active && node.contains(active.node)) hide();
 		};
 	};
 }

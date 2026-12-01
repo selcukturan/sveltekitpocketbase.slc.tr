@@ -470,8 +470,9 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Değişti
 
-- Dil seçimi kullanıcı menüsünden üst çubuğa taşındı (dil ikonu; adı bulunulan
-  dil, ipucu geçilecek dil; `app.language` izniyle). Çeviri anahtarı
+- Dil seçimi kullanıcı menüsünden üst çubuğa taşındı: bulunulan dilin bayrağı
+  (SVG, `Flag`; emoji bayraklar Windows'ta harf olarak görünür), adı bulunulan
+  dil, ipucu geçilecek dil; `app.language` izniyle. Çeviri anahtarı
   `user_menu_language` → `language_current`.
 
 - Native `title` özellikleri kaldırıldı; ipuçlarının hepsi tooltip
@@ -479,6 +480,12 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   tablo ayarları, bildirimler, yalnızca ikonlu `Button`, yetki matrisi).
   Görünen yazıyı tekrarlayan ipuçları (tablo ayarlarındaki kenarlık ve
   yoğunluk seçenekleri) kaldırıldı.
+
+- Tablo hücresi ipucu tek kayıtla (`tooltipDelegate`): hücre başına attachment
+  yok, yalnızca kesilmiş metinde görünür, kaydırınca kapanır. Hücre başına
+  attachment 1000 satırda kaydırırken betik süresini ~%18 artırıyordu (satır
+  geri dönüşümünde her hücrede yeniden kuruluyordu); şimdi ipucusuz tabloyla
+  aynı.
 
 - Sayfa kaydırması: `html` ve `body` artık `overflow: hidden` değil. Tanıtım ve
   giriş sayfaları belgeyle (window) kaydırılır; mobilde aşağı çekip yenileme,
