@@ -13,6 +13,7 @@
 	import { SplitPane } from '#lib/components/base/split-pane/index.js';
 	import { Icon } from '#lib/components/icons/index.js';
 	import { tooltip } from '#lib/attachments/index.js';
+	import { cycleRegions, focusContent } from '../regions.js';
 
 	// Uygulama iskeleti: üst çubuk · modül rayı (menü kökleri) · aktif modülün menü ağacı · içerik (<main>).
 	// Menü veritabanından gelir (getMyAccess → buildAppMenu): yalnızca erişilebilen sayfalar; modüllerin ayrı layout
@@ -38,7 +39,15 @@
 	let mobileNavOpen = $state(false);
 	let searchOpen = $state(false);
 
-	afterNavigate(() => (tabletOpen = false));
+	afterNavigate((nav) => {
+		tabletOpen = false;
+		// Sayfa değişince odak içeriğe (Tab içerikten başlar; her gezinmede üst çubuk ve menüden yeniden geçilmez). Menüden
+		// klavyeyle gidince bağlantı yerinde kaldığı için SvelteKit odağı sıfırlamaz: odak içerik dışındaysa (ray, ağaç,
+		// üst çubuk, body) taşınır. İlk yükleme, aynı sayfada adres değişimi (drawer #cmd=…, filtre), içerikte kalan odak
+		// ve açık modal pencere dokunulmaz.
+		if (nav.type === 'enter' || !nav.from || !nav.to || nav.from.url.pathname === nav.to.url.pathname) return;
+		if (!document.activeElement?.closest('[data-slc-region="content"]')) focusContent();
+	});
 	global.openSearch = () => (searchOpen = true);
 
 	// Masaüstü: ağaç daraltılmış (kendi düğmesiyle ya da üst çubuktaki odak moduyla)
@@ -78,6 +87,8 @@
 <svelte:window
 	onkeydown={(e) => {
 		if (tabletOpen && e.key === 'Escape') tabletOpen = false;
+		// F6 / Shift+F6: bölgeler arası (üst çubuk, ray, menü ağacı, içerik); son bölgeden sonra tarayıcıya bırakılır
+		if (cycleRegions(e)) return;
 		// Ctrl+K / ⌘K: menüde arama (tarayıcının kendi Ctrl+K'sı yerine)
 		if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
 			e.preventDefault();
@@ -97,7 +108,8 @@
 	     bg-chrome. Gezinme ile içerik iki ayrı yüzey olarak okunur. -->
 	<div class="bg-canvas flex h-full w-full flex-col overflow-hidden">
 		<Breadcrumb items={crumbs} />
-		<main class="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden">
+		<!-- tabindex -1: "İçeriğe geç" ve sayfa değişiminde odak buraya (halkasız); F6 bölgesi -->
+		<main id="slc-main" tabindex="-1" data-slc-region="content" class="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden outline-none">
 			{#if allowed}
 				{@render children?.()}
 			{:else}
@@ -108,9 +120,20 @@
 {/snippet}
 
 <div class="{classes} slc-app-shell flex h-dvh w-full flex-col overflow-hidden" {...attributes}>
-	<AppHeader onMenu={() => (mobileNavOpen = true)} onSearch={() => (searchOpen = true)} />
+	<!-- İlk Tab: içeriğe geç (yalnızca odaktayken görünür). href yerine odak: adres (#) drawer için kullanılıyor -->
+	<a
+		href="#slc-main"
+		class="slc-btn-primary sr-only fixed top-2 left-2 z-50 focus:not-sr-only"
+		onclick={(e) => {
+			e.preventDefault();
+			focusContent();
+		}}
+	>
+		{t('skip_to_content')}
+	</a>
+	<AppHeader data-slc-region="header" onMenu={() => (mobileNavOpen = true)} onSearch={() => (searchOpen = true)} />
 	<div class="flex flex-1 flex-row overflow-hidden">
-		<div class="{global.hideSidebar || global.screen === 'mobile' ? 'hidden' : 'block'} bg-chrome overflow-hidden border-r">
+		<div class="{global.hideSidebar || global.screen === 'mobile' ? 'hidden' : 'block'} bg-chrome overflow-hidden border-r" data-slc-region="rail">
 			<AppSidebar modules={menu} activeId={module?.id} />
 		</div>
 		<div class="relative flex-1 overflow-hidden">
@@ -127,7 +150,7 @@
 					onchange={(position) => global.setTreeWidth(parseInt(position, 10))}
 				>
 					{#snippet slotA()}
-						<div class="bg-chrome text-fg-muted h-full w-full overflow-hidden border-r">
+						<div class="bg-chrome text-fg-muted h-full w-full overflow-hidden border-r" data-slc-region="tree">
 							{#if global.screen === 'desktop'}
 								<button
 									type="button"
@@ -155,7 +178,7 @@
 					{#if tabletOpen}
 						<!-- Dışarı tıklama paneli kapatır (klavyede Esc) -->
 						<div class="slc-tree-backdrop" aria-hidden="true" onclick={() => (tabletOpen = false)}></div>
-						<div class="slc-tree-overlay bg-chrome text-fg-muted">
+						<div class="slc-tree-overlay bg-chrome text-fg-muted" data-slc-region="tree">
 							{@render tree()}
 						</div>
 					{/if}

@@ -737,6 +737,19 @@ class TableContext<TData extends Row> {
 		return true;
 	};
 
+	// Kolon başlığına odaklan (yalnızca sıralanabilir başlıklar odaklanabilir; çok satırlı başlıkta veriye en yakın satır)
+	#focusHeader(col: number) {
+		const header = [...(this.el?.querySelectorAll<HTMLElement>(`[role="columnheader"][data-header-col="${col}"][tabindex]`) ?? [])].at(-1);
+		header?.focus();
+		return header !== undefined;
+	}
+
+	/** Başlıktan veriye dön: odak grid'e, imleç kolonun ilk satırına */
+	readonly focusData = (col: number) => {
+		this.el?.focus({ preventScroll: true });
+		this.cursor.set({ row: 0, col }, { scroll: true });
+	};
+
 	readonly trackInteractions: Attachment = (node) => {
 		if (!(node instanceof HTMLElement)) return;
 
@@ -847,6 +860,13 @@ class TableContext<TData extends Row> {
 			// Ctrl/⌘+C aralığı (yoksa aktif hücreyi) kopyalar. Sıra: imleç (Esc önce aralığı kapatır), sonra satır seçimi.
 			if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C') && !e.shiftKey && !e.altKey) {
 				if (this.copyRange()) e.preventDefault();
+				return;
+			}
+			// İlk satırda ↑: odak aynı kolonun başlığına (sıralanabilirse). Başlıklar Tab sırasında değil; klavyeyle sıralama
+			// buradan (Enter). Başlıkta ↓/Esc veriye döner (HeaderCell).
+			const top = this.cursor.active;
+			if (e.key === 'ArrowUp' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !this.editor.editing && top?.row === 0 && this.#focusHeader(top.col)) {
+				e.preventDefault();
 				return;
 			}
 			// Düzenlenebilir hücrede F2/Enter/yazma düzenlemeyi başlatır (Enter diğer hücrelerde satırı açar: cursor)

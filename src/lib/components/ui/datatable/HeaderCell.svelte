@@ -52,10 +52,19 @@
 			e.preventDefault();
 			context.toggleSort(col.data.field, e.ctrlKey || e.metaKey);
 		});
+		// Başlıklar Tab sırasında değil (tablo tek durak): veride ilk satırda ↑ ile gelinir. ← → başlıklar arasında,
+		// ↓ ya da Esc veriye (aynı kolonun ilk satırı) döner, Enter/Space sıralar.
 		const destroyKeydown = on(node, 'keydown', (e: KeyboardEvent) => {
 			if (e.key === 'Enter' || e.key === ' ') {
 				e.preventDefault();
 				context.toggleSort(col.data.field, e.ctrlKey || e.metaKey);
+			} else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+				e.preventDefault();
+				const cells = [...(node.closest('[role="row"]')?.querySelectorAll<HTMLElement>('[role="columnheader"][tabindex]') ?? [])];
+				cells[cells.indexOf(node) + (e.key === 'ArrowLeft' ? -1 : 1)]?.focus();
+			} else if (e.key === 'ArrowDown' || e.key === 'Escape') {
+				e.preventDefault();
+				context.focusData(hc.colVisibleIndex);
 			}
 		});
 		return () => {
@@ -92,7 +101,8 @@
 	class={classes}
 	{@attach isSortable && sortableAttach}
 	{@attach context.measureColumn(field)}
-	tabindex={isSortable ? 0 : undefined}
+	tabindex={isSortable ? -1 : undefined}
+	data-header-col={hc.colVisibleIndex}
 	{...attributes}
 >
 	<div class="slc-table-header-content" style:text-align={layout?.textAlignHeader}>

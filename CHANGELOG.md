@@ -13,6 +13,14 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Klavyeyle gezinme: ilk Tab "İçeriğe geç" (içeriğe 2 Tab; Basit CRUD'da
+  önceden 21); sayfa değişince odak içerikte (Tab menüden değil içerikten
+  başlar); F6 / Shift+F6 ile üst çubuk, ray, menü ağacı ve içerik arasında
+  (son bölgeden sonra tarayıcıya bırakılır; odak hapsedilmez). Tablo kolon
+  başlıkları Tab sırasında değil (Basit CRUD'da 10 durak azaldı): veride ilk
+  satırda ↑ başlığa, ← → başlıklar arası, Enter sıralar, ↓/Esc veriye. Raydaki
+  logo Tab sırasından çıktı (aynı yere giden "Ana Sayfa" kalır).
+
 - Yükleniyor göstergesi `Spinner` (marka renginde dönen halka, kısa gecikmeyle
   belirir, ekran okuyucuya "Yükleniyor"). Şablonların `boundary` bekleme
   görünümü artık metin değil ortalanmış spinner: kayıt drawer'ı, sayfa ve
