@@ -5,7 +5,7 @@ const focus = 'focus:outline-none focus-visible:outline-none focus:ring-3';
 
 export const inputClasses = {
 	// Temel yapı, hizalama, tipografi ve genel durumlar
-	base: 'm-0 block w-full min-w-0 transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+	base: 'm-0 block w-full min-w-0 disabled:cursor-not-allowed disabled:opacity-50',
 
 	// Durum (variant): kenarlık ve odak halkası rengi
 	variants: {

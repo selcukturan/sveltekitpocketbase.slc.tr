@@ -202,10 +202,6 @@
 		box-shadow: 0 1px 3px color-mix(in oklab, var(--palette-black) 18%, transparent);
 		cursor: pointer;
 		transform: translate(-50%, -50%);
-		transition:
-			color 120ms,
-			border-color 120ms,
-			background-color 120ms;
 		user-select: none;
 	}
 	/* Üzerine gelince marka rengi */

@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import { toast } from './helpers/toast';
+import { expectTooltip } from './helpers/tooltip';
 
 // Simple CRUD sayfasındaki DataTable: hücre gezinmesi, seçim ve odak.
 const URL = '/app/grapes/crud/simple';
@@ -599,7 +600,7 @@ test('footer: sum(2), avg(2), max(), count() ve fonksiyon yüklü satırlardan h
 	await expect(footer(2, 5)).toHaveText('20,5'); // max(): en fazla 2 basamak, sondaki sıfır yok
 	await expect(footer(0, 8)).toHaveText('0'); // count(): boş tarih sayılmaz
 	await expect(footer(1, 10)).toHaveText('0 ✓'); // fonksiyon
-	await expect(footer(0, 5)).toHaveAttribute('title', 'Bu sayfadaki 2 kayıttan hesaplandı');
+	await expectTooltip(page, footer(0, 5), 'Bu sayfadaki 2 kayıttan hesaplandı');
 
 	// Veri değişince footer güncellenir (bool işaretle → fonksiyon 1 ✓)
 	await cell(page, 0, 10).click();
@@ -671,7 +672,7 @@ test.describe('dar ekran', () => {
 			(el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).textOverflow === 'ellipsis' && getComputedStyle(el).display === 'block'
 		);
 		expect(truncated).toBe(true);
-		await expect(info).toHaveAttribute('title', /hücre · Toplam:/); // tam metin title'da
+		await expectTooltip(page, info, /hücre · Toplam:/); // tam metin ipucunda
 
 		await page.keyboard.press('Escape');
 		await page.keyboard.press('Escape');
@@ -710,7 +711,7 @@ test('başlıkta Ctrl + tıklama çoklu sıralar; PocketBase iki alana göre sı
 	await idle();
 	await expect(sortIndex(5)).toHaveText('1');
 	await expect(sortIndex(3)).toHaveText('2');
-	await expect(header(3)).toHaveAttribute('title', '2. sıralama, artan');
+	await expectTooltip(page, header(3), '2. sıralama, artan');
 	await expect(header(3)).not.toHaveAttribute('aria-sort'); // aria-sort yalnızca birincil kolonda
 	await expect(header(5)).toHaveAttribute('aria-sort', 'descending');
 
@@ -730,7 +731,7 @@ test('başlıkta Ctrl + tıklama çoklu sıralar; PocketBase iki alana göre sı
 	// Ctrl + tıklama: ikincil azalana döner, sonra sıralamadan çıkar
 	await header(3).click({ modifiers: ['Control'] });
 	await idle();
-	await expect(header(3)).toHaveAttribute('title', '2. sıralama, azalan');
+	await expectTooltip(page, header(3), '2. sıralama, azalan');
 	await header(3).click({ modifiers: ['Control'] });
 	await idle();
 	await expect(sortIndex(5)).toHaveCount(0); // tek kolon kaldı

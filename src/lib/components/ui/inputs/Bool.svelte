@@ -77,7 +77,7 @@
 			{!disabled && !readonly ? (value ? 'group-hover:bg-accent-hover' : 'group-hover:bg-fg/30') : ''}
 			{disabled ? 'disabled:cursor-not-allowed disabled:opacity-50' : ''}
 			{readonly ? 'cursor-default' : 'cursor-pointer'}
-			relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors"
+			relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5"
 		{@attach buttonClick}
 		{...rest}
 	>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tooltip } from '#lib/attachments/index.js';
 	import Icon from '#lib/components/icons/Icon.svelte';
 	import type { ButtonProps } from './type';
 
@@ -76,7 +77,7 @@
 	{type}
 	class="{baseClasses} {sizeClasses} {colorClasses} {classes}"
 	aria-label={iconOnly && label ? label : undefined}
-	title={iconOnly && label ? label : undefined}
+	{@attach tooltip(iconOnly && label ? label : '')}
 	{...rest}
 >
 	{#if iconOnly}

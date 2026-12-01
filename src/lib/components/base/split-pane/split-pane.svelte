@@ -186,8 +186,15 @@
 		width: 3px !important;
 		left: calc(50% - 1px) !important;
 	}
+	/* Geçiş yalnızca hover'a girerken (gecikme ve kalınlaşma); renk geçişsiz (0s), çizgi rengi tema değişiminde parlamaz.
+	   Hover'dan çıkış, odak ve sürükleme anında. */
 	.divider:not(.disabled):hover::after {
-		transition-delay: 120ms;
+		transition:
+			background-color 0s 120ms,
+			width 120ms 120ms,
+			height 120ms 120ms,
+			left 120ms 120ms,
+			top 120ms 120ms;
 	}
 	.vertical > .divider:focus-visible::after,
 	.vertical > .divider:not(.disabled):hover::after,
@@ -202,11 +209,9 @@
 		content: '';
 		position: absolute;
 		background-color: var(--sp-color);
-		transition-property: background-color, width, height, left, top;
-		transition-duration: 120ms;
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.divider::after {
+		.divider:not(.disabled):hover::after {
 			transition: none;
 		}
 	}

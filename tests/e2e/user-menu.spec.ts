@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { toast } from './helpers/toast';
+import { expectTooltip } from './helpers/tooltip';
 
-// Üst çubuktaki kullanıcı menüsü: WAI menu deseni (klavye), örnek öğeler, dil, ayarlar bağlantısı.
+// Üst çubuktaki kullanıcı menüsü: WAI menu deseni (klavye), örnek öğeler, ayarlar bağlantısı; üst çubukta dil düğmesi.
 
 test('kullanıcı menüsü klavyeyle gezilir; Esc kapatır ve odak düğmeye döner', async ({ page }) => {
 	await page.goto('/app');
@@ -41,9 +42,20 @@ test('örnek öğe "Yakında" bildirimi gösterir; ayarlar bağlantısı ve dil 
 	await page.getByRole('menuitem', { name: 'Ayarlar' }).click();
 	await expect(page).toHaveURL(/\/app\/settings/);
 
+	// Dil seçimi kullanıcı menüsünde değil, üst çubukta
 	await trigger.click();
-	await page.getByRole('menuitem', { name: 'Dil: Türkçe' }).click();
-	await expect(page.getByRole('menuitem', { name: 'Language: English' })).toBeVisible();
-	await page.getByRole('menuitem', { name: 'Language: English' }).click(); // geri al
-	await expect(page.getByRole('menuitem', { name: 'Dil: Türkçe' })).toBeVisible();
+	await expect(page.getByRole('menuitem', { name: /Dil:/ })).toHaveCount(0);
+	await page.keyboard.press('Escape');
+});
+
+test('üst çubukta dil düğmesi: adı bulunulan dil, ipucu geçilecek dil; tıklayınca dil değişir', async ({ page }) => {
+	await page.goto('/app');
+	const banner = page.getByRole('banner');
+	const language = banner.getByRole('button', { name: 'Dil: Türkçe' });
+	await expectTooltip(page, language, 'Switch to English');
+	await language.click();
+	await expect(banner.getByRole('button', { name: 'Language: English' })).toBeVisible();
+	await expect(banner.getByRole('button', { name: 'Search' })).toBeVisible();
+	await banner.getByRole('button', { name: 'Language: English' }).click(); // geri al
+	await expect(banner.getByRole('button', { name: 'Dil: Türkçe' })).toBeVisible();
 });

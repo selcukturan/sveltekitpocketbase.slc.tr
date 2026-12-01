@@ -186,6 +186,8 @@ Görünür toast `[data-slc-toast="<tür>"]`, toaster kabı `[data-slc-toaster="
 
 Bir öğenin üzerine gelince ya da klavyeyle odaklanınca görünen kısa açıklama. Tek bir tooltip öğesi (`#slc-tooltip`) tüm uygulamaya hizmet eder; olaylar belge düzeyinde tek dinleyici setiyle dinlenir (yüzlerce tooltip'li öğede de dinleyici sayısı sabit).
 
+Uygulamada **native `title` özelliği kullanılmaz**: ipuçlarının hepsi bu attachment ile (aynı görünüm, klavyede de açılır, tema renginde). Tablo hücresi ve başlığında `hideOnClick: true` (tıklayınca kapanır). Testlerde ipucu `expectTooltip(page, öğe, metin)` ile denetlenir (`tests/e2e/helpers/tooltip.ts`).
+
 ### Kullanım
 
 ```svelte

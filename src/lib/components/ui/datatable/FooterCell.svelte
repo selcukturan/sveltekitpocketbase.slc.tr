@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts" generics="TData extends Row">
+	import { tooltip } from '#lib/attachments/index.js';
 	type Props = HTMLAttributes<HTMLDivElement> & {
 		children?: Snippet; // verilmezse değer gösterilir: kısayol/fonksiyon hesaplanır, diğerleri metin (bkz. footer.ts)
 		class?: string;
@@ -62,7 +63,7 @@
 	style:grid-row-start={gridRowStart}
 	style:grid-column={layout?.gridColumn}
 	style:justify-content={layout?.justifyFooter}
-	title={shown.title}
+	{@attach tooltip(shown.title ?? '')}
 	{...attributes}
 >
 	{#if children}

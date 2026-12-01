@@ -29,7 +29,7 @@
 						<li>
 							<button
 								type="button"
-								class="slc-card hover:border-accent-line flex w-full cursor-pointer flex-col items-center gap-2 p-3 transition-colors"
+								class="slc-card hover:border-accent-line flex w-full cursor-pointer flex-col items-center gap-2 p-3"
 								onclick={() => copy(name)}
 							>
 								<Icon {name} size={24} />

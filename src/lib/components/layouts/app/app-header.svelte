@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { appName } from '#lib/app/settings.js';
 	import { getGlobalContext } from '#lib/app/global.svelte.js';
-	import { t } from '#lib/app/localization/localization.svelte.js';
+	import { t, getSelectedLang, setSelectedLang } from '#lib/app/localization/localization.svelte.js';
 	import { ThemeToggle } from '#lib/components/ui/theme-toggle/index.js';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 	import { tooltip } from '#lib/attachments/index.js';
@@ -12,8 +12,8 @@
 	import UserMenu from './user-menu.svelte';
 	import { refreshAll } from '$app/navigation';
 
-	// Üst çubuk: [panel / menü düğmesi · uygulama adı] [arama] [bildirimler · tema · kullanıcı menüsü]
-	// Dil seçimi, sürüm, çıkış ve (geliştirmede) veritabanı bağlantısı kullanıcı menüsünde.
+	// Üst çubuk: [panel / menü düğmesi · uygulama adı] [arama] [yenile · bildirimler · dil · tema · kullanıcı menüsü]
+	// Sürüm, çıkış ve (geliştirmede) veritabanı bağlantısı kullanıcı menüsünde.
 	type Props = SvelteHTMLElements['header'] & {
 		onMenu?: () => void; // mobilde menü düğmesi (drawer'ı açar)
 		onSearch?: () => void; // menüde arama (Ctrl+K penceresi)
@@ -28,6 +28,10 @@
 	};
 
 	const tooltipText = $derived(global.hideSidebar ? t('show_panel') : t('hide_panel'));
+
+	// Dil: iki dil arasında geçiş. Ad bulunulan dil ("Dil: Türkçe"), ipucu yapılacak iş ("Switch to English").
+	const isTr = $derived(getSelectedLang() === 'tr');
+	const toggleLanguage = () => setSelectedLang(isTr ? 'en' : 'tr');
 
 	// Yenile: sayfanın load'ları ve etkin uzak sorguları yeniden çalışır (tam yenileme değil; açık drawer, filtre ve form
 	// durumu korunur). Uygulama kabuğunda tarayıcının aşağı çekip yenilemesi kapalı olduğundan onun yerine geçer.
@@ -78,20 +82,32 @@
 		</button>
 	</div>
 
-	<!-- Sağ: yenile, bildirimler, tema, kullanıcı -->
+	<!-- Sağ: yenile, bildirimler, dil, tema, kullanıcı (yenile, bildirimler ve dil uygulama özelliği izniyle) -->
 	<div class="flex items-center justify-end gap-1 md:flex-1">
-		<button
-			type="button"
-			onclick={handleRefresh}
-			class="slc-icon-button"
-			aria-label={t('refresh')}
-			aria-busy={refreshing}
-			data-testid="app-refresh"
-			{@attach tooltip(t('refresh'))}
-		>
-			<Icon name="refresh" size={18} class={refreshing ? 'animate-spin motion-reduce:animate-none' : ''} />
-		</button>
-		{#if can(access, 'app.notifications')}<Notifications />{/if}
+		{#if can(access, 'app.refresh')}<button
+				type="button"
+				onclick={handleRefresh}
+				class="slc-icon-button"
+				aria-label={t('refresh')}
+				aria-busy={refreshing}
+				data-testid="app-refresh"
+				{@attach tooltip(t('refresh'))}
+			>
+				<Icon name="refresh" size={18} class={refreshing ? 'animate-spin motion-reduce:animate-none' : ''} />
+			</button>{/if}
+		{#if can(access, 'app.notifications')}<Notifications canRemoveAll={can(access, 'app.notifications.remove_all')} />{/if}
+		{#if can(access, 'app.language')}
+			<button
+				type="button"
+				onclick={toggleLanguage}
+				class="slc-icon-button"
+				aria-label={t('language_current')}
+				data-testid="app-language"
+				{@attach tooltip(isTr ? t('change_language_english') : t('change_language_turkish'))}
+			>
+				<Icon name="languages" size={18} />
+			</button>
+		{/if}
 		<ThemeToggle />
 		<span class="bg-line mx-1 hidden h-6 w-px sm:block" aria-hidden="true"></span>
 		<UserMenu />

@@ -445,7 +445,7 @@
 {/snippet}
 
 <output
-	class="{inform ? '' : 'mt-1'} flex flex-col gap-0 rounded-lg transition-colors {defaultClasses} {isDragging
+	class="{inform ? '' : 'mt-1'} flex flex-col gap-0 rounded-lg {defaultClasses} {isDragging
 		? 'outline-accent bg-accent-soft outline-2 outline-dashed'
 		: ''} {classes}"
 	{@attach dropzoneEvents}

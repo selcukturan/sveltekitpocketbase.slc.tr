@@ -79,7 +79,7 @@
 				{#each actions as action (action.label)}
 					<button
 						type="button"
-						class="cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors {action.primary
+						class="cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-semibold {action.primary
 							? 'bg-accent-soft text-accent-text hover:bg-accent-soft-hover'
 							: 'bg-hover text-fg-muted hover:bg-active'}"
 						onclick={action.onclick}

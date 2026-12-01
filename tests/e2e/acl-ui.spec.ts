@@ -107,26 +107,39 @@ test('sunucu reddederse (403) hata yalnızca drawer içinde görünür, sayfa ay
 	await expect(page.locator('dialog[open]').getByText('Metin (Gerekli)', { exact: true })).toBeVisible();
 });
 
-test('uygulama özellikleri: izin yoksa üst çubukta bildirimler, kullanıcı menüsünde dil seçimi görünmez', async ({ page }) => {
+test('uygulama özellikleri: izin yoksa üst çubukta yenile, bildirimler, dil ve bildirimlerde "Tümünü kaldır" görünmez', async ({ page }) => {
 	await page.goto('/app');
 	const header = page.locator('header').first();
 	await expect(header.getByRole('button', { name: /Bildirimler/ })).toBeVisible();
+	await expect(header.getByRole('button', { name: 'Yenile' })).toBeVisible();
+	await expect(header.getByRole('button', { name: 'Dil: Türkçe' })).toBeVisible();
 	const buttons = await header.getByRole('button').count();
-	await header.getByRole('button', { name: 'Kullanıcı menüsü' }).click();
-	await expect(page.getByRole('menuitem', { name: 'Dil: Türkçe' })).toBeVisible();
+	await header.getByRole('button', { name: /Bildirimler/ }).click();
+	await expect(page.getByRole('button', { name: 'Tümünü kaldır' })).toBeVisible();
 	await page.keyboard.press('Escape');
 
+	// Yalnızca "Tümünü kaldır" kapalı: bildirimler açık, düğme yok
+	await withAccess(page, (access) => {
+		delete access['app.notifications.remove_all'];
+	});
+	await page.reload();
+	await header.getByRole('button', { name: /Bildirimler/ }).click();
+	await expect(page.getByRole('button', { name: 'Yeniden bağlan' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Tümünü kaldır' })).toHaveCount(0);
+	await page.keyboard.press('Escape');
+
+	await page.unrouteAll();
 	await withAccess(page, (access) => {
 		delete access['app.notifications'];
 		delete access['app.language'];
+		delete access['app.refresh'];
 	});
 	await page.reload();
 	await expect(page.getByRole('navigation', { name: 'Modüller' })).toBeVisible();
 	await expect(header.getByRole('button', { name: /Bildirimler/ })).toHaveCount(0);
-	await expect(header.getByRole('button')).toHaveCount(buttons - 1); // bildirimler
-	await header.getByRole('button', { name: 'Kullanıcı menüsü' }).click();
-	await expect(page.getByRole('menuitem', { name: 'Profilim' })).toBeVisible();
-	await expect(page.getByRole('menuitem', { name: 'Dil: Türkçe' })).toHaveCount(0);
+	await expect(header.getByRole('button', { name: 'Yenile' })).toHaveCount(0);
+	await expect(header.getByRole('button', { name: 'Dil: Türkçe' })).toHaveCount(0);
+	await expect(header.getByRole('button')).toHaveCount(buttons - 3);
 });
 
 test('menüde arama erişilemeyen sayfayı göstermez', async ({ page }) => {

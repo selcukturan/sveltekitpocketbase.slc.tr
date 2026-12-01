@@ -32,6 +32,7 @@
 </script>
 
 <script lang="ts">
+	import { tooltip } from '#lib/attachments/index.js';
 	import { getSelectedLang } from '#lib/app/localization/index.js';
 	import { numberFormat, dateFormat, DATETIME } from './utils/format.js';
 
@@ -68,7 +69,7 @@
 	<span class={value ? 'text-success-text' : 'text-fg-subtle'} aria-label={String(Boolean(value))}>{value ? '✓' : '—'}</span>
 {:else if !wrap}
 	<!-- Tablo hücresi: boş ve dolu aynı span (satır geri dönüşümünde dal değişip düğüm yeniden kurulmasın) -->
-	<span class={['block min-w-0 truncate', text === '' && 'text-fg-subtle']} title={text || undefined}>{text || '—'}</span>
+	<span class={['block min-w-0 truncate', text === '' && 'text-fg-subtle']} {@attach tooltip({ text, hideOnClick: true })}>{text || '—'}</span>
 {:else if text === ''}
 	<span class="text-fg-subtle">—</span>
 {:else if kind === 'list' && Array.isArray(value)}

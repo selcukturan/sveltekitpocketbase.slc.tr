@@ -46,7 +46,7 @@
 			<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 				{#each section.pages as node (node.id)}
 					<li>
-						<a href={node.href} class="slc-card group hover:border-accent-line flex h-full items-center gap-3 p-4 transition-colors">
+						<a href={node.href} class="slc-card group hover:border-accent-line flex h-full items-center gap-3 p-4">
 							<span class="bg-subtle text-fg-muted group-hover:text-accent-text inline-flex size-10 shrink-0 items-center justify-center rounded-lg" aria-hidden="true">
 								<Icon name={node.icon || 'file'} size={20} />
 							</span>

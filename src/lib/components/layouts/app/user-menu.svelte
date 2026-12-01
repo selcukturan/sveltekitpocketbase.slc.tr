@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { PUBLIC_ENV_TEST } from '$app/env/public';
-	import { t, getSelectedLang, setSelectedLang } from '#lib/app/localization/index.js';
+	import { t, getSelectedLang } from '#lib/app/localization/index.js';
 	import { config } from '#lib/app/config.js';
-	import { can, canAccessPage } from '#lib/app/acl/access.js';
+	import { canAccessPage } from '#lib/app/acl/access.js';
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';
 	import { getUser, logout } from '#lib/remotes/guarded.remote.js';
 	import { Toggler } from '#lib/components/base/toggler/index.js';
@@ -11,7 +11,7 @@
 	import { getToaster } from '#lib/components/ui/toast/index.js';
 	import { tooltip } from '#lib/attachments/index.js';
 
-	// Üst çubuktaki kullanıcı menüsü (avatar düğmesi). WAI menu deseni: role="menu", öğeler role="menuitem";
+	// Üst çubuktaki kullanıcı menüsü (dil seçimi üst çubukta) (avatar düğmesi). WAI menu deseni: role="menu", öğeler role="menuitem";
 	// açılınca ilk öğe odaklanır, ↑ ↓ Home End ile gezilir, Esc kapatır ve odak düğmeye döner (popover).
 	// Profil, Mesajlar ve Yardım şimdilik örnek: tıklanınca "Yakında" bildirimi gösterilir.
 
@@ -22,7 +22,6 @@
 	const user = $derived(getUser().current);
 	const access = $derived(getMyAccess().current ?? { resources: [], access: {} });
 	const showSettings = $derived(canAccessPage(access.resources, access.access, '/app/settings'));
-	const showLanguage = $derived(can(access.access, 'app.language'));
 	const isDev = PUBLIC_ENV_TEST === 'public.env.development';
 
 	const fullName = $derived([user?.name, user?.surname].filter(Boolean).join(' ') || user?.email || '');
@@ -107,12 +106,6 @@
 				</a>
 			{/if}
 			{@render item('circle_help', t('user_menu_help'), () => comingSoon(close))}
-
-			{#if showLanguage}
-				<hr class="slc-menu-separator" />
-				<!-- Dil: tıklayınca diğer dile geçer -->
-				{@render item('languages', t('user_menu_language'), () => setSelectedLang(getSelectedLang() === 'tr' ? 'en' : 'tr'))}
-			{/if}
 
 			{#if isDev}
 				<hr class="slc-menu-separator" />

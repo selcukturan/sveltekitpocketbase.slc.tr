@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts" generics="TData extends Row">
+	import { tooltip } from '#lib/attachments/index.js';
 	type Props = HTMLAttributes<HTMLDivElement> & {
 		children?: Snippet; // verilmezse t(label) gösterilir
 		class?: string;
@@ -77,7 +78,7 @@
 	class:slc-table-headercell-busy={isSortable && context.busy}
 	role="columnheader"
 	aria-sort={ariaSort}
-	title={sortDescription}
+	{@attach tooltip({ text: sortDescription, hideOnClick: true })}
 	data-coi={col.originalIndex}
 	data-align={layout?.textAlignHeader}
 	data-header-index={hr.headerIndex}
@@ -264,9 +265,7 @@
 		border-radius: 9999px;
 		background-color: var(--_dt-muted); /* sıralanabilir başlığın hover zemininde de seçilir */
 		opacity: 0;
-		transition:
-			opacity 0.15s,
-			background-color 0.15s;
+		transition: opacity 0.15s; /* renk geçişi yok: tema değişiminde parlamasın */
 	}
 	.slc-table-headercell:hover .slc-table-resizer::after {
 		opacity: 0.6;

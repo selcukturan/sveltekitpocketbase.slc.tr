@@ -360,7 +360,7 @@ export const en = {
 	user_menu_messages: 'Messages',
 	user_menu_settings: 'Settings',
 	user_menu_help: 'Help',
-	user_menu_language: 'Language: English',
+	language_current: 'Language: English',
 	user_menu_database: 'Local database',
 	coming_soon: 'Coming soon',
 	coming_soon_description: 'This section is not ready yet.',

@@ -13,6 +13,11 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Uygulama özellik izinleri: üst çubuktaki Yenile `app.refresh`, bildirim
+  panelindeki "Tümünü kaldır" `app.notifications.remove_all` (sunucuda da
+  denetlenir). Migration `1795740008_app_features.js` ikisini Herkes → erişim
+  ile ekler (bugünkü davranış).
+
 - Üst çubukta "Yenile" düğmesi: sayfanın `load`'ları ve etkin uzak sorguları
   yeniden çalışır (`refreshAll`); tam yenileme değildir, açık drawer, filtre ve
   form durumu korunur. Uygulama kabuğunda tarayıcının aşağı çekip yenilemesinin
@@ -465,6 +470,16 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Değişti
 
+- Dil seçimi kullanıcı menüsünden üst çubuğa taşındı (dil ikonu; adı bulunulan
+  dil, ipucu geçilecek dil; `app.language` izniyle). Çeviri anahtarı
+  `user_menu_language` → `language_current`.
+
+- Native `title` özellikleri kaldırıldı; ipuçlarının hepsi tooltip
+  attachment'ıyla (tablo hücresi, başlık, footer, aralık özeti, sayfalama,
+  tablo ayarları, bildirimler, yalnızca ikonlu `Button`, yetki matrisi).
+  Görünen yazıyı tekrarlayan ipuçları (tablo ayarlarındaki kenarlık ve
+  yoğunluk seçenekleri) kaldırıldı.
+
 - Sayfa kaydırması: `html` ve `body` artık `overflow: hidden` değil. Tanıtım ve
   giriş sayfaları belgeyle (window) kaydırılır; mobilde aşağı çekip yenileme,
   adres çubuğunun gizlenmesi ve geri/ileride kaydırma konumunun geri yüklenmesi
@@ -741,6 +756,13 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   ikon solda, ortalıda absolute); hücre ve alt satırda `tabular-nums`.
 
 ### Düzeltildi
+
+- Tema değişiminde parlama: renk, zemin ve kenarlık için CSS geçişleri
+  (`transition-colors`; ağaç aç/kapat düğmesi, tablo kolon boyutlandırıcısı,
+  split-pane bölücüsü) kaldırıldı. Tema değişince renkler eski renkten yenisine
+  kayıyor, düğmeler ve kartlar bir an parlıyordu. Hover rengi artık anında;
+  bölücünün hover gecikmesi korunur (geçiş yalnızca hover'a girerken, renk
+  `0s`).
 
 - Toast animasyonu: yeni toast gelince açık olanlar geri sıçrayıp yeniden
   çıkıyormuş gibi görünüyordu. Giriş `slide` ile `animate:flip` aynı kaymayı

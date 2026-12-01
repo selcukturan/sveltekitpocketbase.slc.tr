@@ -16,6 +16,9 @@
 		type NotificationItem
 	} from './notifications.svelte.js';
 
+	// canRemoveAll: "Tümünü kaldır" düğmesi (üst çubuk app.notifications.remove_all izniyle verir; sunucu da denetler)
+	let { canRemoveAll = true }: { canRemoveAll?: boolean } = $props();
+
 	const toast = getToaster('app-toaster');
 	let toggl = $state<ReturnType<typeof Toggler> | null>(null);
 
@@ -94,7 +97,7 @@
 		{onclick}
 		class="text-fg-subtle hover:bg-hover inline-flex size-7 cursor-pointer items-center justify-center rounded-md {danger ? 'hover:text-danger-text' : 'hover:text-fg'}"
 		aria-label={label}
-		title={label}
+		{@attach tooltip(label)}
 	>
 		<Icon name={icon} size={16} />
 	</button>
@@ -102,7 +105,7 @@
 
 {#snippet listItem(item: NotificationItem)}
 	{@const busy = stream.isPending(item.id)}
-	<div class="hover:bg-hover border-line flex w-full items-stretch gap-1 border-t px-2 py-1 transition-colors first:border-t-0">
+	<div class="hover:bg-hover border-line flex w-full items-stretch gap-1 border-t px-2 py-1 first:border-t-0">
 		<!-- okunma durumu -->
 		<div class="flex w-4 shrink-0 justify-center pt-3.5">
 			<span class="size-2 rounded-full {item.read ? 'bg-transparent' : 'bg-accent'}" aria-label={item.read ? t('notif_status_read') : t('notif_status_unread')}></span>
@@ -188,7 +191,7 @@
 						class="relative flex size-2"
 						role="status"
 						aria-label={stream.connected ? t('notif_live_on') : t('notif_live_off')}
-						title={stream.connected ? t('notif_live_on') : t('notif_live_off')}
+						{@attach tooltip(stream.connected ? t('notif_live_on') : t('notif_live_off'))}
 					>
 						{#if stream.connected}
 							<span class="bg-success absolute inline-flex size-full animate-ping rounded-full opacity-75 motion-reduce:animate-none"></span>
@@ -196,7 +199,7 @@
 						<span class="relative inline-flex size-2 rounded-full {stream.connected ? 'bg-success' : 'bg-danger'}"></span>
 					</span>
 				</h3>
-				<button type="button" onclick={close} class="slc-icon-button size-8" aria-label={t('close')} title={t('close')}>
+				<button type="button" onclick={close} class="slc-icon-button size-8" aria-label={t('close')} {@attach tooltip(t('close'))}>
 					<Icon name="close" size={18} />
 				</button>
 			</div>
@@ -258,23 +261,25 @@
 						class="slc-icon-button size-8 disabled:cursor-not-allowed disabled:opacity-50"
 						aria-busy={reconnecting}
 						disabled={reconnecting}
-						title={t('reconnect')}
+						{@attach tooltip(t('reconnect'))}
 						aria-label={t('reconnect')}
 						onclick={() => stream.reconnect()}
 					>
 						<Icon name={reconnecting ? 'loader' : 'refresh'} size={16} class={reconnecting ? 'animate-spin' : ''} />
 					</button>
-					<button
-						type="button"
-						class="slc-icon-button hover:text-danger-text size-8 disabled:cursor-not-allowed disabled:opacity-50"
-						aria-busy={removingAll}
-						disabled={removingAll || !stream.all.length}
-						title={t('notif_remove_all')}
-						aria-label={t('notif_remove_all')}
-						onclick={removeAll}
-					>
-						<Icon name={removingAll ? 'loader' : 'delete'} size={16} class={removingAll ? 'animate-spin' : ''} />
-					</button>
+					{#if canRemoveAll}
+						<button
+							type="button"
+							class="slc-icon-button hover:text-danger-text size-8 disabled:cursor-not-allowed disabled:opacity-50"
+							aria-busy={removingAll}
+							disabled={removingAll || !stream.all.length}
+							{@attach tooltip(t('notif_remove_all'))}
+							aria-label={t('notif_remove_all')}
+							onclick={removeAll}
+						>
+							<Icon name={removingAll ? 'loader' : 'delete'} size={16} class={removingAll ? 'animate-spin' : ''} />
+						</button>
+					{/if}
 				</div>
 			</div>
 		</div>
@@ -287,7 +292,7 @@
 		<div class="flex flex-col">
 			<div class="flex items-start justify-between gap-3 px-5 pt-4 pb-3">
 				<h4 class="text-fg min-w-0 text-base font-semibold break-words">{selected.title}</h4>
-				<button type="button" onclick={() => dialog?.hide(false)} class="slc-icon-button -mt-1 -mr-2 size-8" aria-label={t('close')} title={t('close')}>
+				<button type="button" onclick={() => dialog?.hide(false)} class="slc-icon-button -mt-1 -mr-2 size-8" aria-label={t('close')} {@attach tooltip(t('close'))}>
 					<Icon name="close" size={18} />
 				</button>
 			</div>

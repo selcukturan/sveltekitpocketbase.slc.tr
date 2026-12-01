@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tooltip } from '#lib/attachments/index.js';
 	import { appName } from '#lib/app/settings.js';
 	import { t } from '#lib/app/localization/index.js';
 	import { Page, Head } from '#lib/components/templates/index.js';
@@ -165,11 +166,13 @@
 												class:slc-deny={effect === 'deny'}
 												class:slc-inherited={state === 'inherit-allow'}
 												data-state={state}
-												title={effect === 'allow'
-													? t('acl_allow')
-													: effect === 'deny'
-														? t('acl_deny')
-														: `${t('acl_unset')} (${allowed ? t('acl_inherited_allow') : t('acl_inherited_deny')})`}
+												{@attach tooltip(
+													effect === 'allow'
+														? t('acl_allow')
+														: effect === 'deny'
+															? t('acl_deny')
+															: `${t('acl_unset')} (${allowed ? t('acl_inherited_allow') : t('acl_inherited_deny')})`
+												)}
 											>
 												{effect === 'deny' ? '✕' : effect === 'allow' || allowed ? '✓' : '·'}
 											</span>

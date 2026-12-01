@@ -1,4 +1,5 @@
 <script lang="ts" generics="TData extends Row">
+	import { tooltip } from '#lib/attachments/index.js';
 	import { t } from '#lib/app/localization/index.js';
 	import { Toggler } from '#lib/components/base/toggler/index.js';
 	import { Icon } from '#lib/components/icons/index.js';
@@ -54,7 +55,7 @@
 	--border-radius="0.5rem"
 >
 	{#snippet trigger({ active, attr })}
-		<button {...attr} class="slc-dt-control" class:active aria-label={t('dt_settings')} title={t('dt_settings')}>
+		<button {...attr} class="slc-dt-control" class:active aria-label={t('dt_settings')} {@attach tooltip(t('dt_settings'))}>
 			<Icon name="settings" size={15} />
 		</button>
 	{/snippet}
@@ -72,7 +73,6 @@
 						aria-checked={context.borders === option}
 						class:selected={context.borders === option}
 						onclick={() => context.helpers.setBorders(option)}
-						title={t(`dt_borders_${option}`)}
 					>
 						{@render borderPreview(option)}
 						<span>{t(`dt_borders_${option}`)}</span>
@@ -91,7 +91,6 @@
 						aria-checked={context.density === option}
 						class:selected={context.density === option}
 						onclick={() => context.helpers.setDensity(option)}
-						title={t(`dt_density_${option}`)}
 					>
 						{@render densityPreview(option)}
 						<span>{t(`dt_density_${option}`)}</span>

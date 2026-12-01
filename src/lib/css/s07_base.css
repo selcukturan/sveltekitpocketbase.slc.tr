@@ -103,7 +103,7 @@
 	/* Form alanı (form_inputs/Field): çerçeveli kutu; zemin ne olursa olsun (kart, drawer) sınırı görünür. Odakta marka
 	   renginde kenarlık ve halka. */
 	.slc-field {
-		@apply border-line-strong hover:border-fg/30 bg-input border transition-colors;
+		@apply border-line-strong hover:border-fg/30 bg-input border;
 	}
 	.slc-field:focus-within {
 		border-color: var(--accent);
@@ -115,23 +115,23 @@
 
 	/* Ana eylem düğmesi (marka rengi) ve ikincil (kenarlıklı) düğme: pano, giriş ve tanıtım sayfaları */
 	.slc-btn-primary {
-		@apply bg-accent text-accent-fg hover:bg-accent-hover active:bg-accent-active inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-60;
+		@apply bg-accent text-accent-fg hover:bg-accent-hover active:bg-accent-active inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-60;
 	}
 	/* Yumuşak marka düğmesi: bir grubun ana eylemi (ör. filtre çubuğunda "Ara"); sayfanın ana eylemiyle (dolu primary) yarışmaz */
 	.slc-btn-soft {
-		@apply text-accent-text bg-accent-soft hover:bg-accent-soft-hover inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors select-none;
+		@apply text-accent-text bg-accent-soft hover:bg-accent-soft-hover inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold whitespace-nowrap select-none;
 	}
 	/* Sade metin düğmesi (ör. "Temizle") */
 	.slc-btn-ghost {
-		@apply text-fg-muted hover:bg-hover hover:text-fg inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50;
+		@apply text-fg-muted hover:bg-hover hover:text-fg inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 text-sm font-medium whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50;
 	}
 	.slc-btn-outline {
-		@apply border-line-strong text-fg hover:bg-hover active:bg-active inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium whitespace-nowrap transition-colors select-none;
+		@apply border-line-strong text-fg hover:bg-hover active:bg-active inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium whitespace-nowrap select-none;
 	}
 
 	/* Üst çubuktaki ikon düğmeleri (tema, bildirimler, panel…): hepsi aynı boyut ve hover */
 	.slc-icon-button {
-		@apply text-fg-muted hover:bg-hover hover:text-fg active:bg-active relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors select-none;
+		@apply text-fg-muted hover:bg-hover hover:text-fg active:bg-active relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg select-none;
 	}
 	.slc-icon-button[aria-expanded='true'],
 	.slc-icon-button[aria-pressed='true'] {

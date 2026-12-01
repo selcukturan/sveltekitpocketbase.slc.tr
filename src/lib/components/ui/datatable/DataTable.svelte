@@ -1,4 +1,5 @@
 <script lang="ts" generics="TData extends Row">
+	import { tooltip } from '#lib/attachments/index.js';
 	import { t } from '#lib/app/localization/index.js';
 	import type { Row, HeaderRowType, DataRowType, FooterRowType } from './types.js';
 	import Pagination from './parts/Pagination.svelte';
@@ -207,7 +208,7 @@
 					{@const info = context.rangeInfo}
 					<!-- En sonda ve bar genişliğine katılmaz (absolute): aralık seçilince bar kaymaz, sığmazsa … ile kısalır -->
 					<span class="slc-table-range-info-wrap">
-						<span class="slc-table-range-info" aria-live="polite" title={rangeSummary}>
+						<span class="slc-table-range-info" aria-live="polite" {@attach tooltip(rangeSummary ?? '')}>
 							{t('dt_range_cells', { count: info.count })}
 							{#if info.numericCount > 0}
 								· {t('dt_range_sum', { sum: formatNumber(info.sum) })} · {t('dt_range_avg', { avg: formatNumber(info.average ?? 0) })}

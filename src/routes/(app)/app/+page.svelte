@@ -112,7 +112,7 @@
 						<ul class="grid gap-4 sm:grid-cols-2">
 							{#each cards as card (card.key)}
 								<li>
-									<a href={card.href} class="slc-card group hover:border-accent-line flex h-full gap-4 p-4 transition-colors">
+									<a href={card.href} class="slc-card group hover:border-accent-line flex h-full gap-4 p-4">
 										<span class="{card.tone} inline-flex size-11 shrink-0 items-center justify-center rounded-lg" aria-hidden="true">
 											<Icon name={card.icon} size={22} />
 										</span>

@@ -7,6 +7,7 @@ import { ResultAsync } from 'neverthrow';
 import { throwError, mapUnknownToError } from '#lib/server/error.js';
 import { getTokenPayload } from 'pocketbase';
 import * as v from 'valibot';
+import { requirePermission } from '#lib/server/acl.js';
 
 // Diğer kullanıcıların id'leri istemciye gitmez; yalnızca bu kullanıcının okuma durumu (`read`) gider.
 export type PublicNotificationResponse = Omit<SysNotificationResponse, 'to' | 'read_by' | 'remove_by'> & { read: boolean };
@@ -320,5 +321,6 @@ export const markAllNotificationsRead = command(async () => {
 });
 
 export const removeAllNotifications = command(async () => {
+	await requirePermission('app.notifications.remove_all');
 	await updateAllVisible((userId) => ({ 'remove_by+': userId }));
 });

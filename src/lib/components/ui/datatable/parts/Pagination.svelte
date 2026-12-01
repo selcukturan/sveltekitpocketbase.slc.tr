@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tooltip } from '#lib/attachments/index.js';
 	import { t } from '#lib/app/localization/index.js';
 	import { Icon } from '#lib/components/icons/index.js';
 
@@ -34,7 +35,14 @@
 </script>
 
 <nav class="slc-pagination" aria-label={t('dt_pagination')} aria-busy={disabled}>
-	<button type="button" class="slc-page-btn" onclick={() => goToPage(page - 1)} disabled={disabled || page <= 1} aria-label={t('previous')} title={t('previous')}>
+	<button
+		type="button"
+		class="slc-page-btn"
+		onclick={() => goToPage(page - 1)}
+		disabled={disabled || page <= 1}
+		aria-label={t('previous')}
+		{@attach tooltip(t('previous'))}
+	>
 		<Icon name="chevron_left" size={16} />
 	</button>
 
@@ -55,7 +63,14 @@
 		{/if}
 	{/each}
 
-	<button type="button" class="slc-page-btn" onclick={() => goToPage(page + 1)} disabled={disabled || page >= totalPages} aria-label={t('next')} title={t('next')}>
+	<button
+		type="button"
+		class="slc-page-btn"
+		onclick={() => goToPage(page + 1)}
+		disabled={disabled || page >= totalPages}
+		aria-label={t('next')}
+		{@attach tooltip(t('next'))}
+	>
 		<Icon name="chevron_right" size={16} />
 	</button>
 </nav>

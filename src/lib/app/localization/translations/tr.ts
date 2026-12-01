@@ -359,7 +359,7 @@ export const tr = {
 	user_menu_messages: 'Mesajlar',
 	user_menu_settings: 'Ayarlar',
 	user_menu_help: 'Yardım',
-	user_menu_language: 'Dil: Türkçe',
+	language_current: 'Dil: Türkçe',
 	user_menu_database: 'Yerel veritabanı',
 	coming_soon: 'Yakında',
 	coming_soon_description: 'Bu bölüm henüz hazır değil.',
