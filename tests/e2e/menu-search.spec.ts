@@ -57,7 +57,7 @@ test('arama penceresi: yazınca süzer (başlık ve yol), Enter sayfayı açar; 
 	await expect(page.getByRole('navigation', { name: 'Konum' }).getByText('Yetkiler')).toHaveAttribute('aria-current', 'page');
 });
 
-test('arama penceresi: ↑ ↓ ile gezinir (aria-activedescendant), Türkçe karakterler, sonuç yoksa mesaj, Esc kapatır ve odak döner', async ({ page }) => {
+test('arama penceresi: ↑ ↓ ve Tab ile gezinir (aria-activedescendant; odak pencereden çıkmaz), Türkçe karakterler, sonuç yoksa mesaj, Esc kapatır ve odak döner', async ({ page }) => {
 	await page.goto('/app');
 	await openPalette(page);
 	const box = palette(page).getByRole('combobox');
@@ -71,8 +71,21 @@ test('arama penceresi: ↑ ↓ ile gezinir (aria-activedescendant), Türkçe kar
 	await page.keyboard.press('ArrowUp'); // baştan sona döner
 	await expect(options.last()).toHaveAttribute('aria-selected', 'true');
 
+	// Tab / Shift+Tab sonraki / önceki sonuç (sona gelince başa döner); odak arama kutusunda, pencereden çıkmaz
+	await page.keyboard.press('Tab');
+	await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+	await expect(box).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+	await page.keyboard.press('Shift+Tab');
+	await page.keyboard.press('Shift+Tab');
+	await expect(options.last()).toHaveAttribute('aria-selected', 'true');
+	await expect(box).toBeFocused();
+
 	await box.fill('böyle bir sayfa yok');
 	await expect(palette(page).getByText('Sonuç yok')).toBeVisible();
+	await page.keyboard.press('Tab'); // sonuç yokken de odak kutuda kalır
+	await expect(box).toBeFocused();
 	await page.keyboard.press('Escape');
 	await expect(palette(page)).toBeHidden();
 	await expect(page.getByRole('banner').getByRole('button', { name: 'Ara' })).toBeFocused();

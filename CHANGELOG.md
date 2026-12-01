@@ -801,6 +801,10 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Menüde arama (Ctrl+K): Tab odağı pencerenin dışına, tarayıcıya atıyordu.
+  Artık Tab / Shift+Tab sonraki / önceki sonuca geçer (↑ ↓ gibi), odak arama
+  kutusunda kalır; Esc kapatır. Alt bilgide Tab ipucu.
+
 - Tema değişiminde parlama: renk, zemin ve kenarlık için CSS geçişleri
   (`transition-colors`; ağaç aç/kapat düğmesi, tablo kolon boyutlandırıcısı,
   split-pane bölücüsü) kaldırıldı. Tema değişince renkler eski renkten yenisine

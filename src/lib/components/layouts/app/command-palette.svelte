@@ -9,6 +9,8 @@
 	// Menüde arama (Ctrl+K / ⌘K ya da üst çubuktaki düğme). Native <dialog> (showModal): odak içeride kalır, Esc ve
 	// dışarı tıklama kapatır, kapanınca odak açan öğeye döner. WAI combobox kalıbı: arama kutusu (role=combobox) odakta
 	// kalır, ↑ ↓ ile listede (role=listbox) gezilir (aria-activedescendant), Enter seçili sayfayı açar.
+	// Tab / Shift+Tab da sonraki / önceki sonuç: odak pencereden çıkmaz (tek odaklanabilir öğe arama kutusu; diğer
+	// pencereler gibi odak içeride kalır, Esc kapatır). Önceden Tab odağı pencerenin dışına, tarayıcıya atıyordu.
 	// Liste kullanıcının menüsüdür: erişemediği sayfa hiç görünmez (app/menu/search.ts).
 	// open: durumla açılır (bind:open). Bileşen örneğinin yöntemiyle (bind:this → open()) açmak ilk yüklemede tıklamayı
 	// kaybettiriyordu: async modda sayfanın beklediği sorgular bitene kadar efektler (bind:this ataması dahil) ertelenir,
@@ -50,6 +52,12 @@
 			case 'ArrowUp':
 				e.preventDefault();
 				active = active <= 0 ? last : active - 1;
+				break;
+			case 'Tab':
+				e.preventDefault();
+				if (last < 0) break; // sonuç yok: odak kutuda kalır
+				if (e.shiftKey) active = active <= 0 ? last : active - 1;
+				else active = active >= last ? 0 : active + 1;
 				break;
 			case 'Home':
 			case 'End':
@@ -120,7 +128,7 @@
 			{/each}
 		</ul>
 		<div class="border-line text-fg-subtle hidden gap-4 border-t px-4 py-2 text-xs sm:flex">
-			<span><kbd>↑</kbd> <kbd>↓</kbd> {t('menu_search_move')}</span>
+			<span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Tab</kbd> {t('menu_search_move')}</span>
 			<span><kbd>Enter</kbd> {t('menu_search_open')}</span>
 			<span><kbd>Esc</kbd> {t('close')}</span>
 		</div>
