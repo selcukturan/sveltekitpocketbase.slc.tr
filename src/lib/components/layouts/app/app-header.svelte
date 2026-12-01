@@ -46,9 +46,12 @@
 		}
 	};
 
-	// Uygulama özellikleri (acl_resources kind: feature): izin yoksa düğme görünmez. (await en sonda: bileşen bağlamı)
-	await getMyAccess(); // ilk yükleme; tazelemeler senkron (bkz. app-layout)
-	const access = $derived(getMyAccess().current?.access ?? {});
+	// Uygulama özellikleri (acl_resources kind: feature): izin yoksa düğme görünmez. await yok: yetkiler gelene kadar
+	// yenile, bildirimler ve dil düğmelerinin yerinde iskelet (düğmeler sonradan beliriyordu). Sorgu bir kez kurulur,
+	// .current okunur ($derived içinde getMyAccess() çağrılırsa yanıt bileşene ulaşmaz; bkz. user-menu).
+	const accessQuery = getMyAccess();
+	const accessLoaded = $derived(accessQuery.current !== undefined);
+	const access = $derived(accessQuery.current?.access ?? {});
 </script>
 
 <header class="{classes} bg-chrome flex h-12 shrink-0 items-center gap-2 border-b px-2 sm:gap-4 sm:px-3" {...attributes}>
@@ -84,6 +87,14 @@
 
 	<!-- Sağ: yenile, bildirimler, dil, tema, kullanıcı (yenile, bildirimler ve dil uygulama özelliği izniyle) -->
 	<div class="flex items-center justify-end gap-1 md:flex-1">
+		{#if !accessLoaded}
+			<!-- İskelet: yenile, bildirimler, dil (düğme boyutunda; izni olmayan düğmenin yeri yetkiler gelince kalkar) -->
+			{#each ['refresh', 'notifications', 'language'] as name (name)}
+				<span class="inline-flex size-9 shrink-0 items-center justify-center" aria-hidden="true" data-testid="header-skeleton-{name}">
+					<span class="bg-muted size-5 animate-pulse rounded-md motion-reduce:animate-none"></span>
+				</span>
+			{/each}
+		{/if}
 		{#if can(access, 'app.refresh')}<button
 				type="button"
 				onclick={handleRefresh}

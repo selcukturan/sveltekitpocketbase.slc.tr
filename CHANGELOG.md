@@ -18,6 +18,10 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   görünümü artık metin değil ortalanmış spinner: kayıt drawer'ı, sayfa ve
   panel ilk yüklemede; drawer başlığında küçük.
 
+- Üst çubukta yenile, bildirimler ve dil düğmeleri de yetkiler gelene kadar
+  yerlerinde iskelet gösterir (önceden sonradan beliriyordu; izni olmayan
+  düğmenin yeri yetkiler gelince kalkar).
+
 - Üst çubukta kullanıcı menüsü, kullanıcı bilgisi gelene kadar avatar yerinde
   iskelet gösterir: önceden menü bilgiyi beklerken hiç çizilmiyor, sonra
   boşluktan beliriyordu (yanıp sönme).

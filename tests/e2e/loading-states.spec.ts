@@ -46,3 +46,22 @@ test('kayıt drawer\'ı: kayıt yüklenirken içerikte ortalanmış spinner (met
 	await expect(dialog.getByLabel('Metin (Gerekli)')).toBeVisible({ timeout: 10_000 });
 	await expect(spinner).toHaveCount(0);
 });
+
+test('üst çubuk: yetkiler gelene kadar yenile, bildirimler ve dil yerinde iskelet, sonra aynı yerlerde düğmeler', async ({ page }) => {
+	await page.route(/\/_app\/remote\/[^?]*getMyAccess/, delay(1500));
+	await page.goto('/app');
+	const banner = page.getByRole('banner');
+	const names = ['refresh', 'notifications', 'language'] as const;
+	for (const name of names) await expect(banner.getByTestId(`header-skeleton-${name}`)).toBeVisible();
+	await expect(banner.getByRole('button', { name: 'Yenile' })).toHaveCount(0);
+	const boxes = await Promise.all(names.map(async (name) => (await banner.getByTestId(`header-skeleton-${name}`).boundingBox())!));
+	const theme = banner.getByRole('button', { name: 'Temayı Değiştir' });
+	const themeBefore = (await theme.boundingBox())!;
+
+	const buttons = [banner.getByRole('button', { name: 'Yenile' }), banner.getByRole('button', { name: /Bildirimler/ }).first(), banner.getByRole('button', { name: 'Dil: Türkçe' })];
+	for (const button of buttons) await expect(button).toBeVisible();
+	for (const name of names) await expect(banner.getByTestId(`header-skeleton-${name}`)).toHaveCount(0);
+	// Düzen kaymaz: düğmeler iskeletlerin yerinde, tema düğmesi yerinde
+	for (const [i, button] of buttons.entries()) expect(Math.abs((await button.boundingBox())!.x - boxes[i].x)).toBeLessThanOrEqual(1);
+	expect(Math.abs((await theme.boundingBox())!.x - themeBefore.x)).toBeLessThanOrEqual(1);
+});
