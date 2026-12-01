@@ -27,16 +27,32 @@
 			<li>
 				{#if node.children.length > 0}
 					{@const open = isOpen(node, depth)}
-					<button
-						type="button"
-						aria-expanded={open}
-						onclick={() => toggle(node, depth)}
-						class="text-fg hover:bg-hover flex w-full cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[13px] font-semibold select-none"
-						class:mt-4={depth === 0}
-					>
-						<span class="min-w-0 flex-1 truncate">{menuTitle(node)}</span>
-						<Icon name="chevron_right" size={16} class="text-fg-subtle shrink-0 transition-transform {open ? 'rotate-90' : ''}" />
-					</button>
+					{#if depth === 0}
+						<!-- Modülün altındaki grup: bölüm başlığı (kalın, ok sağda) -->
+						<button
+							type="button"
+							aria-expanded={open}
+							onclick={() => toggle(node, depth)}
+							class="text-fg hover:bg-hover mt-4 flex w-full cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[13px] font-semibold select-none"
+						>
+							<span class="min-w-0 flex-1 truncate">{menuTitle(node)}</span>
+							<Icon name="chevron_right" size={16} class="text-fg-subtle shrink-0 transition-transform {open ? 'rotate-90' : ''}" />
+						</button>
+					{:else}
+						<!-- İç içe grup: menü öğesi gibi (bağlantılarla aynı yükseklik ve hiza); ok solda, ikon sütununda. Alt öğeleri
+						     girintili, sol çizgi okun hizasında (.slc-nav-nested). -->
+						<button
+							type="button"
+							aria-expanded={open}
+							onclick={() => toggle(node, depth)}
+							class="text-fg hover:bg-hover my-px flex min-h-9 w-full cursor-pointer items-center gap-x-2.5 rounded-md px-2.5 py-1 text-left text-sm font-medium select-none"
+						>
+							<span class="inline-flex size-[18px] shrink-0 items-center justify-center" aria-hidden="true">
+								<Icon name="chevron_right" size={16} class="text-fg-subtle transition-transform {open ? 'rotate-90' : ''}" />
+							</span>
+							<span class="min-w-0 flex-1 truncate">{menuTitle(node)}</span>
+						</button>
+					{/if}
 					{#if open}
 						{@render branch(node.children, depth + 1)}
 					{/if}
@@ -68,10 +84,12 @@
 </nav>
 
 <style>
-	/* İkinci seviyeden itibaren girinti ve sol çizgi (hangi gruba ait olduğu görünsün); ilk grubun bağlantıları başlığın altında hizalı */
+	/* İç içe grubun alt öğeleri: girinti ve sol çizgi (hangi gruba ait olduğu görünsün). Çizgi grubun okunun ortasında
+	   (öğe iç boşluğu 0.625rem + ok sütununun yarısı 9px); her seviye bir öncekinin okunun altından başlar. Bölüm
+	   başlığının (modülün altındaki grup) öğeleri başlığın altında hizalı, girintisiz. */
 	.slc-nav-nested {
-		margin-left: 0.875rem;
-		padding-left: 0.375rem;
+		margin-left: calc(0.625rem + 8.5px);
+		padding-left: 0.25rem;
 		border-left: 1px solid var(--line-strong);
 	}
 </style>

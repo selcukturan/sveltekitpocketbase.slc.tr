@@ -13,6 +13,10 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Geliştirme → Ağaç Örneği: dört seviye iç içe grup (her grupta giriş ve
+  örnek sayfa), menü ağacının derin görünümünü denemek için (migration
+  `1795740009_developments_tree_demo.js`, test `menu-tree-deep.spec.ts`).
+
 - Klavyeyle gezinme: ilk Tab "İçeriğe geç" (içeriğe 2 Tab; Basit CRUD'da
   önceden 21); sayfa değişince odak içerikte (Tab menüden değil içerikten
   başlar); F6 / Shift+F6 ile üst çubuk, ray, menü ağacı ve içerik arasında
@@ -499,6 +503,11 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   (`seedRecords`, `deleteSeedRecords`).
 
 ### Değişti
+
+- Menü ağacında iç içe gruplar menü öğesi gibi çizilir (bağlantılarla aynı
+  yükseklik ve hiza, ok solda); önceden modülün altındaki bölüm başlığıyla
+  aynı görünüyor, hangi gruba ait oldukları seçilmiyordu. Alt öğelerin sol
+  çizgisi grubun okunun hizasında.
 
 - Dil seçimi kullanıcı menüsünden üst çubuğa taşındı: bulunulan dilin bayrağı
   (SVG, `Flag`; emoji bayraklar Windows'ta harf olarak görünür), adı bulunulan
