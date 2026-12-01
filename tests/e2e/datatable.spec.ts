@@ -310,8 +310,12 @@ test('Ctrl+V: blok yapıştırır, tek değerle aralığı doldurur, geçersizle
 	// 2×2 blok: sayı + liste (Excel'den kopyalanmış gibi, sondaki satır sonu dahil)
 	await cell(page, 0, 5).click();
 	await clip('10\tlinux\r\n20,5\twindows\r\n');
+	// Kaydın (ve yanıtla gelen liste tazelemesinin) bitmesi beklenir: tazelenince sıralama (-sayı) satırları yer
+	// değiştirebilir, imleç kaydı izler. Beklenmezse sonraki tıklama ve Shift+↓ yarışır (aralık tek hücrede kalır).
+	const saved = page.waitForResponse((r) => r.url().includes('/updateCells'));
 	await page.keyboard.press('Control+v');
-	await expect(rangeCells(page)).toHaveCount(4); // yapıştırılan alan seçili
+	await expect(rangeCells(page)).toHaveCount(4); // yapıştırılan alan seçili (tazelemeden önce)
+	await saved;
 	// Satır sırasına bakılmaz: varsayılan sıralama (-sayı) kayıttan sonra liste tazelenince 20,5'li satırı üste alabilir
 	const pairs = async () => [0, 1].map(async (r) => `${await cell(page, r, 5).textContent()}|${await cell(page, r, 6).textContent()}`);
 	await expect.poll(async () => (await Promise.all(await pairs())).map((p) => p.trim()).sort()).toEqual(['10|linux', '20,5|windows']);
