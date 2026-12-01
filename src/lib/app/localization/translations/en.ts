@@ -19,7 +19,7 @@ export const en = {
 	hide_menu: 'Hide Menu',
 	show_panel: 'Show Panel',
 	hide_panel: 'Hide Panel',
-	change_language_turkish: "Türkçe'ye geç",
+	change_language_turkish: 'Switch to Turkish',
 	change_language_english: 'Switch to English',
 	login_page_title: 'Login Page',
 	login_page_welcome_message: 'Hello, Welcome',

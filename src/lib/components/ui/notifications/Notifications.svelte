@@ -17,7 +17,9 @@
 	} from './notifications.svelte.js';
 
 	// canRemoveAll: "Tümünü kaldır" düğmesi (üst çubuk app.notifications.remove_all izniyle verir; sunucu da denetler)
-	let { canRemoveAll = true }: { canRemoveAll?: boolean } = $props();
+	// placement: panelin zile göre yeri. Üst çubuk telefonda bottom-center (panel ekranı ortalar; bottom-end'de zilin
+	// solundaki dar alana sıkışıyordu), tablet ve masaüstünde bottom-end verir.
+	let { canRemoveAll = true, placement = 'bottom-end' }: { canRemoveAll?: boolean; placement?: 'bottom-end' | 'bottom-center' } = $props();
 
 	const toast = getToaster('app-toaster');
 	let toggl = $state<ReturnType<typeof Toggler> | null>(null);
@@ -148,7 +150,7 @@
 	bind:this={toggl}
 	animation={false}
 	style="margin-inline: var(--gutter, 5px);"
-	placement="bottom-end"
+	{placement}
 	--border="1px solid var(--line-strong)"
 	--border-radius="12px"
 	--min-height="200px"

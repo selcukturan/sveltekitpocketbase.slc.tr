@@ -95,7 +95,10 @@
 			>
 				<Icon name="refresh" size={18} class={refreshing ? 'animate-spin motion-reduce:animate-none' : ''} />
 			</button>{/if}
-		{#if can(access, 'app.notifications')}<Notifications canRemoveAll={can(access, 'app.notifications.remove_all')} />{/if}
+		{#if can(access, 'app.notifications')}<Notifications
+				canRemoveAll={can(access, 'app.notifications.remove_all')}
+				placement={global.isMobileBreakpoint ? 'bottom-center' : 'bottom-end'}
+			/>{/if}
 		{#if can(access, 'app.language')}
 			<button
 				type="button"

@@ -48,14 +48,37 @@ test('örnek öğe "Yakında" bildirimi gösterir; ayarlar bağlantısı ve dil 
 	await page.keyboard.press('Escape');
 });
 
-test('üst çubukta dil düğmesi: adı bulunulan dil, ipucu geçilecek dil; tıklayınca dil değişir', async ({ page }) => {
+test('üst çubukta dil düğmesi: adı bulunulan dil, ipucu (bulunulan dilde) geçilecek dil; tıklayınca dil değişir', async ({ page }) => {
 	await page.goto('/app');
 	const banner = page.getByRole('banner');
 	const language = banner.getByRole('button', { name: 'Dil: Türkçe' });
-	await expectTooltip(page, language, 'Switch to English');
+	// İpucu bulunulan dilde: Türkçedeyken "İngilizceye geç", İngilizcedeyken "Switch to Turkish"
+	await expectTooltip(page, language, 'İngilizceye geç');
 	await language.click();
 	await expect(banner.getByRole('button', { name: 'Language: English' })).toBeVisible();
+	await expectTooltip(page, banner.getByRole('button', { name: 'Language: English' }), 'Switch to Turkish');
 	await expect(banner.getByRole('button', { name: 'Search' })).toBeVisible();
 	await banner.getByRole('button', { name: 'Language: English' }).click(); // geri al
 	await expect(banner.getByRole('button', { name: 'Dil: Türkçe' })).toBeVisible();
+});
+
+test('bildirim paneli: telefonda ekranda ortalı ve ekrana sığar, masaüstünde zilin sağ kenarına hizalı', async ({ page }) => {
+	await page.setViewportSize({ width: 360, height: 700 });
+	await page.goto('/app');
+	const bell = page.getByRole('banner').getByRole('button', { name: /Bildirimler/ }).first();
+	await bell.click();
+	const panel = page.locator('.popover:popover-open').filter({ has: page.getByRole('button', { name: 'Yeniden bağlan' }) });
+	await expect(panel).toBeVisible();
+	let box = (await panel.boundingBox())!;
+	expect(box.x).toBeGreaterThanOrEqual(0);
+	expect(box.x + box.width).toBeLessThanOrEqual(360);
+	expect(Math.abs(box.x + box.width / 2 - 180)).toBeLessThanOrEqual(12); // ortada
+	await page.keyboard.press('Escape');
+
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const bellBox = (await bell.boundingBox())!;
+	await bell.click();
+	await expect(panel).toBeVisible();
+	box = (await panel.boundingBox())!;
+	expect(Math.abs(box.x + box.width - (bellBox.x + bellBox.width))).toBeLessThanOrEqual(8); // sağ kenarlar hizalı
 });

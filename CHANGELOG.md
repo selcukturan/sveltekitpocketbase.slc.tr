@@ -472,7 +472,14 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 - Dil seçimi kullanıcı menüsünden üst çubuğa taşındı: bulunulan dilin bayrağı
   (SVG, `Flag`; emoji bayraklar Windows'ta harf olarak görünür), adı bulunulan
-  dil, ipucu geçilecek dil; `app.language` izniyle. Çeviri anahtarı
+  dil, ipucu geçilecek dil; `app.language` izniyle. Dil ipuçları bulunulan dilde:
+  Türkçedeyken "İngilizceye geç", İngilizcedeyken "Switch to Turkish" (tanıtım
+  ve giriş sayfasındaki dil düğmesinde de).
+
+- Bildirim paneli telefonda zilin altında ortalanır (`bottom-center`; ekranı
+  ortalar, önceden zilin solundaki dar alana sıkışıyordu); tablet ve
+  masaüstünde zilin sağ kenarına hizalı (`bottom-end`). `Notifications`
+  bileşenine `placement` özelliği. Çeviri anahtarı
   `user_menu_language` → `language_current`.
 
 - Native `title` özellikleri kaldırıldı; ipuçlarının hepsi tooltip
