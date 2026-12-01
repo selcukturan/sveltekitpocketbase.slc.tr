@@ -93,3 +93,54 @@ test('grup giriş sayfası bölüm dizini: alt sayfalar ve alt grup kart olarak'
 	await expect(main.getByRole('region', { name: 'Seviye 4' })).toBeVisible();
 	await expect(main.getByRole('region', { name: 'Seviye 4' }).getByRole('link', { name: /Sayfa A/ })).toBeVisible();
 });
+
+test.describe('dışarıdan seçilen sayfa (kısa ekran: ağaç kaydırılmalı)', () => {
+	test.beforeEach(async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 600 });
+	});
+
+	test('ağaç kapalıyken aramayla dördüncü seviyedeki sayfaya gidince yol açılır, sayfa görünür alana kayar', async ({ page }) => {
+		await page.goto(DEEP);
+		// Bütün grupları kapat (içten dışa), sonra bölümün başına git
+		for (const name of ['Seviye 4', 'Seviye 3', 'Seviye 2', 'Ağaç Örneği', 'Bileşenler']) await group(page, name).click();
+		await expect(group(page, 'Seviye 2')).toHaveCount(0);
+		await page.getByRole('navigation', { name: 'Modüller' }).getByRole('link', { name: 'Geliştirme' }).click();
+		await expect(page).toHaveURL(/\/app\/developments$/);
+		await expect(group(page, 'Ağaç Örneği')).toHaveAttribute('aria-expanded', 'false');
+
+		await page.getByRole('banner').getByRole('button', { name: 'Ara' }).click();
+		await page.getByRole('dialog', { name: 'Ara' }).getByRole('combobox').fill('sayfa b');
+		await page.keyboard.press('Enter');
+		await expect(page).toHaveURL(/\/l4\/b$/);
+		for (const name of ['Ağaç Örneği', 'Seviye 2', 'Seviye 3', 'Seviye 4']) await expect(group(page, name)).toHaveAttribute('aria-expanded', 'true');
+		await expect(link(page, 'Sayfa B')).toHaveAttribute('aria-current', 'page');
+		await expect(link(page, 'Sayfa B')).toBeInViewport({ ratio: 1 });
+		// Yolda olmayan grup kapalı kalır
+		await expect(group(page, 'Bileşenler')).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	test('ilk yüklemede derin sayfa görünür alanda; bulunulan sayfanın grubu bilerek kapatılırsa geri açılmaz', async ({ page }) => {
+		await page.goto(DEEP);
+		await expect(link(page, 'Sayfa A')).toBeInViewport({ ratio: 1 });
+		await group(page, 'Seviye 4').click();
+		await expect(group(page, 'Seviye 4')).toHaveAttribute('aria-expanded', 'false');
+		await page.waitForTimeout(300);
+		await expect(group(page, 'Seviye 4')).toHaveAttribute('aria-expanded', 'false');
+		await expect(link(page, 'Sayfa A')).toHaveCount(0);
+	});
+
+	test('konum çubuğundan üst gruba gidince ağaçta o sayfa görünür alana kayar', async ({ page }) => {
+		await page.goto(DEEP);
+		await expect(link(page, 'Sayfa A')).toBeInViewport();
+		// Ağaç en altta: bölümün girişi (en üstte) görünür alanın dışında
+		await tree(page).evaluate((nav) => {
+			const scroller = [...nav.querySelectorAll<HTMLElement>('*')].find((el) => getComputedStyle(el).overflowY === 'auto')!;
+			scroller.scrollTop = scroller.scrollHeight;
+		});
+		await expect(tree(page).getByRole('link', { name: 'Giriş', exact: true }).first()).not.toBeInViewport();
+		await page.getByRole('navigation', { name: 'Konum' }).getByRole('link', { name: 'Geliştirme' }).click();
+		await expect(page).toHaveURL(/\/app\/developments$/);
+		const intro = tree(page).locator('[aria-current="page"]');
+		await expect(intro).toBeInViewport({ ratio: 1 });
+	});
+});

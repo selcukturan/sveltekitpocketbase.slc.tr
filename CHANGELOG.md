@@ -13,6 +13,12 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Menü ağacı, sayfa dışarıdan seçilince (arama, konum çubuğu, kart) o sayfanın
+  yolundaki kapalı grupları açar ve bağlantıyı ağacın görünür alanına kaydırır
+  (ilk yüklemede, mobil menüde ve tablet panelinde de). Kullanıcı bulunduğu
+  sayfanın grubunu bilerek kapatırsa geri açılmaz. Kaydırma Tab'in başlangıç
+  noktasını değiştirmez (ilk Tab yine "İçeriğe geç").
+
 - Geliştirme → Ağaç Örneği: dört seviye iç içe grup (her grupta giriş ve
   örnek sayfa), menü ağacının derin görünümünü denemek için (migration
   `1795740009_developments_tree_demo.js`, test `menu-tree-deep.spec.ts`).

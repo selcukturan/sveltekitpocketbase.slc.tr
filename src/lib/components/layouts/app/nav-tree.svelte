@@ -3,6 +3,8 @@
 	import { t } from '#lib/app/localization/index.js';
 	import { Icon } from '#lib/components/icons/index.js';
 	import { menuTitle, type AppMenuNode } from '#lib/app/menu/menu.js';
+	import { untrack } from 'svelte';
+	import type { Attachment } from 'svelte/attachments';
 
 	// Aktif modülün menü ağacı (sidebar). Gruplar açılır/kapanır düğmedir (aria-expanded), yapraklar bağlantıdır.
 	// Site gezinmesi için WAI'nin önerdiği "disclosure" kalıbı: iç içe <ul>, role="tree" yok.
@@ -19,6 +21,32 @@
 	// Kullanıcı seçmediyse: ilk seviye gruplar ve aktif sayfanın bulunduğu gruplar açık
 	const isOpen = (node: AppMenuNode, depth: number) => expanded.get(node.id) ?? (depth === 0 || activeIds.has(node.id));
 	const toggle = (node: AppMenuNode, depth: number) => onToggle(node.id, !isOpen(node, depth));
+
+	// Sayfa dışarıdan seçilince (arama, konum çubuğu, kart, bağlantı) yolundaki kapalı gruplar açılır (tercih kaydedilir).
+	// Yalnızca bulunulan sayfa değişince: kullanıcı o sayfanın grubunu bilerek kapatırsa geri açılmaz.
+	$effect(() => {
+		void activeId; // tek bağımlılık
+		untrack(() => {
+			for (const id of activeIds) if (id !== activeId && expanded.get(id) === false) onToggle(id, true);
+		});
+	});
+
+	// Bulunulan sayfanın bağlantısı ağacın görünür alanına (gerekirse; görünüyorsa kaydırılmaz). Bağlantı aktif olunca ya da
+	// grubu açılıp çizilince çalışır: ilk yükleme, aramayla gitme, mobil menü ve tablet paneli.
+	// scrollIntoView değil, en yakın kaydırma kabının scrollTop'u: Chrome scrollIntoView ile kaydırılan öğeyi Tab'in
+	// başlangıç noktası yapıyor, sayfa açılınca ilk Tab "İçeriğe geç" yerine ağaçtaki sonraki bağlantıya gidiyordu.
+	const PAD = 4; // odak halkası payı
+	const reveal: Attachment<HTMLElement> = (node) => {
+		let scroller = node.parentElement;
+		while (scroller && !(/(auto|scroll)/.test(getComputedStyle(scroller).overflowY) && scroller.scrollHeight > scroller.clientHeight)) {
+			scroller = scroller.parentElement;
+		}
+		if (!scroller) return;
+		const item = node.getBoundingClientRect();
+		const view = scroller.getBoundingClientRect();
+		if (item.top < view.top + PAD) scroller.scrollTop -= view.top + PAD - item.top;
+		else if (item.bottom > view.bottom - PAD) scroller.scrollTop += item.bottom - (view.bottom - PAD);
+	};
 </script>
 
 {#snippet branch(nodes: AppMenuNode[], depth: number)}
@@ -60,6 +88,7 @@
 					<a
 						href={node.href}
 						aria-current={node.id === activeId ? 'page' : undefined}
+						{@attach node.id === activeId ? reveal : undefined}
 						class="my-px flex min-h-9 w-full min-w-0 items-center gap-x-2.5 rounded-md px-2.5 py-1 text-sm no-underline select-none {node.id === activeId
 							? 'slc-nav-current font-medium'
 							: 'text-fg-muted hover:bg-hover hover:text-fg'}"
