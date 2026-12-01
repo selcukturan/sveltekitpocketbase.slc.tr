@@ -60,7 +60,11 @@ test('ad üst çubukta ve sekme başlığında görünür; boşsa varsayılan ad
 		await saveSettings(page, (p) => p.getByLabel('Uygulama adı').fill(''));
 		await expect(page.getByRole('banner')).toContainText('SLC Web Uygulamaları');
 	} finally {
-		await saveSettings(page, (p) => p.getByLabel('Uygulama adı').fill(original));
+		// Başlangıçta ad boşsa zaten boş kaydedildi: değişmeyen formda "Güncelle" tıklanmaz, geri yazmaya gerek yok
+		await page.goto(URL);
+		if ((await page.getByLabel('Uygulama adı').inputValue()) !== original) {
+			await saveSettings(page, (p) => p.getByLabel('Uygulama adı').fill(original));
+		}
 	}
 });
 

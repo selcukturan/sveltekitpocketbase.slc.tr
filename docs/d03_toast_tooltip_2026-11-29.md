@@ -124,6 +124,9 @@ Sayfa toaster'ı kurmak:
 - Aynı metin art arda gelirse de duyurulur (bölge önce boşaltılır).
 - Kapat düğmesinin adı `t('close')`. Başlık bir `<p>`; sayfanın başlık düzenine karışmaz.
 - `prefers-reduced-motion`: giriş/çıkış animasyonları ve dönen yükleniyor ikonu durur.
+- Animasyon: giriş ve çıkış `fly` (toaster'ın kenarına doğru 20 px), yer değiştirme `animate:flip`. Girişte `slide`
+  kullanılmaz: yüksekliği 0'dan büyütürken `flip` de aynı kaymayı uygular ve açık toast'lar geri sıçrar
+  (`tests/e2e/toast-motion.spec.ts` konumları kare kare denetler).
 
 ### Üst katman ve diyaloglar
 

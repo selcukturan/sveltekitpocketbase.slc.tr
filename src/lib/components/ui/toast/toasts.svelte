@@ -2,7 +2,7 @@
 	import { t } from '#lib/app/localization/index.js';
 	import type { ToasterOptions, Toast, ToastsProps } from './types.js';
 	import { getToaster } from './toaster.svelte.js';
-	import { slide, fly } from 'svelte/transition';
+	import { fly } from 'svelte/transition';
 	import { flip } from 'svelte/animate';
 	import { Icon, type IconKey } from '#lib/components/icons/index.js';
 	import { createTopLayer } from './top-layer.js';
@@ -40,6 +40,8 @@
 	// Hareketi azalt tercihinde geçişler anında
 	const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const motion = reduceMotion ? 0 : 200;
+	// Giriş ve çıkış yönü: kenara doğru (üstteki toaster yukarı, alttaki aşağı)
+	const offset = toaster.options.position.startsWith('top') ? -20 : 20;
 
 	const icons: Record<ToastType, IconKey> = {
 		info: 'info',
@@ -65,9 +67,11 @@
 			{@const toastId = toast.id}
 			{@const toastType = toast.type ?? 'default'}
 			<!-- Toast -->
+			<!-- Giriş fly (slide değil): yeni toast hemen tam yüksekliğinde yer alır, diğerlerini flip kaydırır. slide yüksekliği
+			     0'dan büyütürken flip de aynı kaymayı uygular; eski toast'lar önce geri sıçrayıp sonra yeniden çıkıyormuş gibi görünürdü. -->
 			<div
-				in:slide={{ duration: motion }}
-				out:fly={{ y: toaster.options.position.startsWith('top') ? -20 : 20, duration: motion }}
+				in:fly={{ y: offset, duration: motion }}
+				out:fly={{ y: offset, duration: motion }}
 				animate:flip={{ duration: motion }}
 				class="border-line-strong bg-overlay relative flex w-full items-start gap-3 overflow-hidden rounded-xl border p-3 pl-4 shadow-lg sm:w-96"
 				data-slc-toast={toastType}

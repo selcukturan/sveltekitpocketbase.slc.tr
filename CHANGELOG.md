@@ -742,6 +742,13 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Toast animasyonu: yeni toast gelince açık olanlar geri sıçrayıp yeniden
+  çıkıyormuş gibi görünüyordu. Giriş `slide` ile `animate:flip` aynı kaymayı
+  iki kez uyguluyordu (alttaki toaster'da eski toast önce ~70 px aşağı inip
+  sonra yukarı çıkıyordu). Giriş artık `fly` (çıkışla aynı yönde): yeni toast
+  hemen tam yüksekliğinde yer alır, diğerlerini `flip` tek düz hareketle
+  kaydırır.
+
 - Tooltip: kullanımdan kalkan `position-visibility: anchors-visible` yerine
   `anchor-visible` (Chrome konsol uyarısı).
 
