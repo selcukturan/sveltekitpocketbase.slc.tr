@@ -13,7 +13,7 @@
 	import { SplitPane } from '#lib/components/base/split-pane/index.js';
 	import { Icon } from '#lib/components/icons/index.js';
 	import { tooltip } from '#lib/attachments/index.js';
-	import { cycleRegions, focusContent } from '../regions.js';
+	import { cycleRegions, focusContent, onWindowFocus, clearHandoff } from '../regions.js';
 
 	// Uygulama iskeleti: üst çubuk · modül rayı (menü kökleri) · aktif modülün menü ağacı · içerik (<main>).
 	// Menü veritabanından gelir (getMyAccess → buildAppMenu): yalnızca erişilebilen sayfalar; modüllerin ayrı layout
@@ -85,9 +85,13 @@
 </script>
 
 <svelte:window
+	// Tarayıcı çubuğundan F6 ile dönüş: ilk bölgeye (bkz. regions.ts); fareyle dönüş devri iptal eder
+	onfocus={onWindowFocus}
+	onpointerdowncapture={clearHandoff}
 	onkeydown={(e) => {
 		if (tabletOpen && e.key === 'Escape') tabletOpen = false;
 		// F6 / Shift+F6: bölgeler arası (üst çubuk, ray, menü ağacı, içerik); son bölgeden sonra tarayıcıya bırakılır
+		if (e.key !== 'F6') clearHandoff();
 		if (cycleRegions(e)) return;
 		// Ctrl+K / ⌘K: menüde arama (tarayıcının kendi Ctrl+K'sı yerine)
 		if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
@@ -123,7 +127,7 @@
 	<!-- İlk Tab: içeriğe geç (yalnızca odaktayken görünür). href yerine odak: adres (#) drawer için kullanılıyor -->
 	<a
 		href="#slc-main"
-		class="slc-btn-primary sr-only fixed top-2 left-2 z-50 focus:not-sr-only"
+		class="slc-btn-primary slc-skip-link"
 		onclick={(e) => {
 			e.preventDefault();
 			focusContent();

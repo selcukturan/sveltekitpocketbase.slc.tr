@@ -886,6 +886,12 @@ class TableContext<TData extends Row> {
 		const offFocusIn = on(node, 'focusin', (e: FocusEvent) => {
 			lastFocused = e.target instanceof Element ? e.target : null;
 			lastRowId = lastFocused ? rowIdOf(lastFocused) : null;
+			// Klavyeyle ilk gelişte (Tab) aktif hücre yoksa görünen ilk satırın ilk hücresi aktif olur (WAI-ARIA grid). Görünür
+			// odak hep hücrenin çerçevesidir: grid'in kendi çerçevesi yapışkan başlık ve sabit kolonların altında kalıp yalnızca
+			// sağda ve altta görünüyordu. Fareyle odakta tıklanan hücre zaten aktif olur.
+			if (e.target === node && !this.cursor.active && node.matches(':focus-visible')) {
+				this.cursor.set({ row: this.cursor.firstVisibleRow, col: 0 });
+			}
 		});
 		const observer = new MutationObserver(() => {
 			if (!lastFocused || lastFocused === node) return;

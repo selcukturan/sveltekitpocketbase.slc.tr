@@ -15,13 +15,14 @@
 
 <!-- Modül rayı: logo, modüller (ikon + kısa ad). Bulunulan modül marka tonunda, solda şeritle işaretli. -->
 <section class="{classes} flex h-full w-[4.5rem] flex-col overflow-hidden" {...attributes}>
-	<header class="flex items-center justify-center py-3">
+	<header class="flex items-center justify-center pt-3 pb-2">
 		<!-- Tab sırasında değil: raydaki "Ana Sayfa" aynı yere gider (klavyede çift durak olmasın); fareyle çalışır -->
 		<a href={resolve('app')} tabindex="-1" class="flex size-10 items-center justify-center select-none" aria-label={t('menu.home')}>
 			<img class="size-9 select-none" src={appLogo()} alt="" />
 		</a>
 	</header>
-	<nav aria-label={t('menu_modules')} class="flex flex-1 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto px-1.5 pb-3">
+	<!-- pt-1: ilk öğenin odak halkası (2 px + 2 px boşluk) kaydırma kabının tepesinde kesilmesin -->
+	<nav aria-label={t('menu_modules')} class="flex flex-1 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto px-1.5 pt-1 pb-3">
 		{#each modules as d (d.id)}
 			{@const current = d.id === activeId}
 			<a

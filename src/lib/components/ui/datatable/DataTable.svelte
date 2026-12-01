@@ -344,7 +344,8 @@
 		overscroll-behavior: none;
 		background-color: var(--_dt-bg);
 	}
-	/* Odak grid'de; görünür odak aktif hücrenin çerçevesi (DataCell). Aktif hücre yokken grid'in kendisi çerçevelenir. */
+	/* Odak grid'de; görünür odak aktif hücrenin çerçevesi (DataCell). Klavyeyle gelişte ilk hücre aktif olur; grid'in kendi
+	   çerçevesi yalnızca aktif hücre olamayan (boş) tabloda. */
 	.slc-table:focus {
 		outline: none;
 	}

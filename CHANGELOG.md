@@ -19,7 +19,16 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   (son bölgeden sonra tarayıcıya bırakılır; odak hapsedilmez). Tablo kolon
   başlıkları Tab sırasında değil (Basit CRUD'da 10 durak azaldı): veride ilk
   satırda ↑ başlığa, ← → başlıklar arası, Enter sıralar, ↓/Esc veriye. Raydaki
-  logo Tab sırasından çıktı (aynı yere giden "Ana Sayfa" kalır).
+  logo Tab sırasından çıktı (aynı yere giden "Ana Sayfa" kalır). Tabloda Tab
+  hücreden hücreye değil, tablodan çıkar (düzenlerken kaydedip yana geçer;
+  hücreler arası oklarla). F6 ray ve menü ağacında bulunulan sayfaya gider
+  (gizle/göster düğmesine değil); tarayıcı çubuğundan F6 ile dönünce ilk
+  bölgeden sürer (önceden içerik ile tarayıcı arasında gidip geliyordu).
+  "İçeriğe geç" sabit konumda (içeriği aşağı itmiyor); ray ve ağacın ilk
+  öğesinin odak halkası artık kesilmiyor. Tabloya klavyeyle ilk gelişte görünen ilk
+  satırın ilk hücresi aktif olur: görünür odak hücrenin çerçevesi (önceden
+  tablonun kendi çerçevesi yapışkan başlığın altında kalıp yalnızca sağda ve
+  altta görünüyordu).
 
 - Yükleniyor göstergesi `Spinner` (marka renginde dönen halka, kısa gecikmeyle
   belirir, ekran okuyucuya "Yükleniyor"). Şablonların `boundary` bekleme

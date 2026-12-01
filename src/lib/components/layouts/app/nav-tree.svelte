@@ -59,9 +59,10 @@
 
 <nav aria-label={menuTitle(module)} class="flex h-full w-full flex-col overflow-hidden">
 	{#if heading}
-		<h2 class="text-fg-subtle px-5 pt-4 pb-1 text-[11px] font-semibold tracking-wider uppercase">{menuTitle(module)}</h2>
+		<h2 class="text-fg-subtle px-5 pt-4 text-[11px] font-semibold tracking-wider uppercase">{menuTitle(module)}</h2>
 	{/if}
-	<div class="flex-1 overflow-x-hidden overflow-y-auto px-3 pb-4">
+	<!-- pt-1: ilk öğenin odak halkası kaydırma kabının tepesinde kesilmesin -->
+	<div class="flex-1 overflow-x-hidden overflow-y-auto px-3 pt-1 pb-4">
 		{@render branch(module.children, 0)}
 	</div>
 </nav>

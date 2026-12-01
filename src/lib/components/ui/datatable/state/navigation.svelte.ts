@@ -143,7 +143,8 @@ export class GridCursor {
 
 	/**
 	 * Gezinme tuşları. İşlenirse true döner (çağıran preventDefault yapar).
-	 * Tab satır sonunda alt satıra geçer; tablonun son hücresinde false döner ve odak tablodan çıkar.
+	 * Tab işlenmez (false): odak tablodan sonraki/önceki öğeye geçer (WAI-ARIA grid: tablo tek durak; hücreler arası oklarla).
+	 * Düzenlerken Tab kaydedip yana geçer: o durumu düzenleyici (editing.handleKey) bu fonksiyondan önce işler.
 	 */
 	readonly handleKey = (e: KeyboardEvent): boolean => {
 		const h = this.#host;
@@ -190,21 +191,6 @@ export class GridCursor {
 			case 'PageDown':
 				next = { row: a.row + this.pageSize, col: a.col };
 				break;
-			case 'Tab': {
-				let { row, col } = a;
-				col += e.shiftKey ? -1 : 1;
-				if (col > lastCol) {
-					if (row >= lastRow) return false; // tablonun sonu: odak sonraki elemana
-					row += 1;
-					col = 0;
-				} else if (col < 0) {
-					if (row <= 0) return false; // tablonun başı: odak önceki elemana
-					row -= 1;
-					col = lastCol;
-				}
-				next = { row, col };
-				break;
-			}
 			case 'Enter':
 				h.onActivate(a);
 				return true;
@@ -212,8 +198,8 @@ export class GridCursor {
 				return false;
 		}
 
-		// Shift + yön/Home/End/PageUp/PageDown aralığı genişletir; Shift+Tab geri gider (aralık kapanır)
-		this.set(next, { scroll: true, extend: e.shiftKey && e.key !== 'Tab' });
+		// Shift + yön/Home/End/PageUp/PageDown aralığı genişletir
+		this.set(next, { scroll: true, extend: e.shiftKey });
 		return true;
 	};
 }
