@@ -29,7 +29,7 @@
 </svelte:head>
 
 <!-- body overflow: hidden (uygulama iskeleti için); sayfa kendi içinde kayar -->
-<div class="bg-canvas grid h-dvh overflow-y-auto lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+<div class="bg-canvas grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
 	<!-- Marka paneli (≥ 1140 px) -->
 	<aside class="bg-chrome relative hidden flex-col overflow-hidden border-r p-10 lg:flex">
 		<div class="from-accent-glow pointer-events-none absolute -top-40 -left-40 size-[32rem] rounded-full bg-radial to-transparent blur-2xl" aria-hidden="true"></div>

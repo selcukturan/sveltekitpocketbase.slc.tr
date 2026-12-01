@@ -107,7 +107,7 @@
 	</div>
 {/snippet}
 
-<div class="{classes} flex h-full w-full flex-col" {...attributes}>
+<div class="{classes} slc-app-shell flex h-dvh w-full flex-col overflow-hidden" {...attributes}>
 	<AppHeader onMenu={() => (mobileNavOpen = true)} onSearch={() => (searchOpen = true)} />
 	<div class="flex flex-1 flex-row overflow-hidden">
 		<div class="{global.hideSidebar || global.screen === 'mobile' ? 'hidden' : 'block'} bg-chrome overflow-hidden border-r">

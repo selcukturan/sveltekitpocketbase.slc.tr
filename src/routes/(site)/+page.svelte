@@ -22,7 +22,7 @@
 </svelte:head>
 
 <!-- body overflow: hidden (uygulama iskeleti için); bu sayfa kendi içinde kayar -->
-<div class="bg-canvas h-dvh overflow-y-auto">
+<div class="bg-canvas min-h-dvh">
 	<!-- Üst çubuk -->
 	<header class="bg-chrome/85 sticky top-0 z-10 border-b backdrop-blur">
 		<div class="mx-auto flex h-14 w-6xl max-w-full items-center gap-3 px-4 sm:px-6">

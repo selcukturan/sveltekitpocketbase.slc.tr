@@ -23,9 +23,20 @@
 		@apply bg-chrome text-fg font-sans text-base font-normal;
 	}
 
+	/* Belge normal kaydırılır (site, giriş): mobilde aşağı çekip yenileme, adres çubuğunun gizlenmesi ve SvelteKit'in
+	   geri/ileride kaydırma konumunu geri yüklemesi yalnızca belge (window) kaydırmasında çalışır. */
 	html,
 	body {
-		@apply m-0 h-full w-full overflow-hidden p-0;
+		@apply m-0 p-0;
+	}
+	body {
+		@apply min-h-dvh;
+	}
+
+	/* Uygulama kabuğu (AppLayout) tam ekran: kendi bölmeleri içinde kaydırır, belge kaydırılmaz (tarayıcının aşağı çekip
+	   yenilemesi de kapalı; yerine üst çubuktaki Yenile düğmesi). */
+	html:has(.slc-app-shell) {
+		overflow: hidden;
 	}
 
 	/* Tarayıcı <dialog> ve popover'a CanvasText rengi verir; tema rengini kullansınlar (koyu temada okunur kalır) */

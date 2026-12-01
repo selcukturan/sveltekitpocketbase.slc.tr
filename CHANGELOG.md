@@ -13,6 +13,11 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Üst çubukta "Yenile" düğmesi: sayfanın `load`'ları ve etkin uzak sorguları
+  yeniden çalışır (`refreshAll`); tam yenileme değildir, açık drawer, filtre ve
+  form durumu korunur. Uygulama kabuğunda tarayıcının aşağı çekip yenilemesinin
+  yerine geçer.
+
 - Tablo footer metinleri çevrilir: metin bir çeviri anahtarıysa seçili dile
   çevrilir, değilse olduğu gibi gösterilir. Hazır anahtarlar `dt_footer_sum`
   (Toplam), `dt_footer_avg`, `dt_footer_min`, `dt_footer_max`,
@@ -459,6 +464,12 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   (`seedRecords`, `deleteSeedRecords`).
 
 ### Değişti
+
+- Sayfa kaydırması: `html` ve `body` artık `overflow: hidden` değil. Tanıtım ve
+  giriş sayfaları belgeyle (window) kaydırılır; mobilde aşağı çekip yenileme,
+  adres çubuğunun gizlenmesi ve geri/ileride kaydırma konumunun geri yüklenmesi
+  çalışır. Uygulama kabuğu (`.slc-app-shell`, `h-dvh`) tam ekran kalır ve
+  yalnızca orada belge kilitlenir (`html:has(.slc-app-shell)`).
 
 - Tablo araç çubuğu: arama alanlarında büyüteç; "Filtreler" ikonlu kenarlıklı
   düğme (uygulanan filtre varsa marka renginde kenarlık ve sayı); "Ara" yumuşak

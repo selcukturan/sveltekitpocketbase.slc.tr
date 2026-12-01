@@ -10,6 +10,7 @@
 	import { can } from '#lib/app/acl/access.js';
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';
 	import UserMenu from './user-menu.svelte';
+	import { refreshAll } from '$app/navigation';
 
 	// Üst çubuk: [panel / menü düğmesi · uygulama adı] [arama] [bildirimler · tema · kullanıcı menüsü]
 	// Dil seçimi, sürüm, çıkış ve (geliştirmede) veritabanı bağlantısı kullanıcı menüsünde.
@@ -27,6 +28,19 @@
 	};
 
 	const tooltipText = $derived(global.hideSidebar ? t('show_panel') : t('hide_panel'));
+
+	// Yenile: sayfanın load'ları ve etkin uzak sorguları yeniden çalışır (tam yenileme değil; açık drawer, filtre ve form
+	// durumu korunur). Uygulama kabuğunda tarayıcının aşağı çekip yenilemesi kapalı olduğundan onun yerine geçer.
+	let refreshing = $state(false);
+	const handleRefresh = async () => {
+		if (refreshing) return;
+		refreshing = true;
+		try {
+			await refreshAll();
+		} finally {
+			refreshing = false;
+		}
+	};
 
 	// Uygulama özellikleri (acl_resources kind: feature): izin yoksa düğme görünmez. (await en sonda: bileşen bağlamı)
 	await getMyAccess(); // ilk yükleme; tazelemeler senkron (bkz. app-layout)
@@ -64,8 +78,19 @@
 		</button>
 	</div>
 
-	<!-- Sağ: bildirimler, tema, kullanıcı -->
+	<!-- Sağ: yenile, bildirimler, tema, kullanıcı -->
 	<div class="flex items-center justify-end gap-1 md:flex-1">
+		<button
+			type="button"
+			onclick={handleRefresh}
+			class="slc-icon-button"
+			aria-label={t('refresh')}
+			aria-busy={refreshing}
+			data-testid="app-refresh"
+			{@attach tooltip(t('refresh'))}
+		>
+			<Icon name="refresh" size={18} class={refreshing ? 'animate-spin motion-reduce:animate-none' : ''} />
+		</button>
 		{#if can(access, 'app.notifications')}<Notifications />{/if}
 		<ThemeToggle />
 		<span class="bg-line mx-1 hidden h-6 w-px sm:block" aria-hidden="true"></span>
