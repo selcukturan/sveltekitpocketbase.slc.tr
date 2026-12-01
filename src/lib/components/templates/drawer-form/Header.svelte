@@ -19,7 +19,7 @@
 	<h2 class="text-lg font-semibold">{label || 'Drawer Form Header'}</h2>
 
 	{#if boundary}
-		<Boundary>
+		<Boundary compact>
 			{#if children}
 				{@render children()}
 			{:else}

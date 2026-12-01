@@ -2,12 +2,13 @@
 	import { t } from '#lib/app/localization/index.js';
 	import { isHttpError } from '@sveltejs/kit';
 	import type { Snippet } from 'svelte';
+	import { Spinner } from '#lib/components/base/spinner/index.js';
 
 	// Şablonların (Page, Page.Main.Panel, DrawerFormContent.Content…) `boundary` özelliği bunu kullanır:
-	// - pending: ilk yüklemede "Yükleniyor"
+	// - pending: ilk yüklemede ortalanmış dönen halka (Spinner; compact: küçük, satır içi — ör. drawer başlığı)
 	// - failed: içerideki bir await hata verirse (ör. requirePermission → 403, silinmiş kayıt → 404) hata yalnızca bu
 	//   alanda gösterilir; sayfanın tamamı hata sayfasına düşmez. "Tekrar dene" içeriği yeniden kurar.
-	let { children }: { children?: Snippet } = $props();
+	let { children, compact = false }: { children?: Snippet; compact?: boolean } = $props();
 
 	// Sunucu mesajı (çeviri anahtarı olabilir: 'error_forbidden'), değilse genel hata metni. Remote fonksiyon hataları
 	// boundary'ye SvelteKit'in App.Error biçiminde gelir ({ status, type, errorId, message }), HttpError olarak değil.
@@ -22,7 +23,7 @@
 	{@render children?.()}
 
 	{#snippet pending()}
-		<p>{t('loading')}</p>
+		<Spinner size={compact ? 'sm' : 'md'} center={!compact} />
 	{/snippet}
 
 	{#snippet failed(error, reset)}

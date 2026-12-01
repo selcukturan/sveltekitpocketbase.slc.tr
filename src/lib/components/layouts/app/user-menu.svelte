@@ -17,10 +17,13 @@
 
 	const toast = getToaster('app-toaster');
 
-	await getUser(); // ilk yükleme; sonra .current (çıkışta tazelenir)
-	await getMyAccess();
-	const user = $derived(getUser().current);
-	const access = $derived(getMyAccess().current ?? { resources: [], access: {} });
+	// await yok: beklerken üst çubuk menüsüz çizilip menü sonradan beliriyordu (yanıp sönme). Kullanıcı gelene kadar avatar
+	// boyutunda iskelet. Sorgular bileşen kurulurken bir kez oluşturulur, .current okunur ($derived içinde getUser()
+	// çağrılırsa sorgu her hesaplamada yeniden kurulur ve yanıt bileşene ulaşmaz: derived_inert). Çıkışta tazelenir.
+	const userQuery = getUser();
+	const accessQuery = getMyAccess();
+	const user = $derived(userQuery.current);
+	const access = $derived(accessQuery.current ?? { resources: [], access: {} });
 	const showSettings = $derived(canAccessPage(access.resources, access.access, '/app/settings'));
 	const isDev = PUBLIC_ENV_TEST === 'public.env.development';
 
@@ -78,64 +81,71 @@
 	</button>
 {/snippet}
 
-<Toggler bind:this={toggler} placement="bottom-end" --border="1px solid var(--line-strong)" --border-radius="12px" --min-width="260px" --max-width="300px">
-	{#snippet trigger({ attr })}
-		<button {...attr} class="slc-icon-button rounded-full!" aria-label={t('user_menu')} {@attach tooltip(fullName)}>
-			{@render avatar('size-8 text-sm', initials)}
-		</button>
-	{/snippet}
+{#if !user}
+	<!-- İskelet: avatarla aynı yer (size-9 düğme, size-8 daire); düzen kaymaz -->
+	<span class="inline-flex size-9 shrink-0 items-center justify-center" aria-hidden="true" data-testid="user-menu-skeleton">
+		<span class="bg-muted size-8 animate-pulse rounded-full motion-reduce:animate-none"></span>
+	</span>
+{:else}
+	<Toggler bind:this={toggler} placement="bottom-end" --border="1px solid var(--line-strong)" --border-radius="12px" --min-width="260px" --max-width="300px">
+		{#snippet trigger({ attr })}
+			<button {...attr} class="slc-icon-button rounded-full!" aria-label={t('user_menu')} {@attach tooltip(fullName)}>
+				{@render avatar('size-8 text-sm', initials)}
+			</button>
+		{/snippet}
 
-	{#snippet children({ close, triggerId })}
-		<div bind:this={menuEl} role="menu" aria-labelledby={triggerId} tabindex="-1" class="flex flex-col p-1.5" {onkeydown}>
-			<!-- Kim giriş yaptı -->
-			<div class="flex items-center gap-3 px-2.5 pt-2 pb-3">
-				{@render avatar('size-10 text-base', initials)}
-				<div class="min-w-0">
-					<p class="text-fg truncate text-sm font-semibold">{fullName}</p>
-					{#if fullName !== user?.email}<p class="text-fg-subtle truncate text-xs">{user?.email}</p>{/if}
+		{#snippet children({ close, triggerId })}
+			<div bind:this={menuEl} role="menu" aria-labelledby={triggerId} tabindex="-1" class="flex flex-col p-1.5" {onkeydown}>
+				<!-- Kim giriş yaptı -->
+				<div class="flex items-center gap-3 px-2.5 pt-2 pb-3">
+					{@render avatar('size-10 text-base', initials)}
+					<div class="min-w-0">
+						<p class="text-fg truncate text-sm font-semibold">{fullName}</p>
+						{#if fullName !== user?.email}<p class="text-fg-subtle truncate text-xs">{user?.email}</p>{/if}
+					</div>
 				</div>
-			</div>
 
-			<hr class="slc-menu-separator" />
-			{@render item('user', t('user_menu_profile'), () => comingSoon(close))}
-			{@render item('mail', t('user_menu_messages'), () => comingSoon(close), 3)}
-			{#if showSettings}
-				<a href={resolve('/(app)/app/settings')} role="menuitem" tabindex="-1" class="slc-menu-item" onclick={close}>
-					<Icon name="settings" size={18} />
-					<span class="flex-1">{t('user_menu_settings')}</span>
-				</a>
-			{/if}
-			{@render item('circle_help', t('user_menu_help'), () => comingSoon(close))}
-
-			{#if isDev}
 				<hr class="slc-menu-separator" />
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- dış adres (PocketBase yönetim paneli) -->
-				<a href="http://localhost:8099/_" target="_blank" rel="noopener noreferrer" role="menuitem" tabindex="-1" class="slc-menu-item" onclick={close}>
-					<Icon name="database" size={18} />
-					<span class="flex-1">{t('user_menu_database')}</span>
-				</a>
-			{/if}
+				{@render item('user', t('user_menu_profile'), () => comingSoon(close))}
+				{@render item('mail', t('user_menu_messages'), () => comingSoon(close), 3)}
+				{#if showSettings}
+					<a href={resolve('/(app)/app/settings')} role="menuitem" tabindex="-1" class="slc-menu-item" onclick={close}>
+						<Icon name="settings" size={18} />
+						<span class="flex-1">{t('user_menu_settings')}</span>
+					</a>
+				{/if}
+				{@render item('circle_help', t('user_menu_help'), () => comingSoon(close))}
 
-			<hr class="slc-menu-separator" />
-			<form
-				{...logout.enhance(async ({ submit }) => {
-					try {
-						await submit().updates(getUser);
-					} catch {
-						toast.add({ type: 'error', title: t('error'), description: t('logout') });
-					}
-				})}
-			>
-				<button type="submit" role="menuitem" tabindex="-1" class="slc-menu-item text-danger-text! w-full">
-					<Icon name="log_out" size={18} />
-					<span class="flex-1">{t('logout')}</span>
-				</button>
-			</form>
+				{#if isDev}
+					<hr class="slc-menu-separator" />
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- dış adres (PocketBase yönetim paneli) -->
+					<a href="http://localhost:8099/_" target="_blank" rel="noopener noreferrer" role="menuitem" tabindex="-1" class="slc-menu-item" onclick={close}>
+						<Icon name="database" size={18} />
+						<span class="flex-1">{t('user_menu_database')}</span>
+					</a>
+				{/if}
 
-			<p class="text-fg-subtle px-2.5 pt-2 pb-1 text-[11px] tabular-nums">{config.version}</p>
-		</div>
-	{/snippet}
-</Toggler>
+				<hr class="slc-menu-separator" />
+				<form
+					{...logout.enhance(async ({ submit }) => {
+						try {
+							await submit().updates(getUser);
+						} catch {
+							toast.add({ type: 'error', title: t('error'), description: t('logout') });
+						}
+					})}
+				>
+					<button type="submit" role="menuitem" tabindex="-1" class="slc-menu-item text-danger-text! w-full">
+						<Icon name="log_out" size={18} />
+						<span class="flex-1">{t('logout')}</span>
+					</button>
+				</form>
+
+				<p class="text-fg-subtle px-2.5 pt-2 pb-1 text-[11px] tabular-nums">{config.version}</p>
+			</div>
+		{/snippet}
+	</Toggler>
+{/if}
 
 <style>
 	.slc-menu-item {

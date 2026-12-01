@@ -13,6 +13,15 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Yükleniyor göstergesi `Spinner` (marka renginde dönen halka, kısa gecikmeyle
+  belirir, ekran okuyucuya "Yükleniyor"). Şablonların `boundary` bekleme
+  görünümü artık metin değil ortalanmış spinner: kayıt drawer'ı, sayfa ve
+  panel ilk yüklemede; drawer başlığında küçük.
+
+- Üst çubukta kullanıcı menüsü, kullanıcı bilgisi gelene kadar avatar yerinde
+  iskelet gösterir: önceden menü bilgiyi beklerken hiç çizilmiyor, sonra
+  boşluktan beliriyordu (yanıp sönme).
+
 - Uygulama özellik izinleri: üst çubuktaki Yenile `app.refresh`, bildirim
   panelindeki "Tümünü kaldır" `app.notifications.remove_all` (sunucuda da
   denetlenir). Migration `1795740008_app_features.js` ikisini Herkes → erişim
