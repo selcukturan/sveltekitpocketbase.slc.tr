@@ -117,6 +117,10 @@
 	:global(.slc-table:focus-within) [data-slc-table-datacell][data-active] {
 		outline-color: var(--_dt-accent);
 	}
+	/* Klavye imleci kolon başlığında (veriden ↑ ile): hücrede iz kalmasın, tek görünür odak başlık; ↓ / Esc ile geri gelir */
+	:global(.slc-table:has([role='columnheader']:focus-visible)) [data-slc-table-datacell][data-active] {
+		outline: none;
+	}
 	.slc-table-freeze-left-boundary {
 		box-shadow: var(--_dt-freeze-shadow-left);
 		border-right: var(--_dt-freeze-line);

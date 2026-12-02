@@ -71,6 +71,9 @@ test('kolon başlıkları klavyeyle: ilk satırda ↑ başlığa, ← → başl�
 	await page.keyboard.press('ArrowUp');
 	const header = (name: string) => grid(page).getByRole('columnheader', { name: new RegExp(`^${name}`) });
 	await expect(header('ID')).toBeFocused();
+	// İmleç başlıktayken veri hücresinde iz (aktif hücre çerçevesi) kalmaz
+	const activeCell = grid(page).locator('[data-slc-table-datacell][data-active]');
+	expect(await activeCell.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
 	await page.keyboard.press('ArrowRight');
 	await expect(header('Metin \\(Gerekli\\)')).toBeFocused();
 	await page.keyboard.press('ArrowLeft');
@@ -80,7 +83,8 @@ test('kolon başlıkları klavyeyle: ilk satırda ↑ başlığa, ← → başl�
 	await expect(header('ID')).not.toHaveAttribute('aria-sort', before ?? 'none');
 	await page.keyboard.press('ArrowDown');
 	await expect(grid(page)).toBeFocused();
-	await expect(grid(page).locator('[data-slc-table-datacell][data-active]')).toHaveAttribute('data-row', '0');
+	await expect(activeCell).toHaveAttribute('data-row', '0');
+	expect(await activeCell.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
 });
 
 test('sayfa değişince odak içerikte: sonraki Tab menüden değil içerikten başlar', async ({ page }) => {
