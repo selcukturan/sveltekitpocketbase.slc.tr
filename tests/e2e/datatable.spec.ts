@@ -232,6 +232,8 @@ test('hücre düzenleme: yazma/F2/Enter/Esc, sayı, liste, tarih, bool ve doğru
 	await cell(page, 0, 3).click();
 	await page.keyboard.type('aaa yeni');
 	await expect(editor).toBeFocused();
+	// Editör hücrenin çizgileri dahil kutusunu kaplar: çerçevesi aktif hücre çerçevesiyle örtüşür (alt kenar kalınlaşmaz)
+	expect(await editor.boundingBox()).toEqual(await cell(page, 0, 3).boundingBox());
 	await page.keyboard.press('Enter');
 	await expect(editor).toHaveCount(0);
 	await expect(grid(page)).toBeFocused();

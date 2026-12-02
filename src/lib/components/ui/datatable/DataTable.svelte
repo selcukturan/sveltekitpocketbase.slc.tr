@@ -286,6 +286,9 @@
 		--_dt-line: 1px solid var(--_dt-border);
 		--_dt-row-line: var(--_dt-line);
 		--_dt-col-line: none;
+		/* çizgi kalınlıkları: hücre editörü hücrenin çizgileri dahil tüm kutusunu kaplar (CellInput) */
+		--_dt-row-line-w: 1px;
+		--_dt-col-line-w: 0px;
 
 		display: flex;
 		flex-direction: column;
@@ -297,13 +300,17 @@
 	}
 	.slc-table-main[data-borders='none'] {
 		--_dt-row-line: none;
+		--_dt-row-line-w: 0px;
 	}
 	.slc-table-main[data-borders='vertical'] {
 		--_dt-row-line: none;
+		--_dt-row-line-w: 0px;
 		--_dt-col-line: var(--_dt-line);
+		--_dt-col-line-w: 1px;
 	}
 	.slc-table-main[data-borders='both'] {
 		--_dt-col-line: var(--_dt-line);
+		--_dt-col-line-w: 1px;
 	}
 	.slc-table-container {
 		flex: 1 1 0%;

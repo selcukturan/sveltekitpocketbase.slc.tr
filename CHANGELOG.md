@@ -816,6 +816,11 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Tablo: hücre düzenlemeye girince çerçevenin alt kenarı kalınlaşıyordu.
+  Editör hücrenin satır çizgisinin üstünde bitiyor, kendi çerçevesi hücre
+  çerçevesiyle 1 px kayık üst üste biniyordu. Editör artık hücrenin çizgileri
+  dahil tüm kutusunu kaplar (`--_dt-row-line-w`, `--_dt-col-line-w`); çerçeve
+  düzenlemede yerinden oynamaz.
 - Tablo: veriden ↑ ile kolon başlığına çıkınca aktif hücrenin çerçevesi
   vurgu renginde kalıyordu (başlık da tablonun içinde olduğu için tablo hâlâ
   odakta sayılıyordu). İmleç klavyeyle başlıktayken çerçeve gizlenir, veriye

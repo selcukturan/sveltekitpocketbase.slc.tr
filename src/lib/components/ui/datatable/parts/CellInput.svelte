@@ -107,10 +107,11 @@
 
 <style>
 	.slc-table-editor {
+		/* Hücrenin çizgileri (alt: satır, sağ: kolon) dahil tüm kutusunu kaplar: çerçevesi hücrenin aktif çerçevesiyle
+		   (outline, -2px, çizgiler dahil) tam örtüşür. inset: 0 olsaydı çizginin üstünde biterdi; iki çerçeve 1 px kayık
+		   üst üste biner, alt kenar kalın görünürdü. Hücrenin outline'ı input'un altında kalır, çerçeveyi input çizer. */
 		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
+		inset: 0 calc(0px - var(--_dt-col-line-w, 0px)) calc(0px - var(--_dt-row-line-w, 0px)) 0;
 		margin: 0;
 		padding: 0 10px;
 		border: 2px solid var(--_dt-accent);
