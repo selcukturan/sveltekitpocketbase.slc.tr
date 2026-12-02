@@ -15,8 +15,8 @@ export type Feature = {
 export const features: Feature[] = [
 	{ key: 'grapes.crud.simple', icon: 'grape', title: 'dash_f_crud_title', desc: 'dash_f_crud_desc', tone: 'bg-accent-soft text-accent-text' },
 	{ key: 'data_table.demos.common', icon: 'data_table', title: 'dash_f_table_title', desc: 'dash_f_table_desc', tone: 'bg-info-soft text-info-text' },
-	{ key: 'settings.system.permissions', icon: 'users', title: 'dash_f_acl_title', desc: 'dash_f_acl_desc', tone: 'bg-success-soft text-success-text' },
-	{ key: 'settings.system.resources', icon: 'file_symlink', title: 'dash_f_resources_title', desc: 'dash_f_resources_desc', tone: 'bg-warning-soft text-warning-text' },
+	{ key: 'settings.acl.permissions', icon: 'users', title: 'dash_f_acl_title', desc: 'dash_f_acl_desc', tone: 'bg-success-soft text-success-text' },
+	{ key: 'settings.acl.resources', icon: 'file_symlink', title: 'dash_f_resources_title', desc: 'dash_f_resources_desc', tone: 'bg-warning-soft text-warning-text' },
 	{ key: 'developments.components.notifications', icon: 'bell', title: 'dash_f_notif_title', desc: 'dash_f_notif_desc', tone: 'bg-danger-soft text-danger-text' },
 	{
 		key: 'developments.components.intro',

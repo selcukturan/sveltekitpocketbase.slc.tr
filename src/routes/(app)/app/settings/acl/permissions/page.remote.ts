@@ -11,7 +11,7 @@ import { matrixParamsSchema, setPermissionsSchema, parseSubject, ACTION_FIELD, t
 
 // Yetki ekranı. Okuma ve yazma kullanıcının kendi oturumuyla: PocketBase kuralları ikinci katmandır (yönetici
 // olmayan diğer kullanıcıları ve onların kişisel satırlarını göremez; hiçbir satırı yazamaz).
-const RESOURCE = 'settings.system.permissions';
+const RESOURCE = 'settings.acl.permissions';
 const BATCH_SIZE = 50; // PocketBase batch API'nin varsayılan istek sınırı
 
 type Role = AclRole & { label: string };

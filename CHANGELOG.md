@@ -510,6 +510,14 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Değişti
 
+- Yetki ekranları Ayarlar altında kendi grubunda: **Ayarlar → Yetkiler** →
+  Giriş, İzinler, Kaynaklar, İşlemler (adresler `/app/settings/acl/...`,
+  anahtarlar `settings.acl.*`). Kaynaklar sayfasındaki işlem tablosu ayrı
+  İşlemler sayfasına taşındı ("İşlem oluştur" orada). Eski "Yetkiler" sayfası
+  "İzinler" adını aldı. Migration `1795740010_acl_group.js` kayıtları taşır;
+  verilmiş izinler korunur, İşlemler'in izinleri Kaynaklar'dan kopyalanır.
+- "Bildirimler: tümünü kaldır" ve "Yenile" özelliklerinin çevirileri (tr, en);
+  yetki verisi testi artık özelliklerin çevirisini de denetler.
 - Tablo: satır hover rengi nötr (`--fg` %5); önceden vurgu renginin %7'siydi
   ve aktif satırın (%11) tonuyla karışıyordu.
 - Menü ağacında iç içe gruplar menü öğesi gibi çizilir (bağlantılarla aynı

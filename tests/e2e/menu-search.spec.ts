@@ -45,19 +45,21 @@ const openPalette = async (page: Page) => {
 test('arama penceresi: yazınca süzer (başlık ve yol), Enter sayfayı açar; konum çubuğu ve menü güncellenir', async ({ page }) => {
 	await page.goto('/app');
 	await openPalette(page);
-	await palette(page).getByRole('combobox').fill('yetki');
+	await palette(page).getByRole('combobox').fill('izin');
 	const option = palette(page).getByRole('option');
 	await expect(option).toHaveCount(1);
-	await expect(option.first()).toContainText('Yetkiler');
-	await expect(option.first()).toContainText('Ayarlar › Sistem');
+	await expect(option.first()).toContainText('İzinler');
+	await expect(option.first()).toContainText('Ayarlar › Yetkiler');
 	await expect(option.first()).toHaveAttribute('aria-selected', 'true');
 	await page.keyboard.press('Enter');
-	await expect(page).toHaveURL(/\/app\/settings\/system\/permissions$/);
+	await expect(page).toHaveURL(/\/app\/settings\/acl\/permissions$/);
 	await expect(palette(page)).toBeHidden();
-	await expect(page.getByRole('navigation', { name: 'Konum' }).getByText('Yetkiler')).toHaveAttribute('aria-current', 'page');
+	await expect(page.getByRole('navigation', { name: 'Konum' }).getByText('İzinler')).toHaveAttribute('aria-current', 'page');
 });
 
-test('arama penceresi: ↑ ↓ ve Tab ile gezinir (aria-activedescendant; odak pencereden çıkmaz), Türkçe karakterler, sonuç yoksa mesaj, Esc kapatır ve odak döner', async ({ page }) => {
+test('arama penceresi: ↑ ↓ ve Tab ile gezinir (aria-activedescendant; odak pencereden çıkmaz), Türkçe karakterler, sonuç yoksa mesaj, Esc kapatır ve odak döner', async ({
+	page
+}) => {
 	await page.goto('/app');
 	await openPalette(page);
 	const box = palette(page).getByRole('combobox');

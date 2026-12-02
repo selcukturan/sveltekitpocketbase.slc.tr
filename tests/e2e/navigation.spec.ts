@@ -33,11 +33,11 @@ test('konum çubuğu: modül › grup › sayfa; modül ilk sayfasına gider, gr
 
 test('konum çubuğu dar ekranda yalnızca son iki öğe (öncesi …)', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 800 });
-	await page.goto('/app/settings/system/permissions');
+	await page.goto('/app/settings/acl/permissions');
 	const crumbs = page.getByRole('navigation', { name: 'Konum' });
 	await expect(crumbs.getByRole('link', { name: 'Ayarlar' })).toBeHidden();
-	await expect(crumbs.getByText('Sistem')).toBeVisible();
 	await expect(crumbs.getByText('Yetkiler')).toBeVisible();
+	await expect(crumbs.getByText('İzinler')).toBeVisible();
 });
 
 test('alt menüsü olmayan modülde ağaç yok, içerik tüm alanı alır', async ({ page }) => {

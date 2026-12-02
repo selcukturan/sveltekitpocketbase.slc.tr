@@ -3,7 +3,8 @@ import { superuserLogin, list, remove, roleOf, createUser, loginAs } from './hel
 
 // Kaynak (menü) ve işlem düzenleme ekranı (Ayarlar → Sistem → Kaynaklar). Geçici bir yönetici (Admin rolü) ile yazılır;
 // testin oluşturduğu kaynak ve işlemlerin anahtarı zz_e2e_ ile başlar ve test sonunda silinir.
-const URL = '/app/settings/system/resources';
+const URL = '/app/settings/acl/resources';
+const ACTIONS_URL = '/app/settings/acl/actions';
 const stamp = Date.now().toString(36);
 const KEY = `zz_e2e_${stamp}`; // özellik (kök) kaynağı
 const ACTION = `zz_e2e_${stamp}`;
@@ -32,12 +33,16 @@ async function pick(page: Page, form: Locator, label: string, option: string) {
 test('demo kullanıcı kaynakları ve işlemleri görür, değiştiremez', async ({ page }) => {
 	await page.goto(URL);
 	await expect(rowOf(resources(page), 'grapes.crud.simple')).toBeVisible();
-	await expect(rowOf(actionsTable(page), 'access')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Kaynak oluştur' })).toHaveCount(0);
 	await expect(resources(page).getByRole('button', { name: 'Güncelle' })).toHaveCount(0);
 	await rowOf(resources(page), 'grapes.crud.simple').getByRole('gridcell').nth(1).click(); // Ad
 	await page.keyboard.press('Enter');
 	await expect(page.locator('.slc-table-editor')).toHaveCount(0);
+
+	await page.goto(ACTIONS_URL);
+	await expect(rowOf(actionsTable(page), 'access')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'İşlem oluştur' })).toHaveCount(0);
+	await expect(actionsTable(page).getByRole('button', { name: 'Sil' })).toHaveCount(0);
 });
 
 test('kaynak oluşturma: kurallar alanın altında (sayfa adresi yoksa), geçerli özellik kaydedilir; hücrede ad ve sıra düzenlenir; silinir', async ({ browser }) => {
@@ -112,7 +117,7 @@ test('alt kaynağı olan silinemez; hücrede kural ihlali (gruba adres) reddedil
 
 test('işlem: oluşturulur, hücrede ad düzenlenir; erişim ve kullanılan işlem silinemez; kullanılmayan silinir', async ({ browser }) => {
 	const page = await loginAs(browser, admin.email);
-	await page.goto(URL);
+	await page.goto(ACTIONS_URL);
 	await page.getByRole('button', { name: 'İşlem oluştur' }).click();
 	const form = drawer(page);
 	await form.getByLabel('Anahtar', { exact: true }).fill(ACTION);

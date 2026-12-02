@@ -11,34 +11,21 @@
 	import { can } from '#lib/app/acl/access.js';
 	import { menuTitle } from '#lib/app/menu/menu.js';
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';
-	import { RESOURCES, ACTIONS, KINDS, ICONS, resourceCreateSchema, resourceUpdateSchema, actionCreateSchema, type ResourceRow, type ActionRow } from './page.shared';
-	import {
-		getResources,
-		getActions,
-		createResource,
-		updateResource,
-		updateResourceCells,
-		deleteResources,
-		createAction,
-		updateActionCells,
-		deleteActions
-	} from './page.remote';
+	import { RESOURCES, KINDS, ICONS, resourceCreateSchema, resourceUpdateSchema, type ResourceRow } from './page.shared';
+	import { getResources, getActionOptions, createResource, updateResource, updateResourceCells, deleteResources } from './page.remote';
 
-	// Kaynak (menü) ve işlem düzenleme. Üstte kaynaklar (ağaç sırası; hücrede ad, ikon, adres, eşleşme, sıra, aktif, gizli
-	// düzenlenir; anahtar ve tür oluşturulduktan sonra değişmez; üst kaynak ve işlemler drawer formundan), altta işlemler.
+	// Kaynak (menü) düzenleme. Ağaç sırası; hücrede ad, ikon, adres, eşleşme, sıra, aktif, gizli düzenlenir; anahtar ve tür
+	// oluşturulduktan sonra değişmez; üst kaynak ve işlemler drawer formundan. İşlemlerin kendisi ayrı sayfada (acl/actions).
 	// Kurallar sunucuda (page.shared.ts → checkResource): adres gerçek bir sayfa olmalı, sayfanın erişim işlemi olmalı…
 	const toaster = createToaster({ name: 'resources-toaster', position: 'bottom-center' });
 	const resourceList = dt.createList(getResources, RESOURCES.listParamsSchema);
-	const actionList = dt.createList(getActions, ACTIONS.listParamsSchema);
-	const drawer = createHashDrawer({ noIdCommands: ['create', 'create-action'] });
+	const actionQuery = getActionOptions();
+	const drawer = createHashDrawer({ noIdCommands: ['create'] });
 
 	let resourceTable = $state<ReturnType<typeof dt.DataTable<ResourceRow>>>();
-	let actionTable = $state<ReturnType<typeof dt.DataTable<ActionRow>>>();
 
 	const saveResource = formInput.createFormSave({ list: resourceList, drawer, onSuccess: toaster.success, onError: toaster.error });
-	const saveAction = formInput.createFormSave({ list: actionList, drawer, onSuccess: toaster.success, onError: toaster.error });
 	const resourceCellEdit = dt.createCellEdit({ list: resourceList, table: RESOURCES, save: updateResourceCells, onError: toaster.error });
-	const actionCellEdit = dt.createCellEdit({ list: actionList, table: ACTIONS, save: updateActionCells, onError: toaster.error });
 	const resourceDelete = dt.createRowDelete({
 		list: resourceList,
 		table: () => resourceTable,
@@ -46,17 +33,16 @@
 		onSuccess: toaster.success,
 		onError: toaster.error
 	});
-	const actionDelete = dt.createRowDelete({ list: actionList, table: () => actionTable, remove: deleteActions, onSuccess: toaster.success, onError: toaster.error });
 
-	// Seçenekler (formlar): üst kaynak yalnızca modül ya da grup; işlemler işlem tablosundan
+	// Seçenekler (formlar): üst kaynak yalnızca modül ya da grup; işlemler veritabanından
 	const resourceRows = $derived(resourceList.query?.current ?? []);
 	const parentOptions = $derived(
 		resourceRows
 			.filter((r) => r.kind === 'module' || r.kind === 'group')
 			.map((r) => ({ value: r.id, label: `${'— '.repeat(r.depth)}${menuTitle({ id: r.key, title: r.label })}` }))
 	);
-	const actionOptions = $derived((actionList.query?.current ?? []).map((a) => ({ value: a.id, label: t(`acl.action.${a.key}`, undefined, a.label) })));
-	const accessId = $derived((actionList.query?.current ?? []).find((a) => a.key === 'access')?.id);
+	const actionOptions = $derived((actionQuery.current ?? []).map((a) => ({ value: a.id, label: t(`acl.action.${a.key}`, undefined, a.label) })));
+	const accessId = $derived((actionQuery.current ?? []).find((a) => a.key === 'access')?.id);
 	const kindOptions = KINDS.map((kind) => ({ value: kind, label: t(`acl_kind_${kind}`) }));
 	const iconOptions = ICONS.map((icon) => ({ value: icon, label: icon }));
 
@@ -68,15 +54,14 @@
 			match: { editable: (row) => row.href !== '' }
 		}
 	});
-	const actionColumns = ACTIONS.columnsFor<ActionRow>({ prepend: [{ field: '_actions', type: 'actions', label: 'dt_actions' }] });
 
 	// await en sonda: await'ten sonraki kod bileşen bağlamında çalışmaz (getContext: createToaster… hata verir)
 	await getMyAccess(); // ilk yükleme; tazelemeler senkron (bkz. app-layout)
 	const access = $derived(getMyAccess().current?.access ?? {});
 	const allow = $derived({
-		create: can(access, 'settings.system.resources', 'create'),
-		update: can(access, 'settings.system.resources', 'update'),
-		delete: can(access, 'settings.system.resources', 'delete')
+		create: can(access, 'settings.acl.resources', 'create'),
+		update: can(access, 'settings.acl.resources', 'update'),
+		delete: can(access, 'settings.acl.resources', 'delete')
 	});
 </script>
 
@@ -116,14 +101,13 @@
 		<div class="ml-auto flex gap-2">
 			{#if allow.create}
 				<input.Button variant="filled" color="accent" label={t('acl_resource_create')} onclick={() => drawer.show('create')} />
-				<input.Button variant="ghost" color="neutral" label={t('acl_action_create')} onclick={() => drawer.show('create-action')} />
 			{/if}
 		</div>
 	</Page.Header>
 	<Page.Main>
 		<div class="flex h-full min-h-0 flex-col gap-3 p-3">
 			<p class="text-fg-muted px-1 text-sm">{t('acl_resources_hint')}</p>
-			<div class="border-line flex min-h-0 flex-[3] flex-col overflow-hidden rounded-lg border" data-testid="acl-resources">
+			<div class="border-line flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border" data-testid="acl-resources">
 				<dt.DataTable
 					bind:this={resourceTable}
 					list={resourceList}
@@ -162,23 +146,6 @@
 								{/if}
 							{/snippet}
 						</dt.DataRow>
-					{/snippet}
-				</dt.DataTable>
-			</div>
-			<div class="border-line flex min-h-0 flex-[2] flex-col overflow-hidden rounded-lg border" data-testid="acl-actions">
-				<dt.DataTable
-					bind:this={actionTable}
-					list={actionList}
-					columns={actionColumns}
-					{...allow.update ? actionCellEdit : {}}
-					onKeyDown={allow.delete ? actionDelete.onKeyDown : undefined}
-					onError={(error) => toaster.error(error)}
-					persist="acl-actions"
-				>
-					{#snippet actions(row)}
-						{#if allow.delete}
-							<dt.ActionButton label={t('delete')} icon="delete" class="text-danger-text!" onclick={() => actionDelete.remove([row.id])} />
-						{/if}
 					{/snippet}
 				</dt.DataTable>
 			</div>
@@ -233,23 +200,6 @@
 						{:else}
 							<p>{t('error_not_found')}</p>
 						{/if}
-					</DrawerFormContent.Content>
-				</DrawerFormContent>
-			{:else if drawer.cmd === 'create-action' && allow.create}
-				{@const form = createAction.for('create-action')}
-				<DrawerFormContent>
-					<DrawerFormContent.Header label={t('acl_action_create')}>{@render closeButton()}</DrawerFormContent.Header>
-					<DrawerFormContent.Content boundary>
-						<DrawerFormContent.Content.Form schema={actionCreateSchema} {form} onIsChange={drawer.setChanged} {...form.preflight(actionCreateSchema).enhance(saveAction)}>
-							{#snippet inputs()}
-								<formInput.Text label={t('acl_res_key')} field={form.fields.key} />
-								<formInput.Text label={t('acl_res_label')} field={form.fields.label} />
-								<formInput.Number label={t('acl_res_sort')} field={form.fields.sort} />
-							{/snippet}
-							{#snippet buttons({ isChanged } = {})}
-								{@render formButtons(Boolean(form.pending), isChanged, true)}
-							{/snippet}
-						</DrawerFormContent.Content.Form>
 					</DrawerFormContent.Content>
 				</DrawerFormContent>
 			{/if}

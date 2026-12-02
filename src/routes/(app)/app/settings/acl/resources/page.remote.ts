@@ -7,23 +7,11 @@ import { pageExists } from '#lib/server/routes.js';
 import { throwError, throwFormError, mapUnknownToError } from '#lib/server/error.js';
 import { buildTree, type MenuNode } from '#lib/app/menu/tree.js';
 import { getMyAccess } from '#lib/remotes/acl.remote.js';
-import {
-	RESOURCES,
-	ACTIONS,
-	resourceCreateSchema,
-	resourceUpdateSchema,
-	actionCreateSchema,
-	deleteManySchema,
-	checkResource,
-	type ResourceRow,
-	type ActionRow,
-	type ResourceDraft,
-	type Kind
-} from './page.shared';
+import { RESOURCES, resourceCreateSchema, resourceUpdateSchema, deleteManySchema, checkResource, type ResourceRow, type ResourceDraft, type Kind } from './page.shared';
 
-// Kaynak (menü) ve işlem düzenleme. Okuma ve yazma kullanıcının kendi oturumuyla (PocketBase kuralları ikinci katman:
+// Kaynak (menü) düzenleme. Okuma ve yazma kullanıcının kendi oturumuyla (PocketBase kuralları ikinci katman:
 // yazma yönetici rolleri). Kurallar page.shared.ts → checkResource; href gerçek bir sayfa olmalı (server/routes.ts).
-const RESOURCE = 'settings.system.resources';
+const RESOURCE = 'settings.acl.resources';
 const BATCH_SIZE = 50; // PocketBase batch API'nin varsayılan istek sınırı
 
 type DbResource = Omit<ResourceRow, 'depth' | 'actions' | 'actionIds'> & { actions: string[] };
@@ -46,7 +34,7 @@ async function context() {
 
 // Yazmalardan sonra: istemcinin istediği tablolar ve kullanıcının menüsü (kaynaklar menüdür) aynı yanıtta tazelenir
 async function refresh() {
-	await Promise.all([requested(getResources, 1).refreshAll(), requested(getActions, 1).refreshAll()]);
+	await requested(getResources, 1).refreshAll();
 	void getMyAccess().refresh();
 }
 
@@ -85,10 +73,10 @@ export const getResources = query(RESOURCES.listParamsSchema, async () => {
 	return rows;
 });
 
-export const getActions = query(ACTIONS.listParamsSchema, async () => {
+// Formdaki işlem seçenekleri (işlemler kendi sayfasında düzenlenir: settings.acl.actions)
+export const getActionOptions = query(async () => {
 	await requirePermission(RESOURCE, 'view'); // 🔒
-	const [actions, resources] = await Promise.all([loadActions(), loadResources()]);
-	return actions.map((a): ActionRow => ({ ...a, used: resources.filter((r) => r.actions.includes(a.id)).length }));
+	return loadActions();
 });
 
 // ------------------------------------------------------------------------------------------------------------------------------
@@ -173,43 +161,6 @@ export const deleteResources = command(deleteManySchema, async ({ ids }) => {
 	};
 	const ordered = [...ids].sort((a, b) => depth(b) - depth(a));
 	await sendBatch(ordered.map((id) => (b) => b.collection(Collections.AclResources).delete(id)));
-	await refresh();
-	return { deleted: ids.length };
-});
-
-// ------------------------------------------------------------------------------------------------------------------------------
-// İşlemler
-
-export const createAction = form(actionCreateSchema, async (p) => {
-	await requirePermission(RESOURCE, 'create'); // 🔒
-	if (!/^[a-z0-9_]+$/.test(p.key)) invalid({ message: 'acl_action_key_pattern', path: ['key'] });
-	const created = await ResultAsync.fromPromise(pb().collection(Collections.AclActions).create(p), mapUnknownToError);
-	if (created.isErr()) throwFormError(created.error, p);
-	await refresh();
-	return created.value;
-});
-
-export const updateActionCells = command(ACTIONS.cellsEditSchema, async (edits) => {
-	await requirePermission(RESOURCE, 'update'); // 🔒
-	const patches: Record<string, Record<string, unknown>> = {};
-	for (const { id, field, value } of edits) patches[id] = { ...patches[id], [field]: value ?? (field === 'sort' ? 0 : '') };
-	await sendBatch(
-		Object.entries(patches).map(
-			([id, patch]) =>
-				(b) =>
-					b.collection(Collections.AclActions).update(id, patch)
-		)
-	);
-	await refresh();
-});
-
-// `access` silinemez (sayfa erişiminin kendisi); bir kaynakta kullanılan işlem silinemez (önce kaynaklardan çıkarılır)
-export const deleteActions = command(deleteManySchema, async ({ ids }) => {
-	await requirePermission(RESOURCE, 'delete'); // 🔒
-	const [actions, resources] = await Promise.all([loadActions(), loadResources()]);
-	if (actions.some((a) => ids.includes(a.id) && a.key === 'access')) error(400, 'acl_action_access_fixed', { type: 'general', errorId: 'acl' });
-	if (resources.some((r) => r.actions.some((id) => ids.includes(id)))) error(400, 'acl_action_in_use', { type: 'general', errorId: 'acl' });
-	await sendBatch(ids.map((id) => (b) => b.collection(Collections.AclActions).delete(id)));
 	await refresh();
 	return { deleted: ids.length };
 });

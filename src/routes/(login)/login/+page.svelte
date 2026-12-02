@@ -17,7 +17,7 @@
 
 	let isLoading = $state('init');
 
-	const highlights = features.filter((f) => ['settings.system.permissions', 'data_table.demos.common', 'developments.components.notifications'].includes(f.key));
+	const highlights = features.filter((f) => ['settings.acl.permissions', 'data_table.demos.common', 'developments.components.notifications'].includes(f.key));
 
 	const inputClass =
 		'border-line-strong bg-input text-fg placeholder:text-fg-subtle hover:border-fg/30 focus-visible:border-accent h-11 w-full rounded-lg border px-3 text-base sm:text-sm';

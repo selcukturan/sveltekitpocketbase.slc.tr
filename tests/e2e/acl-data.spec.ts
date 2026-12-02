@@ -35,8 +35,9 @@ async function all(token: string, collection: string): Promise<Item[]> {
 }
 
 const ADMIN_ONLY: Record<string, string[]> = {
-	'settings.system.permissions': ['update'],
-	'settings.system.resources': ['create', 'update', 'delete']
+	'settings.acl.permissions': ['update'],
+	'settings.acl.resources': ['create', 'update', 'delete'],
+	'settings.acl.actions': ['create', 'update', 'delete']
 };
 
 test('yetki verisi: kaynaklar tutarlı, bağlantıların sayfası var, sayfalar ve işlemleri herkese açık (bugünkü davranış)', async () => {
@@ -76,7 +77,8 @@ test('yetki verisi: kaynaklar tutarlı, bağlantıların sayfası var, sayfalar 
 	// Menü: kökler ikonlu modül; başlık çevirisi 'menu.' + key (yoksa label gösterilir: başlangıç verisinde hepsi var)
 	const menu = resources.filter((r) => r.kind !== 'feature');
 	for (const r of menu) if (!r.parent) expect(r.icon, `${r.key}: modül ikonu`).toBeTruthy();
-	const missing = (dict: Record<string, string>) => menu.map((r) => `menu.${r.key}`).filter((k) => !(k in dict));
+	// Özellikler de (yetki ekranında aynı çeviriyle görünür)
+	const missing = (dict: Record<string, string>) => resources.map((r) => `menu.${r.key}`).filter((k) => !(k in dict));
 	expect(missing(tr)).toEqual([]);
 	expect(missing(en)).toEqual([]);
 });

@@ -171,7 +171,7 @@ test('karşılama panosu: kartlar izne göre; kart sayfaya götürür; "Sayfa ar
 	await expect(page).toHaveURL(/\/app\/data-table\/demos\/common-features/);
 
 	await withAccess(page, (access) => {
-		delete access['settings.system.permissions'];
+		delete access['settings.acl.permissions'];
 		delete access['grapes.crud.simple'];
 	});
 	await page.goto('/app');
@@ -186,15 +186,15 @@ test('bölüm girişi: başlık ve sekme menüden; bölümdeki sayfalar izne gö
 	const settings = await (await fetch('http://localhost:8099/api/collections/sys_settings/records/appsettings0001')).json();
 	await expect(page).toHaveTitle(`Ayarlar - ${settings.application_name || 'SLC Web Uygulamaları'}`);
 	const main = page.getByRole('main');
-	for (const name of ['Uygulama', 'Yetkiler', 'Kaynaklar']) await expect(main.getByRole('link', { name, exact: true })).toBeVisible();
+	for (const name of ['Uygulama', 'İzinler', 'Kaynaklar', 'İşlemler']) await expect(main.getByRole('link', { name, exact: true })).toBeVisible();
 
 	await main.getByRole('link', { name: 'Kaynaklar', exact: true }).click();
-	await expect(page).toHaveURL(/\/app\/settings\/system\/resources/);
+	await expect(page).toHaveURL(/\/app\/settings\/acl\/resources/);
 
 	await withAccess(page, (access) => {
-		delete access['settings.system.resources'];
+		delete access['settings.acl.resources'];
 	});
 	await page.goto('/app/settings');
-	await expect(main.getByRole('link', { name: 'Yetkiler', exact: true })).toBeVisible();
+	await expect(main.getByRole('link', { name: 'İzinler', exact: true })).toBeVisible();
 	await expect(main.getByRole('link', { name: 'Kaynaklar', exact: true })).toHaveCount(0);
 });

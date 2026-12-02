@@ -1,11 +1,11 @@
 import { test, expect, type Page, type Request } from '@playwright/test';
 import { superuserLogin, list, remove, roleOf, createUser, loginAs } from './helpers/pb-admin.ts';
 
-// Yetki ekranı (Ayarlar → Sistem → Yetkiler) ve izinlerin gerçekten uygulanması.
+// İzin ekranı (Ayarlar → Yetkiler → İzinler) ve izinlerin gerçekten uygulanması.
 // Geliştirme superuser'ı (migration 1757071369) ile iki geçici kullanıcı oluşturulur: yönetici (Admin rolü) ve hedef
 // (User rolü). Test sonunda silinirler; kişisel izin satırları da onlarla silinir (cascade). Rol satırına dokunan test
 // hücreyi eski hâline döndürür ve yine de bir şey kalırsa temizler.
-const URL = '/app/settings/system/permissions';
+const URL = '/app/settings/acl/permissions';
 
 const stamp = Date.now();
 const admin = { email: `acl-admin-${stamp}@test.slc`, id: '' };
@@ -72,7 +72,7 @@ test('demo kullanıcı ekranı görür ama değiştiremez (yalnızca görüntül
 	await (await cell(page, 'Basit CRUD', 'Silme')).click();
 	await page.keyboard.press('Enter');
 	await expect(page.locator('select.slc-table-editor')).toHaveCount(0); // düzenleyici açılmaz
-	await expect(page.getByRole('navigation', { name: 'Ayarlar' }).getByRole('link', { name: 'Yetkiler' })).toBeVisible();
+	await expect(page.getByRole('navigation', { name: 'Ayarlar' }).getByRole('link', { name: 'İzinler' })).toBeVisible();
 });
 
 test('yönetici kişisel engel verir: satır yazılır, hedef kullanıcının isteği sunucuda reddedilir; kaldırınca açılır', async ({ browser }) => {
