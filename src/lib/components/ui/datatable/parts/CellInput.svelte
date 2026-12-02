@@ -113,7 +113,8 @@
 		position: absolute;
 		inset: 0 calc(0px - var(--_dt-col-line-w, 0px)) calc(0px - var(--_dt-row-line-w, 0px)) 0;
 		margin: 0;
-		padding: 0 10px;
+		/* çizgi kadar iç boşluk: metin hücredeki gibi çizgisiz alana ortalanır, düzenlemeye girince kaymaz */
+		padding: 0 calc(10px + var(--_dt-col-line-w, 0px)) var(--_dt-row-line-w, 0px) 10px;
 		border: 2px solid var(--_dt-accent);
 		border-radius: 0;
 		outline: none;

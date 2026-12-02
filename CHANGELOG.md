@@ -510,6 +510,8 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Değişti
 
+- Tablo: satır hover rengi nötr (`--fg` %5); önceden vurgu renginin %7'siydi
+  ve aktif satırın (%11) tonuyla karışıyordu.
 - Menü ağacında iç içe gruplar menü öğesi gibi çizilir (bağlantılarla aynı
   yükseklik ve hiza, ok solda); önceden modülün altındaki bölüm başlığıyla
   aynı görünüyor, hangi gruba ait oldukları seçilmiyordu. Alt öğelerin sol
@@ -816,6 +818,9 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Tablo: düzenlemeye girince hücredeki metin 1 px aşağı kayıyordu (editör
+  satır çizgisini de kapladığı için ortası yarım piksel aşağıdaydı). Editöre
+  çizgi kalınlığı kadar iç boşluk eklendi; metin yerinden oynamaz.
 - Tablo: hücre düzenlemeye girince çerçevenin alt kenarı kalınlaşıyordu.
   Editör hücrenin satır çizgisinin üstünde bitiyor, kendi çerçevesi hücre
   çerçevesiyle 1 px kayık üst üste biniyordu. Editör artık hücrenin çizgileri

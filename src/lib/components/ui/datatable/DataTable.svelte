@@ -269,7 +269,8 @@
 		--_dt-bar-bg: var(--dt-bar-bg, color-mix(in oklab, var(--_dt-bg), var(--fg) 2%));
 		--_dt-header-text: var(--dt-header-text, var(--fg-muted));
 		--_dt-header-hover: var(--dt-header-hover, color-mix(in oklab, var(--_dt-header-bg), var(--fg) 8%));
-		--_dt-row-hover: var(--dt-row-hover, color-mix(in oklab, var(--accent) 7%, var(--_dt-bg)));
+		/* hover nötr (gri): aktif satırın vurgu tonuyla karışmaz */
+		--_dt-row-hover: var(--dt-row-hover, color-mix(in oklab, var(--fg) 5%, var(--_dt-bg)));
 		--_dt-row-active: var(--dt-row-active, color-mix(in oklab, var(--accent) 11%, var(--_dt-bg)));
 		--_dt-row-selected: var(--dt-row-selected, color-mix(in oklab, var(--accent) 15%, var(--_dt-bg)));
 		--_dt-range: var(--dt-range, color-mix(in oklab, var(--accent) 26%, var(--_dt-bg)));

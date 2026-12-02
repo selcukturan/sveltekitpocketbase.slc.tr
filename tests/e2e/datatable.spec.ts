@@ -761,3 +761,43 @@ test('footer metni çeviri anahtarıysa seçili dile çevrilir, değilse olduğu
 	await expect(footers.filter({ hasText: 'Average' })).toHaveCount(1);
 	await expect(footers.filter({ hasText: 'Toplam' })).toHaveCount(0);
 });
+
+test('düzenlemeye girince metin yerinden oynamaz (sayı kolonu: rakamların üst ve alt sınırı, sağ kenar)', async ({ page }) => {
+	await openTable(page);
+	const target = cell(page, 0, 5);
+	await target.click();
+	const box = (await target.boundingBox())!;
+	// Hücredeki koyu piksellerin sınırları (metin)
+	const ink = async () => {
+		const png = await page.screenshot({ clip: { x: box.x + 4, y: box.y + 3, width: box.width - 8, height: box.height - 6 } });
+		return page.evaluate(async (b64) => {
+			const img = new Image();
+			img.src = `data:image/png;base64,${b64}`;
+			await img.decode();
+			const canvas = document.createElement('canvas');
+			canvas.width = img.width;
+			canvas.height = img.height;
+			const ctx = canvas.getContext('2d')!;
+			ctx.drawImage(img, 0, 0);
+			const d = ctx.getImageData(0, 0, img.width, img.height).data;
+			let top = Infinity, bottom = -1, right = -1;
+			for (let y = 0; y < img.height; y++)
+				for (let x = 0; x < img.width; x++) {
+					const i = (y * img.width + x) * 4;
+					if (d[i] + d[i + 1] + d[i + 2] < 300) [top, bottom, right] = [Math.min(top, y), Math.max(bottom, y), Math.max(right, x)];
+				}
+			return { top, bottom, right };
+		}, png.toString('base64'));
+	};
+	const before = await ink();
+	await page.keyboard.press('F2');
+	const editor = grid(page).locator('.slc-table-editor');
+	await expect(editor).toBeFocused();
+	await editor.evaluate((el: HTMLInputElement) => {
+		el.style.caretColor = 'transparent'; // imleç piksel sayımına girmesin
+		el.setSelectionRange(0, 0);
+	});
+	// Biçim değişir (4.141,78 → 4141.78) ama rakamlar aynı satırda, sağa yaslı ve aynı yükseklikte kalır
+	expect(await ink()).toEqual(before);
+	await page.keyboard.press('Escape');
+});
