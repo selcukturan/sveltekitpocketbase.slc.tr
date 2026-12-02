@@ -819,3 +819,38 @@ test('tarih hücresinde yazmaya başlamak ilk karakteri kaybetmez (21 → gün 2
 		await expect(editor).toHaveCount(0);
 	}
 });
+
+test('geçersiz tarih boş kaydedilmez: eksik/geçersiz tarih alanı hata verir, 31.02 yapıştırılamaz', async ({ page, context }) => {
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	await openTable(page);
+	const date = cell(page, 0, 8);
+	const before = await date.textContent();
+	const editor = grid(page).locator('.slc-table-editor');
+
+	// Tarayıcının tarih alanı geçersiz/eksik tarihte value'yu '' yapar (badInput); bu "sil" sayılmamalı.
+	// Bir bölümü silmek aynı durumu oluşturur (dilden bağımsız; 31.02 gibi).
+	await date.click();
+	await page.keyboard.press('F2');
+	await expect(editor).toBeFocused();
+	await page.keyboard.press('Backspace');
+	expect(await editor.evaluate((el: HTMLInputElement) => [el.value, el.validity.badInput])).toEqual(['', true]);
+	await page.keyboard.press('Enter');
+	await expect(editor).toBeFocused(); // açık kalır
+	await expect(editor).toHaveAttribute('aria-invalid', 'true');
+	await expect(grid(page).getByRole('alert')).toHaveText('Geçersiz değer');
+	await page.keyboard.press('Escape');
+	await expect(editor).toHaveCount(0);
+	await expect(date).toHaveText(before!);
+
+	// Yapıştırma: takvimde olmayan gün ve tanınmayan metin kaydedilmez (sunucuya istek gitmez), bildirilir
+	let requests = 0;
+	page.on('request', (r) => r.url().includes('/updateCells') && requests++);
+	for (const text of ['2026-02-31', '31.02.2026']) {
+		await page.evaluate((t) => navigator.clipboard.writeText(t), text);
+		await page.keyboard.press('Control+v');
+		await expect(page.getByText('1 hücre yapıştırılamadı').first()).toBeVisible();
+		await expect(date).toHaveText(before!);
+	}
+	await page.waitForTimeout(300);
+	expect(requests).toBe(0);
+});

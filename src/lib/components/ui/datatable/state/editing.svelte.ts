@@ -89,7 +89,17 @@ const fromDraft = (kind: EditorKind, draft: string): { ok: true; value: unknown 
 			const n = Number(text.replace(',', '.'));
 			return Number.isFinite(n) ? { ok: true, value: n } : { ok: false };
 		}
-		case 'date':
+		case 'date': {
+			// Düzenleyici 'YYYY-MM-DD' verir; yapıştırmada PocketBase biçimi de gelir ('2026-11-17 00:00:00.000Z', Ctrl+C).
+			// Takvimde olmayan gün (31.02) ya da tanınmayan metin geçersiz: sessizce boş ya da bozuk kaydedilmez.
+			if (text === '') return { ok: true, value: null };
+			const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T].*)?$/.exec(text);
+			if (!m) return { ok: false };
+			const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+			const date = new Date(Date.UTC(y, mo - 1, d));
+			const real = date.getUTCFullYear() === y && date.getUTCMonth() === mo - 1 && date.getUTCDate() === d;
+			return real ? { ok: true, value: `${m[1]}-${m[2]}-${m[3]}` } : { ok: false };
+		}
 		case 'select':
 			return { ok: true, value: text === '' ? null : text };
 		case 'datetime': {
@@ -145,7 +155,8 @@ const parseBool = (text: string): { ok: true; value: boolean } | { ok: false } =
 	return { ok: false };
 };
 
-type Editing = { row: number; col: number; kind: EditorKind; draft: string; initial: string; selectAll: boolean; error?: string };
+// badInput: tarayıcının tarih alanı geçersiz tarihte (31.02) value'yu '' yapar; boş (sil) ile karışmasın diye ayrıca tutulur
+type Editing = { row: number; col: number; kind: EditorKind; draft: string; initial: string; selectAll: boolean; badInput?: boolean; error?: string };
 
 export class CellEditor<TData extends Row> {
 	readonly #host: EditorHost<TData>;
@@ -192,9 +203,11 @@ export class CellEditor<TData extends Row> {
 
 	readonly kindAt = (pos: CellPos) => (this.#host.canSave() && this.isEditable(pos) ? editorOf(this.#host.column(pos.col)) : undefined);
 
-	readonly setDraft = (draft: string) => {
+	/** badInput: input.validity.badInput (tarih alanında eksik ya da geçersiz tarih; value '' gelir) */
+	readonly setDraft = (draft: string, badInput = false) => {
 		if (!this.#editing) return;
 		this.#editing.draft = draft;
+		this.#editing.badInput = badInput;
 		this.#editing.error = undefined; // yazdıkça hata mesajı kalkar
 	};
 
@@ -235,6 +248,10 @@ export class CellEditor<TData extends Row> {
 		if (!editing) return true;
 		const row = this.#host.items()[editing.row];
 		const field = this.#host.column(editing.col)?.field;
+		if (editing.badInput) {
+			editing.error = t('dt_invalid_value'); // 31.02 boş (null) olarak kaydedilmez; düzenleyici açık kalır
+			return false;
+		}
 		if (row && field && editing.draft !== editing.initial) {
 			const parsed = fromDraft(editing.kind, editing.draft);
 			if (!parsed.ok) {

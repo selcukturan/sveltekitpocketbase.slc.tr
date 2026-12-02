@@ -818,6 +818,14 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Tablo: geçersiz tarih (31.02.2026) boş olarak kaydediliyordu. Tarayıcının
+  tarih alanı geçersiz ya da eksik tarihte değeri boş verir; bu artık "sil"
+  sayılmaz (`validity.badInput`): "Geçersiz değer" gösterilir, editör açık
+  kalır. Yapıştırmada tarih doğrulanır (takvimde olmayan gün ya da tanınmayan
+  metin yapıştırılamaz, bildirilir); değer `YYYY-MM-DD` olarak gönderilir.
+- Tablo: hücre düzenleyip Esc / Enter ile çıktıktan sonra tıklamadan Ctrl+V
+  çalışmıyordu (Chrome yapıştırmayı metin seçiminin kaldığı hücreye gönderiyor,
+  tablo yalnızca grid'in kendisinden gelen olayı alıyordu).
 - Tablo: tarih hücresinde yazmaya başlayınca ilk karakter kayboluyordu ("21"
   yazınca gün 01). Tarihte editör tuşun içinde hemen çizilip odaklanır ve tuş
   tarayıcının tarih alanına bırakılır; iki karakter de alınır (ay, yıl ve saat

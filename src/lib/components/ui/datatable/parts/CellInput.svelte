@@ -94,7 +94,7 @@
 			type={kind === 'date' ? 'date' : kind === 'datetime' ? 'datetime-local' : 'text'}
 			inputmode={kind === 'number' ? 'decimal' : undefined}
 			value={editing.draft}
-			oninput={(e) => editor.setDraft(e.currentTarget.value)}
+			oninput={(e) => editor.setDraft(e.currentTarget.value, e.currentTarget.validity.badInput)}
 			{@attach control}
 		/>
 	{/if}

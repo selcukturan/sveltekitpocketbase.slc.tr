@@ -803,7 +803,9 @@ class TableContext<TData extends Row> {
 		});
 		// Ctrl/⌘+V: tarayıcının paste olayı (pano izni gerekmez). Düzenleyici açıkken olay input'tan gelir, ona karışılmaz.
 		const offPaste = on(node, 'paste', (e: ClipboardEvent) => {
-			if (e.target !== node) return;
+			// Hedef grid ya da bir hücre olabilir: düzenleyici kapanınca metin seçimi hücrede kalır ve Chrome yapıştırmayı
+			// oraya gönderir (odak grid'de olsa da). Yalnızca yazı alanındaki (düzenleyici, hücredeki input) yapıştırma onundur.
+			if (e.target !== node && e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable]')) return;
 			const active = this.cursor.active;
 			const text = e.clipboardData?.getData('text/plain');
 			if (!active || !text) return;
