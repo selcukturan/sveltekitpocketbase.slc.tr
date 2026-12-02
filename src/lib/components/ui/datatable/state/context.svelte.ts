@@ -870,7 +870,9 @@ class TableContext<TData extends Row> {
 				return;
 			}
 			// Düzenlenebilir hücrede F2/Enter/yazma düzenlemeyi başlatır (Enter diğer hücrelerde satırı açar: cursor)
-			if (this.editor.handleKey(e, this.cursor.active) || this.cursor.handleKey(e) || this.selection.handleKey(e, this.cursor.active?.row)) e.preventDefault();
+			const edit = this.editor.handleKey(e, this.cursor.active);
+			if (edit === 'native') return; // tarih: tuş tarayıcıya, yeni odaklanan editöre yazılır
+			if (edit || this.cursor.handleKey(e) || this.selection.handleKey(e, this.cursor.active?.row)) e.preventDefault();
 		});
 
 		// Odak koruma: tabloda odaklı eleman (örn. silinen satırdaki Sil butonu) DOM'dan kalkarsa odak body'ye düşer;

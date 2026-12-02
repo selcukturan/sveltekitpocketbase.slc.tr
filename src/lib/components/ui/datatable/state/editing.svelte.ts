@@ -1,3 +1,4 @@
+import { flushSync } from 'svelte';
 import { SvelteMap } from 'svelte/reactivity';
 import { getSelectedLang, t } from '#lib/app/localization/index.js';
 import type { Column, Field, Row } from '../types.js';
@@ -347,15 +348,27 @@ export class CellEditor<TData extends Row> {
 		Promise.resolve(result).then(done, done);
 	};
 
-	/** Grid tuşları (düzenleme kapalıyken). İşlenirse true. */
-	readonly handleKey = (e: KeyboardEvent, active: CellPos | undefined): boolean => {
+	/**
+	 * Grid tuşları (düzenleme kapalıyken). İşlenirse true (çağıran preventDefault yapar). 'native': düzenleme başladı ama
+	 * tuş tarayıcıya bırakılmalı (preventDefault yapılmaz).
+	 */
+	readonly handleKey = (e: KeyboardEvent, active: CellPos | undefined): boolean | 'native' => {
 		if (!active || this.#editing || e.ctrlKey || e.metaKey || e.altKey) return false;
 		const kind = this.kindAt(active);
 		if (!kind) return false;
 		if (e.key === 'F2' || e.key === 'Enter') return this.start(active);
 		if (kind === 'bool') return false; // bool yalnızca F2/Enter/çift tıklama ile değişir (yanlışlıkla yazılan harf değiştirmesin)
 		if (e.key === 'Backspace') return this.start(active, '');
-		if (e.key.length === 1 && e.key !== ' ') return this.start(active, e.key); // yazılabilir karakter
+		if (e.key.length === 1 && e.key !== ' ') {
+			// Tarih alanı (tarayıcının kendi input'u) dışarıdan verilen taslak metni almaz: editör tuşun içinde hemen çizilip
+			// odaklanır (flushSync) ve tuş engellenmez; tarayıcı karakteri odaktaki tarih alanına yazar (21 → gün 21).
+			if (kind === 'date' || kind === 'datetime') {
+				this.start(active);
+				flushSync();
+				return 'native';
+			}
+			return this.start(active, e.key); // yazılabilir karakter
+		}
 		return false;
 	};
 }

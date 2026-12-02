@@ -818,6 +818,10 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Tablo: tarih hücresinde yazmaya başlayınca ilk karakter kayboluyordu ("21"
+  yazınca gün 01). Tarihte editör tuşun içinde hemen çizilip odaklanır ve tuş
+  tarayıcının tarih alanına bırakılır; iki karakter de alınır (ay, yıl ve saat
+  korunur).
 - Tablo: düzenlemeye girince hücredeki metin 1 px aşağı kayıyordu (editör
   satır çizgisini de kapladığı için ortası yarım piksel aşağıdaydı). Editöre
   çizgi kalınlığı kadar iç boşluk eklendi; metin yerinden oynamaz.

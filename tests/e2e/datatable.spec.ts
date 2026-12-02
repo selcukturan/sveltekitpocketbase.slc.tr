@@ -801,3 +801,21 @@ test('düzenlemeye girince metin yerinden oynamaz (sayı kolonu: rakamların üs
 	expect(await ink()).toEqual(before);
 	await page.keyboard.press('Escape');
 });
+
+test('tarih hücresinde yazmaya başlamak ilk karakteri kaybetmez (21 → gün 21; kaydetmeden çıkılır)', async ({ page }) => {
+	await openTable(page);
+	const editor = grid(page).locator('.slc-table-editor');
+	for (const [col, type] of [
+		[8, 'date'],
+		[9, 'datetime-local']
+	] as const) {
+		await cell(page, 0, col).click();
+		await page.keyboard.type('21');
+		await expect(editor).toBeFocused();
+		await expect(editor).toHaveAttribute('type', type);
+		// Ay, yıl (ve saat) korunur; yazılan iki karakter de günü oluşturur (ilk karakter kaybolsaydı gün 01 olurdu)
+		await expect(editor).toHaveValue(/^\d{4}-\d{2}-21/);
+		await page.keyboard.press('Escape');
+		await expect(editor).toHaveCount(0);
+	}
+});
