@@ -40,7 +40,7 @@
 					aria-hidden="true"
 				></span>
 				{#if d.icon}<Icon name={d.icon} size={22} />{/if}
-				<span class="w-full truncate text-center text-[10px] leading-tight font-medium" aria-hidden="true">{menuTitle(d)}</span>
+				<span class="w-full truncate text-center text-[10px] leading-normal font-medium" aria-hidden="true">{menuTitle(d)}</span>
 			</a>
 		{/each}
 	</nav>

@@ -816,6 +816,8 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Modül rayında etiketlerin alt kuyrukları (g, y, p) kesiliyordu: satır
+  yüksekliği 10 px yazı için çok dardı (leading-tight → leading-normal).
 - Menüde arama (Ctrl+K): Tab odağı pencerenin dışına, tarayıcıya atıyordu.
   Artık Tab / Shift+Tab sonraki / önceki sonuca geçer (↑ ↓ gibi), odak arama
   kutusunda kalır; Esc kapatır. Alt bilgide Tab ipucu.
