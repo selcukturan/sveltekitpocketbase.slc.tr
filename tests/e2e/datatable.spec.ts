@@ -330,6 +330,18 @@ test('Ctrl+V: blok yapıştırır, tek değerle aralığı doldurur, geçersizle
 	await expect(cell(page, 0, 10).locator('span')).toHaveAttribute('aria-label', 'true');
 	await expect(cell(page, 1, 10).locator('span')).toHaveAttribute('aria-label', 'true');
 
+	// Tarih-saat: Ctrl+C'nin verdiği PocketBase biçimi (UTC, saat dilimli) geri yapıştırılabilir. Uygulama saat diliminde
+	// (Europe/Istanbul, +3) gösterilir. Sayı ve sıralama değişmediği için satırlar yer değiştirmez.
+	await cell(page, 0, 9).click();
+	await clip('2026-10-27 19:37:00.000Z');
+	await page.keyboard.press('Control+v');
+	await expect(cell(page, 0, 9)).toHaveText('27.10.2026 22:37');
+	await page.keyboard.press('Control+c');
+	await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/^2026-10-27[ T]19:37:00(\.000)?Z$/); // tazelemeden önce ISO (T), sonra PocketBase biçimi (boşluk)
+	await cell(page, 1, 9).click();
+	await page.keyboard.press('Control+v');
+	await expect(cell(page, 1, 9)).toHaveText('27.10.2026 22:37');
+
 	// Geçersiz değer kaydedilmez, bildirilir
 	// Geçersiz yapıştırma hiçbir değeri değiştirmez (satır sırasından bağımsız kontrol)
 	const numbers = async () => (await Promise.all([0, 1].map((r) => cell(page, r, 5).textContent()))).map((v) => v?.trim()).sort();

@@ -818,6 +818,11 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Tablo: tarih-saat hücresinden kopyalanan değer (Ctrl+C) yine tarih-saat
+  hücresine yapıştırılınca "geçersiz değer" çıkıyordu. Kopyalama PocketBase
+  biçimini (UTC, `Z`) verir; yapıştırma yalnızca dilimsiz duvar saatini
+  tanıyordu. Saat dilimli metin artık kesin an olarak alınır (takvim ve saat
+  parçaları denetlenir: 31.02 3 Mart'a kaymaz).
 - Tablo: geçersiz tarih (31.02.2026) boş olarak kaydediliyordu. Tarayıcının
   tarih alanı geçersiz ya da eksik tarihte değeri boş verir; bu artık "sil"
   sayılmaz (`validity.badInput`): "Geçersiz değer" gösterilir, editör açık

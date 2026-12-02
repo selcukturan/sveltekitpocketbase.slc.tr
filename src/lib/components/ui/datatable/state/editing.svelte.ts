@@ -80,6 +80,9 @@ const toDraft = (kind: EditorKind, value: unknown): string => {
 	return String(value);
 };
 
+// Saat dilimi bilgisi olan tarih-saat: '2026-10-27 19:37:00.000Z', '2026-10-27T22:37+03:00'
+const ZONED_RE = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/;
+
 // Düzenleyicideki metin → değer. Geçersizse { ok: false } (düzenleyici açık kalır)
 const fromDraft = (kind: EditorKind, draft: string): { ok: true; value: unknown } | { ok: false } => {
 	const text = draft.trim();
@@ -104,7 +107,17 @@ const fromDraft = (kind: EditorKind, draft: string): { ok: true; value: unknown 
 			return { ok: true, value: text === '' ? null : text };
 		case 'datetime': {
 			if (text === '') return { ok: true, value: null };
-			const d = wallToUtc(text, config.timezone); // uygulama saat dilimindeki duvar saati → gerçek an
+			// Saat dilimli metin (Ctrl+C'nin verdiği PocketBase biçimi '2026-10-27 19:37:00.000Z', ISO '+03:00') kesin bir an.
+			// Date bunu gevşek çözer (31.02 → 3 Mart): takvim ve saat parçaları ayrıca denetlenir.
+			const zoned = ZONED_RE.exec(text);
+			if (zoned) {
+				const [y, mo, d, h, mi, s] = zoned.slice(1, 7).map((part) => Number(part ?? 0));
+				const parts = new Date(Date.UTC(y, mo - 1, d, h, mi, s));
+				const real = parts.getUTCFullYear() === y && parts.getUTCMonth() === mo - 1 && parts.getUTCDate() === d && h < 24 && mi < 60 && s < 60;
+				const instant = parsePbDate(text);
+				return real && instant ? { ok: true, value: instant.toISOString() } : { ok: false };
+			}
+			const d = wallToUtc(text, config.timezone); // düzenleyici: uygulama saat dilimindeki duvar saati → gerçek an
 			return d ? { ok: true, value: d.toISOString() } : { ok: false };
 		}
 		default:
