@@ -3,6 +3,7 @@ import { error, redirect } from '@sveltejs/kit';
 import { ResultAsync } from 'neverthrow';
 import { Collections } from '#lib/types/pocketbase-types.js';
 import { mapUnknownToError, throwError } from '#lib/server/error.js';
+import { getAppSettings } from '#lib/server/settings.js';
 import { resolvePermissions, can, ACCESS, type Access, type AclAction, type AclPermission, type AclResource, type AclRole } from '#lib/app/acl/access.js';
 
 // Yetki: sunucu tarafı (remote fonksiyonlar). Kayıtlar kullanıcının kendi PocketBase oturumuyla okunur; okuma kuralları
@@ -51,13 +52,26 @@ export function getAcl(): Promise<Acl> {
 	return acl;
 }
 
+// Bakım modunu kapatabilenler (ayarları güncelleme izni) uygulamayı kullanmaya devam eder.
+const MAINTENANCE_RESOURCE = 'settings.system.application';
+
+/** Bakım modu açık ve oturumdaki kullanıcı onu kapatamıyorsa true: uygulama bu kullanıcıya kapalıdır. */
+export async function isUnderMaintenance(): Promise<boolean> {
+	const { locals } = getRequestEvent();
+	const settings = await getAppSettings(locals.pb);
+	return settings.maintenance_mode && !can((await getAcl()).access, MAINTENANCE_RESOURCE, 'update');
+}
+
 /**
- * Remote fonksiyonun başında (checkAuthenticated yerine): oturum yoksa girişe yönlendirir, izin yoksa 403 fırlatır.
- * `await requirePermission('grapes.crud.simple', 'update')`. İşlem verilmezse erişim (access).
+ * Remote fonksiyonun başında (checkAuthenticated yerine): oturum yoksa girişe yönlendirir, bakım modunda 503,
+ * izin yoksa 403 fırlatır. `await requirePermission('grapes.crud.simple', 'update')`. İşlem verilmezse erişim (access).
+ * Bakım denetimi burada olduğu için sayfa açık kalsa ya da uç doğrudan çağrılsa da işlem yapılamaz
+ * (sayfa tarafında `(app)/+layout.server.ts` bakım ekranını gösterir).
  */
 export async function requirePermission(resourceKey: string, action: string = ACCESS): Promise<void> {
 	const { locals } = getRequestEvent();
 	if (!locals.user?.id) redirect(307, '/login');
+	if (await isUnderMaintenance()) error(503, 'error_maintenance', { type: 'general', errorId: 'maintenance' });
 	const { access } = await getAcl();
 	if (!can(access, resourceKey, action)) error(403, 'error_forbidden', { type: 'general', errorId: 'forbidden' });
 }

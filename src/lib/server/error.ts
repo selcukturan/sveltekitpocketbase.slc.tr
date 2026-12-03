@@ -62,8 +62,11 @@ export function throwError(err: unknown): never {
 	}
 
 	if (err instanceof Error) {
-		console.error('Genel Hata:', err.message);
-		throw error(500, err.message || 'error_server_connection', {
+		console.error('Genel Hata:', err);
+		// İç hata mesajı istemciye gitmez (sunucu ayrıntısı sızabilir); yalnızca bilerek verilen çeviri anahtarı geçer
+		// (ör. mapUnknownToError → 'error_unexpected').
+		const message = /^error_\w+$/.test(err.message) ? err.message : 'error_unexpected';
+		throw error(500, message, {
 			type: 'general',
 			errorId: ''
 		});

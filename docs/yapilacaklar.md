@@ -2,6 +2,29 @@
 
 Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmişi `CHANGELOG.md` ve git'te kalır). Yeni madde eklerken **neden** ertelendiğini ve **nereye** dokunulacağını yazın.
 
+## Denetim (2026-12-03)
+
+Dış denetim raporu kodla karşılaştırıldı; doğrulanan bulgular aşamalara ayrıldı. Her aşama ayrı sürüm + CHANGELOG + test.
+
+- **Bilinçli karar — PocketBase portu üretimde açık:** demo için böyle kalır. Yönetim paneli Cloudflare Access ile korunur (kayıtlı e-postaya kod). Uygulama PocketBase'e iç ağdan (`s_pocketbase`) bağlanır; tarayıcı PocketBase'e gitmez (dosyalar `/app-logo` gibi sunucu üzerinden).
+- **Aşama 1 — üretim güvenliği:** ~~bildirim uçlarında yetki + `pendingCloses` sınırı, bakım modu remote uçlarında, `throwError` genel hata mesajı, girişte 400, Docker `USER node`~~ (alpha.285).
+- **Aşama 2 — araçlar çalışsın** (`npm run lint` hatasız):
+  - `prettier --write` (13 dosya); [selection.svelte.ts](../src/lib/components/ui/datatable/state/selection.svelte.ts) `[...new Set(ids)]` → `[...idSet(ids)]`.
+  - `eslint .` PocketBase JS dosyalarında çöküyor (`svelte/no-inner-declarations`, `isStrict`): `eslint.config.js`'te bu dosyalar için `svelte/*` kuralları kapatılır.
+  - İsteğe bağlı, ayrı commit: `eslint-plugin-neverthrow` etkinleştirme, `no-unused-vars` açma (yeni uyarılar çıkar).
+- **Aşama 3 — davranış:**
+  - `hooks.server.ts`: `set-cookie` her yanıtta (oturumsuz istek, `/app-logo` gibi önbelleklenen yanıt dahil); yalnızca oturum değiştiğinde/yenilendiğinde gönderilsin.
+  - Bildirim tarihleri (`notifications.svelte.ts`, `Intl.DateTimeFormat`) `timeZone: config.timezone` kullanmıyor.
+  - `localization.svelte.ts`: localStorage try/catch yok (`global.svelte.ts` gibi); dil değişince `document.documentElement.lang` güncellenmiyor.
+  - Basit CRUD (`grapes/crud/simple/page.remote.ts`): `deleteRecords` / `updateCells` `Promise.all` ile N istek; Batch API'ye geçsin. `sleep(300)` yükleme durumunu göstermek için kasıtlı: kalır, yanına yorum.
+- **Aşama 4 — temizlik:**
+  - Debug `console.log`: `hooks.server.ts`, `(login)/+layout.server.ts`.
+  - `pb.ts`: sunucuda `LocalAuthStore` yerine `BaseAuthStore`; kullanılmayan `CustomAuthStore.error()`.
+  - ACL remote dosyalarında tekrar eden `read`, `pb()`, `BATCH_SIZE`, `sendBatch` ortak modüle (`src/lib/server/pb-helpers.ts`).
+  - `acl/resources/page.remote.ts` `depth()`: döngü koruması (derinlik sınırı, `access.ts` `resourceTrail` gibi).
+  - `package.json` sürümü (`0.1.1`) `config.ts` ile hizalansın; bu dosyadaki eski "Toast ve tooltip" kopya bloğu silinsin.
+- **Ertelenen:** tanıtım sayfası (`/`) için SSR (kökte `ssr = false` tasarım kararı; SEO gerekirse); `.env.*` yerine `.env.example` (dosyalarda sır yok, kural: sır yazılmaz).
+
 ## Yetki
 
 ### Bildirimlerde "Tümünü kaldır": kim, hangi yetkiyle, nasıl
@@ -9,13 +32,6 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
 - **Soru:** paneldeki "Tümünü kaldır" (`removeAllNotifications`) şu an her kullanıcıda var ve görünür bildirimlerin hepsini o kullanıcı için gizler (`remove_by+`; kayıt silinmez). Kim kullanabilmeli, hangi yetkiyle, nasıl çalışmalı?
 - **Düşünülecekler:** ayrı bir işlem mi olmalı (ör. `app.notifications` → `delete`), yoksa herkesin kendi listesini temizlemesi doğal mı; onay penceresi (`confirm`, `danger`) gerekli mi; geri alma ("Kaldırılanlar" görünümü ya da birkaç saniyelik "Geri al" toast'u); herkese giden duyuruları (to boş) yönetici gerçekten silebilmeli mi (kayıt silme, PocketBase `deleteRule`); okunmamışlar da kaldırılsın mı.
 - **Nereye dokunulur:** `src/lib/remotes/notifications.remote.ts` (`removeAllNotifications`, `requirePermission`), `Notifications.svelte` (düğme görünürlüğü `can()` ile), `sys_notification` kuralları, yetki migration'ı (yeni işlem gerekirse).
-
-### Bildirimler sunucuda engellenmiyor
-
-- **Durum:** `app.notifications` izni yoksa üst çubukta bildirim düğmesi görünmüyor (`app-header.svelte`, `can()`), ama sunucu tarafı kontrol etmiyor. İzni olmayan kullanıcı remote fonksiyonları doğrudan çağırarak bildirimlerini okuyabilir ve işaretleyebilir.
-- **Yapılacak:** [`notifications.remote.ts`](../src/lib/remotes/notifications.remote.ts)'te `notificationsBG` (canlı akış) ve komutlarda (`updateNotificationReadStatus`, `removeNotification`, `markAllNotificationsRead`, `removeAllNotifications`) `requirePermission('app.notifications')`.
-- **Neden ertelendi:** bildirim akışı hassas (bileşen yok olurken kapatma, 240 sn yeniden bağlanma, oturum yenileme istisnaları). Akış içinde 403'ün istemcide nasıl karşılanacağı (yeniden bağlanma döngüsüne girmemesi) ayrıca denenmeli.
-- **Test:** geçici kullanıcıya kişisel `deny` (bkz. `acl-admin.spec.ts`), akışın açılmadığı ve komutların 403 döndüğü.
 
 ### İzin değişikliklerinin açık oturumlara yansıması (Aşama 4c)
 

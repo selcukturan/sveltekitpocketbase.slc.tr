@@ -51,11 +51,17 @@ const targetFilter = (pb: App.Locals['pb'], userId: string) => pb.filter('to:eac
 // Bunlardan kullanıcının silmedikleri.
 const visibleFilter = (pb: App.Locals['pb'], userId: string) => `(${targetFilter(pb, userId)}) && ${pb.filter('remove_by:each != {:id}', { id: userId })}`;
 
-// Komutlar için oturumdaki kullanıcı; oturum yoksa null.
-const getAuth = () => {
+// Bildirimleri kullanma izni (üst çubuktaki düğme de bununla görünür: app-header.svelte, can()).
+const RESOURCE = 'app.notifications';
+
+// Komutlar için oturumdaki kullanıcı; oturum yoksa null (çıkış yarışında sessizce geçilir).
+// İzin yoksa 403, bakım modunda 503 (requirePermission).
+const getAuth = async () => {
 	const { locals } = getRequestEvent();
 	const userId = locals.user?.id;
-	return userId ? { pb: locals.pb, userId } : null;
+	if (!userId) return null;
+	await requirePermission(RESOURCE);
+	return { pb: locals.pb, userId };
 };
 
 const connectionSchema = v.object({
@@ -69,6 +75,8 @@ type Connection = { userId: string; tokenExpiresAt: number; close: () => void };
 const connections = new Map<string, Connection>();
 // Akış kurulmadan önce gelen kapatma istekleri (hızlı sayfa geçişi yarışı için)
 const pendingCloses = new Map<string, ReturnType<typeof setTimeout>>();
+// closeNotificationsBG oturumsuz da çağrılabildiği için bekleyen kapatmalara üst sınır; dolunca en eskisi düşer.
+const MAX_PENDING_CLOSES = 1000;
 
 // Token süresi dolmuş ama kapanmamış akışları ara ara temizler. Yalnızca açık akış varken çalışır. 60_000 = 1 dakika
 const SWEEP_INTERVAL_MS = 60_000;
@@ -101,6 +109,12 @@ export const closeNotificationsBG = command(connectionSchema, async ({ connectio
 		conn.close();
 		return;
 	}
+	if (pendingCloses.size >= MAX_PENDING_CLOSES) {
+		const [oldestId, oldestTimer] = pendingCloses.entries().next().value!;
+		clearTimeout(oldestTimer);
+		pendingCloses.delete(oldestId);
+	}
+	clearTimeout(pendingCloses.get(connectionId));
 	const timer = setTimeout(() => pendingCloses.delete(connectionId), 30_000);
 	timer.unref?.();
 	pendingCloses.set(connectionId, timer);
@@ -125,6 +139,10 @@ export const notificationsBG = query.live(connectionSchema, async function* ({ c
 		yield [] as PublicNotificationResponse[];
 		return;
 	}
+
+	// İzin yoksa 403 (bakımda 503): istemcide `notifs.error` dolar. Düğme izinsiz kullanıcıda görünmediği için akış
+	// ancak izin açık sayfadayken kaldırılınca hata verir; periyodik reconnect (240 sn) yeniden dener, döngü kurmaz.
+	await requirePermission(RESOURCE);
 
 	const userId = user.id;
 
@@ -272,7 +290,7 @@ const updateReadSchema = v.object({
 });
 
 export const updateNotificationReadStatus = command(updateReadSchema, async ({ id, read }) => {
-	const auth = getAuth();
+	const auth = await getAuth();
 	if (!auth) return;
 
 	await auth.pb.collection('sys_notification').update(id, { [read ? 'read_by+' : 'read_by-']: auth.userId });
@@ -283,7 +301,7 @@ const removeSchema = v.object({
 });
 
 export const removeNotification = command(removeSchema, async ({ id }) => {
-	const auth = getAuth();
+	const auth = await getAuth();
 	if (!auth) return;
 
 	// Kayıt silinmez, yalnızca bu kullanıcı için gizlenir. Canlı liste update olayıyla kaydı düşürür.
@@ -293,7 +311,7 @@ export const removeNotification = command(removeSchema, async ({ id }) => {
 // Filtreye uyan tüm görünür bildirimlere aynı güncellemeyi Batch API ile uygular.
 // Her batch kendi içinde atomiktir; parçalar arası değildir (yeniden denemek zararsızdır).
 const updateAllVisible = async (body: (userId: string) => Record<string, unknown>, extraFilter?: string) => {
-	const auth = getAuth();
+	const auth = await getAuth();
 	if (!auth) return;
 	const { pb, userId } = auth;
 

@@ -325,6 +325,7 @@ export const tr = {
 	error_unexpected: 'Beklenmedik bir hata oluştu.',
 	error_action_failed: 'İşlem tamamlanamadı.',
 	error_notifications_unavailable: 'Bildirimler şu anda yüklenemiyor.',
+	error_maintenance: 'Uygulama bakımda. Lütfen daha sonra tekrar deneyin.',
 	//inputs
 	select_deselect: 'Seçiniz',
 	file_upload: 'Dosya yükle veya sürükleyip bırak',

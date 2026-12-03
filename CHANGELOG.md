@@ -510,6 +510,21 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Değişti
 
+- Güvenlik (denetim 2026-12-03, Aşama 1; yol haritası `docs/yapilacaklar.md`):
+  - Bildirim uçları (`notificationsBG` ve tüm komutlar) sunucuda
+    `app.notifications` iznini denetler; izinsiz çağrı 403. Oturumsuz
+    çağrılabilen `closeNotificationsBG`'nin bekleyen kapatmaları en fazla
+    1000 (dolunca en eskisi düşer). Test `notifications-acl.spec.ts`.
+  - Bakım modu remote uçlarında da geçerli: `requirePermission` bakımda,
+    ayarları güncelleyemeyen kullanıcıya 503 (`error_maintenance`) döner;
+    önceden yalnızca sayfa yüklemesi engelleniyordu (`isUnderMaintenance`,
+    `server/acl.ts`). Test `app-settings.spec.ts`.
+  - `throwError`: genel hatanın iç mesajı istemciye gitmez (loglanır);
+    yalnızca `error_*` çeviri anahtarları geçer, diğerleri `error_unexpected`.
+  - Giriş: hatalı e-posta/şifre 500 yerine 400
+    (`error_user_or_password_incorrect`); bağlantı hataları kendi mesajıyla
+    gösterilir. Test `login.spec.ts`.
+  - Docker uygulama imajı root yerine `node` kullanıcısıyla çalışır.
 - Yetki ekranları Ayarlar altında kendi grubunda: **Ayarlar → Yetkiler** →
   Giriş, İzinler, Kaynaklar, İşlemler (adresler `/app/settings/acl/...`,
   anahtarlar `settings.acl.*`). Kaynaklar sayfasındaki işlem tablosu ayrı

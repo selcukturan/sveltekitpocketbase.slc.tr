@@ -101,10 +101,12 @@
 								isLoading = 'fail';
 							}
 						} catch (e) {
+							// Sunucu çeviri anahtarı döner: hatalı bilgi (400) ya da bağlantı/sunucu hatası
+							const message = (e as { body?: { message?: string } })?.body?.message ?? 'error_user_or_password_incorrect';
 							loginPageToaster.add({
 								type: 'error',
 								title: t('error'),
-								description: t('error_user_or_password_incorrect')
+								description: t(message, undefined, message)
 							});
 							isLoading = 'error';
 						}

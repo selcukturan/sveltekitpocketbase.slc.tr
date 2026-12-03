@@ -93,14 +93,23 @@ test('bakım modu: ayarları güncelleyemeyen kullanıcı bakım ekranını gör
 			body: JSON.stringify({ resource: resource.id, action: action.id, user: userId, effect: 'deny', label: 'e2e bakım deny' })
 		});
 
+		// Remote ucu doğrudan çağrılınca da bakım geçerli: Basit CRUD listesinin adresi (demo oturumunda yakalanır)
+		const listRequest = page.waitForRequest(/\/_app\/remote\/[^?]*getList/);
+		await page.goto('/app/grapes/crud/simple');
+		const listUrl = (await listRequest).url();
+
 		await saveSettings(page, setMaintenance(true, 'e2e bakım mesajı'));
 		await page.goto('/app');
 		await expect(page.getByRole('banner')).toBeVisible(); // demo kullanıcı güncelleyebilir: uygulama açık
+		expect(((await (await page.request.get(listUrl)).json()) as { type: string }).type).toBe('result');
 
 		const other = await loginAs(browser, email);
 		await expect(other.getByRole('heading', { name: 'Bakımdayız' })).toBeVisible();
 		await expect(other.getByText('e2e bakım mesajı')).toBeVisible();
 		await expect(other.getByRole('banner')).toHaveCount(0);
+		const blocked = (await (await other.request.get(listUrl)).json()) as { type: string; error?: { status: number; message: string } };
+		expect(blocked.type).toBe('error');
+		expect(blocked.error).toMatchObject({ status: 503, message: 'error_maintenance' });
 		await other.getByRole('button', { name: 'Çıkış Yap' }).click();
 		await expect(other).toHaveURL(/\/login$/);
 		await other.context().close();

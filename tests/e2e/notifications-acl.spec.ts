@@ -1,0 +1,72 @@
+import { test, expect, type Page } from '@playwright/test';
+import { superuserLogin, api, list, remove, roleOf, createUser, loginAs } from './helpers/pb-admin.ts';
+
+// Bildirim uçları sunucuda `app.notifications` iznini denetler (notifications.remote.ts). İzinli kullanıcının
+// isteği yakalanır (komut sunucuya gitmeden kesilir: kimsenin verisi değişmez), aynı istek izni engellenmiş
+// kullanıcının oturumuyla tekrar gönderilir. Geçici kullanıcılar ve bildirim test sonunda silinir.
+const stamp = Date.now();
+const allowed = { email: `notif-allowed-${stamp}@test.slc`, id: '' };
+const denied = { email: `notif-denied-${stamp}@test.slc`, id: '' };
+let notificationId = '';
+
+test.beforeAll(async () => {
+	await superuserLogin();
+	const role = await roleOf('user');
+	allowed.id = await createUser(allowed.email, `Bildirim izinli ${stamp}`, role);
+	denied.id = await createUser(denied.email, `Bildirim engelli ${stamp}`, role);
+	const [resource] = await list('acl_resources', 'key = "app.notifications"');
+	const [action] = await list('acl_actions', 'key = "access"');
+	await api('collections/acl_permissions/records', {
+		method: 'POST',
+		body: JSON.stringify({ resource: resource.id, action: action.id, user: denied.id, effect: 'deny', label: 'e2e bildirim deny' })
+	});
+	// İzinli kullanıcıya okunmamış bir bildirim: "Tümünü okundu yap" etkin olsun
+	notificationId = (
+		await api('collections/sys_notification/records', {
+			method: 'POST',
+			body: JSON.stringify({ title: `e2e ${stamp}`, message: 'e2e', type: 'notification', to: [allowed.id] })
+		})
+	).id;
+});
+
+test.afterAll(async () => {
+	if (notificationId) await remove('sys_notification', notificationId);
+	for (const u of [allowed, denied]) if (u.id) await remove('sys_users', u.id); // kişisel izin cascade ile silinir
+});
+
+type RemoteBody = { type: string; error?: { status: number; message: string } };
+
+test('izni engellenen kullanıcı bildirim akışını açamaz ve komutları çalıştıramaz', async ({ browser }) => {
+	const page = await loginAs(browser, allowed.email);
+
+	// Canlı akışın adresi (sayfa açılınca zil bağlanır)
+	const streamRequest = page.waitForRequest(/\/_app\/remote\/[^?]*notificationsBG/);
+	await page.goto('/app');
+	const streamUrl = (await streamRequest).url();
+
+	// "Tümünü okundu yap" komutu: istek yakalanır ve kesilir
+	let command: { url: string; body: string; headers: Record<string, string> } | undefined;
+	await page.route(/\/_app\/remote\/[^?]*markAllNotificationsRead/, async (route) => {
+		const r = route.request();
+		command = { url: r.url(), body: r.postData() ?? '', headers: await r.allHeaders() };
+		await route.abort();
+	});
+	await page.getByRole('banner').getByRole('button', { name: /Bildirimler/ }).first().click();
+	await page.getByRole('button', { name: 'Tümünü okundu yap' }).click();
+	await expect.poll(() => command).toBeDefined();
+
+	const other: Page = await loginAs(browser, denied.email);
+	await expect(other.getByRole('banner').getByRole('button', { name: /Bildirimler/ })).toHaveCount(0); // arayüzde de yok
+
+	const send = () =>
+		other.request.post(command!.url, { data: command!.body, headers: { 'content-type': command!.headers['content-type'] ?? 'application/json' } });
+	const commandBody = (await (await send()).json()) as RemoteBody;
+	expect(commandBody.type).toBe('error');
+	expect(commandBody.error).toMatchObject({ status: 403, message: 'error_forbidden' });
+
+	const stream = await other.request.get(streamUrl);
+	expect(await stream.text()).toContain('error_forbidden');
+
+	await other.context().close();
+	await page.context().close();
+});

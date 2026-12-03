@@ -1,11 +1,10 @@
 import { getRequestEvent, query, form, requested } from '$app/server';
 import { error, redirect } from '@sveltejs/kit';
-import { mapUnknownToError } from '#lib/server/error.js';
+import { mapUnknownToError, throwError } from '#lib/server/error.js';
 import { Collections } from '#lib/types/pocketbase-types.js';
 import { ResultAsync } from 'neverthrow';
+import { ClientResponseError } from 'pocketbase';
 import { loginSchema } from '#lib/app/schemas/login.js';
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // Client side get user
 export const getUser = query(() => {
@@ -45,7 +44,12 @@ export const login = form(loginSchema, async ({ email, _password }) => {
 	const loginResult = await ResultAsync.fromPromise(locals.pb.collection(Collections.SysUsers).authWithPassword(email, _password), mapUnknownToError);
 
 	if (loginResult.isErr()) {
-		return error(500, loginResult.error.message, { type: 'pb', errorId: 'login-error' });
+		const err = loginResult.error;
+		// PocketBase hatalı e-posta/şifrede 400 döner: kullanıcı hatasıdır, 500 değil. Diğerleri (bağlantı vb.) throwError'a.
+		if (err instanceof ClientResponseError && err.status === 400) {
+			error(400, 'error_user_or_password_incorrect', { type: 'pb', errorId: 'login-error' });
+		}
+		throwError(err);
 	}
 
 	locals.user = structuredClone(locals.auth.record);

@@ -15,4 +15,6 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
 EXPOSE 5554
 ENV NODE_ENV=production
+# root yerine imajdaki kısıtlı kullanıcı (dosyalar root'a ait, yalnızca okunur; uygulama diske yazmaz)
+USER node
 CMD ["node", "build/index.js"]
