@@ -5,10 +5,10 @@
 	import { Toasts, createToaster, getToaster } from '#lib/components/ui/toast/index.js';
 	import type { Toast } from '#lib/components/ui/toast/types.js';
 
-	// İki toaster: sayfaya ait (alt ortada, sayfadan çıkınca kaybolur) ve uygulamanın ortak toaster'ı (kök layout).
+	// İki toaster: sayfaya ait (sol altta, sayfadan çıkınca kaybolur) ve uygulamanın ortak toaster'ı (kök layout, sağ üstte).
 	// Türler ve seçenekler (eylem düğmesi, kapatılamaz, kalıcı) her ikisinde aynı.
 	const toasters = [
-		{ id: 'page', title: 'dev_toast_page', desc: 'dev_toast_page_desc', toaster: createToaster({ name: 'page-toaster', position: 'bottom-center' }) },
+		{ id: 'page', title: 'dev_toast_page', desc: 'dev_toast_page_desc', toaster: createToaster({ name: 'page-toaster' }) },
 		{ id: 'app', title: 'dev_toast_app', desc: 'dev_toast_app_desc', toaster: getToaster('app-toaster') }
 	];
 

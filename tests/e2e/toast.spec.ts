@@ -150,3 +150,21 @@ test("drawer toaster'ı birleştirmez: aynı bildirim her seferinde ayrı toast"
 	await expect(drawer.locator('[data-slc-toast]')).toHaveCount(2);
 	await expect(drawer.locator('[data-slc-toast-count]')).toHaveCount(0);
 });
+
+test("konum: sayfa toast'u sol altta (form düğmelerini ve sayfalamayı örtmez), uygulama toast'u sağ üstte üst çubuğun altında", async ({ page }) => {
+	// Giriş animasyonu (fly) olmadan ölçülür: hareketi azalt tercihinde toast doğrudan yerinde
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.reload();
+	const viewport = page.viewportSize()!;
+	await pageSection(page).getByRole('button', { name: 'Bilgi', exact: true }).click();
+	await page.getByRole('region', { name: "Uygulama toast'u" }).getByRole('button', { name: 'Bilgi', exact: true }).click();
+
+	const pageBox = (await toasts(page).boundingBox())!;
+	expect(pageBox.x).toBeLessThan(viewport.width / 2);
+	expect(pageBox.y + pageBox.height).toBeGreaterThan(viewport.height - 40);
+
+	const appBox = (await page.locator('[data-slc-toaster="app-toaster"] [data-slc-toast]').boundingBox())!;
+	const headerBox = (await page.getByRole('banner').boundingBox())!;
+	expect(appBox.x + appBox.width).toBeGreaterThan(viewport.width - 40);
+	expect(appBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height); // zil ve menü açık kalır
+});

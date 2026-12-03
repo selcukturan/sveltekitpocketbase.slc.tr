@@ -8,7 +8,7 @@
 	import { recordSchema } from './page.shared';
 	import { createRecord } from './page.remote';
 
-	const toaster = createToaster({ name: 'form-toaster', position: 'bottom-center' });
+	const toaster = createToaster({ name: 'form-toaster' });
 
 	// Her kayıttan sonra yeni form örneği (alanlar temizlenir); son kaydın id'si Basit CRUD bağlantısı için tutulur
 	let round = $state(0);

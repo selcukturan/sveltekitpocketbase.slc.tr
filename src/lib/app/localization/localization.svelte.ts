@@ -50,8 +50,9 @@ function applyDocumentLang(lang: SupportedLangs) {
 // ------------------------------ END Get Initial Language Method --------------------------------
 
 // ------------------------------ BEGIN Selected State and Language Management -------------------
-let selected = $state<SupportedLangs>(getInitialLang());
-applyDocumentLang(selected);
+const initialLang = getInitialLang();
+let selected = $state<SupportedLangs>(initialLang);
+applyDocumentLang(initialLang);
 export function getSelectedLang() {
 	return selected;
 }

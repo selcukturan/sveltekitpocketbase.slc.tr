@@ -17,7 +17,7 @@
 	// Kaynak (menü) düzenleme. Ağaç sırası; hücrede ad, ikon, adres, eşleşme, sıra, aktif, gizli düzenlenir; anahtar ve tür
 	// oluşturulduktan sonra değişmez; üst kaynak ve işlemler drawer formundan. İşlemlerin kendisi ayrı sayfada (acl/actions).
 	// Kurallar sunucuda (page.shared.ts → checkResource): adres gerçek bir sayfa olmalı, sayfanın erişim işlemi olmalı…
-	const toaster = createToaster({ name: 'resources-toaster', position: 'bottom-center' });
+	const toaster = createToaster({ name: 'resources-toaster' });
 	const resourceList = dt.createList(getResources, RESOURCES.listParamsSchema);
 	const actionQuery = getActionOptions();
 	const drawer = createHashDrawer({ noIdCommands: ['create'] });

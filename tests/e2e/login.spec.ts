@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
-import { toast } from './helpers/toast';
+import { test, expect, type Page } from '@playwright/test';
 
-// Giriş hataları: hatalı bilgi sunucuda 400 (500 değil) ve çeviri anahtarı döner (guarded.remote.ts → login).
+// Giriş hataları: hatalı bilgi sunucuda invalid() ile form geneli hata olur (500 ya da hata sayfası değil;
+// guarded.remote.ts → login). Giriş sayfası SSR: JS yüklenmeden gönderilse de form mesajla yeniden çizilir.
 test.use({ storageState: { cookies: [], origins: [] } });
 
 test('oturumsuz istek çerez yazmaz (hooks.server.ts yalnızca oturum değişince set-cookie gönderir)', async ({ request }) => {
@@ -12,14 +12,27 @@ test('oturumsuz istek çerez yazmaz (hooks.server.ts yalnızca oturum değişinc
 	}
 });
 
-test('hatalı şifre: 400 yanıtı ve "E-posta veya şifre hatalı" bildirimi, sayfa girişte kalır', async ({ page }) => {
-	await page.goto('/login');
+async function submitWrongPassword(page: Page) {
 	await page.getByLabel('E-posta').fill('demo@slc.tr');
 	await page.getByLabel('Şifre').fill('yanlis-sifre-123');
-	const response = page.waitForResponse(/\/_app\/remote\/[^?]*login/);
 	await page.getByRole('button', { name: 'Giriş' }).click();
-	const body = (await (await response).json()) as { type: string; error?: { status: number; message: string } };
-	expect(body.error).toMatchObject({ status: 400, message: 'error_user_or_password_incorrect' });
-	await expect(toast(page, 'E-posta veya şifre hatalı!').first()).toBeVisible();
+}
+
+test('hatalı şifre: formda "E-posta veya şifre hatalı" uyarısı, sayfa girişte kalır', async ({ page }) => {
+	await page.goto('/login');
+	await page.waitForLoadState('networkidle'); // hidrasyon bitsin (gönderim JS ile)
+	await submitWrongPassword(page);
+	await expect(page.getByRole('alert').filter({ hasText: 'E-posta veya şifre hatalı!' })).toBeVisible();
 	await expect(page).toHaveURL(/\/login$/);
+	await expect(page.getByLabel('E-posta')).toHaveValue('demo@slc.tr'); // e-posta korunur
+});
+
+test('JS olmadan (hidrasyondan önce) hatalı şifre: hata sayfası değil, formda uyarı', async ({ browser }) => {
+	const context = await browser.newContext({ javaScriptEnabled: false, storageState: { cookies: [], origins: [] } });
+	const page = await context.newPage();
+	await page.goto('/login');
+	await submitWrongPassword(page);
+	await expect(page.getByRole('alert').filter({ hasText: 'E-posta veya şifre hatalı!' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Merhaba, Hoş Geldiniz');
+	await context.close();
 });

@@ -14,7 +14,7 @@
 
 	// İşlem düzenleme (yetki kolonları: erişim, görüntüleme…). Ad ve sıra hücrede düzenlenir; anahtar değişmez.
 	// Kurallar sunucuda: erişim işlemi ve bir kaynakta kullanılan işlem silinemez.
-	const toaster = createToaster({ name: 'actions-toaster', position: 'bottom-center' });
+	const toaster = createToaster({ name: 'actions-toaster' });
 	const list = dt.createList(getActions, ACTIONS.listParamsSchema);
 	const drawer = createHashDrawer({ noIdCommands: ['create'] });
 

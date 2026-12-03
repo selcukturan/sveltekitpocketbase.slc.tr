@@ -15,6 +15,8 @@
 	const positionClasses: Record<Required<ToasterOptions>['position'], string> = {
 		'bottom-left': 'bottom-2 left-2 items-start',
 		'top-left': 'top-2 left-2 items-start',
+		// Üst çubuk (h-12) görünür kalır
+		'top-right': 'top-14 right-2 items-end',
 		'bottom-right': 'bottom-2 right-2 items-end',
 		'top-center': 'top-2 left-1/2 -translate-x-1/2 items-center',
 		'bottom-center': 'bottom-2 left-1/2 -translate-x-1/2 items-center'

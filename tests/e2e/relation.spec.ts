@@ -33,6 +33,6 @@ test('kayıt seçici arar, enjeksiyon denemesi sonuç döndürmez, seçilen kay�
 
 	await items.first().click();
 	await page.getByRole('button', { name: 'Seçimi kaydet' }).click();
-	// Seçilen kayıt id ile yeniden okunup etiketiyle gösterilir (getSingleRelationSelectedList)
+	// Seçilen kayıt etiketiyle gösterilir
 	await expect(form.getByText(label, { exact: true }).first()).toBeVisible({ timeout: 10000 });
 });

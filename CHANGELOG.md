@@ -554,6 +554,20 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   - Dil seçimi: `<html lang>` seçili dili gösterir (açılışta tarayıcıdaki
     tercih, dil değişince); localStorage erişimi try/catch ile korunur. Test
     `user-menu.spec.ts`.
+- SSR yalnızca uygulamada (`(app)`) kapalı: tanıtım (`/`) ve giriş (`/login`)
+  sayfaları sunucuda çizilir (ilk boyama, arama motorları). Bunun için:
+  toaster'ın `visibilitychange` dinleyicisi `onMount`'ta (sunucuda `document`
+  yok); giriş alanları `bind:value` ile (JS yüklenmeden yazılan bilgi
+  hidrasyonda demo değerine dönmüyordu); hatalı e-posta/şifre `invalid()` ile
+  formun içinde `role="alert"` uyarı (JS'siz gönderimde de hata sayfası değil
+  form). Sunucu varsayılan dilde çizer, tarayıcıdaki tercih hidrasyonda
+  uygulanır. Test `ssr.spec.ts`, `login.spec.ts`.
+- Toast konumu: sayfa toaster'ları varsayılan olarak sol altta (masaüstünde
+  menü ağacının boş alt kısmı); uygulama toaster'ı (bildirimler, kullanıcı
+  menüsü, giriş) sağ üstte, üst çubuğun altında (yeni konum `top-right`).
+  Önceden sağ alttaki toast form düğmelerini ("Güncelle") ve tablo
+  ayarlarını, alt ortadaki sayfa toast'u tablo sayfalamasını örtüyordu.
+  Test `toast.spec.ts`.
 - Denetim Aşama 4 (temizlik):
   - Sürümün tek kaynağı `package.json` (`0.1.1` → `0.2.0-alpha.289`);
     `config.version` oradan okunur (istemci paketine yalnızca sürüm girer).

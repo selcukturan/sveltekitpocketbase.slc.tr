@@ -13,7 +13,7 @@
 	import { Icon } from '#lib/components/icons/index.js';
 	import { tooltip } from '#lib/attachments/index.js';
 
-	const toaster = createToaster({ name: 'page-toaster', position: 'bottom-center' });
+	const toaster = createToaster({ name: 'page-toaster' });
 	const list = dt.createList(getList, TABLE.listParamsSchema, { autoLoad: true }); // filtre + sayfalama + sıralama + sorgu
 	const drawer = createHashDrawer(); // #cmd=update&id=... → drawer
 

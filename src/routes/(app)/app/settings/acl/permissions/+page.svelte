@@ -15,7 +15,7 @@
 	// öznenin kendi satırıdır (İzin / Engel / boş = belirtilmemiş). Boş hücrede etkin sonuç soluk gösterilir (önizleme;
 	// sunucuda aynı kuralla hesaplanır). Düzenleme tablonun kendisiyle: Enter ya da çift tıklama açılır listeyi açar;
 	// Ctrl+C / Ctrl+V ile bir satırın izinleri başka satırlara toplu yapıştırılır (tek istek).
-	const toaster = createToaster({ name: 'permissions-toaster', position: 'bottom-center' });
+	const toaster = createToaster({ name: 'permissions-toaster' });
 	const list = dt.createList(getPermissionMatrix, matrixParamsSchema);
 
 	let subjectValue = $state('everyone');

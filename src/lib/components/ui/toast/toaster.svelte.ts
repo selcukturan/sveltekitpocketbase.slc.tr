@@ -1,7 +1,7 @@
 // https://github.com/huntabyte/svelte-5-context-classes
 
 import type { Attachment } from 'svelte/attachments';
-import { getContext, onDestroy, setContext } from 'svelte';
+import { getContext, onDestroy, onMount, setContext } from 'svelte';
 import type { Toast, ToastPromiseOptions, ToastTimerData, ToasterOptions } from './types.js';
 import { isHttpError } from '@sveltejs/kit';
 import { t } from '#lib/app/localization/index.js';
@@ -47,11 +47,14 @@ class Toaster {
 	constructor({ name, position, max, dedupe }: Required<ToasterOptions>) {
 		this.options = { name, position, max, dedupe };
 
-		const onVisibility = () => this.#setPaused('hidden', document.hidden);
-		document.addEventListener('visibilitychange', onVisibility);
+		// Sekme arka plandayken süre durur. onMount: yalnızca tarayıcıda (tanıtım ve giriş sayfaları SSR ile çizilir)
+		onMount(() => {
+			const onVisibility = () => this.#setPaused('hidden', document.hidden);
+			document.addEventListener('visibilitychange', onVisibility);
+			return () => document.removeEventListener('visibilitychange', onVisibility);
+		});
 
 		onDestroy(() => {
-			document.removeEventListener('visibilitychange', onVisibility);
 			// Bileşen yok edildiğinde tüm zamanlayıcıları temizle
 			for (const timerData of this.#toastTimerData.values()) {
 				clearTimeout(timerData.timeoutId);
@@ -262,7 +265,9 @@ export function createToaster({ name, position, max, dedupe }: ToasterOptions) {
 		throw new Error('Toaster name is required');
 	}
 
-	const defaultPosition: Required<ToasterOptions>['position'] = position ?? 'bottom-right';
+	// Sol alt: masaüstünde menü ağacının boş alt kısmı. Sağ alt form düğmelerini ("Güncelle", drawer), orta alt tablo
+	// sayfalamasını örtüyordu.
+	const defaultPosition: Required<ToasterOptions>['position'] = position ?? 'bottom-left';
 
 	return setContext(name, new Toaster({ name, position: defaultPosition, max: max ?? 3, dedupe: dedupe ?? true }));
 }

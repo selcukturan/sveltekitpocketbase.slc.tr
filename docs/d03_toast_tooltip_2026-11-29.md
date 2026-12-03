@@ -59,13 +59,13 @@ Sayfa toaster'ı kurmak:
 	import { Toasts, createToaster } from '#lib/components/ui/toast/index.js';
 
 	// Bileşen kurulurken (await'ten önce): createToaster bağlam (setContext) kullanır
-	const toaster = createToaster({ name: 'page-toaster', position: 'bottom-center', max: 3 });
+	const toaster = createToaster({ name: 'page-toaster', max: 3 }); // sol altta (varsayılan)
 </script>
 
 <Toasts toasterName="page-toaster" />
 ```
 
-- `position`: `'bottom-right'` (varsayılan), `'bottom-center'`, `'bottom-left'`, `'top-center'`, `'top-left'`. Üstteki konumlarda yeni toast listenin başına eklenir.
+- `position`: `'bottom-left'` (varsayılan; masaüstünde menü ağacının boş alt kısmı, form düğmelerini ve tablo sayfalamasını örtmez), `'top-right'` (üst çubuğun altında; kök layout'taki uygulama toaster'ı: bildirimler, kullanıcı menüsü), `'bottom-center'`, `'bottom-right'`, `'top-center'` (drawer), `'top-left'`. Üstteki konumlarda yeni toast listenin başına eklenir. (alpha.290'a kadar varsayılan `'bottom-right'` idi; sayfalar `'bottom-center'` kullanıyordu.)
 - `max`: aynı anda görünen en fazla toast (varsayılan 3).
 - `dedupe`: `id`'siz aynı mesajı birleştir (`×n`; varsayılan `true`). `false`: her `add` ayrı toast (Drawer'ın toaster'ı böyle).
 - Aynı adla alt bileşenlerden: `getToaster('page-toaster')`.

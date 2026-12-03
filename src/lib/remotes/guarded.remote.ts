@@ -1,5 +1,5 @@
 import { getRequestEvent, query, form, requested } from '$app/server';
-import { error, redirect } from '@sveltejs/kit';
+import { invalid, redirect } from '@sveltejs/kit';
 import { mapUnknownToError, throwError } from '#lib/server/error.js';
 import { Collections } from '#lib/types/pocketbase-types.js';
 import { ResultAsync } from 'neverthrow';
@@ -45,9 +45,10 @@ export const login = form(loginSchema, async ({ email, _password }) => {
 
 	if (loginResult.isErr()) {
 		const err = loginResult.error;
-		// PocketBase hatalı e-posta/şifrede 400 döner: kullanıcı hatasıdır, 500 değil. Diğerleri (bağlantı vb.) throwError'a.
+		// PocketBase hatalı e-posta/şifrede 400 döner: kullanıcı hatasıdır. invalid(): form hata mesajıyla yeniden çizilir;
+		// JS yüklenmeden gönderilse de (giriş sayfası SSR) hata sayfası değil form görünür. Diğerleri (bağlantı vb.) throwError'a.
 		if (err instanceof ClientResponseError && err.status === 400) {
-			error(400, 'error_user_or_password_incorrect', { type: 'pb', errorId: 'login-error' });
+			invalid('error_user_or_password_incorrect');
 		}
 		throwError(err);
 	}

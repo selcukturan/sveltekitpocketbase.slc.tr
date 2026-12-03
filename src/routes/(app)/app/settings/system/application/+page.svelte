@@ -9,7 +9,7 @@
 	import { can } from '#lib/app/acl/access.js';
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';
 
-	const toaster = createToaster({ name: 'settings-toaster', position: 'bottom-center' });
+	const toaster = createToaster({ name: 'settings-toaster' });
 
 	// Kaydetme: gönderim, ayarları tazeleme, bildirim (form sayfada açık kalır; drawer yok). Ayarlar her sayfada
 	// kullanıldığı için (ad, logo, bakım modu) kök layout'un verisi de tazelenir.

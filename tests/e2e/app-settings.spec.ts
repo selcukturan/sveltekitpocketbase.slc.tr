@@ -9,7 +9,7 @@ import { toast } from './helpers/toast';
 const URL = '/app/settings/system/application';
 
 test.describe.configure({ mode: 'serial' }); // aynı tek kaydı değiştirirler
-// Paralel testlerden gelen canlı bildirim toast'u "Güncelle"nin üstüne düşebilir (kaybolana kadar beklenir)
+// Kayıtlar arasında sunucu önbelleği ve arayüz tazelemesi beklenir (bildirim toast'ları artık sağ üstte, "Güncelle"yi örtmez)
 test.setTimeout(90_000);
 
 // Güvence: test yarıda kesilse (zaman aşımı) bile ayarlar başlangıç değerlerine döner. API ile yazılır; sunucudaki

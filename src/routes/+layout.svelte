@@ -7,7 +7,9 @@
 
 	const toasterName = 'app-toaster';
 
-	createToaster({ name: toasterName });
+	// Uygulama toaster'ı (bildirimler, kullanıcı menüsü, giriş hataları) sağ üstte, üst çubuğun altında: bunlar zil ve
+	// menüden gelir. Sayfaların toaster'ları sol altta (varsayılan); ikisi üst üste binmez.
+	createToaster({ name: toasterName, position: 'top-right' });
 </script>
 
 <Icons />

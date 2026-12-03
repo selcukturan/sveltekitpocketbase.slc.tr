@@ -6,7 +6,7 @@
 	import { sendSchema } from './page.shared';
 	import { sendToMe } from './page.remote';
 
-	const toaster = createToaster({ name: 'notify-toaster', position: 'bottom-center' });
+	const toaster = createToaster({ name: 'notify-toaster' });
 
 	// Her gönderimden sonra yeni form örneği: alanlar temizlenir
 	let round = $state(0);

@@ -19,6 +19,19 @@
 
 	const highlights = features.filter((f) => ['settings.acl.permissions', 'data_table.demos.common', 'developments.components.notifications'].includes(f.key));
 
+	// Giriş sayfası SSR: kullanıcı JS yüklenmeden yazmaya başlayabilir. `as()` değeri bir getter ile verir ve hidrasyonda
+	// alanı sunucudaki değere geri çevirir (yazılan kaybolur); `bind:value` hidrasyonda yazılanı korur (Svelte). Bu yüzden
+	// as()'tan yalnızca name ve aria-invalid alınır, değer yerel durumda. Gönderim form elemanının değerlerini okur.
+	// Demo bilgileri hazır gelir; JS'siz hatalı gönderimden sonra sunucu girilen e-postayı geri verir (şifre geri gelmez).
+	const fieldProps = (field: typeof login.fields.email | typeof login.fields._password, type: 'text' | 'password') => {
+		const { value: _value, defaultValue: _defaultValue, ...props } = field.as(type) as Record<string, unknown>;
+		return props;
+	};
+	const emailProps = $derived(fieldProps(login.fields.email, 'text'));
+	const passwordProps = $derived(fieldProps(login.fields._password, 'password'));
+	let email = $state(login.fields.email.value() || 'demo@slc.tr');
+	let password = $state('SLc1234567');
+
 	const inputClass =
 		'border-line-strong bg-input text-fg placeholder:text-fg-subtle hover:border-fg/30 focus-visible:border-accent h-11 w-full rounded-lg border px-3 text-base sm:text-sm';
 </script>
@@ -93,16 +106,12 @@
 								// user is logged in, do nothing.
 								isLoading = 'success';
 							} else {
-								loginPageToaster.add({
-									type: 'error',
-									title: t('error'),
-									description: t('invalid_data')
-								});
+								// Geçersiz (hatalı e-posta/şifre, invalid()): mesaj formun içinde (aşağıda, role="alert")
 								isLoading = 'fail';
 							}
 						} catch (e) {
-							// Sunucu çeviri anahtarı döner: hatalı bilgi (400) ya da bağlantı/sunucu hatası
-							const message = (e as { body?: { message?: string } })?.body?.message ?? 'error_user_or_password_incorrect';
+							// Beklenmedik hata (bağlantı, sunucu): sunucu çeviri anahtarı döner
+							const message = (e as { body?: { message?: string } })?.body?.message ?? 'error_unexpected';
 							loginPageToaster.add({
 								type: 'error',
 								title: t('error'),
@@ -114,7 +123,7 @@
 				>
 					<label class="flex flex-col gap-1.5">
 						<span class="text-fg text-sm font-medium select-none">{t('login_page_email_label')}</span>
-						<input {...login.fields.email.as('text', 'demo@slc.tr')} autocomplete="username" class={inputClass} />
+						<input {...emailProps} bind:value={email} autocomplete="username" class={inputClass} />
 						{#each login.fields.email.issues() ?? [] as issue, index (index)}
 							<p class="text-danger-text text-xs">{t(issue.message)}</p>
 						{/each}
@@ -122,11 +131,18 @@
 
 					<label class="flex flex-col gap-1.5">
 						<span class="text-fg text-sm font-medium select-none">{t('login_page_password_label')}</span>
-						<input {...login.fields._password.as('password', 'SLc1234567')} autocomplete="current-password" class={inputClass} />
+						<input {...passwordProps} type="password" bind:value={password} autocomplete="current-password" class={inputClass} />
 						{#each login.fields._password.issues() ?? [] as issue, index (index)}
 							<p class="text-danger-text text-xs">{t(issue.message)}</p>
 						{/each}
 					</label>
+
+					<!-- Form geneli hata (sunucuda invalid('…'), ör. hatalı e-posta/şifre). JS yüklenmeden gönderilse de görünür (SSR). -->
+					{#each login.fields.issues() ?? [] as issue, index (index)}
+						<p role="alert" class="border-danger-line bg-danger-soft text-danger-text flex items-center gap-2 rounded-lg border p-3 text-sm">
+							<Icon name="circle_x" size={16} />{t(issue.message, undefined, issue.message)}
+						</p>
+					{/each}
 
 					<button type="submit" class="slc-btn-primary mt-2 h-11 w-full" disabled={isLoading === 'loading'}>
 						{#if isLoading === 'loading'}
