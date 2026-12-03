@@ -36,7 +36,7 @@
      uzun değerler satır kaydırır -->
 <dl class="grid grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)] content-start gap-x-6 gap-y-3 overflow-x-hidden overflow-y-auto p-6 text-sm {classes}" {...attributes}>
 	{#each rows as row (row.key)}
-		<dt class="text-fg-muted font-medium break-words">{row.label}</dt>
+		<dt class="text-fg-muted font-medium wrap-break-word">{row.label}</dt>
 		<dd class="min-w-0"><Value value={row.value} type={row.type} wrap /></dd>
 	{/each}
 </dl>

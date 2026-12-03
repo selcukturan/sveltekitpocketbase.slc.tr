@@ -670,7 +670,11 @@ test('footer: sum(2), avg(2), max(), count() ve fonksiyon yüklü satırlardan h
 // ---------------------------------------------------------------- görünüm: dar kolonlar
 test('dar kolon: ortalı başlık taşmaz, tutamak görünür kalır; footer metni … ile kısalır', async ({ page }) => {
 	await openTable(page);
-	await page.evaluate(() => localStorage.clear()); // önceki testlerin kayıtlı genişlikleri karışmasın
+	// Önceki testlerin kayıtlı genişlikleri karışmasın; dil tercihi (tr) kalır (uygulamanın varsayılanı en)
+	await page.evaluate(() => {
+		localStorage.clear();
+		localStorage.setItem('slc:lang', 'tr');
+	});
 	await page.reload();
 	await expect(cell(page, 0, 10)).toBeVisible();
 

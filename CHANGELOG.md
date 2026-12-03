@@ -554,6 +554,15 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   - Dil seçimi: `<html lang>` seçili dili gösterir (açılışta tarayıcıdaki
     tercih, dil değişince); localStorage erişimi try/catch ile korunur. Test
     `user-menu.spec.ts`.
+- Varsayılan dil İngilizce: `sys_settings.default_language` `en` (migration
+  `1795740011_default_language_en.js`; geri alınınca `tr`), kodda yedek
+  değerler de `en` (`server/settings.ts`, `localization.svelte.ts`).
+  Tarayıcıdaki dil tercihi yine önceliklidir. E2E testleri Türkçe arayüzle
+  yazıldığı için test tarayıcıları `slc:lang = tr` ile başlar
+  (`tests/e2e/helpers/session.ts` → `NO_SESSION`, `auth.setup.ts`).
+- Menü ağacında iç içe grupların girinti çizgisi kesik (`dashed`).
+- Tailwind sınıfları kanonik yazımda (`size-[18px]` → `size-4.5`,
+  `break-words` → `wrap-break-word`, `w-[4.5rem]` → `w-18` vb., 12 yer).
 - SSR yalnızca uygulamada (`(app)`) kapalı: tanıtım (`/`) ve giriş (`/login`)
   sayfaları sunucuda çizilir (ilk boyama, arama motorları). Bunun için:
   toaster'ın `visibilitychange` dinleyicisi `onMount`'ta (sunucuda `document`
@@ -562,6 +571,7 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   formun içinde `role="alert"` uyarı (JS'siz gönderimde de hata sayfası değil
   form). Sunucu varsayılan dilde çizer, tarayıcıdaki tercih hidrasyonda
   uygulanır. Test `ssr.spec.ts`, `login.spec.ts`.
+- `getSingleRelationSelectedList` kaldırıldı (kullanılmıyordu).
 - Toast konumu: sayfa toaster'ları varsayılan olarak sol altta (masaüstünde
   menü ağacının boş alt kısmı); uygulama toaster'ı (bildirimler, kullanıcı
   menüsü, giriş) sağ üstte, üst çubuğun altında (yeni konum `top-right`).
@@ -902,6 +912,10 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Kullanıcı menüsündeki "Ayarlar" bağlantısı sayfayı baştan yüklüyordu:
+  Toggler panel içindeki tıklamaları durdurduğu (`stopPropagation`) için
+  SvelteKit yönlendiricisine ulaşmıyordu. Bağlantı tıklamaları artık
+  durdurulmaz (tüm Toggler'lar). Test `user-menu.spec.ts`.
 - Bildirim saatleri tarayıcının değil uygulamanın saat diliminde
   (`config.timezone`), uygulamanın diğer tarihleri gibi. Test
   `notifications-acl.spec.ts` (tarayıcı New York'ta).

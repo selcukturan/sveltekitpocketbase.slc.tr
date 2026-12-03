@@ -12,7 +12,7 @@ let cache: { value: PublicSettings; at: number } | undefined;
 const DEFAULTS: PublicSettings = {
 	application_name: '',
 	logo: '',
-	default_language: 'tr',
+	default_language: 'en',
 	default_theme: 'system',
 	maintenance_mode: false,
 	maintenance_message: '',
@@ -23,7 +23,7 @@ function toPublic(record: SysSettingsResponse): PublicSettings {
 	return {
 		application_name: record.application_name ?? '',
 		logo: record.logo ?? '',
-		default_language: record.default_language || 'tr',
+		default_language: record.default_language || 'en',
 		default_theme: record.default_theme || 'system',
 		maintenance_mode: Boolean(record.maintenance_mode),
 		maintenance_message: record.maintenance_message ?? '',

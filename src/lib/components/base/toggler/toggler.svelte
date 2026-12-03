@@ -83,7 +83,11 @@
 	};
 
 	const popoverEvents = (node: HTMLElement) => {
+		// Panel içindeki tıklamalar dışarıdaki işleyicilere (ör. tıklanabilir satır) gitmez. Bağlantılar hariç: SvelteKit
+		// yönlendiricisi tıklamayı uygulama kökünde dinler; durdurulursa bağlantı tam sayfa yenilemeyle açılıyordu
+		// (kullanıcı menüsündeki "Ayarlar").
 		const destroyClick = on(node, 'click', (e: MouseEvent) => {
+			if ((e.target as Element | null)?.closest?.('a[href]')) return;
 			e.stopPropagation();
 		});
 

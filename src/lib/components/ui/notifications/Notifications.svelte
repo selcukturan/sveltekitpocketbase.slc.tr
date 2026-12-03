@@ -173,7 +173,7 @@
 			<Icon name="bell" size={20} />
 			{#if stream.unread.length}
 				<span
-					class="bg-danger ring-chrome text-danger-fg pointer-events-none absolute top-0.5 right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] leading-none font-bold tabular-nums ring-2"
+					class="bg-danger ring-chrome text-danger-fg pointer-events-none absolute top-0.5 right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[11px] leading-none font-bold tabular-nums ring-2"
 					aria-hidden="true"
 				>
 					{badge}
@@ -293,7 +293,7 @@
 	{#if selected}
 		<div class="flex flex-col">
 			<div class="flex items-start justify-between gap-3 px-5 pt-4 pb-3">
-				<h4 class="text-fg min-w-0 text-base font-semibold break-words">{selected.title}</h4>
+				<h4 class="text-fg min-w-0 text-base font-semibold wrap-break-word">{selected.title}</h4>
 				<button type="button" onclick={() => dialog?.hide(false)} class="slc-icon-button -mt-1 -mr-2 size-8" aria-label={t('close')} {@attach tooltip(t('close'))}>
 					<Icon name="close" size={18} />
 				</button>

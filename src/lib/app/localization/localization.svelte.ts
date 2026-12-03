@@ -39,7 +39,7 @@ function getInitialLang(): SupportedLangs {
 		}
 	}
 
-	return 'tr';
+	return 'en';
 }
 
 // <html lang> seçili dili gösterir (ekran okuyucu telaffuzu, yazım denetimi, tarayıcı çevirisi). Sunucu varsayılan

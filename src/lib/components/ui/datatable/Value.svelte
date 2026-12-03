@@ -81,6 +81,6 @@
 {:else if kind === 'json'}
 	<pre class="bg-subtle max-h-60 overflow-auto rounded p-2 text-xs break-all whitespace-pre-wrap">{text}</pre>
 {:else}
-	<!-- break-words -->
+	<!-- wrap-break-word -->
 	<span class="block wrap-anywhere whitespace-pre-wrap">{text}</span>
 {/if}

@@ -42,7 +42,7 @@
 		<!-- Hero -->
 		<section class="relative overflow-hidden">
 			<div
-				class="from-accent-glow pointer-events-none absolute -top-40 left-1/2 size-[40rem] -translate-x-1/2 rounded-full bg-radial to-transparent blur-3xl"
+				class="from-accent-glow pointer-events-none absolute -top-40 left-1/2 size-160 -translate-x-1/2 rounded-full bg-radial to-transparent blur-3xl"
 				aria-hidden="true"
 			></div>
 			<div class="relative mx-auto grid w-6xl max-w-full items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-2">

@@ -45,7 +45,7 @@
 <div class="bg-canvas grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
 	<!-- Marka paneli (≥ 1140 px) -->
 	<aside class="bg-chrome relative hidden flex-col overflow-hidden border-r p-10 lg:flex">
-		<div class="from-accent-glow pointer-events-none absolute -top-40 -left-40 size-[32rem] rounded-full bg-radial to-transparent blur-2xl" aria-hidden="true"></div>
+		<div class="from-accent-glow pointer-events-none absolute -top-40 -left-40 size-128 rounded-full bg-radial to-transparent blur-2xl" aria-hidden="true"></div>
 
 		<a href={resolve('/(site)')} class="relative flex items-center gap-3 self-start">
 			<img class="size-10 select-none" src={appLogo()} alt="" />

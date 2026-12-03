@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
+import { NO_SESSION } from './helpers/session';
 
 // Herkese açık tanıtım sayfası (/) ve giriş sayfasıyla bağlantısı.
 
 test.describe('oturum yok', () => {
-	test.use({ storageState: { cookies: [], origins: [] } });
+	test.use({ storageState: NO_SESSION });
 
 	test('tanıtım sayfası açılır; "Demoyu dene" girişe, girişteki "Ana sayfaya dön" geri götürür', async ({ page }) => {
 		await page.goto('/');

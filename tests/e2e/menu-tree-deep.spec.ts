@@ -35,7 +35,7 @@ test('dördüncü seviyedeki sayfa: üst grupların hepsi açık, sayfa işaretl
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sayfa A');
 });
 
-test('görünüm: bölüm başlığı kalın; iç içe grup menü öğesi gibi (kardeş sayfayla aynı hizada); her seviye girintili, sol çizgili', async ({ page }) => {
+test('görünüm: bölüm başlığı kalın; iç içe grup menü öğesi gibi (kardeş sayfayla aynı hizada); her seviye girintili, kesik sol çizgili', async ({ page }) => {
 	await page.goto(DEEP);
 	await expect(link(page, 'Sayfa A')).toBeVisible();
 	const weight = (name: string) => group(page, name).evaluate((el) => Number(getComputedStyle(el).fontWeight));
@@ -61,7 +61,7 @@ test('görünüm: bölüm başlığı kalın; iç içe grup menü öğesi gibi (
 	// Girintili listelerde sol çizgi (2., 3. ve 4. seviye)
 	const lines = await tree(page)
 		.locator('ul')
-		.evaluateAll((uls) => uls.filter((ul) => getComputedStyle(ul).borderLeftStyle === 'solid' && parseFloat(getComputedStyle(ul).borderLeftWidth) > 0).length);
+		.evaluateAll((uls) => uls.filter((ul) => getComputedStyle(ul).borderLeftStyle === 'dashed' && parseFloat(getComputedStyle(ul).borderLeftWidth) > 0).length);
 	expect(lines).toBe(3);
 });
 

@@ -91,3 +91,18 @@ test('bildirim paneli: telefonda ekranda ortalı ve ekrana sığar, masaüstünd
 	box = (await panel.boundingBox())!;
 	expect(Math.abs(box.x + box.width - (bellBox.x + bellBox.width))).toBeLessThanOrEqual(8); // sağ kenarlar hizalı
 });
+
+test('menüdeki "Ayarlar" sayfayı yenilemeden açar (istemci yönlendirmesi; Toggler bağlantı tıklamasını durdurmaz)', async ({ page }) => {
+	await page.goto('/app/grapes');
+	await expect(page.getByRole('banner')).toBeVisible();
+	const documents: string[] = [];
+	page.on('request', (r) => {
+		if (r.resourceType() === 'document') documents.push(r.url());
+	});
+	await page.getByRole('button', { name: 'Kullanıcı menüsü' }).click();
+	await page.getByRole('menuitem', { name: 'Ayarlar' }).click();
+	await expect(page).toHaveURL(/\/app\/settings$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ayarlar');
+	await expect(page.getByRole('menu')).toBeHidden();
+	expect(documents).toEqual([]);
+});

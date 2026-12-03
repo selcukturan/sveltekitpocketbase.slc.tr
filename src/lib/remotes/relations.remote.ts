@@ -79,32 +79,3 @@ export const getMultipleRelationSelectedList = query(relationMultipleSelectedLis
 
 	return listResult.value;
 });
-
-const relationSingleSelectedListParamsSchema = v.object({
-	id: v.union([v.literal(''), id]), // '' = seçim yok
-	collection,
-	timestamp: v.optional(v.fallback(v.number(), 0), 0)
-});
-export const getSingleRelationSelectedList = query(relationSingleSelectedListParamsSchema, async (params) => {
-	// 🔒🔐
-	await checkAuthenticated();
-
-	const { locals } = getRequestEvent();
-
-	if (params.id === '') {
-		return [];
-	}
-
-	const listResult = await ResultAsync.fromPromise(
-		locals.pb.collection(params.collection).getFullList({
-			filter: locals.pb.filter('id = {:id}', { id: params.id })
-		}),
-		mapUnknownToError
-	);
-
-	if (listResult.isErr()) {
-		throwError(listResult.error);
-	}
-
-	return listResult.value;
-});

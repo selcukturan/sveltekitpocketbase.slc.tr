@@ -1,4 +1,5 @@
 import { expect, type Browser, type BrowserContextOptions, type Page } from '@playwright/test';
+import { NO_SESSION } from './session';
 
 // Testler için PocketBase yönetimi: geliştirme superuser'ı (migration 1757071369) ile geçici kullanıcı oluşturma,
 // kayıt okuma/silme ve tarayıcıda o kullanıcıyla giriş. Testler yalnızca kendi oluşturduklarını siler.
@@ -41,7 +42,7 @@ export const createUser = async (email: string, label: string, role: string) =>
 
 /** Yeni bir tarayıcı bağlamında (demo oturumu olmadan) giriş yapar. `options`: bağlam ayarları (ör. timezoneId). */
 export async function loginAs(browser: Browser, email: string, options: BrowserContextOptions = {}): Promise<Page> {
-	const context = await browser.newContext({ ...options, storageState: { cookies: [], origins: [] } });
+	const context = await browser.newContext({ ...options, storageState: NO_SESSION });
 	const page = await context.newPage();
 	await page.goto('/login');
 	await page.getByLabel('E-posta').fill(email);

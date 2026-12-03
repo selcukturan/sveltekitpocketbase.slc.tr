@@ -74,7 +74,7 @@
 							onclick={() => toggle(node, depth)}
 							class="text-fg hover:bg-hover my-px flex min-h-9 w-full cursor-pointer items-center gap-x-2.5 rounded-md px-2.5 py-1 text-left text-sm font-medium select-none"
 						>
-							<span class="inline-flex size-[18px] shrink-0 items-center justify-center" aria-hidden="true">
+							<span class="inline-flex size-4.5 shrink-0 items-center justify-center" aria-hidden="true">
 								<Icon name="chevron_right" size={16} class="text-fg-subtle transition-transform {open ? 'rotate-90' : ''}" />
 							</span>
 							<span class="min-w-0 flex-1 truncate">{menuTitle(node)}</span>
@@ -112,12 +112,12 @@
 </nav>
 
 <style>
-	/* İç içe grubun alt öğeleri: girinti ve sol çizgi (hangi gruba ait olduğu görünsün). Çizgi grubun okunun ortasında
+	/* İç içe grubun alt öğeleri: girinti ve kesik sol çizgi (hangi gruba ait olduğu görünsün). Çizgi grubun okunun ortasında
 	   (öğe iç boşluğu 0.625rem + ok sütununun yarısı 9px); her seviye bir öncekinin okunun altından başlar. Bölüm
 	   başlığının (modülün altındaki grup) öğeleri başlığın altında hizalı, girintisiz. */
 	.slc-nav-nested {
 		margin-left: calc(0.625rem + 8.5px);
 		padding-left: 0.25rem;
-		border-left: 1px solid var(--line-strong);
+		border-left: 1px dashed var(--line-strong);
 	}
 </style>

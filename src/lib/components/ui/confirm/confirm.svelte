@@ -153,7 +153,7 @@
 		</div>
 		<div class="min-w-0 flex-1">
 			<h2 id={titleId} class="text-base font-semibold">{title ?? t('confirm_title')}</h2>
-			<p class="text-fg-muted mt-1 text-sm break-words">{message ?? t('confirm_default')}</p>
+			<p class="text-fg-muted mt-1 text-sm wrap-break-word">{message ?? t('confirm_default')}</p>
 		</div>
 	</div>
 	<div class="bg-subtle border-line flex justify-end gap-2 border-t px-6 py-3">

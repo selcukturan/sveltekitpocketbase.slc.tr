@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { NO_SESSION } from './helpers/session';
 
 // Sayfa kaydırması: site ve giriş belgeyle (window) kaydırır (mobilde aşağı çekip yenileme, adres çubuğunun gizlenmesi,
 // geri/ileride kaydırma konumu); uygulama kabuğu tam ekran, belge kaydırılmaz. Kabukta yenileme üst çubuktaki düğmeyle.
@@ -6,7 +7,7 @@ import { test, expect } from '@playwright/test';
 const mobile = { width: 390, height: 700 };
 
 test.describe('oturum yok', () => {
-	test.use({ storageState: { cookies: [], origins: [] }, viewport: mobile });
+	test.use({ storageState: NO_SESSION, viewport: mobile });
 
 	test('tanıtım sayfası belgeyle kaydırılır', async ({ page }) => {
 		await page.goto('/');

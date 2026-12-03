@@ -36,7 +36,6 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
 ## Form ve girdiler
 
 - **Form `markClean` effect'i:** kayıttan sonra formu temiz duruma döndüren `$effect` (`Form.svelte`) yerine bir `onsave` olayı. Bugünkü kullanım sorun çıkarmıyor; bekleniyor.
-- **`getSingleRelationSelectedList` kaldırılması:** artık hiçbir bileşen kullanmıyor (yalnızca tanımı, `relations.remote.ts`); silinebilir.
 
 ## DataTable
 

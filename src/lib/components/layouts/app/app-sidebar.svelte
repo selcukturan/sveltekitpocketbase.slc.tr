@@ -14,7 +14,7 @@
 </script>
 
 <!-- Modül rayı: logo, modüller (ikon + kısa ad). Bulunulan modül marka tonunda, solda şeritle işaretli. -->
-<section class="{classes} flex h-full w-[4.5rem] flex-col overflow-hidden" {...attributes}>
+<section class="{classes} flex h-full w-18 flex-col overflow-hidden" {...attributes}>
 	<header class="flex items-center justify-center pt-3 pb-2">
 		<!-- Tab sırasında değil: raydaki "Ana Sayfa" aynı yere gider (klavyede çift durak olmasın); fareyle çalışır -->
 		<a href={resolve('app')} tabindex="-1" class="flex size-10 items-center justify-center select-none" aria-label={t('menu.home')}>

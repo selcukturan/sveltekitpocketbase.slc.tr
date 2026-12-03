@@ -2,6 +2,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { superuserLogin, api, list, createUser, remove, roleOf, loginAs } from './helpers/pb-admin';
 import { toast } from './helpers/toast';
+import { NO_SESSION } from './helpers/session';
 
 // Uygulama ayarları (sys_settings; src/lib/server/settings.ts) uygulamaya yansır: ad üst çubukta, varsayılan tema
 // tercihi olmayan tarayıcıda, bakım modu yetkisi olmayan kullanıcıda. Ayarlar arayüzden değiştirilir (sunucudaki
@@ -71,7 +72,7 @@ test('ad üst çubukta ve sekme başlığında görünür; boşsa varsayılan ad
 test('varsayılan tema, tarayıcıda tercih yokken uygulanır', async ({ page, browser }) => {
 	try {
 		await saveSettings(page, pickTheme('Koyu'));
-		const fresh = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+		const fresh = await browser.newContext({ storageState: NO_SESSION });
 		const other = await fresh.newPage();
 		await other.goto('/login');
 		await expect(other.locator('html')).toHaveClass(/dark/);
