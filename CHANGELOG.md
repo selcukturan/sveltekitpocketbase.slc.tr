@@ -912,6 +912,18 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- SSR'da dil: sunucu (tanıtım, giriş) her zaman İngilizce çiziyordu;
+  ayarlarda varsayılan dil Türkçe iken `<html lang="tr">` ama İngilizce metin
+  geliyor, hidrasyonda Türkçeye dönüyordu (dil sıçraması, arama motoruna
+  uyumsuz sayfa). `t()` ve `getSelectedLang()` sunucuda isteğin kendi
+  verisinden (`page.data.settings.default_language`) okur; modül durumu
+  sunucuda kullanılmaz. Test `app-settings.spec.ts`.
+- Bildirim komutları (`updateNotificationReadStatus`, `removeNotification`,
+  toplu işaretleme) PocketBase hatalarını sarmalıyor: silinmiş bildirim 404
+  döner (önceden 500 "Internal Error"). Toplu işlem ortak `sendInBatches` ile.
+  Test `notifications-acl.spec.ts`.
+- Toast eylem düğmesi ve sayfalama düğmelerinde `type="button"` (bir formun
+  içinde formu göndermesinler); ESLint `svelte/button-has-type` açık.
 - Kullanıcı menüsündeki "Ayarlar" bağlantısı sayfayı baştan yüklüyordu:
   Toggler panel içindeki tıklamaları durdurduğu (`stopPropagation`) için
   SvelteKit yönlendiricisine ulaşmıyordu. Bağlantı tıklamaları artık

@@ -92,7 +92,7 @@
 					</p>
 					{#if toast.description}<p class="text-fg-muted mt-0.5 text-sm wrap-break-word">{toast.description}</p>{/if}
 					{#if toastId && toast.action}
-						<button class="slc-btn-outline mt-2 h-8 px-3 text-xs" onclick={() => toast.action?.onClick(toastId)}>
+						<button type="button" class="slc-btn-outline mt-2 h-8 px-3 text-xs" onclick={() => toast.action?.onClick(toastId)}>
 							{toast.action.label}
 						</button>
 					{/if}

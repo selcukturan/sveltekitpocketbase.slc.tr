@@ -3,11 +3,12 @@ import { dev } from '$app/env';
 import { error } from '@sveltejs/kit';
 import type { SysNotificationResponse } from '#lib/types/pocketbase-types.js';
 import { AsyncQueue } from '#lib/utils/asyncQueue.js';
-import { ResultAsync } from 'neverthrow';
-import { throwError, mapUnknownToError } from '#lib/server/error.js';
+import { throwError } from '#lib/server/error.js';
 import { getTokenPayload } from 'pocketbase';
 import * as v from 'valibot';
 import { requirePermission } from '#lib/server/acl.js';
+// read → pbRead: updateNotificationReadStatus'un `read` (okundu) parametresiyle çakışmasın
+import { read as pbRead, sendInBatches } from '#lib/server/pb-helpers.js';
 
 // Diğer kullanıcıların id'leri istemciye gitmez; yalnızca bu kullanıcının okuma durumu (`read`) gider.
 export type PublicNotificationResponse = Omit<SysNotificationResponse, 'to' | 'read_by' | 'remove_by'> & { read: boolean };
@@ -37,8 +38,6 @@ const debug = (...args: unknown[]) => {
 };
 
 const NOTIFICATION_LIMIT = 100;
-// PocketBase ayarlarındaki Batch API "max requests" değeriyle aynı olmalı.
-const BATCH_SIZE = 50;
 // Art arda gelen olaylar (ör. toplu işlemler) bu süre içinde tek bir yield'e birleştirilir.
 const FLUSH_DELAY_MS = 100;
 
@@ -293,7 +292,8 @@ export const updateNotificationReadStatus = command(updateReadSchema, async ({ i
 	const auth = await getAuth();
 	if (!auth) return;
 
-	await auth.pb.collection('sys_notification').update(id, { [read ? 'read_by+' : 'read_by-']: auth.userId });
+	// pbRead(): PocketBase hatası (ör. silinmiş kayıt 404) uygun HTTP hatası olur; sarmalanmazsa 500 "Internal Error"
+	await pbRead(auth.pb.collection('sys_notification').update(id, { [read ? 'read_by+' : 'read_by-']: auth.userId }));
 });
 
 const removeSchema = v.object({
@@ -305,11 +305,11 @@ export const removeNotification = command(removeSchema, async ({ id }) => {
 	if (!auth) return;
 
 	// Kayıt silinmez, yalnızca bu kullanıcı için gizlenir. Canlı liste update olayıyla kaydı düşürür.
-	await auth.pb.collection('sys_notification').update(id, { 'remove_by+': auth.userId });
+	await pbRead(auth.pb.collection('sys_notification').update(id, { 'remove_by+': auth.userId }));
 });
 
-// Filtreye uyan tüm görünür bildirimlere aynı güncellemeyi Batch API ile uygular.
-// Her batch kendi içinde atomiktir; parçalar arası değildir (yeniden denemek zararsızdır).
+// Filtreye uyan tüm görünür bildirimlere aynı güncellemeyi Batch API ile uygular (sendInBatches).
+// Her parça kendi içinde atomiktir; parçalar arası değildir (yeniden denemek zararsızdır).
 const updateAllVisible = async (body: (userId: string) => Record<string, unknown>, extraFilter?: string) => {
 	const auth = await getAuth();
 	if (!auth) return;
@@ -317,21 +317,10 @@ const updateAllVisible = async (body: (userId: string) => Record<string, unknown
 
 	const base = visibleFilter(pb, userId);
 	const filter = extraFilter ? `(${base}) && (${pb.filter(extraFilter, { id: userId })})` : base;
-	const items = await pb.collection('sys_notification').getFullList({ filter, fields: 'id' });
+	const items = await pbRead(pb.collection('sys_notification').getFullList({ filter, fields: 'id' }));
 
-	for (let i = 0; i < items.length; i += BATCH_SIZE) {
-		const batch = pb.createBatch();
-		for (const { id } of items.slice(i, i + BATCH_SIZE)) {
-			batch.collection('sys_notification').update(id, body(userId));
-		}
-
-		const send = await ResultAsync.fromPromise(batch.send(), mapUnknownToError);
-
-		if (send.isErr()) {
-			console.error('[notificationsRemote] Batch hatası:', JSON.stringify(send.error, null, 2));
-			throwError(send.error);
-		}
-	}
+	const failure = await sendInBatches(pb, items, (batch, { id }) => batch.collection('sys_notification').update(id, body(userId)));
+	if (failure) throwError(failure); // canlı liste olaylarla tazelenir (önceki parçalar uygulanmış olabilir)
 };
 
 export const markAllNotificationsRead = command(async () => {

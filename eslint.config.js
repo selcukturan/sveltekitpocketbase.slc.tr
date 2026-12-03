@@ -49,9 +49,8 @@ export default defineConfig(
 		}
 	},
 	{
-		// Override or add rule settings here, such as:
-		// 'svelte/button-has-type': 'error'
-		rules: {}
+		// type'sız <button> form içinde gönderme düğmesi olur (ör. toast ya da sayfalama bir formun içine düşerse)
+		rules: { 'svelte/button-has-type': 'error' }
 	},
 	// PocketBase hooks için özel kurallar
 	{

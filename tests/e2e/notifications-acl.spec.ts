@@ -88,3 +88,39 @@ test('bildirim saati uygulama saat diliminde (config.timezone), tarayıcınınki
 	await expect(page.locator('.popover:popover-open').filter({ hasText: `e2e ${stamp}` })).toContainText(expected);
 	await page.context().close();
 });
+
+test('silinmiş bildirimi işaretlemek 404 döner (500 "Internal Error" değil)', async ({ browser }) => {
+	const title = `e2e silinecek ${stamp}`;
+	const gone = await api('collections/sys_notification/records', {
+		method: 'POST',
+		body: JSON.stringify({ title, message: 'e2e', type: 'notification', to: [allowed.id] })
+	});
+	const page = await loginAs(browser, allowed.email);
+	try {
+		await page
+			.getByRole('banner')
+			.getByRole('button', { name: /Bildirimler/ })
+			.first()
+			.click();
+		const row = page
+			.locator('.popover:popover-open div')
+			.filter({ hasText: title })
+			.filter({ has: page.getByRole('button', { name: 'Okundu olarak işaretle' }) })
+			.last();
+		await expect(row).toBeVisible();
+		// Komut sunucuya varmadan kayıt başka yerden silinir
+		await page.route(/\/_app\/remote\/[^?]*updateNotificationReadStatus/, async (route) => {
+			await remove('sys_notification', gone.id);
+			await route.continue();
+		});
+		const response = page.waitForResponse(/\/_app\/remote\/[^?]*updateNotificationReadStatus/);
+		await row.getByRole('button', { name: 'Okundu olarak işaretle' }).click();
+		const body = (await (await response).json()) as RemoteBody;
+		expect(body.type).toBe('error');
+		expect(body.error?.status).toBe(404);
+	} finally {
+		await page.context().close();
+		const left = await list('sys_notification', `title = "${title}"`);
+		for (const r of left) await remove('sys_notification', r.id);
+	}
+});

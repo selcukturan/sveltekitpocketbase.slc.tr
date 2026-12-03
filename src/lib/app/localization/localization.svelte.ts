@@ -1,3 +1,4 @@
+import { page } from '$app/state';
 import { tr, en, type BaseTranslationKeys } from './translations';
 
 // ------------------------------ BEGIN Translations Object ---------------------------------------
@@ -53,8 +54,21 @@ function applyDocumentLang(lang: SupportedLangs) {
 const initialLang = getInitialLang();
 let selected = $state<SupportedLangs>(initialLang);
 applyDocumentLang(initialLang);
-export function getSelectedLang() {
-	return selected;
+// Sunucuda (SSR: tanıtım ve giriş) modül durumu kullanılmaz (istekler arasında paylaşılırdı): dil isteğin kendi
+// verisinden, uygulama ayarlarındaki varsayılan dilden okunur (page.data.settings; kök +layout.server.ts). Tarayıcı da
+// tercih yoksa aynı dilden başlar (window.__slc), böylece hidrasyonda metin değişmez. Çizim dışında okunamazsa 'en'.
+function serverLang(): SupportedLangs {
+	try {
+		const lang = (page.data?.settings as { default_language?: string } | undefined)?.default_language;
+		if (lang && supportedLanguages.some((s) => s.code === lang)) return lang as SupportedLangs;
+	} catch {
+		// page yalnızca çizim sırasında okunabilir
+	}
+	return 'en';
+}
+
+export function getSelectedLang(): SupportedLangs {
+	return typeof window === 'undefined' ? serverLang() : selected;
 }
 export function setSelectedLang(lang: SupportedLangs) {
 	if (supportedLanguages.some((s) => s.code === lang)) {
@@ -83,7 +97,8 @@ export function setSelectedLang(lang: SupportedLangs) {
 export type TranslationParams = Record<string, string | number>;
 
 export function t(key: BaseTranslationKeys | (string & {}), params?: TranslationParams, fallback?: string): string {
-	const text = translations[selected][key as BaseTranslationKeys] ?? fallback ?? `"${key}" not found in "${selected}"`;
+	const lang = getSelectedLang();
+	const text = translations[lang][key as BaseTranslationKeys] ?? fallback ?? `"${key}" not found in "${lang}"`;
 
 	if (!params) return text;
 	return text.replace(/\{(\w+)\}/g, (_: string, k: string) => (k in params ? String(params[k]) : `{${k}}`));

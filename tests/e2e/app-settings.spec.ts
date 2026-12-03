@@ -82,6 +82,40 @@ test('varsayılan tema, tarayıcıda tercih yokken uygulanır', async ({ page, b
 	}
 });
 
+const pickLanguage = (label: string) => async (page: Page) => {
+	await page.getByRole('combobox', { name: 'Varsayılan dil' }).click();
+	await page.getByRole('option', { name: label }).click();
+};
+
+test('varsayılan dil: sunucu (SSR) o dilde çizer; tercihi olmayan tarayıcıda ilk çizimden itibaren aynı dil', async ({ page, browser }) => {
+	try {
+		await saveSettings(page, pickLanguage('Türkçe'));
+		// Oturumsuz, dil tercihi olmayan tarayıcı
+		const fresh = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+
+		// Sunucunun HTML'i: <html lang> ve metinler aynı dilde (önceden metinler her zaman İngilizceydi)
+		const html = await (await fresh.request.get('/login')).text();
+		expect(html).toContain('<html lang="tr"');
+		expect(html).toContain('Merhaba, Hoş Geldiniz');
+
+		// Tarayıcıda: sunucudan gelen ilk metin ve hidrasyon sonrası aynı (dil sıçraması yok)
+		const other = await fresh.newPage();
+		const firstHeadings: string[] = [];
+		await other.exposeFunction('reportHeading', (text: string) => firstHeadings.push(text));
+		await other.addInitScript(() =>
+			document.addEventListener('DOMContentLoaded', () =>
+				(window as unknown as { reportHeading: (text: string) => void }).reportHeading(document.querySelector('h1')?.textContent ?? '')
+			)
+		);
+		await other.goto('/login');
+		await expect(other.getByRole('heading', { level: 1 })).toHaveText('Merhaba, Hoş Geldiniz');
+		expect(firstHeadings).toEqual(['Merhaba, Hoş Geldiniz']);
+		await fresh.close();
+	} finally {
+		await saveSettings(page, pickLanguage('English'));
+	}
+});
+
 test('bakım modu: ayarları güncelleyemeyen kullanıcı bakım ekranını görür; güncelleyebilen uygulamayı kullanır', async ({ page, browser }) => {
 	const email = `e2e-bakim-${Date.now()}@slc.tr`;
 	const userId = await createUser(email, 'E2E Bakım', await roleOf('user'));
