@@ -9,10 +9,10 @@
 		label?: string;
 		icon?: IconKey;
 		size?: string;
-		iconSize?: string;
 	};
 
-	let { label: labelProp, icon = 'lucide', size = '28px', iconSize = '16px', ...attributes }: Props = $props();
+	// İkon düğmeyi doldurur (iç boşluk p-1); boyut `size` ile ayarlanır
+	let { label: labelProp, icon = 'lucide', size = '28px', ...attributes }: Props = $props();
 	const label = $derived(labelProp ?? t('action'));
 </script>
 

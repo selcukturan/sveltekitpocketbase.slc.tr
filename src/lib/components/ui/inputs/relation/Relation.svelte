@@ -21,7 +21,6 @@
 		no,
 		class: classes = '',
 		id = '',
-		name,
 		label = '',
 		status = 'default',
 		size = 'md',
@@ -167,7 +166,7 @@
 	{@const isLoading = ids.some(isPending)}
 	{@const listItems = (Array.isArray(value) ? [...value].reverse() : value ? [value] : []) as string[]}
 	{@const isEmpty = listItems.length === 0}
-	<output class="{inform ? '' : 'mt-1'} flex flex-col gap-0 rounded-lg {defaultClasses}">
+	<output class="{inform ? '' : 'mt-1'} flex flex-col gap-0 rounded-lg {defaultClasses} {classes}">
 		<div class="border-line-strong max-h-48 overflow-y-auto" class:border-t={!inform && !isEmpty}>
 			{#each listItems as item (item)}
 				{@const pending = isPending(item)}

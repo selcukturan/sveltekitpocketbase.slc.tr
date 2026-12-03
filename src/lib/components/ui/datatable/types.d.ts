@@ -42,7 +42,7 @@ export type VisibleColumn<TData> = {
 	originalIndex: number;
 };
 // --------------------------------------------------------------------------------------------------------------------------------------------
-export type HeaderRowType<TData> = {
+export type HeaderRowType<_TData> = {
 	headerIndex: number;
 };
 export type HeaderCellType<TData> = {

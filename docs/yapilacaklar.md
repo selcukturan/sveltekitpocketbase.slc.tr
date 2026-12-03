@@ -8,8 +8,7 @@ Dış denetim raporu kodla karşılaştırıldı; doğrulanan bulgular aşamalar
 
 - **Bilinçli karar — PocketBase portu üretimde açık:** demo için böyle kalır. Yönetim paneli Cloudflare Access ile korunur (kayıtlı e-postaya kod). Uygulama PocketBase'e iç ağdan (`s_pocketbase`) bağlanır; tarayıcı PocketBase'e gitmez (dosyalar `/app-logo` gibi sunucu üzerinden).
 - **Aşama 1 — üretim güvenliği:** ~~bildirim uçlarında yetki + `pendingCloses` sınırı, bakım modu remote uçlarında, `throwError` genel hata mesajı, girişte 400, Docker `USER node`~~ (alpha.285).
-- **Aşama 2 — araçlar çalışsın:** ~~`npm run lint` hatasız (prettier, ESLint çökmesi, `selection.svelte.ts`)~~ (alpha.286).
-  - İsteğe bağlı, ayrı commit: `eslint-plugin-neverthrow` etkinleştirme, `no-unused-vars` açma (yeni uyarılar çıkar).
+- **Aşama 2 — araçlar çalışsın:** ~~`npm run lint` hatasız (prettier, ESLint çökmesi, `selection.svelte.ts`)~~ (alpha.286); ~~`no-unused-vars` açık, `eslint-plugin-neverthrow` kaldırıldı~~ (alpha.287).
 - **Aşama 3 — davranış:**
   - `hooks.server.ts`: `set-cookie` her yanıtta (oturumsuz istek, `/app-logo` gibi önbelleklenen yanıt dahil); yalnızca oturum değiştiğinde/yenilendiğinde gönderilsin.
   - Bildirim tarihleri (`notifications.svelte.ts`, `Intl.DateTimeFormat`) `timeZone: config.timezone` kullanmıyor.

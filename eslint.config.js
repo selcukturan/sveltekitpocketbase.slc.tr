@@ -25,7 +25,17 @@ export default defineConfig(
 			// see: https://typescript-eslint.io/troubleshooting/faqs/eslint/#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
 			'no-undef': 'off',
 			'no-unused-vars': 'off',
-			'@typescript-eslint/no-unused-vars': 'off'
+			// Bilerek kullanılmayanlar `_` ile başlar; `...rest` için ayrıştırılan değişkenler sayılmaz
+			'@typescript-eslint/no-unused-vars': [
+				'error',
+				{
+					argsIgnorePattern: '^_',
+					varsIgnorePattern: '^_',
+					caughtErrorsIgnorePattern: '^_',
+					destructuredArrayIgnorePattern: '^_',
+					ignoreRestSiblings: true
+				}
+			]
 		}
 	},
 	{
@@ -60,7 +70,9 @@ export default defineConfig(
 			// Svelte kuralları bu dosyalara uygulanmaz; no-inner-declarations ES5 script kapsamında çöküyordu (isStrict null)
 			'svelte/no-inner-declarations': 'off',
 			// PocketBase JSVM'de tarayıcı globalleri yok; üst kapsamdaki `find` gibi adlar window.find ile çakışmaz
-			'no-redeclare': ['error', { builtinGlobals: false }]
+			'no-redeclare': ['error', { builtinGlobals: false }],
+			// Migration geri alma fonksiyonu `(app) => …` imzasını korur
+			'@typescript-eslint/no-unused-vars': ['error', { args: 'none', caughtErrorsIgnorePattern: '^_' }]
 		}
 	}
 );

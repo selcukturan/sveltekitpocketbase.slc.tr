@@ -23,7 +23,6 @@
 		escClose = true,
 		disabled = false,
 		readonly = false,
-		inform = false,
 		deSelectText,
 		'aria-label': ariaLabel,
 		onValueChange

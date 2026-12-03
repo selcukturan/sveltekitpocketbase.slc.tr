@@ -2,7 +2,6 @@
 	import { appName } from '#lib/app/settings.js';
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
-	import { t } from '#lib/app/localization/index.js';
 	import { resourceTrail } from '#lib/app/acl/access.js';
 	import { menuTitle } from '#lib/app/menu/menu.js';
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';

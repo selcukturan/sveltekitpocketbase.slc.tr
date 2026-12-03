@@ -531,6 +531,13 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   `window.find` yok). Prettier 13 dosyada uygulandı; otomatik üretilen
   `pocketbase-types.ts` `.prettierignore`'da. `selection.svelte.ts`: tekrar
   eden id'ler `idSet` ile ayıklanır (`svelte/prefer-svelte-reactivity`).
+- ESLint `@typescript-eslint/no-unused-vars` açık (hata): bilerek
+  kullanılmayanlar `_` ile başlar, `...rest` için ayrıştırılanlar sayılmaz;
+  PocketBase dosyalarında fonksiyon argümanlarına bakılmaz. Kullanılmayan
+  `t` importları (`nav-tree`, `HeaderTitle`), `ActionButton.iconSize`,
+  `Select`'te `inform` ve `Relation`'da `name` ayrıştırması kaldırıldı.
+  `eslint-plugin-neverthrow` kaldırıldı (kuruluydu ama etkin değildi; eski
+  `eslint-utils`/`tsutils` bağımlılıkları); `neverthrow` kütüphanesi kalır.
 - Yetki ekranları Ayarlar altında kendi grubunda: **Ayarlar → Yetkiler** →
   Giriş, İzinler, Kaynaklar, İşlemler (adresler `/app/settings/acl/...`,
   anahtarlar `settings.acl.*`). Kaynaklar sayfasındaki işlem tablosu ayrı
@@ -847,6 +854,8 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- `Relation`: `class` prop'u yok sayılıyordu; artık liste kabına uygulanır
+  (`File` gibi). `no-unused-vars` açılınca bulundu.
 - Tablo: tarih-saat hücresinden kopyalanan değer (Ctrl+C) yine tarih-saat
   hücresine yapıştırılınca "geçersiz değer" çıkıyordu. Kopyalama PocketBase
   biçimini (UTC, `Z`) verir; yapıştırma yalnızca dilimsiz duvar saatini
