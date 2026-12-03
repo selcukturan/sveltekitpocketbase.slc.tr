@@ -38,8 +38,10 @@ test('eski değişkenler yok (--token-*, --provider-*, --color-<ad>-<n>, --slc-s
 });
 
 test('koyu tema yalnızca light-dark() ile: dark: varyantı ve .dark kuralı yok', () => {
-	// .dark yalnızca s04_semantic.css'te color-scheme'i çevirir
-	expect(violations(/(?<![\w-])dark:[a-z]|\.dark\b(?!')/, (path, line) => path === 'src/lib/css/s04_semantic.css' || /^\s*(\/\/|\/\*|\*)/.test(line))).toEqual([]);
+	// .dark yalnızca s04_semantic.css'te color-scheme'i çevirir. İstisna: tema düğmesi hangi ikonun görüneceğini seçer
+	// (renk değil; light-dark() display'i değiştiremez, ikon ilk çizimde doğru olsun diye <html class="dark">'a bakar)
+	const allowed = ['src/lib/css/s04_semantic.css', 'src/lib/components/ui/theme-toggle/theme-toggle.svelte'];
+	expect(violations(/(?<![\w-])dark:[a-z]|\.dark\b(?!')/, (path, line) => allowed.includes(path) || /^\s*(\/\/|\/\*|\*)/.test(line))).toEqual([]);
 });
 
 test('palet yalnızca renk sistemi dosyalarında; bileşenler anlamsal adları kullanır', () => {

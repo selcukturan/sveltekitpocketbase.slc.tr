@@ -99,3 +99,30 @@ test('giriş: JS yüklenmeden yazılan bilgiler hidrasyonda kaybolmaz (alanlar s
 	await expect(page.getByLabel('E-mail')).toHaveValue('yazilan@ornek.tr');
 	await context.close();
 });
+
+test('tema düğmesi ilk çizimden itibaren doğru ikonu gösterir (sonradan güneşten aya dönmez)', async ({ browser }) => {
+	const icon = (page: import('@playwright/test').Page, which: 'light' | 'dark') => page.getByRole('button', { name: 'Temayı Değiştir' }).locator(`.theme-icon-${which}`);
+	// JS kapalı: yalnızca sunucunun HTML'i (hidrasyon yok)
+	for (const [theme, shown, hidden] of [
+		['dark', 'dark', 'light'],
+		['light', 'light', 'dark']
+	] as const) {
+		const context = await browser.newContext({ javaScriptEnabled: false, storageState: NO_SESSION });
+		await setPreference(context, 'slc_theme', theme);
+		const page = await context.newPage();
+		for (const path of ['/', '/login']) {
+			await page.goto(path);
+			await expect(icon(page, shown), `${path} ${theme}`).toBeVisible();
+			await expect(icon(page, hidden), `${path} ${theme}`).toBeHidden();
+		}
+		await context.close();
+	}
+	// 'system' + işletim sistemi koyu: sunucu bilemez, app.html betiği boyamadan önce çözer
+	const context = await browser.newContext({ storageState: NO_SESSION, colorScheme: 'dark' });
+	await setPreference(context, 'slc_theme', 'system');
+	const page = await context.newPage();
+	await page.goto('/login', { waitUntil: 'domcontentloaded' });
+	await expect(icon(page, 'dark')).toBeVisible();
+	await expect(icon(page, 'light')).toBeHidden();
+	await context.close();
+});

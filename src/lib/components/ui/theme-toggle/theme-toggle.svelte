@@ -40,7 +40,24 @@
 	});
 </script>
 
-<!-- İkon düğmesi: geçerli temanın ikonu (güneş / ay) -->
+<!-- İkon düğmesi: geçerli temanın ikonu (güneş / ay). İkisi de çizilir, hangisinin görüneceğini <html class="dark"> seçer:
+     sunucu (SSR: tanıtım, giriş) temayı her zaman bilemez ('system'), ama sınıf boyamadan önce doğru konur (app.html).
+     Böylece ilk çizimde de doğru ikon görünür; durumdan çizilseydi sunucuda hep güneş gelip sonra aya dönüyordu. -->
 <button type="button" onclick={toggle} aria-label={t('change_theme')} class="slc-icon-button" {@attach tooltip(t('change_theme'))}>
-	<Icon name={theme.current === 'dark' ? 'moon' : 'sun'} size={20} />
+	<span class="theme-icon-light"><Icon name="sun" size={20} /></span>
+	<span class="theme-icon-dark"><Icon name="moon" size={20} /></span>
 </button>
+
+<style>
+	.theme-icon-light,
+	.theme-icon-dark {
+		display: inline-flex;
+	}
+	.theme-icon-dark,
+	:global(html.dark) .theme-icon-light {
+		display: none;
+	}
+	:global(html.dark) .theme-icon-dark {
+		display: inline-flex;
+	}
+</style>

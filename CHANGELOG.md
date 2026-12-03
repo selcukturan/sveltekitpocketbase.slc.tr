@@ -920,6 +920,11 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Tanıtım ve giriş sayfalarında tema düğmesi önce güneş (açık) ikonuyla
+  geliyor, sayfa yüklenince aya dönüyordu: ikon durumdan çiziliyordu ve
+  sunucu temayı her zaman bilemez (`system`). İki ikon da çizilir, hangisinin
+  görüneceğini `<html class="dark">` seçer (boyamadan önce doğru konur).
+  Test `ssr.spec.ts` (JS kapalıyken ve `system` + koyu işletim sistemi).
 - SSR'da dil: sunucu (tanıtım, giriş) her zaman İngilizce çiziyordu;
   ayarlarda varsayılan dil Türkçe iken `<html lang="tr">` ama İngilizce metin
   geliyor, hidrasyonda Türkçeye dönüyordu (dil sıçraması, arama motoruna
