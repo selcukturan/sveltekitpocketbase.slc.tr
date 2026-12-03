@@ -41,7 +41,6 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
 ## DataTable
 
 - **Ara sıra kırılan test (yük altında):** `form-inputs.spec.ts` "tüm alanlar kaydedilir…": Simple CRUD'da metin filtresiyle arama yapılınca liste süzülmemiş geliyor (1 yerine 30 satır). 2026-11-28'de iki kez görüldü; 2026-12-03'te dokuz tam koşuda görülmedi. Filtre uygulanmadan aramanın gitmesi ya da yeni sorgunun eski sorgunun sonucunu göstermesi olabilir; tekrar görülürse incelenmeli.
-- **Hücre düzenleme 2. ve 3. adımlar** (`docs/d01_datatable`). _(2026-12-03: d01'de bu adımların karşılığı yok; neyi kastettiği netleşmeli.)_
 
 ## Veri
 
