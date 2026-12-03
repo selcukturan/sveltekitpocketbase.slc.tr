@@ -21,13 +21,14 @@ test.beforeAll(async () => {
 		body: JSON.stringify({ resource: resource.id, action: action.id, user: denied.id, effect: 'deny', label: 'e2e bildirim deny' })
 	});
 	// İzinli kullanıcıya okunmamış bir bildirim: "Tümünü okundu yap" etkin olsun
-	notificationId = (
-		await api('collections/sys_notification/records', {
-			method: 'POST',
-			body: JSON.stringify({ title: `e2e ${stamp}`, message: 'e2e', type: 'notification', to: [allowed.id] })
-		})
-	).id;
+	const created = await api('collections/sys_notification/records', {
+		method: 'POST',
+		body: JSON.stringify({ title: `e2e ${stamp}`, message: 'e2e', type: 'notification', to: [allowed.id] })
+	});
+	notificationId = created.id;
+	notificationCreated = created.created;
 });
+let notificationCreated = '';
 
 test.afterAll(async () => {
 	if (notificationId) await remove('sys_notification', notificationId);
@@ -71,5 +72,19 @@ test('izni engellenen kullanıcı bildirim akışını açamaz ve komutları ça
 	expect(await stream.text()).toContain('error_forbidden');
 
 	await other.context().close();
+	await page.context().close();
+});
+
+test('bildirim saati uygulama saat diliminde (config.timezone), tarayıcınınkinde değil', async ({ browser }) => {
+	// Tarayıcı New York'ta: uygulama saat dilimi (Europe/Istanbul) kullanılmasaydı saat 7–8 saat geri görünürdü
+	const page = await loginAs(browser, allowed.email, { timezoneId: 'America/New_York' });
+	await page
+		.getByRole('banner')
+		.getByRole('button', { name: /Bildirimler/ })
+		.first()
+		.click();
+	const istanbul = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
+	const expected = istanbul.format(Date.parse(notificationCreated.replace(' ', 'T')));
+	await expect(page.locator('.popover:popover-open').filter({ hasText: `e2e ${stamp}` })).toContainText(expected);
 	await page.context().close();
 });

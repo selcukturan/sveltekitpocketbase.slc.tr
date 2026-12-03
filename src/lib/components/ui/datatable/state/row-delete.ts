@@ -23,7 +23,8 @@ import { confirm } from '#lib/components/ui/confirm/index.js';
 type Command<TQuery> = (args: { ids: string[] }) => { updates: (...queries: TQuery[]) => Promise<unknown> };
 
 export type RowDeleteOptions<TQuery> = {
-	list: { updates: TQuery[] };
+	// refresh: hata olunca liste tazelenir (toplu silmede önceki parçalar silinmiş olabilir; hata yanıtı tazeleme taşımaz)
+	list: { updates: TQuery[]; refresh?: () => unknown };
 	// Tablo (bind:this): seçim buradan okunur ve silinenler seçimden çıkarılır
 	table: () => { helpers: { getSelected: () => string[]; deselect: (ids: string[]) => void } } | undefined;
 	remove: Command<TQuery>;
@@ -46,6 +47,7 @@ export function createRowDelete<TQuery>({ list, table, remove: command, onSucces
 			table()?.helpers.deselect(ids);
 			onSuccess?.(t('toast_deleted_title'), one ? t('toast_deleted_description', { id: ids[0] }) : t('toast_deleted_many', { count: ids.length }));
 		} catch (error) {
+			void list.refresh?.();
 			onError?.(error);
 		}
 	};

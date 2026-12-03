@@ -1,6 +1,7 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import { toast } from './helpers/toast';
 import { expectTooltip } from './helpers/tooltip';
+import { superuserLogin, list, remove } from './helpers/pb-admin';
 
 // Simple CRUD sayfasındaki DataTable: hücre gezinmesi, seçim ve odak.
 const URL = '/app/grapes/crud/simple';
@@ -431,6 +432,40 @@ test('onKeyDown ile Delete toplu siler, sağ tık menüsü ve rowClass çalış�
 	await page.getByRole('menu').getByRole('menuitem', { name: /Sil/ }).click();
 	await page.locator('dialog[open]').getByRole('button', { name: 'Sil' }).click();
 	await expect(rows).toHaveCount(0);
+});
+
+test('toplu silme tek transaction: kayıtlardan biri silinemezse hiçbiri silinmez (Batch API)', async ({ page }) => {
+	await superuserLogin();
+	await openTable(page);
+	const stamp = `seed-e2e-${Date.now().toString(36)}`;
+	try {
+		for (const n of [1, 2]) await createRecord(page, `${stamp}-${n}`);
+		const search = page.getByRole('textbox', { name: 'Metin (İsteğe Bağlı)', exact: true });
+		await search.fill(stamp);
+		await search.press('Enter');
+		const rows = grid(page).locator('[role="row"][aria-selected]');
+		await expect(rows).toHaveCount(2);
+
+		// İstek sunucuya gitmeden ikinci kayıt başka yerden silinir: batch'te o satır 404 olur
+		const [second] = await list('demo_crud', `text_optional = "${stamp}-2"`);
+		await page.route(/\/_app\/remote\/[^?]*deleteRecords/, async (route) => {
+			await remove('demo_crud', second.id);
+			await route.continue();
+		});
+		await cell(page, 0, 0).click();
+		await cell(page, 1, 0).click();
+		await cell(page, 0, 3).click();
+		await page.keyboard.press('Delete');
+		await page.locator('dialog[open]').getByRole('button', { name: 'Sil' }).click();
+
+		// Hata sonrası tablo istemcide tazelenir (dt.createRowDelete): ilk kayıt yerinde (önceden paralel isteklerle silinirdi)
+		await expect(toast(page, 'Batch transaction failed.').first()).toBeVisible();
+		await expect(rows).toHaveCount(1);
+		await expect(cell(page, 0, 3)).toHaveText(`${stamp}-1`);
+		expect(await list('demo_crud', `text_optional = "${stamp}-1"`)).toHaveLength(1);
+	} finally {
+		for (const r of await list('demo_crud', `text_optional ~ "${stamp}"`)) await remove('demo_crud', r.id);
+	}
 });
 
 test('sağ tık menüsü: klavyeyle açılır, oklarla gezinilir, Esc ve kaydırma kapatır, odak tabloya döner', async ({ page }) => {

@@ -9,15 +9,13 @@ Dış denetim raporu kodla karşılaştırıldı; doğrulanan bulgular aşamalar
 - **Bilinçli karar — PocketBase portu üretimde açık:** demo için böyle kalır. Yönetim paneli Cloudflare Access ile korunur (kayıtlı e-postaya kod). Uygulama PocketBase'e iç ağdan (`s_pocketbase`) bağlanır; tarayıcı PocketBase'e gitmez (dosyalar `/app-logo` gibi sunucu üzerinden).
 - **Aşama 1 — üretim güvenliği:** ~~bildirim uçlarında yetki + `pendingCloses` sınırı, bakım modu remote uçlarında, `throwError` genel hata mesajı, girişte 400, Docker `USER node`~~ (alpha.285).
 - **Aşama 2 — araçlar çalışsın:** ~~`npm run lint` hatasız (prettier, ESLint çökmesi, `selection.svelte.ts`)~~ (alpha.286); ~~`no-unused-vars` açık, `eslint-plugin-neverthrow` kaldırıldı~~ (alpha.287).
-- **Aşama 3 — davranış:**
-  - `hooks.server.ts`: `set-cookie` her yanıtta (oturumsuz istek, `/app-logo` gibi önbelleklenen yanıt dahil); yalnızca oturum değiştiğinde/yenilendiğinde gönderilsin.
-  - Bildirim tarihleri (`notifications.svelte.ts`, `Intl.DateTimeFormat`) `timeZone: config.timezone` kullanmıyor.
-  - `localization.svelte.ts`: localStorage try/catch yok (`global.svelte.ts` gibi); dil değişince `document.documentElement.lang` güncellenmiyor.
-  - Basit CRUD (`grapes/crud/simple/page.remote.ts`): `deleteRecords` / `updateCells` `Promise.all` ile N istek; Batch API'ye geçsin. `sleep(300)` yükleme durumunu göstermek için kasıtlı: kalır, yanına yorum.
+- **Aşama 3 — davranış:** ~~`set-cookie` yalnızca oturum değişince, bildirim saat dilimi, dil seçimi (localStorage, `<html lang>`), Basit CRUD Batch API~~ (alpha.288).
 - **Aşama 4 — temizlik:**
   - Debug `console.log`: `hooks.server.ts`, `(login)/+layout.server.ts`.
   - `pb.ts`: sunucuda `LocalAuthStore` yerine `BaseAuthStore`; kullanılmayan `CustomAuthStore.error()`.
-  - ACL remote dosyalarında tekrar eden `read`, `pb()`, `BATCH_SIZE`, `sendBatch` ortak modüle (`src/lib/server/pb-helpers.ts`).
+  - ACL remote dosyalarında tekrar eden `read`, `pb()`, `BATCH_SIZE`, `sendBatch` ortak modüle. Batch için [`server/pb-batch.ts`](../src/lib/server/pb-batch.ts) (`sendInBatches`) alpha.288'de eklendi (Basit CRUD kullanıyor); ACL dosyaları ona geçsin.
+  - ACL komutlarındaki "hata olsa da tazelenir" (`refreshAll()` sonra `throwError`) işe yaramıyor: hata yanıtı tazeleme taşımaz (Basit CRUD'da denendi). Tazeleme istemcide, hata yakalanınca yapılmalı (`dt.createRowDelete` / `dt.createCellEdit` gibi `list.refresh()`).
+  - Batch hatası kullanıcıya PocketBase'in İngilizce mesajıyla görünüyor ("Batch transaction failed."); çeviri anahtarına (ör. `error_batch_failed`) ya da ilk başarısız isteğin mesajına (`response.data.requests`) çevrilsin.
   - `acl/resources/page.remote.ts` `depth()`: döngü koruması (derinlik sınırı, `access.ts` `resourceTrail` gibi).
   - `package.json` sürümü (`0.1.1`) `config.ts` ile hizalansın; bu dosyadaki eski "Toast ve tooltip" kopya bloğu silinsin.
 - **Ertelenen:** tanıtım sayfası (`/`) için SSR (kökte `ssr = false` tasarım kararı; SEO gerekirse); `.env.*` yerine `.env.example` (dosyalarda sır yok, kural: sır yazılmaz).

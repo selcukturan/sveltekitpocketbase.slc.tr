@@ -27,7 +27,8 @@ type ListResultOf = { items: Row[] } | Row[];
 type RowOf<TResult> = TResult extends { items: (infer R)[] } ? R : TResult extends (infer R)[] ? R : never;
 
 export type CellEditOptions<TResult extends ListResultOf> = {
-	list: { updatesWith: (update: (current: TResult) => TResult) => RemoteQueryOverride[] };
+	// refresh: hata olunca liste tazelenir (50'den çok kayıtta önceki parçalar kaydedilmiş olabilir; hata yanıtı tazeleme taşımaz)
+	list: { updatesWith: (update: (current: TResult) => TResult) => RemoteQueryOverride[]; refresh?: () => unknown };
 	table: {
 		cellEditSchema: v.GenericSchema<unknown, CellEdit>;
 		cellsEditSchema: v.GenericSchema<unknown, CellEdit[]>;
@@ -58,6 +59,7 @@ export function createCellEdit<TResult extends ListResultOf>({ list, table, save
 		try {
 			await save(edits).updates(...optimistic(edits));
 		} catch (error) {
+			void list.refresh?.();
 			onError?.(error);
 		}
 	};

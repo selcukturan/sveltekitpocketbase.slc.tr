@@ -4,6 +4,14 @@ import { toast } from './helpers/toast';
 // Giriş hataları: hatalı bilgi sunucuda 400 (500 değil) ve çeviri anahtarı döner (guarded.remote.ts → login).
 test.use({ storageState: { cookies: [], origins: [] } });
 
+test('oturumsuz istek çerez yazmaz (hooks.server.ts yalnızca oturum değişince set-cookie gönderir)', async ({ request }) => {
+	for (const path of ['/login', '/']) {
+		const response = await request.get(path);
+		expect(response.status()).toBe(200);
+		expect(response.headers()['set-cookie'], path).toBeUndefined();
+	}
+});
+
 test('hatalı şifre: 400 yanıtı ve "E-posta veya şifre hatalı" bildirimi, sayfa girişte kalır', async ({ page }) => {
 	await page.goto('/login');
 	await page.getByLabel('E-posta').fill('demo@slc.tr');

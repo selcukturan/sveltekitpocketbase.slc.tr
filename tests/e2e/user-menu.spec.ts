@@ -58,8 +58,14 @@ test('üst çubukta dil düğmesi: adı bulunulan dil, ipucu (bulunulan dilde) g
 	await expect(banner.getByRole('button', { name: 'Language: English' })).toBeVisible();
 	await expectTooltip(page, banner.getByRole('button', { name: 'Language: English' }), 'Switch to Turkish');
 	await expect(banner.getByRole('button', { name: 'Search' })).toBeVisible();
+	// <html lang> seçili dili gösterir; yenilemede tarayıcıdaki tercih sunucunun varsayılanını (tr) ezer
+	await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+	await page.reload();
+	await expect(banner.getByRole('button', { name: 'Language: English' })).toBeVisible();
+	await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 	await banner.getByRole('button', { name: 'Language: English' }).click(); // geri al
 	await expect(banner.getByRole('button', { name: 'Dil: Türkçe' })).toBeVisible();
+	await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
 });
 
 test('bildirim paneli: telefonda ekranda ortalı ve ekrana sığar, masaüstünde zilin sağ kenarına hizalı', async ({ page }) => {

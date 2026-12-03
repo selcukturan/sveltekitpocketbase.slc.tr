@@ -5,9 +5,12 @@ import { requirePermission } from '#lib/server/acl.js';
 import { ResultAsync } from 'neverthrow';
 import { throwError, throwFormError, mapUnknownToError } from '#lib/server/error.js';
 import { toPbPayload } from '#lib/utils/transform-params-helper.js';
+import { sendInBatches } from '#lib/server/pb-batch.js';
 
 import { TABLE, oneParamsSchema, createFormSchema, updateFormSchema, deleteManySchema } from './page.shared';
 
+// Demo: okuma istekleri bilerek 300 ms geciktirilir; tablo ve formun yükleme durumları görünsün
+// (loading-states.spec.ts bunlara bakar). Gerçek bir sayfada kullanılmaz.
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Yetki kaynağı (acl_resources.key): her fonksiyon kendi işlemini denetler (oturum yoksa girişe yönlendirir)
@@ -90,14 +93,12 @@ export const deleteRecords = command(deleteManySchema, async ({ ids }) => {
 	await requirePermission(RESOURCE, 'delete'); // 🔒
 
 	const { locals } = getRequestEvent();
-	const collection = locals.pb.collection(Collections.DemoCrud);
 
-	const results = await Promise.all(ids.map((id) => ResultAsync.fromPromise(collection.delete(id), mapUnknownToError)));
-	const failed = results.find((result) => result.isErr());
-	if (failed?.isErr()) {
-		throwError(failed.error);
-	}
+	// Batch API: 50'ye kadar kayıt tek transaction'da silinir (biri başarısızsa hiçbiri silinmez)
+	const failure = await sendInBatches(locals.pb, ids, (batch, id) => batch.collection(Collections.DemoCrud).delete(id));
 
+	// Hata yanıtı tazeleme taşımaz: hata olunca listeyi istemci tazeler (dt.createRowDelete)
+	if (failure) throwError(failure);
 	await requested(getList, 1).refreshAll();
 	return { deleted: ids.length };
 });
@@ -126,16 +127,14 @@ export const updateCells = command(TABLE.cellsEditSchema, async (edits) => {
 	await assertEditable(edits);
 
 	const { locals } = getRequestEvent();
-	const collection = locals.pb.collection(Collections.DemoCrud);
 
 	const patches: Record<string, Record<string, unknown>> = {};
 	for (const { id, field, value } of edits) patches[id] = { ...patches[id], [field]: value ?? '' };
 
-	const results = await Promise.all(Object.entries(patches).map(([id, patch]) => ResultAsync.fromPromise(collection.update(id, patch), mapUnknownToError)));
-	const failed = results.find((result) => result.isErr());
-	if (failed?.isErr()) {
-		throwError(failed.error);
-	}
+	// Batch API: 50 kayda kadar yapıştırma tek transaction (biri geçersizse hiçbiri kaydedilmez)
+	const failure = await sendInBatches(locals.pb, Object.entries(patches), (batch, [id, patch]) => batch.collection(Collections.DemoCrud).update(id, patch));
 
+	// Hata yanıtı tazeleme taşımaz: hata olunca listeyi istemci tazeler (dt.createCellEdit)
+	if (failure) throwError(failure);
 	await requested(getList, 1).refreshAll();
 });

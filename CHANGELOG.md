@@ -538,6 +538,22 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   `Select`'te `inform` ve `Relation`'da `name` ayrıştırması kaldırıldı.
   `eslint-plugin-neverthrow` kaldırıldı (kuruluydu ama etkin değildi; eski
   `eslint-utils`/`tsutils` bağımlılıkları); `neverthrow` kütüphanesi kalır.
+- Denetim Aşama 3:
+  - Oturum çerezi yalnızca oturum değişince yazılır (giriş, çıkış, token
+    yenileme, geçersiz çerezin silinmesi); oturumsuz isteklere ve herkese açık
+    önbelleklenen yanıtlara (`/app-logo`) `set-cookie` eklenmez
+    (`hooks.server.ts`). Test `login.spec.ts`.
+  - Basit CRUD toplu silme ve hücre kaydetme PocketBase Batch API ile:
+    50 kayda kadar tek transaction (biri başarısızsa hiçbiri uygulanmaz);
+    önceden her kayıt ayrı paralel istekti. Ortak yardımcı
+    `server/pb-batch.ts` (`sendInBatches`). Hata olunca tablo istemcide
+    tazelenir (`createRowDelete`, `createCellEdit`: `list.refresh`); sunucunun
+    hata öncesi `refreshAll()`'u hata yanıtıyla gelmiyordu. Okumalardaki
+    `sleep(300)` demo amaçlı olduğu yorumla belirtildi. Test
+    `datatable.spec.ts`.
+  - Dil seçimi: `<html lang>` seçili dili gösterir (açılışta tarayıcıdaki
+    tercih, dil değişince); localStorage erişimi try/catch ile korunur. Test
+    `user-menu.spec.ts`.
 - Yetki ekranları Ayarlar altında kendi grubunda: **Ayarlar → Yetkiler** →
   Giriş, İzinler, Kaynaklar, İşlemler (adresler `/app/settings/acl/...`,
   anahtarlar `settings.acl.*`). Kaynaklar sayfasındaki işlem tablosu ayrı
@@ -854,6 +870,9 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Bildirim saatleri tarayıcının değil uygulamanın saat diliminde
+  (`config.timezone`), uygulamanın diğer tarihleri gibi. Test
+  `notifications-acl.spec.ts` (tarayıcı New York'ta).
 - `Relation`: `class` prop'u yok sayılıyordu; artık liste kabına uygulanır
   (`File` gibi). `no-unused-vars` açılınca bulundu.
 - Tablo: tarih-saat hücresinden kopyalanan değer (Ctrl+C) yine tarih-saat

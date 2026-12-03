@@ -1,4 +1,5 @@
 import { t, getSelectedLang } from '#lib/app/localization/index.js';
+import { config } from '#lib/app/config.js';
 import { onMount, untrack } from 'svelte';
 import { SvelteSet } from 'svelte/reactivity';
 import {
@@ -142,10 +143,10 @@ export const typeLabels: Record<NotificationItem['type'], string> = {
 // Gönderen yoksa (sistem bildirimi) varsayılan etiket.
 export const senderLabel = (n: NotificationItem) => n.from_label || t('notif_system');
 
-// Tarih biçimi seçili dile göre
+// Tarih biçimi seçili dile göre; saat, uygulamanın diğer tarihleri gibi uygulama saat diliminde (tarayıcınınkinde değil)
 const dateFormats = {
-	tr: new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short', timeStyle: 'short' }),
-	en: new Intl.DateTimeFormat('en-US', { dateStyle: 'short', timeStyle: 'short' })
+	tr: new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short', timeStyle: 'short', timeZone: config.timezone }),
+	en: new Intl.DateTimeFormat('en-US', { dateStyle: 'short', timeStyle: 'short', timeZone: config.timezone })
 };
 // PB tarihi "2026-10-21 12:00:00.000Z" biçiminde; boşluğu `T` yapmak tüm tarayıcılarda ayrıştırılmasını garanti eder.
 export const formatDate = (pbDate: string) => dateFormats[getSelectedLang()].format(Date.parse(pbDate.replace(' ', 'T')));

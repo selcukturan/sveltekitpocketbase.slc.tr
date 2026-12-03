@@ -20,27 +20,50 @@ export const supportedLanguages: readonly Language[] = supported;
 // ------------------------------ END Readonly Supported Languages --------------------------------
 
 // ------------------------------ BEGIN Get Initial Language Method -------------------------------
+const STORAGE_KEY = 'slc:lang';
+
+// localStorage gizli pencerede ya da engelliyken hata verebilir: tercih yalnızca bu oturumda kalır
+function readStoredLang(): string | null {
+	try {
+		return localStorage.getItem(STORAGE_KEY);
+	} catch {
+		return null;
+	}
+}
+
 function getInitialLang(): SupportedLangs {
 	if (typeof window !== 'undefined') {
 		// Önce kullanıcının tarayıcıdaki tercihi, yoksa uygulama ayarlarındaki varsayılan dil (app.html: window.__slc)
-		for (const lang of [localStorage.getItem('slc:lang'), window.__slc?.lang]) {
+		for (const lang of [readStoredLang(), window.__slc?.lang]) {
 			if (lang && supportedLanguages.some((s) => s.code === lang)) return lang as SupportedLangs;
 		}
 	}
 
 	return 'tr';
 }
+
+// <html lang> seçili dili gösterir (ekran okuyucu telaffuzu, yazım denetimi, tarayıcı çevirisi). Sunucu varsayılan
+// dili yazar (app.html: %slc.lang%); tarayıcıdaki tercih farklıysa burada düzeltilir.
+function applyDocumentLang(lang: SupportedLangs) {
+	if (typeof document !== 'undefined') document.documentElement.lang = lang;
+}
 // ------------------------------ END Get Initial Language Method --------------------------------
 
 // ------------------------------ BEGIN Selected State and Language Management -------------------
 let selected = $state<SupportedLangs>(getInitialLang());
+applyDocumentLang(selected);
 export function getSelectedLang() {
 	return selected;
 }
 export function setSelectedLang(lang: SupportedLangs) {
 	if (supportedLanguages.some((s) => s.code === lang)) {
 		selected = lang;
-		localStorage.setItem('slc:lang', lang);
+		applyDocumentLang(lang);
+		try {
+			localStorage.setItem(STORAGE_KEY, lang);
+		} catch {
+			// kaydedilemezse dil yalnızca bu oturumda geçerli
+		}
 	}
 }
 // ------------------------------ END Selected State and Language Management ---------------------

@@ -6,6 +6,9 @@ import { createPocketBaseInstance } from '#lib/server/pb.js';
 import { shouldSkipAuthRefresh } from '#lib/server/authRefresh.js';
 import { getAppSettings } from '#lib/server/settings.js';
 
+// Çerezin içeriği: token ve kullanıcı kaydı (exportToCookie ikisini de yazar)
+const sessionKey = (auth: App.Locals['auth']) => auth.token + JSON.stringify(auth.record);
+
 export const handle: Handle = async ({ event, resolve }) => {
 	console.log(new Date().getTime() + ' - hook.server.ts - ' + event.request.url + ' - NODE_ENV:' + NODE_ENV);
 	const isProduction = NODE_ENV === 'production';
@@ -14,6 +17,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const { pb, auth } = createPocketBaseInstance(event);
 	event.locals.pb = pb;
 	event.locals.auth = auth;
+	// Çerezden okunan oturum; istek sonunda değişmediyse set-cookie gönderilmez
+	const sessionAtStart = sessionKey(auth);
 
 	// ⌛🔒 Token kontrolü ve yenileme ################################################################################################
 	try {
@@ -41,15 +46,20 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// 📡 after resolving the request #################################################################################################
 
 	// ⌛🍪 Set Cookie ################################################################################################################
-	response.headers.append(
-		'set-cookie',
-		event.locals.auth.exportToCookie({
-			httpOnly: true,
-			secure: isProduction,
-			sameSite: 'lax', // lax | strict - strict olduğunda bazı tarayıcılarda sorun çıkabilir mi?
-			priority: 'high'
-		})
-	);
+	// Yalnızca oturum değiştiyse (giriş, çıkış, token yenileme, geçersiz çerezin silinmesi). Herkese açık önbelleklenen
+	// yanıtlara (/app-logo) kişiye özel çerez eklenmez: proxy/CDN önbelleği bozulur; yenilenen token sonraki istekte yazılır.
+	const isPublicCacheable = /\bpublic\b/.test(response.headers.get('cache-control') ?? '');
+	if (sessionKey(event.locals.auth) !== sessionAtStart && !isPublicCacheable) {
+		response.headers.append(
+			'set-cookie',
+			event.locals.auth.exportToCookie({
+				httpOnly: true,
+				secure: isProduction,
+				sameSite: 'lax', // lax | strict - strict olduğunda bazı tarayıcılarda sorun çıkabilir mi?
+				priority: 'high'
+			})
+		);
+	}
 
 	// 🏆 ############################################################################################################################
 	return response;
