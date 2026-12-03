@@ -2,3 +2,6 @@
 package-lock.json
 pnpm-lock.yaml
 yarn.lock
+
+# Otomatik üretilir (npm run pb:typegen); eslint de denetlemez
+src/lib/types/pocketbase-types.ts

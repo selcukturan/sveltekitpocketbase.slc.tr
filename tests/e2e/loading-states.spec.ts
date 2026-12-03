@@ -24,7 +24,7 @@ test('üst çubuk: kullanıcı bilgisi gelene kadar avatar yerinde iskelet, sonr
 	expect(Math.abs(after.width - before.width)).toBeLessThanOrEqual(1);
 });
 
-test('kayıt drawer\'ı: kayıt yüklenirken içerikte ortalanmış spinner (metin değil), sonra form', async ({ page }) => {
+test("kayıt drawer'ı: kayıt yüklenirken içerikte ortalanmış spinner (metin değil), sonra form", async ({ page }) => {
 	await page.goto('/app/grapes/crud/simple');
 	const actions = page.getByRole('grid').locator('[data-slc-table-datacell][data-row="0"][data-col="1"]');
 	await expect(actions).toBeVisible();
@@ -58,7 +58,11 @@ test('üst çubuk: yetkiler gelene kadar yenile, bildirimler ve dil yerinde iske
 	const theme = banner.getByRole('button', { name: 'Temayı Değiştir' });
 	const themeBefore = (await theme.boundingBox())!;
 
-	const buttons = [banner.getByRole('button', { name: 'Yenile' }), banner.getByRole('button', { name: /Bildirimler/ }).first(), banner.getByRole('button', { name: 'Dil: Türkçe' })];
+	const buttons = [
+		banner.getByRole('button', { name: 'Yenile' }),
+		banner.getByRole('button', { name: /Bildirimler/ }).first(),
+		banner.getByRole('button', { name: 'Dil: Türkçe' })
+	];
 	for (const button of buttons) await expect(button).toBeVisible();
 	for (const name of names) await expect(banner.getByTestId(`header-skeleton-${name}`)).toHaveCount(0);
 	// Düzen kaymaz: düğmeler iskeletlerin yerinde, tema düğmesi yerinde

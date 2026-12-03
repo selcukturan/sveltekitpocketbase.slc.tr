@@ -32,7 +32,9 @@ test('alttaki toaster: yeni toast eskileri yalnızca yukarı, kapanan toast yaln
 	await section(page).getByRole('button', { name: 'Başarılı', exact: true }).click();
 	await expect(toasts(page)).toHaveCount(1);
 	await page.waitForTimeout(300); // giriş animasyonu biter
-	await toasts(page).first().evaluate((el) => el.setAttribute('data-e2e-first', ''));
+	await toasts(page)
+		.first()
+		.evaluate((el) => el.setAttribute('data-e2e-first', ''));
 	const start = (await toasts(page).first().boundingBox())!.y;
 
 	// İkinci toast altta belirir; ilk toast başladığı yerden yukarı kayar, hiçbir karede aşağı inmez

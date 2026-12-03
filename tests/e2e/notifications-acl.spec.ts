@@ -51,15 +51,18 @@ test('izni engellenen kullanıcı bildirim akışını açamaz ve komutları ça
 		command = { url: r.url(), body: r.postData() ?? '', headers: await r.allHeaders() };
 		await route.abort();
 	});
-	await page.getByRole('banner').getByRole('button', { name: /Bildirimler/ }).first().click();
+	await page
+		.getByRole('banner')
+		.getByRole('button', { name: /Bildirimler/ })
+		.first()
+		.click();
 	await page.getByRole('button', { name: 'Tümünü okundu yap' }).click();
 	await expect.poll(() => command).toBeDefined();
 
 	const other: Page = await loginAs(browser, denied.email);
 	await expect(other.getByRole('banner').getByRole('button', { name: /Bildirimler/ })).toHaveCount(0); // arayüzde de yok
 
-	const send = () =>
-		other.request.post(command!.url, { data: command!.body, headers: { 'content-type': command!.headers['content-type'] ?? 'application/json' } });
+	const send = () => other.request.post(command!.url, { data: command!.body, headers: { 'content-type': command!.headers['content-type'] ?? 'application/json' } });
 	const commandBody = (await (await send()).json()) as RemoteBody;
 	expect(commandBody.type).toBe('error');
 	expect(commandBody.error).toMatchObject({ status: 403, message: 'error_forbidden' });

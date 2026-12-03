@@ -8,9 +8,7 @@ Dış denetim raporu kodla karşılaştırıldı; doğrulanan bulgular aşamalar
 
 - **Bilinçli karar — PocketBase portu üretimde açık:** demo için böyle kalır. Yönetim paneli Cloudflare Access ile korunur (kayıtlı e-postaya kod). Uygulama PocketBase'e iç ağdan (`s_pocketbase`) bağlanır; tarayıcı PocketBase'e gitmez (dosyalar `/app-logo` gibi sunucu üzerinden).
 - **Aşama 1 — üretim güvenliği:** ~~bildirim uçlarında yetki + `pendingCloses` sınırı, bakım modu remote uçlarında, `throwError` genel hata mesajı, girişte 400, Docker `USER node`~~ (alpha.285).
-- **Aşama 2 — araçlar çalışsın** (`npm run lint` hatasız):
-  - `prettier --write` (13 dosya); [selection.svelte.ts](../src/lib/components/ui/datatable/state/selection.svelte.ts) `[...new Set(ids)]` → `[...idSet(ids)]`.
-  - `eslint .` PocketBase JS dosyalarında çöküyor (`svelte/no-inner-declarations`, `isStrict`): `eslint.config.js`'te bu dosyalar için `svelte/*` kuralları kapatılır.
+- **Aşama 2 — araçlar çalışsın:** ~~`npm run lint` hatasız (prettier, ESLint çökmesi, `selection.svelte.ts`)~~ (alpha.286).
   - İsteğe bağlı, ayrı commit: `eslint-plugin-neverthrow` etkinleştirme, `no-unused-vars` açma (yeni uyarılar çıkar).
 - **Aşama 3 — davranış:**
   - `hooks.server.ts`: `set-cookie` her yanıtta (oturumsuz istek, `/app-logo` gibi önbelleklenen yanıt dahil); yalnızca oturum değiştiğinde/yenilendiğinde gönderilsin.

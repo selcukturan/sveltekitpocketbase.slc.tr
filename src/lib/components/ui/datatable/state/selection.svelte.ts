@@ -60,7 +60,7 @@ export class RowSelection<TData extends Row> {
 
 	// Dışarıdan (table.helpers): seçimi değiştirir. single modda en fazla bir satır, none modda seçim yok.
 	readonly set = (ids: RowId[]) => {
-		const next = this.mode === 'none' ? [] : this.mode === 'single' ? ids.slice(0, 1) : [...new Set(ids)];
+		const next = this.mode === 'none' ? [] : this.mode === 'single' ? ids.slice(0, 1) : [...idSet(ids)];
 		this.#anchor = next.at(-1);
 		this.#commit(next);
 	};

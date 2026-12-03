@@ -525,6 +525,12 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
     (`error_user_or_password_incorrect`); bağlantı hataları kendi mesajıyla
     gösterilir. Test `login.spec.ts`.
   - Docker uygulama imajı root yerine `node` kullanıcısıyla çalışır.
+- Denetim Aşama 2: `npm run lint` yeniden hatasız. ESLint PocketBase JS
+  dosyalarında çöküyordu (`svelte/no-inner-declarations`, ES5 script); bu
+  dosyalarda kapalı, `no-redeclare` tarayıcı globallerine bakmaz (JSVM'de
+  `window.find` yok). Prettier 13 dosyada uygulandı; otomatik üretilen
+  `pocketbase-types.ts` `.prettierignore`'da. `selection.svelte.ts`: tekrar
+  eden id'ler `idSet` ile ayıklanır (`svelte/prefer-svelte-reactivity`).
 - Yetki ekranları Ayarlar altında kendi grubunda: **Ayarlar → Yetkiler** →
   Giriş, İzinler, Kaynaklar, İşlemler (adresler `/app/settings/acl/...`,
   anahtarlar `settings.acl.*`). Kaynaklar sayfasındaki işlem tablosu ayrı

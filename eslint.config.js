@@ -56,7 +56,11 @@ export default defineConfig(
 			'prefer-template': 'off',
 			'@typescript-eslint/no-require-imports': 'off',
 			'@typescript-eslint/triple-slash-reference': 'off',
-			'no-undef': 'off'
+			'no-undef': 'off',
+			// Svelte kuralları bu dosyalara uygulanmaz; no-inner-declarations ES5 script kapsamında çöküyordu (isStrict null)
+			'svelte/no-inner-declarations': 'off',
+			// PocketBase JSVM'de tarayıcı globalleri yok; üst kapsamdaki `find` gibi adlar window.find ile çakışmaz
+			'no-redeclare': ['error', { builtinGlobals: false }]
 		}
 	}
 );

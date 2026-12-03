@@ -792,7 +792,9 @@ test('düzenlemeye girince metin yerinden oynamaz (sayı kolonu: rakamların üs
 			const ctx = canvas.getContext('2d')!;
 			ctx.drawImage(img, 0, 0);
 			const d = ctx.getImageData(0, 0, img.width, img.height).data;
-			let top = Infinity, bottom = -1, right = -1;
+			let top = Infinity,
+				bottom = -1,
+				right = -1;
 			for (let y = 0; y < img.height; y++)
 				for (let x = 0; x < img.width; x++) {
 					const i = (y * img.width + x) * 4;

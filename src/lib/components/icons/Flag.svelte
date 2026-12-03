@@ -11,7 +11,7 @@
 	width={size}
 	height={Math.round((size * 2) / 3)}
 	viewBox="0 0 60 40"
-	class="shrink-0 overflow-hidden rounded-[3px] outline-1 -outline-offset-1 outline-fg/20 {classes}"
+	class="outline-fg/20 shrink-0 overflow-hidden rounded-[3px] outline-1 -outline-offset-1 {classes}"
 	aria-hidden="true"
 	data-flag={lang}
 >

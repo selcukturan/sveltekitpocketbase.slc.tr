@@ -65,7 +65,10 @@ test('üst çubukta dil düğmesi: adı bulunulan dil, ipucu (bulunulan dilde) g
 test('bildirim paneli: telefonda ekranda ortalı ve ekrana sığar, masaüstünde zilin sağ kenarına hizalı', async ({ page }) => {
 	await page.setViewportSize({ width: 360, height: 700 });
 	await page.goto('/app');
-	const bell = page.getByRole('banner').getByRole('button', { name: /Bildirimler/ }).first();
+	const bell = page
+		.getByRole('banner')
+		.getByRole('button', { name: /Bildirimler/ })
+		.first();
 	await bell.click();
 	const panel = page.locator('.popover:popover-open').filter({ has: page.getByRole('button', { name: 'Yeniden bağlan' }) });
 	await expect(panel).toBeVisible();

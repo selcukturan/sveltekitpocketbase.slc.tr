@@ -21,10 +21,7 @@ migrate(
 		for (const resource of app.findAllRecords('acl_resources')) {
 			for (const actionId of resource.get('actions')) {
 				if (actionId === access.id || !actions[actionId]) continue;
-				const existing = app.findAllRecords(
-					'acl_permissions',
-					$dbx.hashExp({ resource: resource.id, action: actionId, role: '', user: '' })
-				);
+				const existing = app.findAllRecords('acl_permissions', $dbx.hashExp({ resource: resource.id, action: actionId, role: '', user: '' }));
 				if (existing.length > 0) continue;
 				const label = `Herkes · ${resource.get('label')} · ${actions[actionId].get('label')}`;
 				app.save(

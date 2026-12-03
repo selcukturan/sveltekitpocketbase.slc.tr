@@ -445,9 +445,7 @@
 {/snippet}
 
 <output
-	class="{inform ? '' : 'mt-1'} flex flex-col gap-0 rounded-lg {defaultClasses} {isDragging
-		? 'outline-accent bg-accent-soft outline-2 outline-dashed'
-		: ''} {classes}"
+	class="{inform ? '' : 'mt-1'} flex flex-col gap-0 rounded-lg {defaultClasses} {isDragging ? 'outline-accent bg-accent-soft outline-2 outline-dashed' : ''} {classes}"
 	{@attach dropzoneEvents}
 >
 	<div class="border-line-strong max-h-48 overflow-y-auto" class:border-t={!inform && !isEmpty} {@attach preventDefaultClick}>

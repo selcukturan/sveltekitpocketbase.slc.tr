@@ -31,11 +31,9 @@ export const DATE: Intl.DateTimeFormatOptions = { ...DAY_2, timeZone: 'UTC' };
 // datetime: gerçek an → uygulama saat diliminde (config.timezone; bkz. utils/timezone.ts)
 export const DATETIME: Intl.DateTimeFormatOptions = { ...DAY_2, hour: '2-digit', minute: '2-digit', timeZone: config.timezone };
 
-export const numberFormat = (locale: string, options: Intl.NumberFormatOptions = NUMBER) =>
-	cached(options, locale, () => new Intl.NumberFormat(locale, options));
+export const numberFormat = (locale: string, options: Intl.NumberFormatOptions = NUMBER) => cached(options, locale, () => new Intl.NumberFormat(locale, options));
 
-export const dateFormat = (locale: string, options: Intl.DateTimeFormatOptions = DATE) =>
-	cached(options, locale, () => new Intl.DateTimeFormat(locale, options));
+export const dateFormat = (locale: string, options: Intl.DateTimeFormatOptions = DATE) => cached(options, locale, () => new Intl.DateTimeFormat(locale, options));
 
 // Sabit ondalık basamak (footer: sum(2) → 2 basamak). Basamak sayısı başına tek seçenek nesnesi.
 const fixedDigits: Intl.NumberFormatOptions[] = [];

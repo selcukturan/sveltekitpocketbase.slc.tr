@@ -27,11 +27,7 @@
 				<ul class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2">
 					{#each visible as name (name)}
 						<li>
-							<button
-								type="button"
-								class="slc-card hover:border-accent-line flex w-full cursor-pointer flex-col items-center gap-2 p-3"
-								onclick={() => copy(name)}
-							>
+							<button type="button" class="slc-card hover:border-accent-line flex w-full cursor-pointer flex-col items-center gap-2 p-3" onclick={() => copy(name)}>
 								<Icon {name} size={24} />
 								<span class="text-fg-muted text-xs break-all">{name}</span>
 							</button>
