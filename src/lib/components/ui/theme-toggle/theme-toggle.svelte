@@ -3,17 +3,16 @@
 	import { tooltip } from '#lib/attachments/index.js';
 	import { browser } from '$app/env';
 	import { Icon } from '#lib/components/icons/index.js';
+	import { THEME_COOKIE, savePreference } from '#lib/app/preferences.js';
 
 	type ThemeStateType = {
 		preference: string;
 		current: string;
 	};
+	// Başlangıç: sunucunun ve app.html'in uyguladığı tema (çerezdeki tercih ya da uygulama ayarlarındaki varsayılan)
 	let theme: ThemeStateType = $state({
-		preference: 'system',
-		// Tercih yoksa app.html'in uyguladığı tema (uygulama ayarlarındaki varsayılan)
-		current: browser
-			? JSON.parse(localStorage.getItem('slc:theme') as string)?.current || (document.documentElement.classList.contains('dark') ? 'dark' : 'light')
-			: 'light'
+		preference: browser ? (window.__slc?.theme ?? 'system') : 'system',
+		current: browser && document.documentElement.classList.contains('dark') ? 'dark' : 'light'
 	});
 
 	function getMediaTheme(): string {
@@ -28,8 +27,9 @@
 			theme.preference = upcoming_theme;
 		}
 		theme.current = upcoming_theme;
-		// Yalnızca kullanıcı seçince kaydedilir: tercih yoksa uygulama ayarlarındaki varsayılan geçerli kalır
-		localStorage.setItem('slc:theme', JSON.stringify(theme));
+		// Yalnızca kullanıcı seçince kaydedilir (çerez; sunucu sonraki yüklemede bu temayla çizer). Seçilen tema işletim
+		// sisteminin temasıysa 'system' kaydedilir: sistem teması değişince uygulama da değişir.
+		savePreference(THEME_COOKIE, theme.preference);
 	}
 
 	$effect(() => {

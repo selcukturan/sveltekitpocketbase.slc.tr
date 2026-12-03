@@ -1,5 +1,6 @@
 import { page } from '$app/state';
 import { tr, en, type BaseTranslationKeys } from './translations';
+import { LANG_COOKIE, savePreference } from '#lib/app/preferences.js';
 
 // ------------------------------ BEGIN Translations Object ---------------------------------------
 const translations = { tr, en } as const;
@@ -21,30 +22,19 @@ export const supportedLanguages: readonly Language[] = supported;
 // ------------------------------ END Readonly Supported Languages --------------------------------
 
 // ------------------------------ BEGIN Get Initial Language Method -------------------------------
-const STORAGE_KEY = 'slc:lang';
-
-// localStorage gizli pencerede ya da engelliyken hata verebilir: tercih yalnızca bu oturumda kalır
-function readStoredLang(): string | null {
-	try {
-		return localStorage.getItem(STORAGE_KEY);
-	} catch {
-		return null;
-	}
-}
-
+// Tarayıcıda başlangıç dili sunucunun HTML'e yazdığı geçerli dil (app.html: window.__slc): çerezdeki tercih, yoksa
+// uygulama ayarlarındaki varsayılan (hooks.server.ts). Sunucu da aynı dille çizdiği için hidrasyonda metin değişmez.
 function getInitialLang(): SupportedLangs {
 	if (typeof window !== 'undefined') {
-		// Önce kullanıcının tarayıcıdaki tercihi, yoksa uygulama ayarlarındaki varsayılan dil (app.html: window.__slc)
-		for (const lang of [readStoredLang(), window.__slc?.lang]) {
-			if (lang && supportedLanguages.some((s) => s.code === lang)) return lang as SupportedLangs;
-		}
+		const lang = window.__slc?.lang;
+		if (lang && supportedLanguages.some((s) => s.code === lang)) return lang as SupportedLangs;
 	}
 
 	return 'en';
 }
 
-// <html lang> seçili dili gösterir (ekran okuyucu telaffuzu, yazım denetimi, tarayıcı çevirisi). Sunucu varsayılan
-// dili yazar (app.html: %slc.lang%); tarayıcıdaki tercih farklıysa burada düzeltilir.
+// <html lang> seçili dili gösterir (ekran okuyucu telaffuzu, yazım denetimi, tarayıcı çevirisi). Sunucu geçerli dili
+// yazar (app.html: %slc.lang%); dil değişince burada güncellenir.
 function applyDocumentLang(lang: SupportedLangs) {
 	if (typeof document !== 'undefined') document.documentElement.lang = lang;
 }
@@ -55,11 +45,11 @@ const initialLang = getInitialLang();
 let selected = $state<SupportedLangs>(initialLang);
 applyDocumentLang(initialLang);
 // Sunucuda (SSR: tanıtım ve giriş) modül durumu kullanılmaz (istekler arasında paylaşılırdı): dil isteğin kendi
-// verisinden, uygulama ayarlarındaki varsayılan dilden okunur (page.data.settings; kök +layout.server.ts). Tarayıcı da
-// tercih yoksa aynı dilden başlar (window.__slc), böylece hidrasyonda metin değişmez. Çizim dışında okunamazsa 'en'.
+// verisinden okunur (page.data.lang: çerezdeki tercih ya da varsayılan; kök +layout.server.ts). Tarayıcı da aynı dilden
+// başlar (window.__slc), böylece hidrasyonda metin değişmez. Çizim dışında okunamazsa 'en'.
 function serverLang(): SupportedLangs {
 	try {
-		const lang = (page.data?.settings as { default_language?: string } | undefined)?.default_language;
+		const lang = page.data?.lang as string | undefined;
 		if (lang && supportedLanguages.some((s) => s.code === lang)) return lang as SupportedLangs;
 	} catch {
 		// page yalnızca çizim sırasında okunabilir
@@ -74,11 +64,8 @@ export function setSelectedLang(lang: SupportedLangs) {
 	if (supportedLanguages.some((s) => s.code === lang)) {
 		selected = lang;
 		applyDocumentLang(lang);
-		try {
-			localStorage.setItem(STORAGE_KEY, lang);
-		} catch {
-			// kaydedilemezse dil yalnızca bu oturumda geçerli
-		}
+		// Çereze: sonraki tam sayfa yüklemede sunucu bu dille çizer (app/preferences.ts)
+		savePreference(LANG_COOKIE, lang);
 	}
 }
 // ------------------------------ END Selected State and Language Management ---------------------

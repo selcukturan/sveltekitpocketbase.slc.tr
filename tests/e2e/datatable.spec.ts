@@ -2,6 +2,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 import { toast } from './helpers/toast';
 import { expectTooltip } from './helpers/tooltip';
 import { superuserLogin, list, remove } from './helpers/pb-admin';
+import { setPreference } from './helpers/session';
 
 // Simple CRUD sayfasındaki DataTable: hücre gezinmesi, seçim ve odak.
 const URL = '/app/grapes/crud/simple';
@@ -670,11 +671,7 @@ test('footer: sum(2), avg(2), max(), count() ve fonksiyon yüklü satırlardan h
 // ---------------------------------------------------------------- görünüm: dar kolonlar
 test('dar kolon: ortalı başlık taşmaz, tutamak görünür kalır; footer metni … ile kısalır', async ({ page }) => {
 	await openTable(page);
-	// Önceki testlerin kayıtlı genişlikleri karışmasın; dil tercihi (tr) kalır (uygulamanın varsayılanı en)
-	await page.evaluate(() => {
-		localStorage.clear();
-		localStorage.setItem('slc:lang', 'tr');
-	});
+	await page.evaluate(() => localStorage.clear()); // önceki testlerin kayıtlı genişlikleri karışmasın (dil çerezde, kalır)
 	await page.reload();
 	await expect(cell(page, 0, 10)).toBeVisible();
 
@@ -805,7 +802,7 @@ test('başlıkta Ctrl + tıklama çoklu sıralar; PocketBase iki alana göre sı
 });
 
 test('footer metni çeviri anahtarıysa seçili dile çevrilir, değilse olduğu gibi', async ({ page }) => {
-	await page.addInitScript(() => localStorage.setItem('slc:lang', 'en'));
+	await setPreference(page.context(), 'slc_lang', 'en');
 	await page.goto('/app/data-table');
 	const footers = page.getByRole('grid').locator('[data-slc-table-footercell]');
 	await expect(footers.filter({ hasText: 'Total' })).toHaveCount(1);

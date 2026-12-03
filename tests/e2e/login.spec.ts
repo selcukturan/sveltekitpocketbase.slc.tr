@@ -28,14 +28,12 @@ test('hatalı şifre: formda "E-posta veya şifre hatalı" uyarısı, sayfa giri
 	await expect(page.getByLabel('E-posta')).toHaveValue('demo@slc.tr'); // e-posta korunur
 });
 
-test('JS olmadan (hidrasyondan önce) hatalı şifre: hata sayfası değil, formda uyarı (sunucunun dili: varsayılan en)', async ({ browser }) => {
+test('JS olmadan (hidrasyondan önce) hatalı şifre: hata sayfası değil, formda uyarı (dil çerezdeki tercih: tr)', async ({ browser }) => {
 	const context = await browser.newContext({ javaScriptEnabled: false, storageState: NO_SESSION });
 	const page = await context.newPage();
 	await page.goto('/login');
-	await page.getByLabel('E-mail').fill('demo@slc.tr');
-	await page.getByLabel('Password').fill('yanlis-sifre-123');
-	await page.getByRole('button', { name: 'Login' }).click();
-	await expect(page.getByRole('alert').filter({ hasText: 'E-mail or password is incorrect!' })).toBeVisible();
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Welcome');
+	await submitWrongPassword(page);
+	await expect(page.getByRole('alert').filter({ hasText: 'E-posta veya şifre hatalı!' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Merhaba, Hoş Geldiniz');
 	await context.close();
 });

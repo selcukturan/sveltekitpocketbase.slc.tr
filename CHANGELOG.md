@@ -554,6 +554,14 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   - Dil seçimi: `<html lang>` seçili dili gösterir (açılışta tarayıcıdaki
     tercih, dil değişince); localStorage erişimi try/catch ile korunur. Test
     `user-menu.spec.ts`.
+- Dil ve tema tercihi çerezde (`slc_lang`, `slc_theme`; `app/preferences.ts`),
+  `localStorage` yerine. Sunucu tercihi okur: tanıtım ve giriş sayfaları
+  tercih edilen dilde ve temada çizilir (`<html lang>`, koyu temada
+  `<html class="dark">` HTML ile gelir); tam sayfa yenilemede dil sıçraması
+  yok, JS'siz de tercih geçerli. `system` teması `app.html`'deki betikle
+  çözülür. Eski `localStorage` tercihleri taşınmaz (`slc:lang`, `slc:theme`
+  elle silinebilir). Testler `slc_lang=tr` çereziyle başlar
+  (`helpers/session.ts`). Test `ssr.spec.ts`.
 - Varsayılan dil İngilizce: `sys_settings.default_language` `en` (migration
   `1795740011_default_language_en.js`; geri alınınca `tr`), kodda yedek
   değerler de `en` (`server/settings.ts`, `localization.svelte.ts`).

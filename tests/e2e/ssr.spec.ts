@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { NO_SESSION, ORIGIN } from './helpers/session';
+import { NO_SESSION, prefCookie, setPreference } from './helpers/session';
 
 // SSR: tanıtım (/) ve giriş (/login) sunucuda çizilir; uygulama (/app) yalnızca tarayıcıda (ssr = false,
 // (app)/+layout.server.ts). Sunucu varsayılan dilde (en) çizer; tarayıcıdaki tercih (testlerde tr) hidrasyonda uygulanır.
@@ -10,7 +10,9 @@ const PAGES = [
 	{ path: '/login', turkish: 'Merhaba, Hoş Geldiniz', english: 'Hello, Welcome' }
 ];
 
-test('tanıtım ve giriş sayfaları sunucuda içerikle (varsayılan dil: en) gelir; uygulama gelmez', async ({ request }) => {
+test('tanıtım ve giriş sayfaları sunucuda içerikle (tercih yoksa varsayılan dil: en) gelir; uygulama gelmez', async ({ browser }) => {
+	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } }); // dil çerezi yok
+	const request = context.request;
 	for (const { path, english } of PAGES) {
 		const html = await (await request.get(path)).text();
 		expect(html, path).toContain(english);
@@ -18,6 +20,7 @@ test('tanıtım ve giriş sayfaları sunucuda içerikle (varsayılan dil: en) ge
 	}
 	// /app oturumsuz: sunucu yalnızca kabuğu döner (içerik tarayıcıda, yönlendirme orada)
 	expect(await (await request.get('/app')).text()).not.toContain('<main');
+	await context.close();
 });
 
 test('hidrasyonda konsol hatası yok; sayfa etkileşimli', async ({ page }) => {
@@ -35,7 +38,7 @@ test('hidrasyonda konsol hatası yok; sayfa etkileşimli', async ({ page }) => {
 	expect(errors).toEqual([]);
 });
 
-test('tercih yoksa varsayılan dil (en); tarayıcıdaki tercih (tr) onu hidrasyonda ezer', async ({ browser }) => {
+test('tercih yoksa varsayılan dil (en); çerezdeki tercih (tr) sunucuda uygulanır: ilk HTML de Türkçe, sıçrama yok', async ({ browser }) => {
 	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
 	const page = await context.newPage();
 	for (const { path, english } of PAGES) {
@@ -43,18 +46,37 @@ test('tercih yoksa varsayılan dil (en); tarayıcıdaki tercih (tr) onu hidrasyo
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText(english);
 		await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 	}
-	await page.evaluate(() => localStorage.setItem('slc:lang', 'tr'));
+	await setPreference(context, 'slc_lang', 'tr');
 	for (const { path, turkish } of PAGES) {
+		// Sunucunun HTML'i tercih edilen dilde (önceden tercih localStorage'daydı, sunucu varsayılanla çiziyordu)
+		const html = await (await context.request.get(path)).text();
+		expect(html, path).toContain(turkish);
+		expect(html, path).toContain('<html lang="tr"');
 		await page.goto(path);
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText(turkish);
-		await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
 	}
+	await context.close();
+});
+
+test('tema tercihi (çerez) sunucuda uygulanır: koyu temada <html class="dark"> HTML ile gelir; dil düğmesi çereze yazar', async ({ browser }) => {
+	const context = await browser.newContext({ storageState: NO_SESSION });
+	await setPreference(context, 'slc_theme', 'dark');
+	expect(await (await context.request.get('/login')).text()).toContain('<html lang="tr" class="dark"');
+
+	// Tarayıcıda seçilen dil çereze yazılır; sonraki yüklemede sunucu o dille çizer
+	const page = await context.newPage();
+	await page.goto('/login');
+	await page.waitForLoadState('networkidle'); // SSR sayfası: düğme hidrasyondan sonra çalışır
+	await page.getByRole('button', { name: 'İngilizceye geç' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hello, Welcome');
+	expect((await context.cookies()).find((c) => c.name === 'slc_lang')?.value).toBe('en');
+	expect(await (await context.request.get('/login')).text()).toContain('Hello, Welcome');
 	await context.close();
 });
 
 test('giriş: JS yüklenmeden yazılan bilgiler hidrasyonda kaybolmaz (alanlar sunucudaki demo değerine dönmez)', async ({ browser }) => {
 	// Sunucu varsayılan dilde (en) çizer; tercih de en: etiketler hidrasyondan önce ve sonra aynı
-	const context = await browser.newContext({ storageState: { cookies: [], origins: [{ origin: ORIGIN, localStorage: [{ name: 'slc:lang', value: 'en' }] }] } });
+	const context = await browser.newContext({ storageState: { cookies: [prefCookie('slc_lang', 'en')], origins: [] } });
 	const page = await context.newPage();
 	// Betikler bekletilir: sayfa sunucudan gelir, kullanıcı yazar, sonra hidrasyon olur
 	let release!: () => void;

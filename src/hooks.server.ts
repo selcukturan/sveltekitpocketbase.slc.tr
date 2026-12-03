@@ -5,6 +5,7 @@ import { Collections } from '#lib/types/pocketbase-types.js';
 import { createPocketBaseInstance } from '#lib/server/pb.js';
 import { shouldSkipAuthRefresh } from '#lib/server/authRefresh.js';
 import { getAppSettings } from '#lib/server/settings.js';
+import { LANG_COOKIE, LANGS, THEME_COOKIE, THEMES, pick } from '#lib/app/preferences.js';
 
 // Çerezin içeriği: token ve kullanıcı kaydı (exportToCookie ikisini de yazar)
 const sessionKey = (auth: App.Locals['auth']) => auth.token + JSON.stringify(auth.record);
@@ -36,10 +37,19 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// 📡 before resolving the request ################################################################################################
 	// 🔼 - istek sunucu tarafından işlenmeden önceki kodlar yukarıdadır.
-	// Uygulama ayarlarındaki varsayılan dil ve tema HTML'e yazılır (app.html: %slc.lang%, %slc.theme%); ilk boyamada doğru tema
+	// Geçerli dil ve tema: kullanıcının çerezdeki tercihi, yoksa uygulama ayarlarındaki varsayılan (app/preferences.ts).
+	// HTML'e yazılır (app.html: %slc.lang%, %slc.theme%, %slc.themeClass%): ilk boyama tercih edilen dilde ve temada,
+	// tam sayfa yenilemede dil sıçraması yok. 'system' temasını sunucu bilemez; app.html'deki betik çözer.
 	const settings = await getAppSettings(event.locals.pb);
+	const lang = pick(event.cookies.get(LANG_COOKIE), LANGS) ?? settings.default_language;
+	const theme = pick(event.cookies.get(THEME_COOKIE), THEMES) ?? settings.default_theme;
+	event.locals.lang = lang;
 	const response = await resolve(event, {
-		transformPageChunk: ({ html }) => html.replaceAll('%slc.lang%', settings.default_language).replaceAll('%slc.theme%', settings.default_theme)
+		transformPageChunk: ({ html }) =>
+			html
+				.replaceAll('%slc.lang%', lang)
+				.replaceAll('%slc.theme%', theme)
+				.replaceAll('%slc.themeClass%', theme === 'dark' ? 'dark' : '')
 	});
 	// 🔽 - istek sunucu tarafından işlendikten sonraki kodlar aşağıdadır.
 	// 📡 after resolving the request #################################################################################################

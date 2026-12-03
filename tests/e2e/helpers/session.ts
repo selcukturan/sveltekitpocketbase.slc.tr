@@ -1,4 +1,23 @@
-// Oturumsuz tarayıcı durumu. Testler Türkçe arayüz metinleriyle yazıldığı için dil tercihi 'tr' (uygulamanın varsayılan
-// dili 'en'; tarayıcıdaki tercih onu ezer). Sunucunun çizdiği HTML (SSR, JS'siz) yine varsayılan dilde gelir.
+import type { BrowserContext } from '@playwright/test';
+
+// Dil ve tema tercihi çerezde (src/lib/app/preferences.ts). Testler Türkçe arayüz metinleriyle yazıldığı için test
+// tarayıcıları slc_lang=tr ile başlar (uygulamanın varsayılan dili 'en'). Sunucu da tercihi okuduğu için SSR çıktısı
+// tercih edilen dilde gelir; JS'siz ve tercihsiz tarayıcı varsayılan dili görür.
 export const ORIGIN = 'http://localhost:5173';
-export const NO_SESSION = { cookies: [], origins: [{ origin: ORIGIN, localStorage: [{ name: 'slc:lang', value: 'tr' }] }] };
+
+export const prefCookie = (name: 'slc_lang' | 'slc_theme', value: string) => ({
+	name,
+	value,
+	domain: 'localhost',
+	path: '/',
+	expires: -1,
+	httpOnly: false,
+	secure: false,
+	sameSite: 'Lax' as const
+});
+
+/** Oturumsuz tarayıcı durumu (dil tercihi tr). */
+export const NO_SESSION = { cookies: [prefCookie('slc_lang', 'tr')], origins: [] };
+
+/** Bağlama dil ya da tema tercihi verir (sayfa açılmadan önce). */
+export const setPreference = (context: BrowserContext, name: 'slc_lang' | 'slc_theme', value: string) => context.addCookies([prefCookie(name, value)]);

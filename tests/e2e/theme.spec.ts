@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test';
+import { setPreference } from './helpers/session';
 
 // Tema: koyu temada tarayıcının kendi bileşenleri (native tarih seçici, <dialog>, popover) de koyu olmalı.
 // Önceki hata: :root { color-scheme: light } kuralı .dark'tan sonra yüklendiği için koyu temayı eziyordu; diyalog ve
 // popover metni CanvasText (siyah) kalıyor, koyu zeminde görünmüyordu.
 
 test('koyu temada color-scheme dark; diyalog metni açık renk', async ({ page }) => {
-	await page.addInitScript(() => localStorage.setItem('slc:theme', JSON.stringify({ preference: 'dark', current: 'dark' })));
+	await setPreference(page.context(), 'slc_theme', 'dark');
 	await page.goto('/app/grapes/crud/simple');
 	// Geliştirme sunucusunda CSS sayfadan sonra yüklenir: değer gelene kadar beklenir
 	await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('dark');
@@ -25,7 +26,7 @@ test('koyu temada color-scheme dark; diyalog metni açık renk', async ({ page }
 });
 
 test('açık temada color-scheme light', async ({ page }) => {
-	await page.addInitScript(() => localStorage.setItem('slc:theme', JSON.stringify({ preference: 'light', current: 'light' })));
+	await setPreference(page.context(), 'slc_theme', 'light');
 	await page.goto('/app');
 	await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('light');
 });

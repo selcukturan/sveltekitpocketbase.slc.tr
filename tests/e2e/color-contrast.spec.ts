@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { setPreference } from './helpers/session';
 
 // Anlamsal renkler (src/lib/css/s04_semantic.css): her iki temada metin/zemin çiftlerinin WCAG kontrast oranı.
 // Renkler tarayıcıda çözülür (light-dark, color-mix dahil) ve tuvale boyanır; saydam renkler altındaki zeminle
@@ -88,7 +89,7 @@ for (const [theme, contrast] of [
 ] as const) {
 	test(`anlamsal renk kontrastı: ${theme}${contrast === 'more' ? ' (yüksek kontrast)' : ''}`, async ({ page }) => {
 		await page.emulateMedia({ contrast });
-		await page.addInitScript((t) => localStorage.setItem('slc:theme', JSON.stringify({ preference: t, current: t })), theme);
+		await setPreference(page.context(), 'slc_theme', theme);
 		await page.goto('/');
 		await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(theme);
 		await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--fg').trim())).not.toBe('');
