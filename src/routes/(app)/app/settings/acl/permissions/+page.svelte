@@ -47,6 +47,8 @@
 				)
 			);
 		} catch (error) {
+			// Hata yanıtı tazeleme taşımaz; 50'den çok hücrede önceki parçalar kaydedilmiş olabilir
+			void list.refresh();
 			toaster.error(error);
 		}
 	}

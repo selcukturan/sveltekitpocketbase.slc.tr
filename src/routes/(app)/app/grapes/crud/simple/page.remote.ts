@@ -5,7 +5,7 @@ import { requirePermission } from '#lib/server/acl.js';
 import { ResultAsync } from 'neverthrow';
 import { throwError, throwFormError, mapUnknownToError } from '#lib/server/error.js';
 import { toPbPayload } from '#lib/utils/transform-params-helper.js';
-import { sendInBatches } from '#lib/server/pb-batch.js';
+import { sendInBatches } from '#lib/server/pb-helpers.js';
 
 import { TABLE, oneParamsSchema, createFormSchema, updateFormSchema, deleteManySchema } from './page.shared';
 

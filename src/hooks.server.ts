@@ -10,7 +10,6 @@ import { getAppSettings } from '#lib/server/settings.js';
 const sessionKey = (auth: App.Locals['auth']) => auth.token + JSON.stringify(auth.record);
 
 export const handle: Handle = async ({ event, resolve }) => {
-	console.log(new Date().getTime() + ' - hook.server.ts - ' + event.request.url + ' - NODE_ENV:' + NODE_ENV);
 	const isProduction = NODE_ENV === 'production';
 
 	// 🚀 PB ve AuthStore örneği oluştur ##############################################################################################

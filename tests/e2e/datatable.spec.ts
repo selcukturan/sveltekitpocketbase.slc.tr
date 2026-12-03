@@ -459,7 +459,7 @@ test('toplu silme tek transaction: kayıtlardan biri silinemezse hiçbiri silinm
 		await page.locator('dialog[open]').getByRole('button', { name: 'Sil' }).click();
 
 		// Hata sonrası tablo istemcide tazelenir (dt.createRowDelete): ilk kayıt yerinde (önceden paralel isteklerle silinirdi)
-		await expect(toast(page, 'Batch transaction failed.').first()).toBeVisible();
+		await expect(toast(page, /Toplu işlem tamamlanamadı/).first()).toBeVisible(); // PocketBase'in İngilizce mesajı değil
 		await expect(rows).toHaveCount(1);
 		await expect(cell(page, 0, 3)).toHaveText(`${stamp}-1`);
 		expect(await list('demo_crud', `text_optional = "${stamp}-1"`)).toHaveLength(1);

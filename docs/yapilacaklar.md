@@ -10,14 +10,7 @@ Dış denetim raporu kodla karşılaştırıldı; doğrulanan bulgular aşamalar
 - **Aşama 1 — üretim güvenliği:** ~~bildirim uçlarında yetki + `pendingCloses` sınırı, bakım modu remote uçlarında, `throwError` genel hata mesajı, girişte 400, Docker `USER node`~~ (alpha.285).
 - **Aşama 2 — araçlar çalışsın:** ~~`npm run lint` hatasız (prettier, ESLint çökmesi, `selection.svelte.ts`)~~ (alpha.286); ~~`no-unused-vars` açık, `eslint-plugin-neverthrow` kaldırıldı~~ (alpha.287).
 - **Aşama 3 — davranış:** ~~`set-cookie` yalnızca oturum değişince, bildirim saat dilimi, dil seçimi (localStorage, `<html lang>`), Basit CRUD Batch API~~ (alpha.288).
-- **Aşama 4 — temizlik:**
-  - Debug `console.log`: `hooks.server.ts`, `(login)/+layout.server.ts`.
-  - `pb.ts`: sunucuda `LocalAuthStore` yerine `BaseAuthStore`; kullanılmayan `CustomAuthStore.error()`.
-  - ACL remote dosyalarında tekrar eden `read`, `pb()`, `BATCH_SIZE`, `sendBatch` ortak modüle. Batch için [`server/pb-batch.ts`](../src/lib/server/pb-batch.ts) (`sendInBatches`) alpha.288'de eklendi (Basit CRUD kullanıyor); ACL dosyaları ona geçsin.
-  - ACL komutlarındaki "hata olsa da tazelenir" (`refreshAll()` sonra `throwError`) işe yaramıyor: hata yanıtı tazeleme taşımaz (Basit CRUD'da denendi). Tazeleme istemcide, hata yakalanınca yapılmalı (`dt.createRowDelete` / `dt.createCellEdit` gibi `list.refresh()`).
-  - Batch hatası kullanıcıya PocketBase'in İngilizce mesajıyla görünüyor ("Batch transaction failed."); çeviri anahtarına (ör. `error_batch_failed`) ya da ilk başarısız isteğin mesajına (`response.data.requests`) çevrilsin.
-  - `acl/resources/page.remote.ts` `depth()`: döngü koruması (derinlik sınırı, `access.ts` `resourceTrail` gibi).
-  - `package.json` sürümü (`0.1.1`) `config.ts` ile hizalansın; bu dosyadaki eski "Toast ve tooltip" kopya bloğu silinsin.
+- **Aşama 4 — temizlik:** ~~debug log'lar, `pb.ts` `BaseAuthStore`, ACL ortak yardımcılar (`server/pb-helpers.ts`), hata sonrası istemcide tazeleme, batch hata çevirisi, `depth()` döngü koruması, sürümün tek kaynağı `package.json`, kopya belge bloğu~~ (alpha.289).
 - **Ertelenen:** tanıtım sayfası (`/`) için SSR (kökte `ssr = false` tasarım kararı; SEO gerekirse); `.env.*` yerine `.env.example` (dosyalarda sır yok, kural: sır yazılmaz).
 
 ## Yetki
@@ -38,14 +31,6 @@ Dış denetim raporu kodla karşılaştırıldı; doğrulanan bulgular aşamalar
   - Bulunulan sayfanın erişimi kalkarsa hemen 403 görünümü + "Yetkileriniz güncellendi" bildirimi.
   - Sınır: normal kullanıcı rolleri okuyamadığı için rolün pasif yapılması canlı gelmez (odaklanmada yakalanır).
   - Test: iki tarayıcı oturumu; superuser hedefe engel yazar, hedefin açık sayfasında yenilemeden menü bağlantısı kaybolur ve sayfa 403 olur.
-
-### Toast ve tooltip (inceleme 2026-11-29)
-
-- ~~**1. Tooltip: erişilebilirlik ve konum**~~ (alpha.255): klavye odağı (`:focus-visible`) ve Esc, `role="tooltip"` + `aria-describedby` (metin addan farklıysa), CSS anchor positioning + `position-try-fallbacks` + `position-visibility`, Popover API ile üst katman, dokunuşta açılmaz, 400 ms gecikme ve ısınma; nesne biçiminde de `hideOnClick` varsayılanı. Test: `tooltip.spec.ts` (7).
-- ~~**2. Toast: erişilebilirlik ve kararlılık**~~ (alpha.256): sayfada hep duran iki gizli canlı bölge (`polite`, hatalar `assertive`), görünür toast'lar duyuru yapmaz; aynı `id` gelirse yerinde güncellenir (`add` id döndürür); süre fare, klavye odağı ve sekme arka plandayken durur; eylem düğmeli toast kendiliğinden kapanmaz (süre verilmedikçe); varsayılan süreler 4/6/8 sn; `prefers-reduced-motion`; hata toast'undaki "Kapat" eylemi ve `<h3>` kalktı. Testlerde toast metni `helpers/toast.ts` ile aranır (metin gizli canlı bölgede de var). Test: `toast.spec.ts`.
-- ~~**3. Toast: API**~~ (alpha.257): `update(id, patch)`, `promise(p, { loading, success, error })`; en fazla 3 görünür (`max` seçeneği), fazlası kuyrukta; id'siz aynı mesaj birleşir (`×n` rozeti); süre metin uzunluğuna göre (tür süresinin altına inmez, en fazla 15 sn). Test: `toast.spec.ts`.
-- **4. Toast: katman ve konum:** ~~üst katman~~ (alpha.258): kap `popover="manual"`, her yeni toast'ta yeniden açılır; modal diyalog açıkken sarmalayıcı en son açılan diyaloğun içine taşınır (dışı inert olurdu: düğmeler tıklanmaz, duyuru okunmaz), kapanınca yerine döner (`toast/top-layer.ts`). Drawer'ın kendi toaster'ı korundu (drawer'a özgü, kapanınca temizlenir). Kalan (isteğe bağlı): varsayılan konum form düğmelerini örtmesin (sağ alttaki toast "Güncelle"yi örtüyordu).
-- **Kontrol:** her aşamada iki temada görsel kontrol; testler: tooltip klavye/Esc/drawer içinde, toast aynı id ile güncelleme, duraklatma, en fazla görünür.
 
 ### Diğer
 
@@ -90,10 +75,8 @@ Dış denetim raporu kodla karşılaştırıldı; doğrulanan bulgular aşamalar
 
 ### Toast ve tooltip (inceleme 2026-11-29)
 
-- **1. Tooltip: erişilebilirlik ve konum** (sürüyor): klavye odağında göster (yalnızca `:focus-visible`), Esc ile kapat, `role="tooltip"` ve `aria-describedby` (metin erişilebilir addan farklıysa); konum CSS anchor positioning + `position-try-fallbacks` (Toggler gibi; kaydırmada yapışık, sığmazsa döner, JS hesaplaması kalkar); Popover API ile üst katman (drawer/diyalog/popover içinde de görünür); dokunuşta açılmaz; varsayılan gecikme ~400 ms, açık tooltip'ten komşuya gecikmesiz.
-- **2. Toast: erişilebilirlik ve kararlılık:** kalıcı canlı bölge (hatalar ayrı, `assertive`); aynı `id` gelirse güncelle (bugün anahtarlı `each` çökerdi); süre klavye odağında ve sekme gizliyken dursun; eylem düğmeli toast kendiliğinden kapanmasın; `prefers-reduced-motion`; hata toast'undaki gereksiz "Kapat" eylemi ve başlıktaki `<h3>` kalksın.
-- **3. Toast: API:** `update(id, patch)`, `promise(p, { loading, success, error })`; en fazla birkaç görünür toast (fazlası kuyrukta), aynı mesaj tekrarında sayaçla birleştirme; süre metin uzunluğuna göre (en az 4 sn).
-- **4. Toast: katman ve konum (isteğe bağlı):** kap Popover API ile üst katmanda (diyalog/drawer üstünde; Drawer'ın ayrı toaster'ı kalkar); varsayılan konum form düğmelerini örtmesin (sağ alt "Güncelle"yi örtüyordu).
+- ~~**1. Tooltip: erişilebilirlik ve konum**~~ (alpha.255): klavye odağı (`:focus-visible`) ve Esc, `role="tooltip"` + `aria-describedby` (metin addan farklıysa), CSS anchor positioning + `position-try-fallbacks` + `position-visibility`, Popover API ile üst katman, dokunuşta açılmaz, 400 ms gecikme ve ısınma; nesne biçiminde de `hideOnClick` varsayılanı. Test: `tooltip.spec.ts` (7).
+- ~~**2. Toast: erişilebilirlik ve kararlılık**~~ (alpha.256): sayfada hep duran iki gizli canlı bölge (`polite`, hatalar `assertive`), görünür toast'lar duyuru yapmaz; aynı `id` gelirse yerinde güncellenir (`add` id döndürür); süre fare, klavye odağı ve sekme arka plandayken durur; eylem düğmeli toast kendiliğinden kapanmaz (süre verilmedikçe); varsayılan süreler 4/6/8 sn; `prefers-reduced-motion`; hata toast'undaki "Kapat" eylemi ve `<h3>` kalktı. Testlerde toast metni `helpers/toast.ts` ile aranır (metin gizli canlı bölgede de var). Test: `toast.spec.ts`.
+- ~~**3. Toast: API**~~ (alpha.257): `update(id, patch)`, `promise(p, { loading, success, error })`; en fazla 3 görünür (`max` seçeneği), fazlası kuyrukta; id'siz aynı mesaj birleşir (`×n` rozeti); süre metin uzunluğuna göre (tür süresinin altına inmez, en fazla 15 sn). Test: `toast.spec.ts`.
+- **4. Toast: katman ve konum:** ~~üst katman~~ (alpha.258): kap `popover="manual"`, her yeni toast'ta yeniden açılır; modal diyalog açıkken sarmalayıcı en son açılan diyaloğun içine taşınır (dışı inert olurdu: düğmeler tıklanmaz, duyuru okunmaz), kapanınca yerine döner (`toast/top-layer.ts`). Drawer'ın kendi toaster'ı korundu (drawer'a özgü, kapanınca temizlenir). Kalan (isteğe bağlı): varsayılan konum form düğmelerini örtmesin (sağ alttaki toast "Güncelle"yi örtüyordu).
 - **Kontrol:** her aşamada iki temada görsel kontrol; testler: tooltip klavye/Esc/drawer içinde, toast aynı id ile güncelleme, duraklatma, en fazla görünür.
-
-### Diğer

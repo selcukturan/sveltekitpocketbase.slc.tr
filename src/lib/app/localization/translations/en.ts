@@ -327,6 +327,7 @@ export const en = {
 	error_action_failed: 'The action could not be completed.',
 	error_notifications_unavailable: 'Notifications cannot be loaded right now.',
 	error_maintenance: 'The application is under maintenance. Please try again later.',
+	error_batch_failed: 'The bulk operation could not be completed. One of the records may have been changed or deleted; the list was refreshed.',
 	//inputs
 	select_deselect: 'Select',
 	file_upload: 'Upload or drop a file',

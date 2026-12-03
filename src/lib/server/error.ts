@@ -48,6 +48,15 @@ export function throwFormError(err: unknown, data: Record<string, unknown>): nev
  */
 export function throwError(err: unknown): never {
 	if (err instanceof ClientResponseError) {
+		// Batch API hatası ("Batch transaction failed."): asıl sebep başarısız alt isteğin yanıtında
+		// (data.requests[n].response). Durumu ondan alınır, mesaj çeviri anahtarı olur (PocketBase'inki İngilizce).
+		const failed = Object.values((err.data?.data?.requests ?? {}) as Record<string, { response?: { status?: number; message?: string } }>)[0]?.response;
+		if (failed) {
+			console.error('PocketBase Batch Hatası:', failed.status, failed.message);
+			const status = failed.status && failed.status >= 400 && failed.status <= 599 ? failed.status : 400;
+			throw error(status, 'error_batch_failed', { type: 'pb', errorId: '' });
+		}
+
 		const statusCode = err.status >= 400 && err.status <= 599 ? err.status : 500;
 		const message = err.data.message || err.message || 'error_db_operation';
 

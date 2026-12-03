@@ -326,6 +326,7 @@ export const tr = {
 	error_action_failed: 'İşlem tamamlanamadı.',
 	error_notifications_unavailable: 'Bildirimler şu anda yüklenemiyor.',
 	error_maintenance: 'Uygulama bakımda. Lütfen daha sonra tekrar deneyin.',
+	error_batch_failed: 'Toplu işlem tamamlanamadı. Kayıtlardan biri değişmiş ya da silinmiş olabilir; liste yenilendi.',
 	//inputs
 	select_deselect: 'Seçiniz',
 	file_upload: 'Dosya yükle veya sürükleyip bırak',

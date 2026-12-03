@@ -5,8 +5,8 @@
 Bu projedeki önemli değişiklikler bu dosyada tutulur.
 
 Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) yapısını temel alır.
-Sürüm numaraları `src/lib/app/config.ts` içindeki `version` alanını izler
-(`v0.2.0-alpha.N`). Ara sürümlerin çoğu yalnızca sürüm artırımı olduğu için
+Sürüm numaraları `package.json` içindeki `version` alanını izler
+(`0.2.0-alpha.N`; arayüzde `config.version`, `v` önekiyle). Ara sürümlerin çoğu yalnızca sürüm artırımı olduğu için
 kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ## [Yayınlanmamış]
@@ -554,6 +554,24 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   - Dil seçimi: `<html lang>` seçili dili gösterir (açılışta tarayıcıdaki
     tercih, dil değişince); localStorage erişimi try/catch ile korunur. Test
     `user-menu.spec.ts`.
+- Denetim Aşama 4 (temizlik):
+  - Sürümün tek kaynağı `package.json` (`0.1.1` → `0.2.0-alpha.289`);
+    `config.version` oradan okunur (istemci paketine yalnızca sürüm girer).
+  - Ortak PocketBase yardımcıları `server/pb-helpers.ts` (`pb`, `read`,
+    `sendInBatches`; `pb-batch.ts` buraya taşındı). ACL İzinler, Kaynaklar,
+    İşlemler kendi kopyalarını (`read`, `pb`, `BATCH_SIZE`, `sendBatch`)
+    bıraktı. Batch hatasında sunucunun hata öncesi tazelemesi kalktı (hata
+    yanıtıyla gelmiyordu); İzinler matrisi hata olunca istemcide tazelenir.
+  - Batch hatası çevrilir: `error_batch_failed` ("Toplu işlem
+    tamamlanamadı…"), durum kodu başarısız alt istekten (404, 403…);
+    önceden PocketBase'in "Batch transaction failed." metni görünüyordu.
+  - `pb.ts`: sunucuda `LocalAuthStore` yerine `BaseAuthStore` (oturum
+    istek başına bellekte; global localStorage olan ortamda istekler arasında
+    paylaşılmaz); kullanılmayan `error()`, `init()` kaldırıldı.
+  - Kaynak silmede derinlik hesabı döngüye karşı korumalı (bozuk üst
+    zincirinde sonsuz özyineleme yerine durur).
+  - Her istekte basılan debug `console.log`'lar kaldırıldı
+    (`hooks.server.ts`, `(login)/+layout.server.ts`).
 - Yetki ekranları Ayarlar altında kendi grubunda: **Ayarlar → Yetkiler** →
   Giriş, İzinler, Kaynaklar, İşlemler (adresler `/app/settings/acl/...`,
   anahtarlar `settings.acl.*`). Kaynaklar sayfasındaki işlem tablosu ayrı

@@ -1,9 +1,9 @@
-import { getRequestEvent, query, command, requested } from '$app/server';
+import { query, command, requested } from '$app/server';
 import { error } from '@sveltejs/kit';
-import { ResultAsync } from 'neverthrow';
 import { Collections } from '#lib/types/pocketbase-types.js';
 import { requirePermission, getAcl } from '#lib/server/acl.js';
-import { throwError, mapUnknownToError } from '#lib/server/error.js';
+import { throwError } from '#lib/server/error.js';
+import { pb, read, sendInBatches } from '#lib/server/pb-helpers.js';
 import { resolvePermissions, can, type AclAction, type AclPermission, type AclResource, type AclRole } from '#lib/app/acl/access.js';
 import { buildTree, type MenuNode } from '#lib/app/menu/tree.js';
 import { getMyAccess } from '#lib/remotes/acl.remote.js';
@@ -12,19 +12,11 @@ import { matrixParamsSchema, setPermissionsSchema, parseSubject, ACTION_FIELD, t
 // Yetki ekranı. Okuma ve yazma kullanıcının kendi oturumuyla: PocketBase kuralları ikinci katmandır (yönetici
 // olmayan diğer kullanıcıları ve onların kişisel satırlarını göremez; hiçbir satırı yazamaz).
 const RESOURCE = 'settings.acl.permissions';
-const BATCH_SIZE = 50; // PocketBase batch API'nin varsayılan istek sınırı
 
 type Role = AclRole & { label: string };
 type User = { id: string; label: string; email: string; role: string[] };
 type PermissionRow = AclPermission & { id: string };
 
-const read = async <T>(promise: Promise<T>): Promise<T> => {
-	const result = await ResultAsync.fromPromise(promise, mapUnknownToError);
-	if (result.isErr()) throwError(result.error);
-	return result.value;
-};
-
-const pb = () => getRequestEvent().locals.pb;
 const loadActions = () =>
 	read(pb().collection(Collections.AclActions).getFullList({ fields: 'id,key,label,sort', sort: 'sort' })) as Promise<(AclAction & { label: string })[]>;
 const loadRoles = () => read(pb().collection(Collections.AclRoles).getFullList({ fields: 'id,label,type,status', sort: 'order' })) as Promise<Role[]>;
@@ -110,22 +102,16 @@ export const setPermissions = command(setPermissionsSchema, async ({ subject: va
 		if (e.effect === null) return id ? [{ id }] : []; // silinecek satır yoksa iş yok
 		return [{ id, data: { resource: e.resource, action: e.action, role: subject.role, user: subject.user, effect: e.effect } }];
 	});
-	let failure: unknown;
-	for (let i = 0; i < ops.length && !failure; i += BATCH_SIZE) {
-		const batch = pb().createBatch();
-		for (const op of ops.slice(i, i + BATCH_SIZE)) {
-			const target = batch.collection(Collections.AclPermissions);
-			if (!op.data) target.delete(op.id!);
-			else if (op.id) target.update(op.id, { effect: op.data.effect });
-			else target.create(op.data);
-		}
-		const sent = await ResultAsync.fromPromise(batch.send(), mapUnknownToError);
-		if (sent.isErr()) failure = sent.error;
-	}
+	const failure = await sendInBatches(pb(), ops, (batch, op) => {
+		const target = batch.collection(Collections.AclPermissions);
+		if (!op.data) target.delete(op.id!);
+		else if (op.id) target.update(op.id, { effect: op.data.effect });
+		else target.create(op.data);
+	});
+	// Hata yanıtı tazeleme taşımaz: hata olunca matrisi istemci tazeler (+page.svelte → send)
+	if (failure) throwError(failure);
 
-	// Hata olsa da tazelenir: önceki parçalar kaydedilmiş olabilir, tablo gerçek durumu göstersin
 	await requested(getPermissionMatrix, 1).refreshAll();
 	void getMyAccess().refresh();
-	if (failure) throwError(failure);
 	return { saved: edits.length };
 });

@@ -1,10 +1,11 @@
-import { getRequestEvent, query, form, command, requested } from '$app/server';
+import { query, form, command, requested } from '$app/server';
 import { error, invalid } from '@sveltejs/kit';
 import { ResultAsync } from 'neverthrow';
 import { Collections } from '#lib/types/pocketbase-types.js';
 import { requirePermission } from '#lib/server/acl.js';
 import { pageExists } from '#lib/server/routes.js';
 import { throwError, throwFormError, mapUnknownToError } from '#lib/server/error.js';
+import { pb, read, sendInBatches } from '#lib/server/pb-helpers.js';
 import { buildTree, type MenuNode } from '#lib/app/menu/tree.js';
 import { getMyAccess } from '#lib/remotes/acl.remote.js';
 import { RESOURCES, resourceCreateSchema, resourceUpdateSchema, deleteManySchema, checkResource, type ResourceRow, type ResourceDraft, type Kind } from './page.shared';
@@ -12,17 +13,10 @@ import { RESOURCES, resourceCreateSchema, resourceUpdateSchema, deleteManySchema
 // Kaynak (menü) düzenleme. Okuma ve yazma kullanıcının kendi oturumuyla (PocketBase kuralları ikinci katman:
 // yazma yönetici rolleri). Kurallar page.shared.ts → checkResource; href gerçek bir sayfa olmalı (server/routes.ts).
 const RESOURCE = 'settings.acl.resources';
-const BATCH_SIZE = 50; // PocketBase batch API'nin varsayılan istek sınırı
 
 type DbResource = Omit<ResourceRow, 'depth' | 'actions' | 'actionIds'> & { actions: string[] };
 type DbAction = { id: string; key: string; label: string; sort: number };
 
-const pb = () => getRequestEvent().locals.pb;
-const read = async <T>(promise: Promise<T>): Promise<T> => {
-	const result = await ResultAsync.fromPromise(promise, mapUnknownToError);
-	if (result.isErr()) throwError(result.error);
-	return result.value;
-};
 const loadResources = () => read(pb().collection(Collections.AclResources).getFullList({ sort: 'sort' })) as unknown as Promise<DbResource[]>;
 const loadActions = () => read(pb().collection(Collections.AclActions).getFullList({ fields: 'id,key,label,sort', sort: 'sort' })) as Promise<DbAction[]>;
 
@@ -138,13 +132,8 @@ export const updateResourceCells = command(RESOURCES.cellsEditSchema, async (edi
 		const issues = Object.values(checkResource({ ...next, id }, ctx));
 		if (issues.length) error(400, issues[0], { type: 'general', errorId: 'acl' });
 	}
-	await sendBatch(
-		Object.entries(patches).map(
-			([id, patch]) =>
-				(b) =>
-					b.collection(Collections.AclResources).update(id, patch)
-		)
-	);
+	const failure = await sendInBatches(pb(), Object.entries(patches), (b, [id, patch]) => b.collection(Collections.AclResources).update(id, patch));
+	if (failure) throwError(failure); // hata olunca tabloyu istemci tazeler (dt.createCellEdit)
 	await refresh();
 });
 
@@ -154,25 +143,17 @@ export const deleteResources = command(deleteManySchema, async ({ ids }) => {
 	const resources = await loadResources();
 	const deleting = new Set(ids);
 	if (resources.some((r) => r.parent && deleting.has(r.parent) && !deleting.has(r.id))) error(400, 'acl_has_children', { type: 'general', errorId: 'acl' });
-	// Çocuklar önce (aynı istekte üst ve alt birlikte silinebilir)
+	// Çocuklar önce (aynı istekte üst ve alt birlikte silinebilir). Üst zinciri döngüye girerse (bozuk veri) ilk tekrarda
+	// durur; kurallar döngüye izin vermez ama sonsuz özyineleme sunucuyu düşürürdü (access.ts → resourceTrail gibi).
+	const parentOf = new Map(resources.map((r) => [r.id, r.parent]));
 	const depth = (id: string): number => {
-		const parent = resources.find((r) => r.id === id)?.parent;
-		return parent ? 1 + depth(parent) : 0;
+		const seen = new Set<string>();
+		for (let parent = parentOf.get(id); parent && !seen.has(parent); parent = parentOf.get(parent)) seen.add(parent);
+		return seen.size;
 	};
 	const ordered = [...ids].sort((a, b) => depth(b) - depth(a));
-	await sendBatch(ordered.map((id) => (b) => b.collection(Collections.AclResources).delete(id)));
+	const failure = await sendInBatches(pb(), ordered, (b, id) => b.collection(Collections.AclResources).delete(id));
+	if (failure) throwError(failure); // hata olunca tabloyu istemci tazeler (dt.createRowDelete)
 	await refresh();
 	return { deleted: ids.length };
 });
-
-// ------------------------------------------------------------------------------------------------------------------------------
-// PocketBase batch API: paralel tekil istekler SDK'nın otomatik iptaline takılabilir; her parça atomik.
-type Batch = ReturnType<ReturnType<typeof pb>['createBatch']>;
-async function sendBatch(ops: ((batch: Batch) => void)[]) {
-	for (let i = 0; i < ops.length; i += BATCH_SIZE) {
-		const batch = pb().createBatch();
-		for (const op of ops.slice(i, i + BATCH_SIZE)) op(batch);
-		const sent = await ResultAsync.fromPromise(batch.send(), mapUnknownToError);
-		if (sent.isErr()) throwError(sent.error);
-	}
-}
