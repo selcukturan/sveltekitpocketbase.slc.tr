@@ -57,10 +57,6 @@ Ertelendi (2026-12-04); önce altyapı olgunlaşacak.
 
 - **Ara sıra kırılan test (yük altında):** `form-inputs.spec.ts` "tüm alanlar kaydedilir…": Simple CRUD'da metin filtresiyle arama yapılınca liste süzülmemiş geliyor (1 yerine 30 satır). 2026-11-28'de iki kez görüldü; 2026-12-03'te dokuz tam koşuda görülmedi. Filtre uygulanmadan aramanın gitmesi ya da yeni sorgunun eski sorgunun sonucunu göstermesi olabilir; tekrar görülürse incelenmeli.
 
-## Veri
-
-- **`search_label` toplu yeniden hesaplama:** hook'tan önce oluşturulmuş kayıtlarda `search_label` boş. 2026-12-03: `demo_crud`'da ~19.984 kaydın 19.983'ünde boş (`sys_users`'ta boş yok). Toplu güncelleme `updated` tarihlerini değiştireceği için yapılmadı.
-
 ## Tasarım
 
 - **Renk sistemi, isteğe bağlı kalanlar** (ihtiyaç doğunca; sistem `docs/d02_layout` "Renk sistemi"): `forced-colors` (yalnızca zemin rengiyle anlam taşıyan öğeler: Bool, seçili öğe, rozet), JS'siz sistem teması (`color-scheme: light dark` + üç durumlu tema düğmesi + iki `<meta theme-color media>`), değer ince ayarı, `--neutral-h`.

@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 // Klavyeyle gezinme (Tab ve F6): "İçeriğe geç", tablo tek durak (kolon başlıklarına ↑ ile), logo çift durak değil,
 // sayfa değişince odak içerikte, F6 ile bölgeler arası. Odak uygulamaya hapsedilmez: son bölgeden sonra F6 ve sayfanın
 // sonunda Tab tarayıcıya bırakılır.
-const CRUD = '/app/grapes/crud/simple';
+const CRUD = '/app/data-table/crud/simple';
 const grid = (page: Page) => page.getByRole('grid');
 
 /** Odaklı öğenin kısa tanımı: bölge | ad */
@@ -108,7 +108,7 @@ test('F6: üst çubuk → ray → menü ağacı → içerik; Shift+F6 geri; son 
 		return { at: await focused(page), prevented: await page.evaluate(() => (window as unknown as { __f6: boolean }).__f6) };
 	};
 	expect((await f6()).at).toBe('header | button | Paneli Gizle');
-	expect((await f6()).at).toBe('rail | a | Grapes'); // bulunulan modül
+	expect((await f6()).at).toBe('rail | a | Veri Tablosu'); // bulunulan modül
 	expect((await f6()).at).toBe('tree | a | Basit CRUD'); // bulunulan sayfa (gizle/göster düğmesi değil)
 	expect((await f6()).at).toBe('content | input | Metin (Gerekli)'); // içeriğin (main) ilk öğesi
 	const last = await f6();

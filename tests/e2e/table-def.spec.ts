@@ -5,7 +5,7 @@ const grid = (page: Page) => page.getByRole('grid');
 const header = (page: Page, text: string) => grid(page).locator('[data-slc-table-headerrow] [role="columnheader"]').filter({ hasText: text });
 
 test('Simple CRUD: tanımdaki sortable kolonlar sıralanır, sayfanın eklediği kolonlar sıralanmaz', async ({ page }) => {
-	await page.goto('/app/grapes/crud/simple');
+	await page.goto('/app/data-table/crud/simple');
 	await expect(grid(page).locator('[data-slc-table-datacell]').first()).toBeVisible();
 
 	// Tanımdan: sıralama ikonu var, tıklayınca sıralanır (varsayılan sıralamadan bağımsız: artan olana kadar tıklanır)
@@ -25,16 +25,16 @@ test('Simple CRUD: tanımdaki sortable kolonlar sıralanır, sayfanın eklediği
 	await expect(actions).not.toHaveAttribute('aria-sort');
 });
 
-test('/app/data-table: override ile gizlenen kolonlar görünmez, Kolonlar menüsünden açılabilir', async ({ page }) => {
-	await page.goto('/app/data-table');
+test("Snippet'ler demosu: override ile gizlenen kolon görünmez, Kolonlar menüsünden açılabilir", async ({ page }) => {
+	await page.goto('/app/data-table/demos/snippets');
 	await expect(grid(page).locator('[data-slc-table-datacell]').first()).toBeVisible();
 	await expect(header(page, 'Sayı')).toHaveCount(1);
-	await expect(header(page, 'Seçim (Tekli)')).toHaveCount(0);
+	await expect(header(page, 'Seçim (Çoklu)')).toHaveCount(0);
 
 	await page.getByRole('button', { name: 'Kolon görünürlüğünü değiştir' }).click();
-	const toggle = page.getByRole('checkbox', { name: 'Seçim (Tekli)' });
+	const toggle = page.getByRole('checkbox', { name: 'Seçim (Çoklu)' });
 	await expect(toggle).not.toBeChecked();
 	await toggle.check();
-	await expect(header(page, 'Seçim (Tekli)')).toHaveCount(1);
-	await toggle.uncheck(); // ayar persist edilmez (sayfada persist yok); yine de eski hâline döndür
+	await expect(header(page, 'Seçim (Çoklu)')).toHaveCount(1);
+	await toggle.uncheck(); // ayar persist edilir: eski hâline döndür
 });

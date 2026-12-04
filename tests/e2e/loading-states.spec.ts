@@ -25,7 +25,7 @@ test('üst çubuk: kullanıcı bilgisi gelene kadar avatar yerinde iskelet, sonr
 });
 
 test("kayıt drawer'ı: kayıt yüklenirken içerikte ortalanmış spinner (metin değil), sonra form", async ({ page }) => {
-	await page.goto('/app/grapes/crud/simple');
+	await page.goto('/app/data-table/crud/simple');
 	const actions = page.getByRole('grid').locator('[data-slc-table-datacell][data-row="0"][data-col="1"]');
 	await expect(actions).toBeVisible();
 	await page.route(/\/_app\/remote\/[^?]*getOne/, delay(1500));

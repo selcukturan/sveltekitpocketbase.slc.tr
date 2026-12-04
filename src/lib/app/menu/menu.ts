@@ -5,7 +5,7 @@ import type { MenuNode } from './tree.js';
 
 // Uygulama menüsü veritabanından gelir (acl_resources; getMyAccess → buildAccessMenu): kullanıcı yalnızca erişebildiği
 // sayfaları ve altında böyle bir sayfa olan başlıkları görür. Kökler modüllerdir (soldaki ikon rayı), altındaki ağaç
-// modülün menüsüdür. Düğüm id'si kaynak anahtarıdır (grapes.crud.simple), title kaynağın label'ı.
+// modülün menüsüdür. Düğüm id'si kaynak anahtarıdır (data_table.crud.simple), title kaynağın label'ı.
 export type AppMenuNode = MenuNode<string, IconKey>;
 
 /** Kullanıcının menüsü (ikon adları veritabanından gelir; tanımsız ikon boş görünür). */

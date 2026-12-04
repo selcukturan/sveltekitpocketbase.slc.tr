@@ -4,7 +4,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 // form_inputs (ve altındaki inputs) uçtan uca: Simple CRUD çekmecesi tüm alan türlerini kullanır.
 // Erişilebilir adlar, ilk açılış, doğrulama, kaydet → güncelleme formunda geri okuma, sıfırlama, değişiklik takibi,
 // dosya ekle/sil/geri al. Testler kendi kayıtlarını ('seed-e2e-…') oluşturur ve siler.
-const URL = '/app/grapes/crud/simple';
+const URL = '/app/data-table/crud/simple';
 const grid = (page: Page) => page.getByRole('grid');
 const rows = (page: Page) => grid(page).locator('[role="row"][aria-selected]');
 const cell = (page: Page, row: number, col: number) => grid(page).locator(`[data-slc-table-datacell][data-row="${row}"][data-col="${col}"]`);

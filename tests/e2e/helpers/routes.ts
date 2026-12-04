@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 // Adresin bir +page.svelte'si var mı. Rota klasöründeki (group) segmentleri adreste görünmez:
-// '/app/grapes' → src/routes/(app)/app/grapes/+page.svelte
+// '/app/data-table' → src/routes/(app)/app/data-table/+page.svelte
 export function pageExists(href: string, dir = 'src/routes', segments = href.split('/').filter(Boolean)): boolean {
 	if (segments.length === 0 && existsSync(join(dir, '+page.svelte'))) return true;
 	for (const entry of readdirSync(dir, { withFileTypes: true })) {

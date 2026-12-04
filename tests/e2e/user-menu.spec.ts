@@ -93,7 +93,7 @@ test('bildirim paneli: telefonda ekranda ortalı ve ekrana sığar, masaüstünd
 });
 
 test('menüdeki "Ayarlar" sayfayı yenilemeden açar (istemci yönlendirmesi; Toggler bağlantı tıklamasını durdurmaz)', async ({ page }) => {
-	await page.goto('/app/grapes');
+	await page.goto('/app/data-table');
 	await expect(page.getByRole('banner')).toBeVisible();
 	const documents: string[] = [];
 	page.on('request', (r) => {

@@ -1,7 +1,7 @@
 import { Collections, type SysSettingsResponse, type TypedPocketBase } from '#lib/types/pocketbase-types.js';
 import type { PublicSettings } from '#lib/app/settings.js';
 
-// Uygulama ayarları (sys_settings): tek kayıt, sabit id (migration 1795740007). Herkese açık okunur (viewRule boş);
+// Uygulama ayarları (sys_settings): tek kayıt, sabit id (migration 1757107393_initial_settings). Herkese açık okunur (viewRule boş);
 // bu yüzden her istekte değil, bellekte tutulur. Güncellenince (page.remote.ts → updateSettings) önbellek boşaltılır.
 // Tek sunucu süreci varsayılır; birden çok süreçte kısa süre (TTL) eski değer görülebilir.
 export const SETTINGS_ID = 'appsettings0001';

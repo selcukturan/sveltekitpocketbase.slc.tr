@@ -5,7 +5,7 @@ import { test, expect, type Page } from '@playwright/test';
 // Tarih (date): takvim günü, her yerde aynı gün.
 test.use({ timezoneId: 'America/New_York' });
 
-const URL = '/app/grapes/crud/simple';
+const URL = '/app/data-table/crud/simple';
 const grid = (page: Page) => page.getByRole('grid');
 const rows = (page: Page) => grid(page).locator('[role="row"][aria-selected]');
 const cell = (page: Page, row: number, col: number) => grid(page).locator(`[data-slc-table-datacell][data-row="${row}"][data-col="${col}"]`);

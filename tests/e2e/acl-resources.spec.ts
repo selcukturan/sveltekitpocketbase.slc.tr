@@ -32,10 +32,10 @@ async function pick(page: Page, form: Locator, label: string, option: string) {
 
 test('demo kullanıcı kaynakları ve işlemleri görür, değiştiremez', async ({ page }) => {
 	await page.goto(URL);
-	await expect(rowOf(resources(page), 'grapes.crud.simple')).toBeVisible();
+	await expect(rowOf(resources(page), 'data_table.crud.simple')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Kaynak oluştur' })).toHaveCount(0);
 	await expect(resources(page).getByRole('button', { name: 'Güncelle' })).toHaveCount(0);
-	await rowOf(resources(page), 'grapes.crud.simple').getByRole('gridcell').nth(1).click(); // Ad
+	await rowOf(resources(page), 'data_table.crud.simple').getByRole('gridcell').nth(1).click(); // Ad
 	await page.keyboard.press('Enter');
 	await expect(page.locator('.slc-table-editor')).toHaveCount(0);
 
@@ -54,7 +54,7 @@ test('kaynak oluşturma: kurallar alanın altında (sayfa adresi yoksa), geçerl
 	let form = drawer(page);
 	await form.getByLabel('Anahtar', { exact: true }).fill(`${KEY}.yok`);
 	await form.getByLabel('Ad', { exact: true }).fill('E2E sayfa');
-	await pick(page, form, 'Üst kaynak', 'Grapes');
+	await pick(page, form, 'Üst kaynak', 'Veri Tablosu');
 	await form.getByLabel('Adres', { exact: true }).fill('/app/boyle-bir-sayfa-yok');
 	await form.getByRole('button', { name: 'Oluştur' }).click();
 	await expect(form.getByText('Bu adreste bir sayfa yok')).toBeVisible();
@@ -101,13 +101,13 @@ test('kaynak oluşturma: kurallar alanın altında (sayfa adresi yoksa), geçerl
 test('alt kaynağı olan silinemez; hücrede kural ihlali (gruba adres) reddedilir', async ({ browser }) => {
 	const page = await loginAs(browser, admin.email);
 	await page.goto(URL);
-	await rowOf(resources(page), 'grapes').getByRole('button', { name: 'Sil' }).click();
+	await rowOf(resources(page), 'data_table').getByRole('button', { name: 'Sil' }).click();
 	await page.locator('dialog[open]').getByRole('button', { name: 'Sil' }).click();
 	await expect(page.getByText('Alt kaynağı olan kaynak silinemez').last()).toBeVisible();
-	expect(await list('acl_resources', 'key = "grapes"')).toHaveLength(1);
+	expect(await list('acl_resources', 'key = "data_table"')).toHaveLength(1);
 
 	// Grubun adres hücresi düzenlenemez (istemci); eşleşme de (adresi yok)
-	const group = rowOf(resources(page), 'grapes.crud');
+	const group = rowOf(resources(page), 'data_table.crud');
 	const headers = (await resources(page).getByRole('columnheader').allTextContents()).map((h) => h.trim());
 	await group.getByRole('gridcell').nth(headers.indexOf('Adres')).click();
 	await page.keyboard.press('Enter');

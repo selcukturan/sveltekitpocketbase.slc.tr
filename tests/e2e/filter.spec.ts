@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 // FilterBar + defineFilters: metin (satır içi), sayı aralığı ve evet/hayır (panel), birlikte (VE) uygulanma, Temizle.
 // Test kendi kayıtlarını oluşturur ('seed-e2e-…') ve sonunda siler.
-const URL = '/app/grapes/crud/simple';
+const URL = '/app/data-table/crud/simple';
 const grid = (page: Page) => page.getByRole('grid');
 const rows = (page: Page) => grid(page).locator('[role="row"][aria-selected]');
 const cell = (page: Page, row: number, col: number) => grid(page).locator(`[data-slc-table-datacell][data-row="${row}"][data-col="${col}"]`);

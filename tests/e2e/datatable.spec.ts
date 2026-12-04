@@ -5,7 +5,7 @@ import { superuserLogin, list, remove } from './helpers/pb-admin';
 import { setPreference } from './helpers/session';
 
 // Simple CRUD sayfasındaki DataTable: hücre gezinmesi, seçim ve odak.
-const URL = '/app/grapes/crud/simple';
+const URL = '/app/data-table/crud/simple';
 
 const grid = (page: Page) => page.getByRole('grid');
 const cell = (page: Page, row: number, col: number) => grid(page).locator(`[data-slc-table-datacell][data-row="${row}"][data-col="${col}"]`);
@@ -694,7 +694,14 @@ test('dar kolon: ortalı başlık taşmaz, tutamak görünür kalır; footer met
 	expect(handleBox.x + handleBox.width).toBeLessThanOrEqual(headerBox.x + headerBox.width + 0.5); // tutamak hücrenin içinde
 	await expect(handle).toBeInViewport();
 
-	// Footer: 'Ortalama' dar text_optional kolonunda … ile kısalır
+	// Footer: 'Ortalama' dar text_optional kolonunda … ile kısalır (kolon varsayılanı 160px: en dara sürüklenir)
+	const textHeader = grid(page).locator('[role="columnheader"]').nth(4);
+	await textHeader.hover();
+	const textHandle = (await textHeader.locator('.slc-table-resizer').boundingBox())!;
+	await page.mouse.move(textHandle.x + textHandle.width / 2, textHandle.y + textHandle.height / 2);
+	await page.mouse.down();
+	await page.mouse.move(textHandle.x - 300, textHandle.y + textHandle.height / 2, { steps: 8 });
+	await page.mouse.up();
 	const colCount = Number(await grid(page).getAttribute('aria-colcount'));
 	const footerText = grid(page)
 		.locator('[data-slc-table-footercell]')
@@ -803,7 +810,7 @@ test('başlıkta Ctrl + tıklama çoklu sıralar; PocketBase iki alana göre sı
 
 test('footer metni çeviri anahtarıysa seçili dile çevrilir, değilse olduğu gibi', async ({ page }) => {
 	await setPreference(page.context(), 'slc_lang', 'en');
-	await page.goto('/app/data-table');
+	await page.goto('/app/data-table/demos/footer');
 	const footers = page.getByRole('grid').locator('[data-slc-table-footercell]');
 	await expect(footers.filter({ hasText: 'Total' })).toHaveCount(1);
 	await expect(footers.filter({ hasText: 'Average' })).toHaveCount(1);

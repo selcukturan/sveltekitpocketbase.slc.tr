@@ -59,17 +59,17 @@ type VirtualEntry<TData> = { data: TData; originalIndex: number; key: VirtualKey
 // onKeyDown'a verilen bağlam: tuş anındaki aktif hücre, aralık ve seçili satırlar
 export type KeyContext<TData extends Row> = { cell: ActiveCell<TData> | undefined; ranges: CellRange[]; selected: TData['id'][] };
 
-// Kolona `width` verilmezse tipine göre bu değer kullanılır (tip yoksa 'text').
-// minmax: en az Npx, kalan alan fr oranıyla paylaşılır; tablo genişledikçe kolonlar da genişler.
+// Kolona `width` verilmezse tipine göre bu değer kullanılır (tip yoksa 'text'). Sabit px: kolon ekran genişliğine göre
+// değişmez (Excel gibi); boş alan tablonun sağında kalır. Tabloyu dolduran kolon için width: 'minmax(120px,1fr)'.
 export const DEFAULT_COLUMN_WIDTHS: Record<ColumnType, Width> = {
-	text: 'minmax(120px,1fr)',
-	number: 'minmax(90px,0.75fr)',
-	bool: 'minmax(70px,0.5fr)',
-	date: 'minmax(110px,0.75fr)',
-	datetime: 'minmax(160px,1fr)',
-	list: 'minmax(140px,1fr)',
-	json: 'minmax(160px,1.25fr)',
-	actions: 'minmax(100px,0.5fr)',
+	text: '160px',
+	number: '120px',
+	bool: '90px',
+	date: '120px',
+	datetime: '170px',
+	list: '180px',
+	json: '200px',
+	actions: '100px',
 	select: '44px'
 };
 
@@ -121,7 +121,7 @@ export interface MainProps<TData extends Row> {
 	borders?: Borders; // hücre çizgileri (varsayılan: 'horizontal'); kullanıcı ayarlar popup'ından değiştirebilir
 	density?: Density; // satır yoğunluğu (varsayılan: 'compact'); kullanıcı ayarlar popup'ından değiştirebilir
 	// Verilirse kullanıcı ayarları (genişlik, gizleme, freeze, kenarlık, yoğunluk) bu anahtarla localStorage'da saklanır.
-	// Uygulamada tekil olmalı, örn: persist="grapes-crud-simple"
+	// Uygulamada tekil olmalı, örn: persist="data-table-crud-simple"
 	persist?: string;
 	headerRowHeight?: number;
 	dataRowHeight?: number; // verilirse density'nin yerine geçer (kullanıcı yoğunluk seçerse o geçerli olur)

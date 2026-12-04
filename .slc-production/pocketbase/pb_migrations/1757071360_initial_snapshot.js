@@ -477,12 +477,12 @@ migrate(
 						type: 'text'
 					},
 					{
-						exceptDomains: null,
+						exceptDomains: [],
 						help: '',
 						hidden: false,
 						id: 'email3885137012',
 						name: 'email',
-						onlyDomains: null,
+						onlyDomains: [],
 						presentable: false,
 						required: true,
 						system: true,
@@ -602,10 +602,8 @@ migrate(
 					body: '<p>Hello,</p>\n<p>Click on the button below to confirm your new email address.</p>\n<p>\n  <a class="btn" href="{APP_URL}/_/#/auth/confirm-email-change/{TOKEN}" target="_blank" rel="noopener">Confirm new email</a>\n</p>\n<p><i>If you didn\'t ask to change your email address, you can ignore this email.</i></p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>',
 					subject: 'Confirm your {APP_NAME} new email address'
 				},
-				createRule:
-					'id = @request.auth.id && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
-				deleteRule:
-					'id = @request.auth.id && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
+				createRule: '// rol: aktif, superadmin ve üstü roller.\nid = @request.auth.id && \n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 40',
+				deleteRule: '// rol: aktif, superadmin ve üstü roller.\nid = @request.auth.id && \n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 40',
 				emailChangeToken: {
 					duration: 1800
 				},
@@ -655,12 +653,12 @@ migrate(
 						type: 'text'
 					},
 					{
-						exceptDomains: null,
+						exceptDomains: [],
 						help: '',
 						hidden: false,
 						id: 'email3885137012',
 						name: 'email',
-						onlyDomains: null,
+						onlyDomains: [],
 						presentable: false,
 						required: true,
 						system: true,
@@ -792,7 +790,7 @@ migrate(
 						protected: false,
 						required: false,
 						system: false,
-						thumbs: null,
+						thumbs: [],
 						type: 'file'
 					}
 				],
@@ -805,7 +803,7 @@ migrate(
 					"CREATE UNIQUE INDEX `idx_email__pb_users_auth_` ON `sys_users` (`email`) WHERE `email` != ''"
 				],
 				listRule:
-					'id = @request.auth.id && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "demo" || \n  @collection.acl_roles.type ?= "user" || \n  @collection.acl_roles.type ?= "superuser" || \n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
+					'// rol: aktif; kendisi ya da admin ve üstü roller (yetki ekranı).\n(id = @request.auth.id || @request.auth.role.order ?>= 30) && \n@request.auth.role.status ?= "active"',
 				manageRule: null,
 				mfa: {
 					duration: 1800,
@@ -844,8 +842,7 @@ migrate(
 				},
 				system: false,
 				type: 'auth',
-				updateRule:
-					'id = @request.auth.id && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
+				updateRule: '// rol: aktif, admin ve üstü roller.\nid = @request.auth.id && \n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
 				verificationTemplate: {
 					body: '<p>Hello,</p>\n<p>Thank you for joining us at {APP_NAME}.</p>\n<p>Click on the button below to verify your email address.</p>\n<p>\n  <a class="btn" href="{APP_URL}/_/#/auth/confirm-verification/{TOKEN}" target="_blank" rel="noopener">Verify</a>\n</p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>',
 					subject: 'Verify your {APP_NAME} email'
@@ -854,13 +851,11 @@ migrate(
 					duration: 259200
 				},
 				viewRule:
-					'id = @request.auth.id && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "demo" || \n  @collection.acl_roles.type ?= "user" || \n  @collection.acl_roles.type ?= "superuser" || \n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)'
+					'// rol: aktif; kendisi ya da admin ve üstü roller (yetki ekranı).\n(id = @request.auth.id || @request.auth.role.order ?>= 30) && \n@request.auth.role.status ?= "active"'
 			},
 			{
-				createRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
-				deleteRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
+				createRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
+				deleteRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
 				fields: [
 					{
 						autogeneratePattern: '[a-z0-9]{15}',
@@ -968,20 +963,17 @@ migrate(
 				id: 'pbc_1452049888',
 				indexes: [],
 				listRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "demo" || \n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
+					'// rol: aktif, demo rolü, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(\n  @request.auth.role.order ?= 0 ||\n  @request.auth.role.order ?>= 30\n)',
 				name: 'acl_roles',
 				system: false,
 				type: 'base',
-				updateRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
+				updateRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
 				viewRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "demo" || \n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)'
+					'// rol: aktif, demo rolü, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(\n  @request.auth.role.order ?= 0 ||\n  @request.auth.role.order ?>= 30\n)'
 			},
 			{
-				createRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "demo" || \n  @collection.acl_roles.type ?= "user" || \n  @collection.acl_roles.type ?= "superuser" || \n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
-				deleteRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "demo" || \n  @collection.acl_roles.type ?= "user" || \n  @collection.acl_roles.type ?= "superuser" || \n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
+				createRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"',
+				deleteRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"',
 				fields: [
 					{
 						autogeneratePattern: '[a-z0-9]{15}',
@@ -1004,13 +996,13 @@ migrate(
 						id: 'file836289296',
 						maxSelect: 10,
 						maxSize: 0,
-						mimeTypes: null,
+						mimeTypes: [],
 						name: 'file_optional_multiple',
 						presentable: false,
 						protected: false,
 						required: false,
 						system: false,
-						thumbs: null,
+						thumbs: [],
 						type: 'file'
 					},
 					{
@@ -1019,13 +1011,13 @@ migrate(
 						id: 'file1983793240',
 						maxSelect: 0,
 						maxSize: 0,
-						mimeTypes: null,
+						mimeTypes: [],
 						name: 'file_optional_single',
 						presentable: false,
 						protected: false,
 						required: false,
 						system: false,
-						thumbs: null,
+						thumbs: [],
 						type: 'file'
 					},
 					{
@@ -1141,6 +1133,89 @@ migrate(
 						type: 'relation'
 					},
 					{
+						help: '',
+						hidden: false,
+						id: 'bool1725799540',
+						name: 'bool_optional',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'bool'
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'date1590425842',
+						max: '',
+						min: '',
+						name: 'date_optional',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'date'
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'date3967440891',
+						max: '',
+						min: '',
+						name: 'datetime_optional',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'date'
+					},
+					{
+						exceptDomains: [],
+						help: '',
+						hidden: false,
+						id: 'email2526580253',
+						name: 'email_optional',
+						onlyDomains: [],
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'email'
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'number502031531',
+						max: null,
+						min: null,
+						name: 'number_optional',
+						onlyInt: false,
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'number'
+					},
+					{
+						exceptDomains: [],
+						help: '',
+						hidden: false,
+						id: 'url4288610269',
+						name: 'url_optional',
+						onlyDomains: [],
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'url'
+					},
+					{
+						convertURLs: false,
+						help: '',
+						hidden: false,
+						id: 'editor4141411323',
+						maxSize: 0,
+						name: 'textarea_optional',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'editor'
+					},
+					{
 						hidden: false,
 						id: 'autodate2990389176',
 						name: 'created',
@@ -1163,21 +1238,16 @@ migrate(
 				],
 				id: 'pbc_3562506448',
 				indexes: [],
-				listRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "demo" || \n  @collection.acl_roles.type ?= "user" || \n  @collection.acl_roles.type ?= "superuser" || \n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
+				listRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"',
 				name: 'demo_crud',
 				system: false,
 				type: 'base',
-				updateRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "demo" || \n  @collection.acl_roles.type ?= "user" || \n  @collection.acl_roles.type ?= "superuser" || \n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
-				viewRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "demo" || \n  @collection.acl_roles.type ?= "user" || \n  @collection.acl_roles.type ?= "superuser" || \n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)'
+				updateRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"',
+				viewRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"'
 			},
 			{
-				createRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
-				deleteRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
+				createRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
+				deleteRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
 				fields: [
 					{
 						autogeneratePattern: '[a-z0-9]{15}',
@@ -1247,21 +1317,16 @@ migrate(
 				],
 				id: 'pbc_3065422620',
 				indexes: [],
-				listRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "demo" || \n  @collection.acl_roles.type ?= "user" || \n  @collection.acl_roles.type ?= "superuser" || \n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
+				listRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"',
 				name: 'demo_relation_input_multiple',
 				system: false,
 				type: 'base',
-				updateRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
-				viewRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "demo" || \n  @collection.acl_roles.type ?= "user" || \n  @collection.acl_roles.type ?= "superuser" || \n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)'
+				updateRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
+				viewRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"'
 			},
 			{
-				createRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
-				deleteRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
+				createRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
+				deleteRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
 				fields: [
 					{
 						autogeneratePattern: '[a-z0-9]{15}',
@@ -1331,15 +1396,781 @@ migrate(
 				],
 				id: 'pbc_3017479042',
 				indexes: [],
-				listRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "demo" || \n  @collection.acl_roles.type ?= "user" || \n  @collection.acl_roles.type ?= "superuser" || \n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
+				listRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"',
 				name: 'demo_relation_input_single',
 				system: false,
 				type: 'base',
+				updateRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
+				viewRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"'
+			},
+			{
+				createRule:
+					'// Kendi adına gönderir; herkese duyuru (to boş). admin ve üstü (order >= 3)\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.body.from = @request.auth.id &&\n@request.body.from_label = @request.auth.label &&\n(@request.body.to:length > 0 || @request.auth.role.order ?>= 30)\n',
+				deleteRule: null,
+				fields: [
+					{
+						autogeneratePattern: '[a-z0-9]{15}',
+						help: '',
+						hidden: false,
+						id: 'text3208210256',
+						max: 15,
+						min: 15,
+						name: 'id',
+						pattern: '^[a-z0-9]+$',
+						presentable: false,
+						primaryKey: true,
+						required: true,
+						system: true,
+						type: 'text'
+					},
+					{
+						cascadeDelete: false,
+						collectionId: '_pb_users_auth_',
+						help: '',
+						hidden: false,
+						id: 'relation3105530224',
+						maxSelect: 0,
+						minSelect: 0,
+						name: 'from',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'relation'
+					},
+					{
+						autogeneratePattern: '',
+						help: '',
+						hidden: false,
+						id: 'text936474103',
+						max: 0,
+						min: 0,
+						name: 'from_label',
+						pattern: '',
+						presentable: false,
+						primaryKey: false,
+						required: false,
+						system: false,
+						type: 'text'
+					},
+					{
+						cascadeDelete: false,
+						collectionId: '_pb_users_auth_',
+						help: '',
+						hidden: false,
+						id: 'relation2375276105',
+						maxSelect: 100,
+						minSelect: 0,
+						name: 'to',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'relation'
+					},
+					{
+						autogeneratePattern: '',
+						help: '',
+						hidden: false,
+						id: 'text724990059',
+						max: 255,
+						min: 0,
+						name: 'title',
+						pattern: '',
+						presentable: false,
+						primaryKey: false,
+						required: true,
+						system: false,
+						type: 'text'
+					},
+					{
+						convertURLs: false,
+						help: '',
+						hidden: false,
+						id: 'editor3065852031',
+						maxSize: 0,
+						name: 'message',
+						presentable: false,
+						required: true,
+						system: false,
+						type: 'editor'
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'select1274211008',
+						maxSelect: 0,
+						name: 'type',
+						presentable: false,
+						required: true,
+						system: false,
+						type: 'select',
+						values: ['notification', 'message']
+					},
+					{
+						cascadeDelete: false,
+						collectionId: '_pb_users_auth_',
+						help: '',
+						hidden: false,
+						id: 'relation3074823948',
+						maxSelect: 100,
+						minSelect: 0,
+						name: 'read_by',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'relation'
+					},
+					{
+						cascadeDelete: false,
+						collectionId: '_pb_users_auth_',
+						help: '',
+						hidden: false,
+						id: 'relation3490478822',
+						maxSelect: 10,
+						minSelect: 0,
+						name: 'remove_by',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'relation'
+					},
+					{
+						hidden: false,
+						id: 'autodate2990389176',
+						name: 'created',
+						onCreate: true,
+						onUpdate: false,
+						presentable: false,
+						system: false,
+						type: 'autodate'
+					},
+					{
+						hidden: false,
+						id: 'autodate3332085495',
+						name: 'updated',
+						onCreate: true,
+						onUpdate: true,
+						presentable: false,
+						system: false,
+						type: 'autodate'
+					}
+				],
+				id: 'pbc_2580846381',
+				indexes: [],
+				listRule:
+					'// Aktif rolü olan kullanıcı; kendisine gelen, herkese giden veya kendi gönderdiği bildirimleri görür.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(@request.auth.id ?= to.id || to:length = 0 || from = @request.auth.id)\n\n',
+				name: 'sys_notification',
+				system: false,
+				type: 'base',
 				updateRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)',
+					'// Yalnızca read_by/remove_by değişebilir; yeni alanları da buraya kilitle.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(to:length = 0 || to.id ?= @request.auth.id || from = @request.auth.id) &&\nremove_by.id != @request.auth.id &&\n@request.body.title:changed = false &&\n@request.body.message:changed = false &&\n@request.body.to:changed = false &&\n@request.body.from:changed = false &&\n@request.body.from_label:changed = false &&\n@request.body.type:changed = false\n\n',
 				viewRule:
-					'@request.auth.id != "" && \n@collection.acl_roles.id ?= @request.auth.role.id && \n@collection.acl_roles.status ?= "active" &&\n(\n  @collection.acl_roles.type ?= "demo" || \n  @collection.acl_roles.type ?= "user" || \n  @collection.acl_roles.type ?= "superuser" || \n  @collection.acl_roles.type ?= "admin" || \n  @collection.acl_roles.type ?= "superadmin" || \n  @collection.acl_roles.type ?= "system" || \n  @collection.acl_roles.type ?= "developer"\n)'
+					'// Aktif rolü olan kullanıcı; kendisine gelen, herkese giden veya kendi gönderdiği bildirimleri görür.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(@request.auth.id ?= to.id || to:length = 0 || from = @request.auth.id)\n\n'
+			},
+			{
+				createRule: null,
+				deleteRule: null,
+				fields: [
+					{
+						autogeneratePattern: '[a-z0-9]{15}',
+						help: '',
+						hidden: false,
+						id: 'text3208210256',
+						max: 15,
+						min: 15,
+						name: 'id',
+						pattern: '^[a-z0-9]+$',
+						presentable: false,
+						primaryKey: true,
+						required: true,
+						system: true,
+						type: 'text'
+					},
+					{
+						autogeneratePattern: '',
+						help: '',
+						hidden: false,
+						id: 'text2848921230',
+						max: 100,
+						min: 0,
+						name: 'application_name',
+						pattern: '',
+						presentable: false,
+						primaryKey: false,
+						required: false,
+						system: false,
+						type: 'text'
+					},
+					{
+						hidden: false,
+						id: 'autodate2990389176',
+						name: 'created',
+						onCreate: true,
+						onUpdate: false,
+						presentable: false,
+						system: false,
+						type: 'autodate'
+					},
+					{
+						hidden: false,
+						id: 'autodate3332085495',
+						name: 'updated',
+						onCreate: true,
+						onUpdate: true,
+						presentable: false,
+						system: false,
+						type: 'autodate'
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'file3834550803',
+						maxSelect: 1,
+						maxSize: 1048576,
+						mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'],
+						name: 'logo',
+						presentable: false,
+						protected: false,
+						required: false,
+						system: false,
+						thumbs: [],
+						type: 'file'
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'select3533652475',
+						maxSelect: 1,
+						name: 'default_language',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'select',
+						values: ['tr', 'en']
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'select2119414534',
+						maxSelect: 1,
+						name: 'default_theme',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'select',
+						values: ['system', 'light', 'dark']
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'bool1490626407',
+						name: 'maintenance_mode',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'bool'
+					},
+					{
+						autogeneratePattern: '',
+						help: '',
+						hidden: false,
+						id: 'text3477829101',
+						max: 300,
+						min: 0,
+						name: 'maintenance_message',
+						pattern: '',
+						presentable: false,
+						primaryKey: false,
+						required: false,
+						system: false,
+						type: 'text'
+					}
+				],
+				id: 'pbc_3389289099',
+				indexes: [],
+				listRule: null,
+				name: 'sys_settings',
+				system: false,
+				type: 'base',
+				updateRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"',
+				viewRule: ''
+			},
+			{
+				createRule:
+					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				deleteRule:
+					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				fields: [
+					{
+						autogeneratePattern: '[a-z0-9]{15}',
+						help: '',
+						hidden: false,
+						id: 'text3208210256',
+						max: 15,
+						min: 15,
+						name: 'id',
+						pattern: '^[a-z0-9]+$',
+						presentable: false,
+						primaryKey: true,
+						required: true,
+						system: true,
+						type: 'text'
+					},
+					{
+						autogeneratePattern: '',
+						help: '',
+						hidden: false,
+						id: 'text2324736937',
+						max: 50,
+						min: 0,
+						name: 'key',
+						pattern: '^[a-z0-9_]+$',
+						presentable: false,
+						primaryKey: false,
+						required: true,
+						system: false,
+						type: 'text'
+					},
+					{
+						autogeneratePattern: '',
+						help: '',
+						hidden: false,
+						id: 'text245846248',
+						max: 200,
+						min: 0,
+						name: 'label',
+						pattern: '',
+						presentable: false,
+						primaryKey: false,
+						required: true,
+						system: false,
+						type: 'text'
+					},
+					{
+						autogeneratePattern: '',
+						help: '',
+						hidden: false,
+						id: 'text982684417',
+						max: 200,
+						min: 0,
+						name: 'search_label',
+						pattern: '',
+						presentable: false,
+						primaryKey: false,
+						required: false,
+						system: false,
+						type: 'text'
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'number1361375778',
+						max: null,
+						min: null,
+						name: 'sort',
+						onlyInt: true,
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'number'
+					},
+					{
+						hidden: false,
+						id: 'autodate2990389176',
+						name: 'created',
+						onCreate: true,
+						onUpdate: false,
+						presentable: false,
+						system: false,
+						type: 'autodate'
+					},
+					{
+						hidden: false,
+						id: 'autodate3332085495',
+						name: 'updated',
+						onCreate: true,
+						onUpdate: true,
+						presentable: false,
+						system: false,
+						type: 'autodate'
+					}
+				],
+				id: 'pbc_acl_actions',
+				indexes: ['CREATE UNIQUE INDEX `idx_acl_actions_key` ON `acl_actions` (`key`)'],
+				listRule: '@request.auth.id != ""',
+				name: 'acl_actions',
+				system: false,
+				type: 'base',
+				updateRule:
+					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				viewRule: '@request.auth.id != ""'
+			},
+			{
+				createRule:
+					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				deleteRule:
+					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				fields: [
+					{
+						autogeneratePattern: '[a-z0-9]{15}',
+						help: '',
+						hidden: false,
+						id: 'text3208210256',
+						max: 15,
+						min: 15,
+						name: 'id',
+						pattern: '^[a-z0-9]+$',
+						presentable: false,
+						primaryKey: true,
+						required: true,
+						system: true,
+						type: 'text'
+					},
+					{
+						autogeneratePattern: '',
+						help: '',
+						hidden: false,
+						id: 'text2324736937',
+						max: 100,
+						min: 0,
+						name: 'key',
+						pattern: '^[a-z0-9_.]+$',
+						presentable: false,
+						primaryKey: false,
+						required: true,
+						system: false,
+						type: 'text'
+					},
+					{
+						autogeneratePattern: '',
+						help: '',
+						hidden: false,
+						id: 'text245846248',
+						max: 200,
+						min: 0,
+						name: 'label',
+						pattern: '',
+						presentable: false,
+						primaryKey: false,
+						required: true,
+						system: false,
+						type: 'text'
+					},
+					{
+						autogeneratePattern: '',
+						help: '',
+						hidden: false,
+						id: 'text982684417',
+						max: 200,
+						min: 0,
+						name: 'search_label',
+						pattern: '',
+						presentable: false,
+						primaryKey: false,
+						required: false,
+						system: false,
+						type: 'text'
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'select1002749145',
+						maxSelect: 1,
+						name: 'kind',
+						presentable: false,
+						required: true,
+						system: false,
+						type: 'select',
+						values: ['module', 'group', 'page', 'feature']
+					},
+					{
+						autogeneratePattern: '',
+						help: '',
+						hidden: false,
+						id: 'text1704208859',
+						max: 50,
+						min: 0,
+						name: 'icon',
+						pattern: '',
+						presentable: false,
+						primaryKey: false,
+						required: false,
+						system: false,
+						type: 'text'
+					},
+					{
+						autogeneratePattern: '',
+						help: '',
+						hidden: false,
+						id: 'text888727361',
+						max: 300,
+						min: 0,
+						name: 'href',
+						pattern: '',
+						presentable: false,
+						primaryKey: false,
+						required: false,
+						system: false,
+						type: 'text'
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'select2052834565',
+						maxSelect: 1,
+						name: 'match',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'select',
+						values: ['exact', 'prefix']
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'number1361375778',
+						max: null,
+						min: null,
+						name: 'sort',
+						onlyInt: true,
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'number'
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'bool1260321794',
+						name: 'active',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'bool'
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'bool2287856061',
+						name: 'hidden',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'bool'
+					},
+					{
+						cascadeDelete: false,
+						collectionId: 'pbc_acl_actions',
+						help: '',
+						hidden: false,
+						id: 'relation88666607',
+						maxSelect: 99,
+						minSelect: 0,
+						name: 'actions',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'relation'
+					},
+					{
+						hidden: false,
+						id: 'autodate2990389176',
+						name: 'created',
+						onCreate: true,
+						onUpdate: false,
+						presentable: false,
+						system: false,
+						type: 'autodate'
+					},
+					{
+						hidden: false,
+						id: 'autodate3332085495',
+						name: 'updated',
+						onCreate: true,
+						onUpdate: true,
+						presentable: false,
+						system: false,
+						type: 'autodate'
+					},
+					{
+						cascadeDelete: false,
+						collectionId: 'pbc_acl_resources',
+						help: '',
+						hidden: false,
+						id: 'relation1032740943',
+						maxSelect: 1,
+						minSelect: 0,
+						name: 'parent',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'relation'
+					}
+				],
+				id: 'pbc_acl_resources',
+				indexes: ['CREATE UNIQUE INDEX `idx_acl_resources_key` ON `acl_resources` (`key`)', 'CREATE INDEX `idx_acl_resources_parent` ON `acl_resources` (`parent`)'],
+				listRule: '@request.auth.id != ""',
+				name: 'acl_resources',
+				system: false,
+				type: 'base',
+				updateRule:
+					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				viewRule: '@request.auth.id != ""'
+			},
+			{
+				createRule:
+					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				deleteRule:
+					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				fields: [
+					{
+						autogeneratePattern: '[a-z0-9]{15}',
+						help: '',
+						hidden: false,
+						id: 'text3208210256',
+						max: 15,
+						min: 15,
+						name: 'id',
+						pattern: '^[a-z0-9]+$',
+						presentable: false,
+						primaryKey: true,
+						required: true,
+						system: true,
+						type: 'text'
+					},
+					{
+						cascadeDelete: true,
+						collectionId: 'pbc_acl_resources',
+						help: '',
+						hidden: false,
+						id: 'relation3163681814',
+						maxSelect: 1,
+						minSelect: 0,
+						name: 'resource',
+						presentable: false,
+						required: true,
+						system: false,
+						type: 'relation'
+					},
+					{
+						cascadeDelete: true,
+						collectionId: 'pbc_acl_actions',
+						help: '',
+						hidden: false,
+						id: 'relation1204587666',
+						maxSelect: 1,
+						minSelect: 0,
+						name: 'action',
+						presentable: false,
+						required: true,
+						system: false,
+						type: 'relation'
+					},
+					{
+						cascadeDelete: true,
+						collectionId: 'pbc_1452049888',
+						help: '',
+						hidden: false,
+						id: 'relation1466534506',
+						maxSelect: 1,
+						minSelect: 0,
+						name: 'role',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'relation'
+					},
+					{
+						cascadeDelete: true,
+						collectionId: '_pb_users_auth_',
+						help: '',
+						hidden: false,
+						id: 'relation2375276105',
+						maxSelect: 1,
+						minSelect: 0,
+						name: 'user',
+						presentable: false,
+						required: false,
+						system: false,
+						type: 'relation'
+					},
+					{
+						help: '',
+						hidden: false,
+						id: 'select3059782130',
+						maxSelect: 1,
+						name: 'effect',
+						presentable: false,
+						required: true,
+						system: false,
+						type: 'select',
+						values: ['allow', 'deny']
+					},
+					{
+						autogeneratePattern: '',
+						help: '',
+						hidden: false,
+						id: 'text245846248',
+						max: 200,
+						min: 0,
+						name: 'label',
+						pattern: '',
+						presentable: false,
+						primaryKey: false,
+						required: true,
+						system: false,
+						type: 'text'
+					},
+					{
+						autogeneratePattern: '',
+						help: '',
+						hidden: false,
+						id: 'text982684417',
+						max: 200,
+						min: 0,
+						name: 'search_label',
+						pattern: '',
+						presentable: false,
+						primaryKey: false,
+						required: false,
+						system: false,
+						type: 'text'
+					},
+					{
+						hidden: false,
+						id: 'autodate2990389176',
+						name: 'created',
+						onCreate: true,
+						onUpdate: false,
+						presentable: false,
+						system: false,
+						type: 'autodate'
+					},
+					{
+						hidden: false,
+						id: 'autodate3332085495',
+						name: 'updated',
+						onCreate: true,
+						onUpdate: true,
+						presentable: false,
+						system: false,
+						type: 'autodate'
+					}
+				],
+				id: 'pbc_acl_permissions',
+				indexes: [
+					'CREATE UNIQUE INDEX `idx_acl_permissions_cell` ON `acl_permissions` (`resource`, `action`, `role`, `user`)',
+					'CREATE INDEX `idx_acl_permissions_role` ON `acl_permissions` (`role`)',
+					'CREATE INDEX `idx_acl_permissions_user` ON `acl_permissions` (`user`)'
+				],
+				listRule:
+					'@request.auth.id != "" && (user = @request.auth.id || (user = "" && (role = "" || role ?= @request.auth.role.id)) || (@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")))',
+				name: 'acl_permissions',
+				system: false,
+				type: 'base',
+				updateRule:
+					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				viewRule:
+					'@request.auth.id != "" && (user = @request.auth.id || (user = "" && (role = "" || role ?= @request.auth.role.id)) || (@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")))'
 			}
 		];
 

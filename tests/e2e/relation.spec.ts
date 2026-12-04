@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 // Kayıt seçici (Relation input → relations.remote.ts): arama, filtre enjeksiyonuna karşı yer tutucu, seçimin gösterilmesi.
 // Kayıt oluşturulmaz: "Oluştur" çekmecesi açılır, seçim yapılır, çekmece kaydedilmeden kapatılır.
 test('kayıt seçici arar, enjeksiyon denemesi sonuç döndürmez, seçilen kayıt gösterilir', async ({ page }) => {
-	await page.goto('/app/grapes/crud/simple');
+	await page.goto('/app/data-table/crud/simple');
 	await expect(page.getByRole('grid').locator('[data-slc-table-datacell]').first()).toBeVisible();
 	await page.getByRole('button', { name: 'Oluştur' }).first().click();
 	const form = page.getByRole('dialog').first();

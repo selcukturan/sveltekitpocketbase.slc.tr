@@ -13,7 +13,7 @@ const recordsToCreate = [
 		type: 'user',
 		search_label: 'user 1',
 		label: 'User 1',
-		order: 1,
+		order: 10,
 		status: 'active'
 	},
 	{
@@ -21,7 +21,7 @@ const recordsToCreate = [
 		type: 'superuser',
 		search_label: 'super user 1',
 		label: 'Super User 1',
-		order: 2,
+		order: 20,
 		status: 'active'
 	},
 	{
@@ -29,7 +29,7 @@ const recordsToCreate = [
 		type: 'admin',
 		search_label: 'admin 1',
 		label: 'Admin 1',
-		order: 3,
+		order: 30,
 		status: 'active'
 	},
 	{
@@ -37,7 +37,7 @@ const recordsToCreate = [
 		type: 'superadmin',
 		search_label: 'super admin 1',
 		label: 'Super Admin 1',
-		order: 4,
+		order: 40,
 		status: 'active'
 	},
 	{
@@ -45,7 +45,7 @@ const recordsToCreate = [
 		type: 'system',
 		search_label: 'system 1',
 		label: 'System 1',
-		order: 5,
+		order: 50,
 		status: 'active'
 	},
 	{
@@ -53,7 +53,7 @@ const recordsToCreate = [
 		type: 'developer',
 		search_label: 'developer 1',
 		label: 'Developer 1',
-		order: 6,
+		order: 60,
 		status: 'active'
 	}
 ];

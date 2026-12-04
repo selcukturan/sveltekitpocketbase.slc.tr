@@ -14,7 +14,7 @@ import { TABLE, oneParamsSchema, createFormSchema, updateFormSchema, deleteManyS
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Yetki kaynağı (acl_resources.key): her fonksiyon kendi işlemini denetler (oturum yoksa girişe yönlendirir)
-const RESOURCE = 'grapes.crud.simple';
+const RESOURCE = 'data_table.crud.simple';
 
 // İstemciden yalnızca sayfa, sayfa boyutu, sıralama (TABLE'daki sortable alanlar) ve filtre gelir; expand/fields
 // gerekiyorsa burada sabit verilir (istemci ilişkili koleksiyonları açamaz).

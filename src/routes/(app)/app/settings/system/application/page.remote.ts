@@ -10,7 +10,7 @@ import { settingsFormSchema } from './page.shared';
 
 const RESOURCE = 'settings.system.application'; // yetki kaynağı (acl_resources.key)
 
-// Tek kayıt, sabit id (migration 1795740007)
+// Tek kayıt, sabit id (migration 1757107393_initial_settings)
 export const getSettings = query(async () => {
 	await requirePermission(RESOURCE, 'view'); // 🔒
 

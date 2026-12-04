@@ -130,7 +130,7 @@ test('bakım modu: ayarları güncelleyemeyen kullanıcı bakım ekranını gör
 
 		// Remote ucu doğrudan çağrılınca da bakım geçerli: Basit CRUD listesinin adresi (demo oturumunda yakalanır)
 		const listRequest = page.waitForRequest(/\/_app\/remote\/[^?]*getList/);
-		await page.goto('/app/grapes/crud/simple');
+		await page.goto('/app/data-table/crud/simple');
 		const listUrl = (await listRequest).url();
 
 		await saveSettings(page, setMaintenance(true, 'e2e bakım mesajı'));

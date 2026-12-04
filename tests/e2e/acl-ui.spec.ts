@@ -22,26 +22,26 @@ const tree = (page: Page, module: string) => page.getByRole('navigation', { name
 const forbidden = (page: Page) => page.getByTestId('forbidden');
 
 test('menü veritabanından: tüm modüller; başlıklar çeviri dosyasından', async ({ page }) => {
-	await page.goto('/app/grapes/crud/simple');
-	for (const name of ['Ana Sayfa', 'Grapes', 'Veri Tablosu', 'Kayıtlar', 'Geliştirme', 'Ayarlar']) {
+	await page.goto('/app/data-table/crud/simple');
+	for (const name of ['Ana Sayfa', 'Veri Tablosu', 'Kayıtlar', 'Geliştirme', 'Ayarlar']) {
 		await expect(rail(page).getByRole('link', { name, exact: true })).toBeVisible();
 	}
-	await expect(tree(page, 'Grapes').getByRole('link', { name: 'Basit CRUD' })).toHaveAttribute('aria-current', 'page');
+	await expect(tree(page, 'Veri Tablosu').getByRole('link', { name: 'Basit CRUD' })).toHaveAttribute('aria-current', 'page');
 	await expect(forbidden(page)).toHaveCount(0);
 });
 
 test('erişilemeyen sayfa menüden budanır, adresine gidilirse 403 görünümü (sayfa kurulmaz)', async ({ page }) => {
 	await withAccess(page, (access) => {
-		delete access['grapes.crud.full'];
+		delete access['data_table.demos.basic'];
 		delete access['logs'];
 	});
-	await page.goto('/app/grapes/crud/simple');
-	const grapes = tree(page, 'Grapes');
-	await expect(grapes.getByRole('link', { name: 'Basit CRUD' })).toBeVisible();
-	await expect(grapes.getByRole('link', { name: 'Oluştur, Oku, Güncelle, Sil' })).toHaveCount(0);
+	await page.goto('/app/data-table/crud/simple');
+	const dataTable = tree(page, 'Veri Tablosu');
+	await expect(dataTable.getByRole('link', { name: 'Basit CRUD' })).toBeVisible();
+	await expect(dataTable.getByRole('link', { name: 'Temel Kullanım' })).toHaveCount(0);
 	await expect(rail(page).getByRole('link', { name: 'Kayıtlar' })).toHaveCount(0); // tek sayfalı modül
 
-	await page.goto('/app/grapes/crud/create-read-update-delete');
+	await page.goto('/app/data-table/demos/basic');
 	await expect(forbidden(page)).toBeVisible();
 	await expect(page.locator('main table')).toHaveCount(0);
 	await forbidden(page).getByRole('link', { name: 'Ana sayfaya dön' }).click();
@@ -51,19 +51,19 @@ test('erişilemeyen sayfa menüden budanır, adresine gidilirse 403 görünümü
 
 test('modülde erişilebilen tek sayfa kalınca ray doğrudan ona gider', async ({ page }) => {
 	await withAccess(page, (access) => {
-		for (const key of Object.keys(access)) if (key.startsWith('grapes.') && key !== 'grapes.crud.simple') delete access[key];
+		for (const key of Object.keys(access)) if (key.startsWith('data_table.') && key !== 'data_table.crud.simple') delete access[key];
 	});
 	await page.goto('/app');
-	await expect(rail(page).getByRole('link', { name: 'Grapes' })).toHaveAttribute('href', '/app/grapes/crud/simple');
-	await page.goto('/app/grapes');
+	await expect(rail(page).getByRole('link', { name: 'Veri Tablosu' })).toHaveAttribute('href', '/app/data-table/crud/simple');
+	await page.goto('/app/data-table');
 	await expect(forbidden(page)).toBeVisible(); // Giriş sayfası artık kapalı
 });
 
 test('Simple CRUD: yalnızca listeleme izni varsa oluştur, güncelle, sil düğmeleri yok; hücreler düzenlenemez', async ({ page }) => {
 	await withAccess(page, (access) => {
-		access['grapes.crud.simple'] = ['access', 'list'];
+		access['data_table.crud.simple'] = ['access', 'list'];
 	});
-	await page.goto('/app/grapes/crud/simple');
+	await page.goto('/app/data-table/crud/simple');
 	const table = page.getByRole('grid');
 	await expect(table.getByRole('row').nth(1)).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Oluştur' })).toHaveCount(0);
@@ -78,7 +78,7 @@ test('Simple CRUD: yalnızca listeleme izni varsa oluştur, güncelle, sil düğ
 });
 
 test('Simple CRUD: tüm izinlerle düğmeler görünür', async ({ page }) => {
-	await page.goto('/app/grapes/crud/simple');
+	await page.goto('/app/data-table/crud/simple');
 	const table = page.getByRole('grid');
 	await expect(page.getByRole('button', { name: 'Oluştur' })).toBeVisible();
 	await expect(table.getByRole('button', { name: 'Güncelle' }).first()).toBeVisible();
@@ -93,7 +93,7 @@ test('sunucu reddederse (403) hata yalnızca drawer içinde görünür, sayfa ay
 			? route.fulfill({ status: 403, json: { type: 'error', error: { type: 'general', errorId: 'forbidden', status: 403, message: 'error_forbidden' } } })
 			: route.continue()
 	);
-	await page.goto('/app/grapes/crud/simple');
+	await page.goto('/app/data-table/crud/simple');
 	const table = page.getByRole('grid');
 	await table.getByRole('button', { name: 'Görüntüle' }).first().click();
 	const alert = page.getByRole('alert').filter({ hasText: 'Erişim engellendi!' });
@@ -144,14 +144,14 @@ test('uygulama özellikleri: izin yoksa üst çubukta yenile, bildirimler, dil v
 
 test('menüde arama erişilemeyen sayfayı göstermez', async ({ page }) => {
 	await withAccess(page, (access) => {
-		delete access['grapes.crud.full'];
+		delete access['data_table.crud.intro'];
 	});
 	await page.goto('/app');
 	await page.getByRole('banner').getByRole('button', { name: 'Ara' }).click();
 	const palette = page.getByRole('dialog', { name: 'Ara' });
 	await palette.getByRole('combobox').fill('crud');
-	await expect(palette.getByRole('option')).toHaveCount(2); // CRUD › Giriş ve Basit CRUD
-	await expect(palette.getByRole('option', { name: /Oluştur, Oku/ })).toHaveCount(0);
+	await expect(palette.getByRole('option')).toHaveCount(1); // Basit CRUD (CRUD › Giriş kapalı)
+	await expect(palette.getByRole('option', { name: /Basit CRUD/ })).toBeVisible();
 });
 
 test('karşılama panosu: kartlar izne göre; kart sayfaya götürür; "Sayfa ara" arama penceresini açar', async ({ page }) => {
@@ -168,11 +168,11 @@ test('karşılama panosu: kartlar izne göre; kart sayfaya götürür; "Sayfa ar
 	await page.keyboard.press('Escape');
 
 	await features.getByRole('link', { name: /Veri tablosu/ }).click();
-	await expect(page).toHaveURL(/\/app\/data-table\/demos\/common-features/);
+	await expect(page).toHaveURL(/\/app\/data-table\/demos\/basic/);
 
 	await withAccess(page, (access) => {
 		delete access['settings.acl.permissions'];
-		delete access['grapes.crud.simple'];
+		delete access['data_table.crud.simple'];
 	});
 	await page.goto('/app');
 	await expect(features.getByRole('link')).toHaveCount(4);

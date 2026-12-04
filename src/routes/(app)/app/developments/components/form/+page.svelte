@@ -21,7 +21,7 @@
 		},
 		onError: toaster.error
 	});
-	const crudHref = resolve('/(app)/app/grapes/crud/simple');
+	const crudHref = resolve('/(app)/app/data-table/crud/simple');
 </script>
 
 <Toasts toasterName="form-toaster" />

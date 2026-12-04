@@ -40,22 +40,22 @@ const singleOptions = Object.values(DemoCrudSelectOptionalSingleOptions);
 export const TABLE = defineTable({
 	defaultSort: '-number_optional,text_required',
 	columns: {
-		id: { label: 'dt_id', width: 'minmax(50px,1fr)', sortable: true },
+		id: { label: 'dt_id', sortable: true },
 		text_required: {
 			label: 'dt_text_required',
-			width: 'minmax(50px,1fr)',
+
 			sortable: true,
 			filter: true,
 			edit: v.pipe(v.string(), v.trim(), v.nonEmpty('Bu alan zorunludur.'))
 		},
-		text_optional: { label: 'dt_text_optional', width: 'minmax(50px,1fr)', sortable: true, filter: true, edit: true },
-		number_optional: { label: 'dt_number_optional', type: 'number', width: '130px', sortable: true, filter: true, edit: true },
-		select_optional_single: { label: 'dt_select_optional_single', width: '150px', options: singleOptions, sortable: true, filter: true, edit: true },
-		select_optional_multiple: { label: 'dt_select_optional_multiple', type: 'list', width: '180px', sortable: true },
-		date_optional: { label: 'dt_date_optional', type: 'date', width: '130px', sortable: true, filter: true, edit: true },
-		datetime_optional: { label: 'dt_datetime_optional', type: 'datetime', width: '170px', sortable: true, filter: true, edit: true },
-		bool_optional: { label: 'dt_bool_optional', type: 'bool', width: '120px', sortable: true, filter: true, edit: true },
-		updated: { label: 'dt_updated', type: 'datetime', width: '170px', sortable: true }
+		text_optional: { label: 'dt_text_optional', sortable: true, filter: true, edit: true },
+		number_optional: { label: 'dt_number_optional', type: 'number', sortable: true, filter: true, edit: true },
+		select_optional_single: { label: 'dt_select_optional_single', options: singleOptions, sortable: true, filter: true, edit: true },
+		select_optional_multiple: { label: 'dt_select_optional_multiple', type: 'list', sortable: true },
+		date_optional: { label: 'dt_date_optional', type: 'date', sortable: true, filter: true, edit: true },
+		datetime_optional: { label: 'dt_datetime_optional', type: 'datetime', sortable: true, filter: true, edit: true },
+		bool_optional: { label: 'dt_bool_optional', type: 'bool', sortable: true, filter: true, edit: true },
+		updated: { label: 'dt_updated', type: 'datetime', sortable: true }
 	}
 });
 export type ListParamsSchemaType = v.InferOutput<typeof TABLE.listParamsSchema>;

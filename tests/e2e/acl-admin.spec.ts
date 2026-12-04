@@ -16,7 +16,7 @@ test.beforeAll(async () => {
 	await superuserLogin();
 	admin.id = await createUser(admin.email, `Yönetici ${stamp}`, await roleOf('admin'));
 	target.id = await createUser(target.email, target.label, await roleOf('user'));
-	for (const r of await list('acl_resources', 'key = "grapes.crud.simple"')) ids['simple'] = r.id;
+	for (const r of await list('acl_resources', 'key = "data_table.crud.simple"')) ids['simple'] = r.id;
 	for (const a of await list('acl_actions', 'key != ""')) ids[String(a.key)] = a.id;
 	ids['userRole'] = await roleOf('user');
 });
@@ -80,7 +80,7 @@ test('yönetici kişisel engel verir: satır yazılır, hedef kullanıcının is
 
 	// Sunucu kontrolünü doğrudan denemek için getList isteğinin adresi (yöneticinin oturumunda yakalanır)
 	const listRequest = page.waitForRequest(/\/_app\/remote\/[^?]*getList/);
-	await page.goto('/app/grapes/crud/simple');
+	await page.goto('/app/data-table/crud/simple');
 	const listUrl = (await listRequest).url();
 
 	await page.goto(URL);
@@ -184,9 +184,9 @@ test('rol satırında engel yok (seçenek de yapıştırma da); erişim yoksa sa
 	await expect(await stateOf(page, 'Basit CRUD', 'Dışa aktarma')).toHaveAttribute('data-state', 'inherit-off');
 
 	const targetPage = await loginAs(browser, target.email);
-	await targetPage.goto('/app/grapes/crud/simple');
+	await targetPage.goto('/app/data-table/crud/simple');
 	await expect(targetPage.getByTestId('forbidden')).toBeVisible();
-	await expect(targetPage.getByRole('navigation', { name: 'Grapes' }).getByRole('link', { name: 'Basit CRUD' })).toHaveCount(0);
+	await expect(targetPage.getByRole('navigation', { name: 'Veri Tablosu' }).getByRole('link', { name: 'Basit CRUD' })).toHaveCount(0);
 
 	await targetPage.context().close();
 	await page.context().close();

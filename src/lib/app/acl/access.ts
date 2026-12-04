@@ -89,7 +89,7 @@ export function resolvePermissions(input: {
 	return access;
 }
 
-/** İzin var mı: can(access, 'grapes.crud.simple', 'update'). İşlem verilmezse erişim (access). */
+/** İzin var mı: can(access, 'data_table.crud.simple', 'update'). İşlem verilmezse erişim (access). */
 export const can = (access: Access, resourceKey: string, action: string = ACCESS) => access[resourceKey]?.includes(action) ?? false;
 
 /**

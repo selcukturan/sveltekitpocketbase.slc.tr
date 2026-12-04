@@ -4,7 +4,7 @@
 // Kalıpta '(app)' yazılamaz: parantez glob sözdizimidir ve hiçbir dosya eşleşmez. Tümü alınıp süzülür.
 const files = Object.keys(import.meta.glob('/src/routes/**/+page.svelte')).filter((file) => file.startsWith('/src/routes/(app)/'));
 
-// '/src/routes/(app)/app/grapes/(x)/crud/+page.svelte' → '/app/grapes/crud' ((group) klasörleri adreste görünmez)
+// '/src/routes/(app)/app/data-table/(x)/crud/+page.svelte' → '/app/data-table/crud' ((group) klasörleri adreste görünmez)
 const toPath = (file: string) =>
 	'/' +
 	file

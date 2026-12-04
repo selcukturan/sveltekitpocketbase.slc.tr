@@ -12,6 +12,7 @@
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';
 	import { Icon } from '#lib/components/icons/index.js';
 	import { tooltip } from '#lib/attachments/index.js';
+	import SeedButton from '../../SeedButton.svelte';
 
 	const toaster = createToaster({ name: 'page-toaster' });
 	const list = dt.createList(getList, TABLE.listParamsSchema, { autoLoad: true }); // filtre + sayfalama + sıralama + sorgu
@@ -29,15 +30,15 @@
 	const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteRecords, onSuccess: toaster.success, onError: toaster.error });
 
 	// await en sonda: await'ten sonraki kod bileşen bağlamında çalışmaz (getContext: createToaster… hata verir)
-	// İzinler (acl_resources: grapes.crud.simple): izin olmayan işlemin düğmesi görünmez, hücreler düzenlenemez.
+	// İzinler (acl_resources: data_table.crud.simple): izin olmayan işlemin düğmesi görünmez, hücreler düzenlenemez.
 	// Asıl kontrol sunucuda (page.remote.ts → requirePermission); bu yalnızca arayüz.
 	await getMyAccess(); // ilk yükleme; tazelemeler senkron (bkz. app-layout)
 	const access = $derived(getMyAccess().current?.access ?? {});
 	const allow = $derived({
-		create: can(access, 'grapes.crud.simple', 'create'),
-		update: can(access, 'grapes.crud.simple', 'update'),
-		delete: can(access, 'grapes.crud.simple', 'delete'),
-		view: can(access, 'grapes.crud.simple', 'view')
+		create: can(access, 'data_table.crud.simple', 'create'),
+		update: can(access, 'data_table.crud.simple', 'update'),
+		delete: can(access, 'data_table.crud.simple', 'delete'),
+		view: can(access, 'data_table.crud.simple', 'view')
 	});
 </script>
 
@@ -85,6 +86,7 @@
 				<Icon name={list.loading ? 'loader' : 'refresh'} size={16} class={list.loading ? 'animate-spin' : ''} />
 			</button>
 			{#snippet actions()}
+				<SeedButton {list} />
 				{#if allow.create}
 					<button type="button" class="slc-btn-primary h-9 px-3" onclick={() => drawer.show('create')}>
 						<Icon name="plus" size={16} />
@@ -100,7 +102,7 @@
 				bind:this={table}
 				{list}
 				{...allow.update ? cellEdit : {}}
-				persist="grapes-crud-simple"
+				persist="data-table-crud-simple"
 				selection="multiple"
 				freezeLeft={2}
 				columns={TABLE.columnsFor<Item>({

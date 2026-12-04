@@ -5,12 +5,12 @@ const rail = (page: Page) => page.getByRole('navigation', { name: 'Modüller' })
 const tree = (page: Page, module: string) => page.getByRole('navigation', { name: module, exact: true });
 
 test('aktif modül rayda, aktif sayfa ağaçta işaretli; sayfada tek <main>', async ({ page }) => {
-	await page.goto('/app/grapes/crud/simple');
-	await expect(rail(page).getByRole('link', { name: 'Grapes' })).toHaveAttribute('aria-current', 'page');
+	await page.goto('/app/data-table/crud/simple');
+	await expect(rail(page).getByRole('link', { name: 'Veri Tablosu' })).toHaveAttribute('aria-current', 'page');
 	await expect(rail(page).locator('[aria-current]')).toHaveCount(1);
-	const grapes = tree(page, 'Grapes');
-	await expect(grapes.getByRole('link', { name: 'Basit CRUD' })).toHaveAttribute('aria-current', 'page');
-	await expect(grapes.locator('[aria-current]')).toHaveCount(1);
+	const dataTable = tree(page, 'Veri Tablosu');
+	await expect(dataTable.getByRole('link', { name: 'Basit CRUD' })).toHaveAttribute('aria-current', 'page');
+	await expect(dataTable.locator('[aria-current]')).toHaveCount(1);
 	await expect(page.locator('main')).toHaveCount(1);
 
 	// Modülün kendi adresi: "Giriş" yaprağı işaretli
@@ -21,14 +21,14 @@ test('aktif modül rayda, aktif sayfa ağaçta işaretli; sayfada tek <main>', a
 });
 
 test('konum çubuğu: modül › grup › sayfa; modül ilk sayfasına gider, grup bağlantısız, son öğe bulunulan sayfa', async ({ page }) => {
-	await page.goto('/app/grapes/crud/simple');
+	await page.goto('/app/data-table/crud/simple');
 	const crumbs = page.getByRole('navigation', { name: 'Konum' });
-	await expect(crumbs.getByRole('listitem')).toHaveText(['Grapes', 'CRUD', 'Basit CRUD']);
+	await expect(crumbs.getByRole('listitem')).toHaveText(['Veri Tablosu', 'CRUD', 'Basit CRUD']);
 	await expect(crumbs.getByText('Basit CRUD')).toHaveAttribute('aria-current', 'page');
 	await expect(crumbs.getByRole('link', { name: 'CRUD' })).toHaveCount(0); // grubun sayfası yok
-	await crumbs.getByRole('link', { name: 'Grapes' }).click();
-	await expect(page).toHaveURL(/\/app\/grapes$/);
-	await expect(crumbs.getByRole('listitem')).toHaveText(['Grapes', 'Giriş']);
+	await crumbs.getByRole('link', { name: 'Veri Tablosu' }).click();
+	await expect(page).toHaveURL(/\/app\/data-table$/);
+	await expect(crumbs.getByRole('listitem')).toHaveText(['Veri Tablosu', 'Giriş']);
 });
 
 test('konum çubuğu dar ekranda yalnızca son iki öğe (öncesi …)', async ({ page }) => {
@@ -59,14 +59,14 @@ test('grup açılıp kapanır; tercih modül değişince korunur', async ({ page
 	await expect(group).toHaveAttribute('aria-expanded', 'false');
 	await expect(dev.getByRole('link', { name: 'Bildirimler' })).toHaveCount(0);
 
-	await rail(page).getByRole('link', { name: 'Grapes' }).click();
-	await expect(tree(page, 'Grapes')).toBeVisible();
+	await rail(page).getByRole('link', { name: 'Veri Tablosu' }).click();
+	await expect(tree(page, 'Veri Tablosu')).toBeVisible();
 	await rail(page).getByRole('link', { name: 'Geliştirme' }).click();
 	await expect(tree(page, 'Geliştirme').getByRole('button', { name: 'Bileşenler' })).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('menüyü gizle modül değişince korunur; odak modu rayı gizler, menü tercihine dokunmaz', async ({ page }) => {
-	await page.goto('/app/grapes');
+	await page.goto('/app/data-table');
 	const toggle = page.getByRole('button', { name: 'Menüyü Gizle' });
 	await toggle.click();
 	const show = page.getByRole('button', { name: 'Menüyü Göster' });
@@ -113,19 +113,19 @@ test('tercihler yenilemede korunur: açık gruplar, gizli ağaç, genişlik (kla
 test.describe('tablet (800 px)', () => {
 	test.use({ viewport: { width: 800, height: 900 } });
 	test('ray görünür; ağaç içeriğin üstünde panel: varsayılan kapalı, sayfaya gidince ve Esc ile kapanır', async ({ page }) => {
-		await page.goto('/app/grapes');
+		await page.goto('/app/data-table');
 		await expect(rail(page)).toBeVisible();
-		await expect(tree(page, 'Grapes')).toHaveCount(0);
+		await expect(tree(page, 'Veri Tablosu')).toHaveCount(0);
 
 		await page.getByRole('button', { name: 'Menüyü Göster' }).click();
-		await tree(page, 'Grapes').getByRole('link', { name: 'Basit CRUD' }).click();
+		await tree(page, 'Veri Tablosu').getByRole('link', { name: 'Basit CRUD' }).click();
 		await expect(page).toHaveURL(/\/crud\/simple$/);
-		await expect(tree(page, 'Grapes')).toHaveCount(0);
+		await expect(tree(page, 'Veri Tablosu')).toHaveCount(0);
 
 		await page.getByRole('button', { name: 'Menüyü Göster' }).click();
-		await expect(tree(page, 'Grapes').getByRole('link', { name: 'Basit CRUD' })).toHaveAttribute('aria-current', 'page');
+		await expect(tree(page, 'Veri Tablosu').getByRole('link', { name: 'Basit CRUD' })).toHaveAttribute('aria-current', 'page');
 		await page.keyboard.press('Escape');
-		await expect(tree(page, 'Grapes')).toHaveCount(0);
+		await expect(tree(page, 'Veri Tablosu')).toHaveCount(0);
 		await expect(page.locator('main')).toHaveCount(1);
 	});
 });
@@ -133,18 +133,18 @@ test.describe('tablet (800 px)', () => {
 test.describe('mobil (390 px)', () => {
 	test.use({ viewport: { width: 390, height: 800 } });
 	test('ray gizli; menü düğmesi drawer açar: modül ağacını gösterir, sayfaya gidince ve Esc ile kapanır', async ({ page }) => {
-		await page.goto('/app/grapes');
+		await page.goto('/app/data-table');
 		await expect(rail(page)).toBeHidden();
 		const drawer = page.getByRole('dialog', { name: 'Menü' });
 		await expect(drawer).toBeHidden();
 
 		await page.getByRole('button', { name: 'Menü', exact: true }).click();
 		await expect(drawer).toBeVisible();
-		await expect(drawer.getByRole('navigation', { name: 'Grapes' })).toBeVisible(); // açılışta aktif modül
+		await expect(drawer.getByRole('navigation', { name: 'Veri Tablosu' })).toBeVisible(); // açılışta aktif modül
 
 		// Alt menüsü olan modül: sayfa değişmez, ağacı gösterilir
 		await drawer.getByRole('button', { name: 'Ayarlar' }).click();
-		await expect(page).toHaveURL(/\/app\/grapes$/);
+		await expect(page).toHaveURL(/\/app\/data-table$/);
 		await drawer.getByRole('navigation', { name: 'Ayarlar' }).getByRole('link', { name: 'Uygulama' }).click();
 		await expect(page).toHaveURL(/\/settings\/system\/application$/);
 		await expect(drawer).toBeHidden();

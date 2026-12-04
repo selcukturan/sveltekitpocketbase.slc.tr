@@ -41,10 +41,10 @@ export function buildTree<TTitle extends string = string, TIcon extends string =
 	return build(null);
 }
 
-// '/app/grapes/' → '/app/grapes' (kök '/' kalır)
+// '/app/data-table/' → '/app/data-table' (kök '/' kalır)
 const normalize = (path: string) => (path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path);
 
-// href bu adresi kapsıyor mu: aynı adres ya da bir alt adres ('/app/grapes' → '/app/grapes/crud'; '/app/grape' değil)
+// href bu adresi kapsıyor mu: aynı adres ya da bir alt adres ('/app/data-table' → '/app/data-table/crud'; '/app/data' değil)
 export const hrefMatches = (href: string, pathname: string) => {
 	const h = normalize(href);
 	const p = normalize(pathname);

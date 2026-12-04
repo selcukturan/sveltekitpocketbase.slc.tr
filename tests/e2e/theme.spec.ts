@@ -7,7 +7,7 @@ import { setPreference } from './helpers/session';
 
 test('koyu temada color-scheme dark; diyalog metni açık renk', async ({ page }) => {
 	await setPreference(page.context(), 'slc_theme', 'dark');
-	await page.goto('/app/grapes/crud/simple');
+	await page.goto('/app/data-table/crud/simple');
 	// Geliştirme sunucusunda CSS sayfadan sonra yüklenir: değer gelene kadar beklenir
 	await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('dark');
 
@@ -34,7 +34,7 @@ test('açık temada color-scheme light', async ({ page }) => {
 // Tema değişiminde parlama yok: renk, zemin, kenarlık, gölge… için CSS geçişi tanımlı olsaydı tema değişince bu
 // özellikler eski renkten yenisine kayar, ekran bir an parlardı. Geçişler yalnızca konum/boyut/saydamlıkta.
 const COLOR_PROPS = /color|background|border|shadow|fill|stroke|outline|filter/;
-for (const url of ['/app', '/app/data-table/demos/common-features', '/app/developments/components/inputs', '/app/grapes/crud/simple', '/login', '/']) {
+for (const url of ['/app', '/app/data-table/demos/basic', '/app/developments/components/inputs', '/app/data-table/crud/simple', '/login', '/']) {
 	test(`tema değişiminde renk geçişi yok: ${url}`, async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.goto(url);

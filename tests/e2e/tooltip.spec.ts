@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 // tooltip attachment: belge düzeyinde tek dinleyici seti (olay delegasyonu) ile mouseenter/leave davranışı
-const URL = '/app/grapes/crud/simple';
+const URL = '/app/data-table/crud/simple';
 const grid = (page: Page) => page.getByRole('grid');
 const actions = (page: Page, row: number) => grid(page).locator(`[data-slc-table-datacell][data-row="${row}"][data-col="1"] button`);
 const tip = (page: Page) => page.locator('.slc-app-tooltip');
@@ -141,7 +141,7 @@ test('dokunmatik: dokunuşla açılmaz', async ({ browser }) => {
 // Tablo hücresi (tooltipDelegate): hücre başına attachment yok; yalnızca kesilmiş metinde tam metin ipucunda,
 // kaydırınca kapanır (sanal satır geri dönüştürülür, ipucu eski metinde kalmaz).
 test('tablo hücresi: kesilmiş metinde ipucu, kesilmemişte yok; kaydırınca kapanır', async ({ page }) => {
-	await page.goto('/app/data-table');
+	await page.goto('/app/data-table/demos/basic');
 	const tip = page.locator('#slc-tooltip');
 	const grid = page.locator('[role="grid"]');
 	await expect(grid.locator('[data-slc-value]').first()).toBeVisible();

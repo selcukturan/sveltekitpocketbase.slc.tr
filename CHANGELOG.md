@@ -13,6 +13,18 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Veri Tablosu → Demolar: her DataTable özelliği ayrı sayfada (Temel
+  Kullanım, Kolonlar, Esnek Genişlik, Sıralama ve Sayfalama, Filtreler, Seçim,
+  Klavye ve Kopyalama, Hücre Düzenleme, Satır Eylemleri, Footer, Görünüm,
+  Snippet'ler, Olaylar, Dışarıdan Erişim). Başlıkta açıklama ve belgedeki
+  bölümün bağlantısı (`DemoPage.svelte`). Test `datatable-demos.spec.ts`.
+- "10.000 kayıt ekle" (Basit CRUD ve demo başlıkları): `demo_crud`'a rastgele
+  kayıt (`src/lib/remotes/demo.remote.ts`, Batch API). Kaynak `demo.seed`
+  kimseye verilmez; yalnızca developer ve system rolleri görür ve çalıştırır.
+- E2E: `auth.setup.ts` `demo_crud`'da 1000'den az kayıt varsa 10.000 kayıt
+  ekler (tablo testleri büyük listeye dayanıyordu; temiz kurulumda da geçer).
+  Üreteç ortak: `src/lib/app/demo-data.ts`.
+
 - Menü ağacı, sayfa dışarıdan seçilince (arama, konum çubuğu, kart) o sayfanın
   yolundaki kapalı grupları açar ve bağlantıyı ağacın görünür alanına kaydırır
   (ilk yüklemede, mobil menüde ve tablet panelinde de). Kullanıcı bulunduğu
@@ -510,6 +522,20 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Değişti
 
+- Grapes modülü kaldırıldı; Basit CRUD Veri Tablosu → CRUD altına taşındı
+  (`/app/data-table/crud/simple`, kaynak `data_table.crud.simple`, `persist`
+  `data-table-crud-simple`). Veri Tablosu girişi artık bölüm dizini (eski
+  tablo içeriği Snippet'ler demosunda).
+- DataTable varsayılan kolon genişlikleri sabit px (`text` 160px, `number`
+  120px …; önceden `minmax`). Basit CRUD tanımı genişlik vermez,
+  varsayılanları kullanır. Esnek genişlik (`minmax(…,1fr)`) ayrı demo sayfasında.
+- Migration'lar ilk kurulum için toplandı: güncel şemanın snapshot'ı
+  (`1757071360_initial_snapshot.js`), `1757107393_initial_settings.js`
+  (`sys_settings` kaydı, Batch API açık), `1757107394_initial_acl.js` (menü,
+  işlemler, izinler); `1795740001`–`1795740011` silindi. **Mevcut kurulumlarda
+  `pb_data` silinip yeniden kurulmalı** (yeni `_initial_` dosyaları eski
+  veritabanında yeniden çalışır).
+
 - Güvenlik (denetim 2026-12-03, Aşama 1; yol haritası `docs/yapilacaklar.md`):
   - Bildirim uçları (`notificationsBG` ve tüm komutlar) sunucuda
     `app.notifications` iznini denetler; izinsiz çağrı 403. Oturumsuz
@@ -920,6 +946,12 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Kurulum migration'ları güncel değildi: snapshot şemanın gerisindeydi (temiz
+  kurulum `1795740007`'de duruyordu), rollerin `order` değerleri 0–6 yazılıyordu
+  (kurallar admin ≥ 30 bekliyor: developer kendi rolünü okuyamıyordu) ve Batch
+  API ayarı yalnızca eski `pb_data`'daydı (toplu silme ve yapıştırma temiz
+  kurulumda çalışmazdı).
+
 - Tanıtım ve giriş sayfalarında tema düğmesi önce güneş (açık) ikonuyla
   geliyor, sayfa yüklenince aya dönüyordu: ikon durumdan çiziliyordu ve
   sunucu temayı her zaman bilemez (`system`). İki ikon da çizilir, hangisinin
@@ -1166,6 +1198,9 @@ light }` `.dark`'tan sonra yükleniyordu): native tarih seçici açık, `<dialog
   açılır liste yine kutuyla aynı genişlikte).
 
 ### Kaldırıldı
+
+- Grapes modülü, boş "Oluştur, Oku, Güncelle, Sil" sayfası ve "Ortak
+  Özellikler" demosu (`menu.grapes.*` çevirileri dahil).
 
 - Simple CRUD: geçici test verisi butonları ("+10.000 test", "Testleri sil")
   ve `seedRecords` / `deleteSeedRecords` komutları.

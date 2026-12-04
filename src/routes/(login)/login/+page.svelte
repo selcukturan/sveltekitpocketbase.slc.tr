@@ -17,7 +17,7 @@
 
 	let isLoading = $state('init');
 
-	const highlights = features.filter((f) => ['settings.acl.permissions', 'data_table.demos.common', 'developments.components.notifications'].includes(f.key));
+	const highlights = features.filter((f) => ['settings.acl.permissions', 'data_table.demos.basic', 'developments.components.notifications'].includes(f.key));
 
 	// Giriş sayfası SSR: kullanıcı JS yüklenmeden yazmaya başlayabilir. `as()` değeri bir getter ile verir ve hidrasyonda
 	// alanı sunucudaki değere geri çevirir (yazılan kaybolur); `bind:value` hidrasyonda yazılanı korur (Svelte). Bu yüzden

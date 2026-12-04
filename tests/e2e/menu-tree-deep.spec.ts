@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// Derin menü ağacı: Geliştirme → Ağaç Örneği (migration 1795740009) dört seviye iç içe grup. Modülün altındaki grup
+// Derin menü ağacı: Geliştirme → Ağaç Örneği (migration 1757107394_initial_acl) dört seviye iç içe grup. Modülün altındaki grup
 // bölüm başlığıdır; iç içe gruplar menü öğesi gibi çizilir (ok solda), alt öğeleri girintili ve sol çizgilidir.
 const DEEP = '/app/developments/tree/l2/l3/l4/a';
 const tree = (page: Page) => page.getByRole('navigation', { name: 'Geliştirme', exact: true });

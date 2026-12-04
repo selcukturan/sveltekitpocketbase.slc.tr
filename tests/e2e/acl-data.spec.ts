@@ -37,7 +37,8 @@ async function all(token: string, collection: string): Promise<Item[]> {
 const ADMIN_ONLY: Record<string, string[]> = {
 	'settings.acl.permissions': ['update'],
 	'settings.acl.resources': ['create', 'update', 'delete'],
-	'settings.acl.actions': ['create', 'update', 'delete']
+	'settings.acl.actions': ['create', 'update', 'delete'],
+	'demo.seed': ['access'] // kimseye verilmez: developer/system rolleri her şeye izinli
 };
 
 test('yetki verisi: kaynaklar tutarlı, bağlantıların sayfası var, sayfalar ve işlemleri herkese açık (bugünkü davranış)', async () => {
@@ -55,8 +56,8 @@ test('yetki verisi: kaynaklar tutarlı, bağlantıların sayfası var, sayfalar 
 			expect(pageExists(String(r.href)), `${key}: ${r.href} sayfası`).toBe(true);
 			expect(r.actions as string[], `${key}: access işlemi`).toContain(access!.id);
 		}
-		// Herkes → kaynağın tanımlı her işlemi (1795740002: access, 1795740003: diğerleri). İstisna: yönetim ekranlarında
-		// yazma yalnızca yönetici rollerinde (1795740004, 1795740005)
+		// Herkes → kaynağın tanımlı her işlemi (1757107394_initial_acl). İstisna: yönetim ekranlarında yazma yalnızca
+		// yönetici rollerinde; demo verisi (demo.seed) kimsede (RULES)
 		for (const actionId of r.actions as string[]) {
 			const actionKey = actions.find((a) => a.id === actionId)?.key;
 			if (ADMIN_ONLY[key]?.includes(String(actionKey))) {
@@ -119,5 +120,5 @@ test('gerçek veri: (app) altındaki her sayfa bir kaynakla eşleşir (sıkı ko
 		expect(canAccessPage(resources as unknown as AclResource[], access, path), `${path}: erişim`).toBe(true);
 	}
 	// Bugünkü menü: altı modül, hiçbiri budanmamış
-	expect(buildAccessMenu(resources as unknown as AclResource[], access).map((n) => n.id)).toEqual(['home', 'grapes', 'data_table', 'logs', 'developments', 'settings']);
+	expect(buildAccessMenu(resources as unknown as AclResource[], access).map((n) => n.id)).toEqual(['home', 'data_table', 'logs', 'developments', 'settings']);
 });

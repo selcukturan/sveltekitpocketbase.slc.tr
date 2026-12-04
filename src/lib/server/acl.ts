@@ -64,7 +64,7 @@ export async function isUnderMaintenance(): Promise<boolean> {
 
 /**
  * Remote fonksiyonun başında (checkAuthenticated yerine): oturum yoksa girişe yönlendirir, bakım modunda 503,
- * izin yoksa 403 fırlatır. `await requirePermission('grapes.crud.simple', 'update')`. İşlem verilmezse erişim (access).
+ * izin yoksa 403 fırlatır. `await requirePermission('data_table.crud.simple', 'update')`. İşlem verilmezse erişim (access).
  * Bakım denetimi burada olduğu için sayfa açık kalsa ya da uç doğrudan çağrılsa da işlem yapılamaz
  * (sayfa tarafında `(app)/+layout.server.ts` bakım ekranını gösterir).
  */
