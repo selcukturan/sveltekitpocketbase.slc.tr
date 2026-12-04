@@ -9,8 +9,8 @@ const recordsToCreate = [
 		label: 'DemoName DemoSurname',
 		search_label: 'demoname demosurname',
 		role: [
-			'9z4rjbonfkhbocq', // demo role id
-			'egyqpy647i5xghx' // user role id
+			'9z4rjbonfkhbocq' // demo role id
+			// 'egyqpy647i5xghx' // user role id
 		],
 		verified: true,
 		emailVisibility: true
