@@ -44,7 +44,14 @@
 				type: 'info',
 				title: t('notif_title'),
 				description: items.length === 1 ? items[0].title : t('notif_new_count', { count: items.length }),
-				action: { label: t('notif_open'), onClick: () => openFromToast(items) }
+				// "Aç" toast'u kapatır: bildirim artık dialog'da ya da panelde
+				action: {
+					label: t('notif_open'),
+					onClick: (id) => {
+						toast.remove(id);
+						openFromToast(items);
+					}
+				}
 			}),
 		onError: (message) => toast.add({ type: 'error', title: t('notif_title'), description: t(message, undefined, message) })
 	});
@@ -56,6 +63,12 @@
 	const removingAll = $derived(stream.isPending(PENDING_REMOVE_ALL));
 	const reconnecting = $derived(stream.isPending(PENDING_RECONNECT));
 	const badge = $derived(stream.unread.length > 99 ? '99+' : String(stream.unread.length));
+	// Zilin erişilebilir adı: okunmamış sayısı ve bağlantı yoksa bu durum
+	const bellLabel = $derived(
+		[t('notif_title'), stream.unread.length ? `(${t('notif_unread_count', { count: badge })})` : '', stream.offline ? `· ${t('notif_live_off')}` : '']
+			.filter(Boolean)
+			.join(' ')
+	);
 
 	const removeAll = () => {
 		if (confirm(t('notif_remove_all_confirm'))) stream.removeAll();
@@ -167,10 +180,14 @@
 		<button
 			{...attr}
 			class="slc-icon-button touch-manipulation"
-			aria-label={stream.unread.length ? `${t('notif_title')} (${t('notif_unread_count', { count: badge })})` : t('notif_title')}
-			{@attach tooltip(t('notif_title'))}
+			aria-label={bellLabel}
+			{@attach tooltip(stream.offline ? `${t('notif_title')} · ${t('notif_live_off')}` : t('notif_title'))}
 		>
-			<Icon name="bell" size={20} />
+			<Icon name="bell" size={20} class={stream.offline ? 'opacity-50' : ''} />
+			{#if stream.offline}
+				<!-- Canlı bağlantı yok: zil soluk, sol altta uyarı işareti (kendiliğinden yeniden bağlanılır) -->
+				<span data-notif-offline class="bg-warning ring-chrome pointer-events-none absolute bottom-1 left-1 size-2.5 rounded-full ring-2" aria-hidden="true"></span>
+			{/if}
 			{#if stream.unread.length}
 				<span
 					class="bg-danger ring-chrome text-danger-fg pointer-events-none absolute top-0.5 right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[11px] leading-none font-bold tabular-nums ring-2"
@@ -214,6 +231,15 @@
 				</div>
 			</div>
 			<!-- hata: akış durur, son liste (varsa) görünmeye devam eder; periyodik reconnect de yeniden dener -->
+			{#if stream.offline && !stream.error}
+				<div
+					class="border-warning-line bg-warning-soft text-warning-text mx-3 mb-2 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs"
+					role="status"
+				>
+					<span>{t('notif_offline')}</span>
+					<button type="button" class="cursor-pointer rounded-md px-2 py-1 font-semibold hover:underline" onclick={() => stream.reconnect()}>{t('reconnect')}</button>
+				</div>
+			{/if}
 			{#if stream.error}
 				<div class="border-danger-line bg-danger-soft text-danger-text mx-3 mb-2 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs">
 					<span>{t(stream.error.message, undefined, stream.error.message)}</span>

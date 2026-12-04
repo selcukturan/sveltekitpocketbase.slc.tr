@@ -1149,8 +1149,12 @@ class TableContext<TData extends Row> {
 		},
 		// Aralığı (yoksa aktif hücreyi) panoya kopyalar (örn. sağ tık menüsünden)
 		copy: () => this.copyRange(),
-		// Odağı tabloya (aktif hücreye) verir
-		focus: () => this.el?.focus({ preventScroll: true }),
+		// Odağı tabloya (aktif hücreye) verir. Aktif hücre yoksa görünen ilk satırın ilk hücresi aktif olur (Tab ile gelişteki
+		// gibi): düğmeden çağrıldığında grid :focus-visible olmadığı için focusin kuralı devreye girmez. Veri yoksa hücre seçilmez.
+		focus: () => {
+			this.el?.focus({ preventScroll: true });
+			if (!this.cursor.active) this.cursor.set({ row: this.cursor.firstVisibleRow, col: 0 });
+		},
 		// Satır seçimi (değişiklikler onSelectionChange ile de bildirilir). Seçim sayfalar arası korunur.
 		getSelected: () => this.selection.ids as TData['id'][],
 		setSelected: (ids: TData['id'][]) => this.selection.set(ids),

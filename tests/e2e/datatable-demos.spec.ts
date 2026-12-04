@@ -47,6 +47,30 @@ test('olaylar demosu: tıklama ve aktif hücre günlüğe yazılır', async ({ p
 	await expect(log.getByText('onActiveCellChange')).toBeVisible();
 });
 
+test('olaylar demosu: Temizle günlüğü boşaltır', async ({ page }) => {
+	await page.goto('/app/data-table/demos/events');
+	await page.getByRole('grid').locator('[data-slc-table-datacell][data-row="0"][data-col="2"]').click();
+	const log = page.locator('ol[aria-live]');
+	await expect(log.getByText('onCellClick')).toBeVisible();
+	await page.getByRole('button', { name: 'Temizle' }).click();
+	await expect(log.getByText('onCellClick')).toHaveCount(0);
+	await expect(log).toContainText('olaylar burada görünür');
+	await expect(page.getByRole('button', { name: 'Temizle' })).toHaveCount(0); // boşken düğme yok
+});
+
+test('dışarıdan erişim demosu: Odakla tabloya odaklanır ve aktif hücre yoksa ilk hücreyi seçer', async ({ page }) => {
+	await page.goto('/app/data-table/demos/api');
+	const grid = page.getByRole('grid');
+	await expect(grid.locator('[data-slc-table-datacell]').first()).toBeVisible();
+	await page.getByRole('button', { name: 'Odakla' }).click();
+	await expect(grid).toBeFocused();
+	await expect(grid.locator('[data-slc-table-datacell][data-active]')).toHaveAttribute('data-row', '0');
+	await expect(grid.locator('[data-slc-table-datacell][data-active]')).toHaveAttribute('data-col', '0');
+	// Yön tuşu hemen çalışır: ilk hücreden sağa
+	await page.keyboard.press('ArrowRight');
+	await expect(grid.locator('[data-slc-table-datacell][data-active]')).toHaveAttribute('data-col', '1');
+});
+
 test('kolonlar sabit px genişlikte (varsayılan), esnek genişlik demosunda minmax', async ({ page }) => {
 	const template = async (path: string) => {
 		await page.goto(`/app/data-table/demos/${path}`);

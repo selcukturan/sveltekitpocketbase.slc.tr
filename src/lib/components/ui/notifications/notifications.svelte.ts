@@ -17,6 +17,11 @@ export type NotificationItem = PublicNotificationResponse;
 // Akış kurulduğu andaki token'ı kullanır. Periyodik reconnect, gerçek kullanıcı istekleriyle yenilenen
 // güncel token'ı akışa taşır (bu istek token'ı yenilemez, bkz. authRefresh.ts) ve listeyi tazeler.
 const RECONNECT_INTERVAL_MS = 240_000;
+// Bağlantı bu süreden uzun koparsa "bağlantı yok" sayılır (zilde işaret) ve kendiliğinden yeniden bağlanılır. Periyodik
+// reconnect sırasındaki kısa kopukluk görünmez. 3 saniye.
+const OFFLINE_AFTER_MS = 3_000;
+// Kopukken yeniden bağlanma denemeleri arası (sunucu hatası, bakım, akışın bitmesi). 15 saniye.
+const RETRY_INTERVAL_MS = 15_000;
 // Komut bittikten sonra canlı güncelleme gelmezse (ör. değişiklik olmadı) gösterge en geç bu süre sonra kalkar. 2 saniye.
 const SETTLE_FALLBACK_MS = 2_000;
 
@@ -42,11 +47,45 @@ export function createNotificationStream({ onNew, onError }: Options = {}) {
 	const unread = $derived(all.filter((n) => !n.read));
 	const read = $derived(all.filter((n) => n.read));
 
+	// Bağlantı durumu. query.live akış bitince (done) ya da sunucu hatasında (error) kendiliğinden yeniden bağlanmaz; ağ
+	// hatasında kısa aralıklarla dener, çevrimdışıyken durur. Kopukluk OFFLINE_AFTER_MS'den uzun sürerse `offline` olur
+	// (zilde işaret) ve RETRY_INTERVAL_MS'de bir yeniden bağlanılır; sekmeye dönülünce (uyku, arka plan) hemen denenir.
+	let offline = $state(false);
+	let retrying = false;
+	const retry = () => {
+		if (live.connected || retrying) return;
+		retrying = true;
+		// Başarısızlık durumu live.error'da görünür; tekrar RETRY_INTERVAL_MS sonra denenir
+		live
+			.reconnect()
+			.catch(() => {})
+			.finally(() => (retrying = false));
+	};
+	// İlk yükleme (loading) kopukluk sayılmaz: ilk bağlantı kesilmesin, panel zaten iskelet gösterir.
+	$effect(() => {
+		if (live.connected || live.loading) {
+			offline = false;
+			return;
+		}
+		const timer = setTimeout(() => {
+			offline = true;
+			retry();
+		}, OFFLINE_AFTER_MS);
+		return () => clearTimeout(timer);
+	});
+
 	onMount(() => {
 		const reconnectInterval = setInterval(() => live.reconnect(), RECONNECT_INTERVAL_MS);
+		const retryInterval = setInterval(() => offline && retry(), RETRY_INTERVAL_MS);
+		const onVisible = () => {
+			if (document.visibilityState === 'visible' && offline) retry();
+		};
+		document.addEventListener('visibilitychange', onVisible);
 		// Bileşen yok olunca (SPA geçişi/çıkış) sunucudaki canlı bağlantıyı GC'yi beklemeden kapat.
 		return () => {
 			clearInterval(reconnectInterval);
+			clearInterval(retryInterval);
+			document.removeEventListener('visibilitychange', onVisible);
 			void closeNotificationsBG({ connectionId });
 		};
 	});
@@ -115,6 +154,10 @@ export function createNotificationStream({ onNew, onError }: Options = {}) {
 		},
 		get connected() {
 			return live.connected;
+		},
+		// Bağlantı OFFLINE_AFTER_MS'den uzun süredir yok (kendiliğinden yeniden deneniyor)
+		get offline() {
+			return offline;
 		},
 		get done() {
 			return live.done;

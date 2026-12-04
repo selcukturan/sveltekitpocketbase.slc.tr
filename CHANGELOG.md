@@ -13,6 +13,14 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Bildirimler: canlı bağlantı 3 sn'den uzun koparsa zil soluklaşır ve sol
+  altında uyarı işareti çıkar (erişilebilir adında ve ipucunda "Canlı bağlantı
+  yok"); panelde "yeniden bağlanılıyor" notu ve düğmesi. Kopukken 15 sn'de bir,
+  sekmeye dönülünce hemen kendiliğinden yeniden bağlanır (önceden akış bitince
+  ya da sunucu hatasında 240 sn'lik periyodik bağlanmaya kadar kopuk kalıyordu).
+  Test `notifications-live.spec.ts`.
+- Olaylar demosu: günlükte "Temizle" düğmesi.
+
 - Veri Tablosu → Demolar: her DataTable özelliği ayrı sayfada (Temel
   Kullanım, Kolonlar, Esnek Genişlik, Sıralama ve Sayfalama, Filtreler, Seçim,
   Klavye ve Kopyalama, Hücre Düzenleme, Satır Eylemleri, Footer, Görünüm,
@@ -521,6 +529,16 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   (`seedRecords`, `deleteSeedRecords`).
 
 ### Değişti
+
+- Sayfa toast'ları varsayılan olarak altta ortada (`bottom-center`; önceden
+  sol altta). Uygulama toast'u sağ üstte kalır.
+- DataTable `helpers.focus()`: aktif hücre yoksa görünen ilk satırın ilk
+  hücresini seçer (düğmeden odaklanınca ilk yön tuşunu beklemeden).
+- Yeni bildirim toast'unda "Aç" toast'u kapatır.
+- Karşılama ekranı "Canlı bildirimler": PocketBase SSE ve SvelteKit
+  `query.live` birlikteliği anlatılıyor.
+- Başlangıç verisi: demo kullanıcının yalnızca demo rolü var (user rolü
+  kaldırıldı).
 
 - Grapes modülü kaldırıldı; Basit CRUD Veri Tablosu → CRUD altına taşındı
   (`/app/data-table/crud/simple`, kaynak `data_table.crud.simple`, `persist`

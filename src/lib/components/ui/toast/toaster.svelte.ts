@@ -267,7 +267,7 @@ export function createToaster({ name, position, max, dedupe }: ToasterOptions) {
 
 	// Sol alt: masaüstünde menü ağacının boş alt kısmı. Sağ alt form düğmelerini ("Güncelle", drawer), orta alt tablo
 	// sayfalamasını örtüyordu.
-	const defaultPosition: Required<ToasterOptions>['position'] = position ?? 'bottom-left';
+	const defaultPosition: Required<ToasterOptions>['position'] = position ?? 'bottom-center';
 
 	return setContext(name, new Toaster({ name, position: defaultPosition, max: max ?? 3, dedupe: dedupe ?? true }));
 }

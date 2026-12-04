@@ -59,13 +59,13 @@ Sayfa toaster'ı kurmak:
 	import { Toasts, createToaster } from '#lib/components/ui/toast/index.js';
 
 	// Bileşen kurulurken (await'ten önce): createToaster bağlam (setContext) kullanır
-	const toaster = createToaster({ name: 'page-toaster', max: 3 }); // sol altta (varsayılan)
+	const toaster = createToaster({ name: 'page-toaster', max: 3 }); // ortada altta (varsayılan)
 </script>
 
 <Toasts toasterName="page-toaster" />
 ```
 
-- `position`: `'bottom-left'` (varsayılan; masaüstünde menü ağacının boş alt kısmı, form düğmelerini ve tablo sayfalamasını örtmez), `'top-right'` (üst çubuğun altında; kök layout'taki uygulama toaster'ı: bildirimler, kullanıcı menüsü), `'bottom-center'`, `'bottom-right'`, `'top-center'` (drawer), `'top-left'`. Üstteki konumlarda yeni toast listenin başına eklenir. (alpha.290'a kadar varsayılan `'bottom-right'` idi; sayfalar `'bottom-center'` kullanıyordu.)
+- `position`: `'bottom-center'` (varsayılan; sayfa toast'ları ekranın altında ortada), `'top-right'` (üst çubuğun altında; kök layout'taki uygulama toaster'ı: bildirimler, kullanıcı menüsü), `'bottom-left'`, `'bottom-right'`, `'top-center'` (drawer), `'top-left'`. Üstteki konumlarda yeni toast listenin başına eklenir. (alpha.290'a kadar varsayılan `'bottom-right'`, alpha.290–295 arası `'bottom-left'` idi.)
 - `max`: aynı anda görünen en fazla toast (varsayılan 3).
 - `dedupe`: `id`'siz aynı mesajı birleştir (`×n`; varsayılan `true`). `false`: her `add` ayrı toast (Drawer'ın toaster'ı böyle).
 - Aynı adla alt bileşenlerden: `getToaster('page-toaster')`.

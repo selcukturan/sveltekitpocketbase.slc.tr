@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { t } from '#lib/app/localization/index.js';
 	import * as dt from '#lib/components/ui/datatable/index.js';
+	import { Icon } from '#lib/components/icons/index.js';
 	import DemoPage from '../DemoPage.svelte';
 	import { TABLE } from '../../crud/simple/page.shared';
 	import { getList } from '../../crud/simple/page.remote';
@@ -41,12 +42,20 @@
 		onCopy={(info) => record('onCopy', `${info.rows} × ${info.cols}${info.partial ? ' (partial)' : ''}`)}
 	/>
 	{#snippet info()}
-		<ol class="h-28 w-full overflow-auto font-mono text-xs" aria-live="polite">
-			{#each log as entry (entry.id)}
-				<li><span class="text-accent-text">{entry.name}</span> {entry.detail}</li>
-			{:else}
-				<li>{t('dt_demo_events_empty')}</li>
-			{/each}
-		</ol>
+		<div class="relative w-full">
+			<ol class="h-28 w-full overflow-auto pr-24 font-mono text-xs" aria-live="polite">
+				{#each log as entry (entry.id)}
+					<li><span class="text-accent-text">{entry.name}</span> {entry.detail}</li>
+				{:else}
+					<li>{t('dt_demo_events_empty')}</li>
+				{/each}
+			</ol>
+			{#if log.length}
+				<button type="button" class="slc-btn-outline absolute top-0 right-0 h-8 gap-1.5 px-2.5 text-xs" onclick={() => (log = [])}>
+					<Icon name="delete" size={14} />
+					{t('dt_demo_events_clear')}
+				</button>
+			{/if}
+		</div>
 	{/snippet}
 </DemoPage>

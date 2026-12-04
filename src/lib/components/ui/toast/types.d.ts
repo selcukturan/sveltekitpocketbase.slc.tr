@@ -21,7 +21,7 @@ export type ToastPromiseOptions<T> = {
 
 export type ToasterOptions = {
 	name: string;
-	// Varsayılan 'bottom-left'. 'top-right' üst çubuğun altında (uygulama toaster'ı: bildirimler zilin altında)
+	// Varsayılan 'bottom-center' (sayfa toast'ları ortada). 'top-right' üst çubuğun altında (uygulama toaster'ı: bildirimler zilin altında)
 	position?: 'top-center' | 'top-right' | 'bottom-center' | 'bottom-right' | 'bottom-left' | 'top-left';
 	max?: number; // aynı anda en fazla görünen toast (fazlası kuyrukta); varsayılan 3
 	dedupe?: boolean; // id'siz aynı mesajı birleştir (×n); varsayılan true. false: her add ayrı toast
