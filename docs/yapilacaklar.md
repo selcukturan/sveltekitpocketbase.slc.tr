@@ -10,6 +10,24 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
 - **SSR yalnızca uygulamada (`(app)`) kapalı** (alpha.290): tanıtım ve giriş sayfaları sunucuda çizilir.
 - Denetim (2026-12-03) Aşama 1–4 tamamlandı (alpha.285–289); ayrıntı `CHANGELOG.md`.
 
+## Markalama ve özel uygulama
+
+Ertelendi (2026-12-04); önce altyapı olgunlaşacak.
+
+- **Ad ve alan adları (öneri, karar verilmedi):** ürün adı "SLC Web Applications". `slc.web.tr` ürün sitesi ve belgeler, `demo.slc.web.tr` canlı demo, `sveltekitpocketbase.tr` → 301 demo'ya, `slc.tr` marka çatısı, `work.slc.tr` özel iş uygulaması.
+- **Sürüm:** bugün `0.2.0-alpha.x`; ilk kararlı sürüm `0.2.0` olmalı (`0.1.0` semver'de geriye gider). Sürümler git etiketiyle (`v0.2.0`) yayımlanır; CHANGELOG'a "Yükseltme notları" bölümü.
+- **Özel depo modeli (kullanıcı kararı):** özel depo (ör. `slc-work`) public deponun tamamını içerir; public dosyalara dokunulmaz, güncellemeler `git remote add upstream …` + `git merge vX.Y.Z` ile alınır (`git config rerere.enabled true`). İş koduna ait her şey ayrı klasörlerde:
+  - `src/routes/(app)/app/slc-work/`
+  - `src/lib/slc-work/`
+  - PocketBase migration'ları: yeni dosyalar (zaman damgası çakışmaz), koleksiyon öneki (ör. `work_`).
+- **Yalnızca dağıtım dosyaları özel depoda farklı olur:** `.env.production` (`ORIGIN` özel alan adı, portlar), gerekirse `docker-compose-production.yml`. Bunlar her merge'de "bizimki kalsın" olmalı: `.gitattributes`'a `.env.production merge=ours` + `git config merge.ours.driver true` (yalnızca iki tarafın da değiştirdiği durumda devreye girer).
+- **Public depoda yapılacaklar (özel depo public dosyalara dokunmadan genişleyebilsin diye):**
+  - Menü zaten veriden (`acl_resources`) geliyor; özel modül menüsü migration ile eklenebilir — doğrulanmalı.
+  - Çeviri anahtarları (`BaseTranslationKeys`), ikon kaydı (`components/icons`), `features.ts` (pano kartları, `GITHUB_URL`), tanıtım sayfası `(site)` şu an tek dosyada; özel depo bunlara ekleme yapmak isterse public dosyayı değiştirmek zorunda kalır. Bunlar için ek kayıt noktası (ör. `slc-work` altından okunan ek çeviriler/ikonlar/kartlar) ya da ayardan (`sys_settings`) okunma gerekir.
+  - Marka (uygulama adı, logo) kodda değil `sys_settings`'te olmalı; `work.slc.tr` "SLC Work" adını veriyle alır.
+  - Belge: "Kendi uygulamanı kur ve güncelle" sayfası.
+- **Coolify (work.slc.tr):** ayrı proje, özel depo için GitHub App, ayrı PocketBase volume'u, gerçek veri için yedek (S3), Cloudflare Access. Özel depoda da main'e push yayına alır: merge yerelde test edilmeden push edilmez.
+
 ## Yetki
 
 ### Bildirimlerde "Tümünü kaldır": kalan sorular
