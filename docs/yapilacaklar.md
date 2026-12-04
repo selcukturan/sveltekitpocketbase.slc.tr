@@ -20,6 +20,7 @@ Ertelendi (2026-12-04); önce altyapı olgunlaşacak.
   - `src/routes/(app)/app/slc-work/`
   - `src/lib/slc-work/`
   - PocketBase migration'ları: yeni dosyalar (zaman damgası çakışmaz), koleksiyon öneki (ör. `work_`).
+  - `git subtree` değerlendirildi, uygun değil: public kodu bir alt klasöre (`--prefix`) koyar, kökü desteklemez; oysa SvelteKit `package.json`, `src/routes` ve migration klasörünün kökte olmasını, `slc-work` klasörlerinin de public ağacın içinde olmasını gerektirir. Geri gönderme (`subtree push`) özelliğine de ihtiyaç yok (public dosyalara dokunulmuyor). Upstream remote + merge aynı işi daha sade yapar.
 - **Yalnızca dağıtım dosyaları özel depoda farklı olur:** `.env.production` (`ORIGIN` özel alan adı, portlar), gerekirse `docker-compose-production.yml`. Bunlar her merge'de "bizimki kalsın" olmalı: `.gitattributes`'a `.env.production merge=ours` + `git config merge.ours.driver true` (yalnızca iki tarafın da değiştirdiği durumda devreye girer).
 - **Public depoda yapılacaklar (özel depo public dosyalara dokunmadan genişleyebilsin diye):**
   - Menü zaten veriden (`acl_resources`) geliyor; özel modül menüsü migration ile eklenebilir — doğrulanmalı.
