@@ -1,15 +1,15 @@
 import tailwindcss from '@tailwindcss/vite';
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
-import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
+// import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
 import { defineConfig } from 'vite';
 import { pocketbaseTypegenPlugin } from './.slc-development/my-vite-plugin/index.ts';
 
 export default defineConfig({
-	devtools: { apply: 'serve' },
+	/* devtools: { apply: 'serve' }, */
 	plugins: [
 		tailwindcss(),
-		svelteDevtools(),
+		/* svelteDevtools(), */
 		sveltekit({
 			adapter: adapter(),
 			experimental: {
