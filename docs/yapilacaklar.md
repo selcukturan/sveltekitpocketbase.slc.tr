@@ -22,11 +22,8 @@ Ertelendi (2026-12-04); önce altyapı olgunlaşacak.
   - PocketBase migration'ları: yeni dosyalar (zaman damgası çakışmaz), koleksiyon öneki (ör. `work_`).
   - `git subtree` değerlendirildi, uygun değil: public kodu bir alt klasöre (`--prefix`) koyar, kökü desteklemez; oysa SvelteKit `package.json`, `src/routes` ve migration klasörünün kökte olmasını, `slc-work` klasörlerinin de public ağacın içinde olmasını gerektirir. Geri gönderme (`subtree push`) özelliğine de ihtiyaç yok (public dosyalara dokunulmuyor). Upstream remote + merge aynı işi daha sade yapar.
 - **Yalnızca dağıtım dosyaları özel depoda farklı olur:** `.env.production` (`ORIGIN` özel alan adı, portlar), gerekirse `docker-compose-production.yml`. Bunlar her merge'de "bizimki kalsın" olmalı: `.gitattributes`'a `.env.production merge=ours` + `git config merge.ours.driver true` (yalnızca iki tarafın da değiştirdiği durumda devreye girer).
-- **Public depoda yapılacaklar (özel depo public dosyalara dokunmadan genişleyebilsin diye):**
-  - Menü zaten veriden (`acl_resources`) geliyor; özel modül menüsü migration ile eklenebilir — doğrulanmalı.
-  - Çeviri anahtarları (`BaseTranslationKeys`), ikon kaydı (`components/icons`), `features.ts` (pano kartları, `GITHUB_URL`), tanıtım sayfası `(site)` şu an tek dosyada; özel depo bunlara ekleme yapmak isterse public dosyayı değiştirmek zorunda kalır. Bunlar için ek kayıt noktası (ör. `slc-work` altından okunan ek çeviriler/ikonlar/kartlar) ya da ayardan (`sys_settings`) okunma gerekir.
-  - Marka (uygulama adı, logo) kodda değil `sys_settings`'te olmalı; `work.slc.tr` "SLC Work" adını veriyle alır.
-  - Belge: "Kendi uygulamanı kur ve güncelle" sayfası.
+- **Amaç (kullanıcı kararı):** özel uygulama yalnızca kullanıcının kendi işi için; public altyapının araçlarını gerçek işte denemenin yolu. Çeviri, yeni ikon, pano kartları (`features.ts`), tanıtım sayfası özel depoda değiştirilmez; bunlar için ek kayıt noktası **gerekmez**. Menü veriden (`acl_resources`) geldiği için iş modüllerinin menüsü migration ya da yetki ekranıyla eklenir; çevrilmemiş başlık sorun değil.
+- **Public depoda yapılacak tek şey:** kısa bir "Kendi uygulamanı kur ve güncelle" belgesi (upstream remote, etiket merge'ü, `merge=ours`, `slc-work` klasörleri).
 - **Coolify (work.slc.tr):** ayrı proje, özel depo için GitHub App, ayrı PocketBase volume'u, gerçek veri için yedek (S3), Cloudflare Access. Özel depoda da main'e push yayına alır: merge yerelde test edilmeden push edilmez.
 
 ## Yetki
