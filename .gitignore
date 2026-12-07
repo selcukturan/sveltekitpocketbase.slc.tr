@@ -28,8 +28,6 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
 # SLC ignore
-# Özel depo güncelleme aracı: yalnızca yerelde durur, özel depoya taşınır (orada git add -f ile izlenir)
-.update
 /.slc-production/pocketbase/pb_data
 # /.slc-production/pocketbase/pb_migrations
 # /.slc-production/pocketbase/pb_public

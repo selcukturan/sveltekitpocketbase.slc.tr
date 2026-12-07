@@ -530,6 +530,8 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Değişti
 
+- `.update/` klasörü public depodan kaldırıldı (`.gitignore` satırı da): özel depo
+  güncelleme aracı artık yalnızca özel depoda, orada normal izleniyor.
 - Yerel geliştirme portları artık `.env.development`'tan okunuyor; aynı
   makinede iki proje (ör. özel depo) aynı anda çalışabiliyor. `npm run dev`
   `PORT`'ta açılıyor (`strictPort`: port doluysa başka porta kaymaz).
