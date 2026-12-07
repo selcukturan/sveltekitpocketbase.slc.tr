@@ -3,7 +3,7 @@ import { NO_SESSION } from './session';
 
 // Testler için PocketBase yönetimi: geliştirme superuser'ı (migration 1757071369) ile geçici kullanıcı oluşturma,
 // kayıt okuma/silme ve tarayıcıda o kullanıcıyla giriş. Testler yalnızca kendi oluşturduklarını siler.
-export const PB = process.env.PB_TEST_URL ?? 'http://localhost:8099';
+export const PB = process.env.PB_TEST_URL ?? `http://localhost:${process.env.PB_PORT ?? '8099'}`;
 export const PASSWORD = 'Test-1234567';
 
 export type Item = Record<string, unknown> & { id: string };

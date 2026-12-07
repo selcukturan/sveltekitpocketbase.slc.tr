@@ -13,7 +13,7 @@ import { tr } from '../../src/lib/app/localization/translations/tr.ts';
 import { en } from '../../src/lib/app/localization/translations/en.ts';
 
 // Yetki verisi (acl_*): PocketBase'den demo kullanıcının oturumuyla okunur (geliştirme veritabanı).
-const PB = process.env.PB_TEST_URL ?? 'http://localhost:8099';
+const PB = process.env.PB_TEST_URL ?? `http://localhost:${process.env.PB_PORT ?? '8099'}`;
 
 type Item = Record<string, unknown> & { id: string };
 async function login() {

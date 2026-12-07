@@ -530,6 +530,14 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Değişti
 
+- Yerel geliştirme portları artık `.env.development`'tan okunuyor; aynı
+  makinede iki proje (ör. özel depo) aynı anda çalışabiliyor. `npm run dev`
+  `PORT`'ta açılıyor (`strictPort`: port doluysa başka porta kaymaz).
+  `npm run pb` `PB_PORT`'ta açılıyor; `PB_DEV_SUFFIX` compose proje adını ve
+  konteyner adını ayırıyor (boşsa ad `pocketbase`, konteyner
+  `c_pocketbase_slc`, önceki gibi). e2e testleri ve kullanıcı menüsündeki
+  PocketBase bağlantısı (`PUBLIC_PB_DEV_URL`) da aynı değerleri kullanıyor.
+  Varsayılanlar değişmedi (5173, 8099).
 - Sayfa toast'ları varsayılan olarak altta ortada (`bottom-center`; önceden
   sol altta). Uygulama toast'u sağ üstte kalır.
 - DataTable `helpers.focus()`: aktif hücre yoksa görünen ilk satırın ilk

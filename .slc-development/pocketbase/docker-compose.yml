@@ -1,3 +1,8 @@
+# Geliştirme PocketBase'i: npm run pb (--env-file ./.env.development). Port .env.development PB_PORT'tan.
+# PB_DEV_SUFFIX: aynı makinede ikinci bir proje (ör. özel depo) kendi PocketBase'ini çalıştıracaksa compose proje
+# adını ve konteyner adını ayırır (ör. PB_DEV_SUFFIX=_work). Boşsa ad "pocketbase", konteyner "c_pocketbase_slc".
+# Ayrılmazsa iki depo aynı compose projesini paylaşır ve biri diğerinin konteynerini durdurup yerine geçer.
+name: pocketbase${PB_DEV_SUFFIX:-}
 services:
   s_pocketbase:
     build:
@@ -5,7 +10,8 @@ services:
       dockerfile: Dockerfile
       args:
         PB_VERSION: ${PB_VERSION:-0.42.3}
-    container_name: c_pocketbase_slc
+    container_name: c_pocketbase_slc${PB_DEV_SUFFIX:-}
+    command: ['/pb/pocketbase', 'serve', '--http=0.0.0.0:${PB_PORT:-8099}']
     restart: unless-stopped
     volumes:
       - ../../.slc-production/pocketbase/pb_data:/pb/pb_data
@@ -13,4 +19,4 @@ services:
       - ../../.slc-production/pocketbase/pb_migrations:/pb/pb_migrations
       - ../../.slc-production/pocketbase/pb_public:/pb/pb_public
     ports:
-      - 8099:8099
+      - ${PB_PORT:-8099}:${PB_PORT:-8099}

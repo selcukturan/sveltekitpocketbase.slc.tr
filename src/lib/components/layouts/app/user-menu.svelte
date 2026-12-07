@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { PUBLIC_ENV_TEST } from '$app/env/public';
+	import { PUBLIC_ENV_TEST, PUBLIC_PB_DEV_URL } from '$app/env/public';
 	import { t, getSelectedLang } from '#lib/app/localization/index.js';
 	import { config } from '#lib/app/config.js';
 	import { canAccessPage } from '#lib/app/acl/access.js';
@@ -119,7 +119,7 @@
 				{#if isDev}
 					<hr class="slc-menu-separator" />
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- dış adres (PocketBase yönetim paneli) -->
-					<a href="http://localhost:8099/_" target="_blank" rel="noopener noreferrer" role="menuitem" tabindex="-1" class="slc-menu-item" onclick={close}>
+					<a href="{PUBLIC_PB_DEV_URL}/_/" target="_blank" rel="noopener noreferrer" role="menuitem" tabindex="-1" class="slc-menu-item" onclick={close}>
 						<Icon name="database" size={18} />
 						<span class="flex-1">{t('user_menu_database')}</span>
 					</a>

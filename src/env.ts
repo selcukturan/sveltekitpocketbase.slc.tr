@@ -27,6 +27,12 @@ export const variables = defineEnvVars({
 		description: 'PUBLIC_ENV_TEST is a public environment variable',
 		schema: v.pipe(v.string(), v.regex(/[a-zA-Z0-9/.-]+/))
 	},
+	PUBLIC_PB_DEV_URL: {
+		public: true,
+		static: true,
+		description: 'Geliştirmede kullanıcı menüsündeki PocketBase yönetim paneli adresi (yalnızca .env.development)',
+		schema: v.optional(v.string(), 'http://localhost:8099')
+	},
 
 	// Private
 	NODE_ENV: {
