@@ -530,6 +530,9 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Değişti
 
+- Public uygulamanın adresi `slc.web.tr` oldu (`.env.production` `ORIGIN`);
+  `sveltekitpocketbase.tr` Cloudflare'de 301 ile yol ve sorgu korunarak
+  `slc.web.tr`'ye yönlendiriliyor.
 - `.update/` klasörü public depodan kaldırıldı (`.gitignore` satırı da): özel depo
   güncelleme aracı artık yalnızca özel depoda, orada normal izleniyor.
 - Yerel geliştirme portları artık `.env.development`'tan okunuyor; aynı

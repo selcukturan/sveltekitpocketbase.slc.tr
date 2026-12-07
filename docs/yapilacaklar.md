@@ -14,7 +14,7 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
 
 Ertelendi (2026-12-04); önce altyapı olgunlaşacak.
 
-- **Ad ve alan adları (öneri, karar verilmedi):** ürün adı "SLC Web Applications". `slc.web.tr` ürün sitesi ve belgeler, `demo.slc.web.tr` canlı demo, `sveltekitpocketbase.tr` → 301 demo'ya, `slc.tr` marka çatısı, `slcwork.tr` özel iş uygulaması.
+- **Alan adları (2026-12-08 karar):** public uygulama `slc.web.tr` (`.env.production` `ORIGIN`); `sveltekitpocketbase.tr` → 301 `slc.web.tr` (Cloudflare yönlendirme kuralı, yol ve sorgu korunur; uygulamada kod yok); `slcwork.tr` özel iş uygulaması. Öneri olarak kalan: ürün adı "SLC Web Applications", `slc.tr` marka çatısı.
 - **Sürüm:** bugün `0.2.0-alpha.x`; ilk kararlı sürüm `0.2.0` olmalı (`0.1.0` semver'de geriye gider). Sürümler git etiketiyle (`v0.2.0`) yayımlanır; CHANGELOG'a "Yükseltme notları" bölümü.
 - **Özel depo modeli (kullanıcı kararı):** özel depo (ör. `slc-work`) public deponun tamamını içerir; public dosyalara dokunulmaz, güncellemeler `upstream` remote'undan `.update/update.sh vX.Y.Z` ile alınır (merge `-X theirs` + overlay/patch + check/build + commit; ayrıntılar `.update/README.md`). İş koduna ait her şey ayrı klasörlerde:
   - `src/routes/(app)/app/slc-work/`
