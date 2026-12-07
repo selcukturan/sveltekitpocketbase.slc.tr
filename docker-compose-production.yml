@@ -1,3 +1,7 @@
+# Ortam değişkenlerinin tek kaynağı .env.production (env_file). Bu dosyada bilerek hiç ${...} yok: Coolify
+# ${VAR} gördüğü her ad için arayüzde boş bir değişken açar ve boş değer uygulamaya gider (Invalid ORIGIN: '').
+# Portlar bu yüzden sabit yazılı ve .env.production ile aynı olmalı: PORT=5554 (Dockerfile.app EXPOSE 5554),
+# PB_PORT=8097 (Dockerfile.pb PocketBase'i sabit 8097'de başlatır). Biçim: "host portu:konteyner portu".
 services:
   # NODE.JS APPLICATION
   s_app:
@@ -6,23 +10,18 @@ services:
       dockerfile: Dockerfile.app
     container_name: c_node_slcapp
     restart: unless-stopped
+    env_file: .env.production
     environment:
       NODE_ENV: production
-      TZ: ${TZ}
-      PORT: ${PORT}
-      ORIGIN: ${ORIGIN}
-      BODY_SIZE_LIMIT: ${BODY_SIZE_LIMIT}
-      PB_PORT: ${PB_PORT}
-      PB_BACKEND_URL: ${PB_BACKEND_URL}
     ports:
-      - ${PORT}:${PORT}
+      - 5554:5554
     depends_on:
       s_pocketbase:
         condition: service_healthy
     networks:
       - network_0
     healthcheck:
-      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://127.0.0.1:${PORT}/robots.txt']
+      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://127.0.0.1:5554/robots.txt']
       interval: 5s
       timeout: 5s
       retries: 3
@@ -35,14 +34,15 @@ services:
       dockerfile: Dockerfile.pb
     container_name: c_pocketbase_slcapp
     restart: unless-stopped
+    env_file: .env.production
     volumes:
       - ./pocketbase/pb_data:/pb/pb_data
     ports:
-      - ${PB_PORT}:${PB_PORT}
+      - 8097:8097
     networks:
       - network_0
     healthcheck:
-      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://127.0.0.1:${PB_PORT}/api/health']
+      test: ['CMD', 'wget', '--no-verbose', '--tries=1', '--spider', 'http://127.0.0.1:8097/api/health']
       interval: 5s
       timeout: 5s
       retries: 3

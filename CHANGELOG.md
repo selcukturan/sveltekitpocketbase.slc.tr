@@ -964,6 +964,12 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Üretim compose (`docker-compose-production.yml`) ortam değişkenlerini artık
+  `env_file: .env.production` ile okuyor; tek kaynak bu dosya. Önceden
+  `${ORIGIN}` gibi yer tutucular Coolify arayüzünden doluyordu; Coolify
+  güncellemesinden sonra bunlar boş değişken olarak açıldı ve uygulama
+  `Invalid ORIGIN: ''` hatasıyla başlamadı. Dosyada artık `${...}` yok,
+  portlar sabit (5554, 8097).
 - Kurulum migration'ları güncel değildi: snapshot şemanın gerisindeydi (temiz
   kurulum `1795740007`'de duruyordu), rollerin `order` değerleri 0–6 yazılıyordu
   (kurallar admin ≥ 30 bekliyor: developer kendi rolünü okuyamıyordu) ve Batch
