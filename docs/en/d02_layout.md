@@ -257,11 +257,11 @@ Three layers; components only use the top layer:
 
 Settings live in three places depending on their kind:
 
-| Kind                                 | Examples                                    | Storage                                           |
-| ------------------------------------ | ------------------------------------------- | ------------------------------------------------- |
-| Deployment config                    | version, timezone, secret keys              | `src/lib/app/config.ts`, environment variables    |
-| Application settings (admin-managed) | name, logo, default lang/theme, maintenance | `sys_settings`                                    |
-| User preferences                     | theme, language                             | browser (`localStorage`: `slc:theme`, `slc:lang`) |
+| Kind                                 | Examples                                    | Storage                                        |
+| ------------------------------------ | ------------------------------------------- | ---------------------------------------------- |
+| Deployment config                    | version, timezone, secret keys              | `src/lib/app/config.ts`, environment variables |
+| Application settings (admin-managed) | name, logo, default lang/theme, maintenance | `sys_settings`                                 |
+| User preferences                     | theme, language                             | browser (cookie: `slc_theme`, `slc_lang`)      |
 
 **`sys_settings`:** Single record with fixed id `appsettings0001` (migration `1757107393_initial_settings.js`); create, delete, and list rules are closed, while view is public (name and logo appear on unauthenticated pages). Therefore **never store secrets** in this collection. Each setting is a separate typed column: PocketBase validates it, and `npm run pb:typegen` generates types. Adding a setting: column in a migration, schema in `page.shared.ts`, input on the page, field in `PublicSettings`.
 
@@ -361,7 +361,7 @@ Application settings: `getSettings` → `view`, `updateSettings` → `update` (U
 - **While loading:** the `boundary` prop on templates shows a centered spinner on initial load ([`Spinner`](../../src/lib/components/base/spinner/spinner.svelte); appears after a short delay, announces "Loading" to screen readers). Small (`compact`) in drawer headers.
 - **When the server rejects** (e.g., permission revoked while the page is open): the `boundary` prop uses the shared [`Boundary`](../../src/lib/components/base/boundary/boundary.svelte) component; the error renders locally (e.g., inside the drawer) with "Retry" instead of crashing to the root error page. Remote errors arrive in the boundary as `App.Error` (`{ status, message, … }`).
 - **`getMyAccess` is read synchronously:** one `await getMyAccess()` in the script (so the page does not render before permissions are known), then `$derived(getMyAccess().current…)`. Do not write `$derived(await getMyAccess())`: permission-mutating commands refresh `getMyAccess` in the same response; re-running an async derivation on each refresh caused out-of-order updates to drop the table update (permission matrix) arriving in the same response (leaving stale values on screen, especially when row count changed or under load).
-- **`await` order:** code after `await` in a component script runs outside component context (`getContext`, `createToaster`, `afterNavigate` throw). Put `$derived(await getMyAccess())` at the **end** of the script.
+- **`await` order:** code after `await` in a component script runs outside component context (`getContext`, `createToaster`, `afterNavigate` throw). Put `await getMyAccess()` after those calls, at the **end** of the script.
 - **When permissions change:** in an open session, the menu and buttons stay as-is until page reload; server checks always read fresh data on every request.
 
 ### Permissions screen (3d)

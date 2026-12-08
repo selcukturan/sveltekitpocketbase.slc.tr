@@ -94,7 +94,6 @@ Full-featured usage (from Simple CRUD, abbreviated; `columns = TABLE.columnsFor<
 	onRowActivate={(row) => drawer.show('update', row.id)}
 	onLoad={onTableLoad}
 	onError={(error) => toaster.error(error)}
-	onKeyDown={onTableKeyDown}
 	rowClass={(row) => (row.bool_optional ? 'font-semibold' : undefined)}
 >
 	{#snippet actions(row)}
@@ -1042,5 +1041,5 @@ In the app under **Data Table → Demos**, each feature is demonstrated on its o
 | Post-copy marching ants (Excel's dashed border)     | No     | The table shows its own "Copied" notice.                                                    |
 | Deselecting a cell via Ctrl+click                   | No     | Deliberate: matches classic Excel behavior; deselecting would require splitting ranges.     |
 | Variable row height / expandable rows               | No     | Virtual scrolling assumes fixed row height.                                                 |
-| OR logic, relation, and list (multi-select) filters | No     | Filters combine with AND; types: text, number, date, bool, select.                          |
+| OR logic, relation, and list (multi-select) filters | No     | Filters combine with AND; types: text, number, date, datetime, bool, select.                |
 | Spaces in `defaultSort` (`'-a, b'`)                 | No     | Compile-time validation expects no spaces: `'-a,b'`.                                        |

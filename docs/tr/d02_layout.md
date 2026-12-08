@@ -257,11 +257,11 @@ Modül için ayrı `+layout.svelte` yazmaya gerek yoktur. Modüle özgü bir şe
 
 Ayarlar türüne göre üç yerde tutulur:
 
-| Tür                                     | Örnek                                     | Nerede                                             |
-| --------------------------------------- | ----------------------------------------- | -------------------------------------------------- |
-| Kurulum yapılandırması                  | sürüm, saat dilimi, gizli anahtarlar      | `src/lib/app/config.ts`, ortam değişkenleri        |
-| Uygulama ayarları (yönetici değiştirir) | ad, logo, varsayılan dil/tema, bakım modu | `sys_settings`                                     |
-| Kullanıcı tercihleri                    | tema, dil                                 | tarayıcı (`localStorage`: `slc:theme`, `slc:lang`) |
+| Tür                                     | Örnek                                     | Nerede                                      |
+| --------------------------------------- | ----------------------------------------- | ------------------------------------------- |
+| Kurulum yapılandırması                  | sürüm, saat dilimi, gizli anahtarlar      | `src/lib/app/config.ts`, ortam değişkenleri |
+| Uygulama ayarları (yönetici değiştirir) | ad, logo, varsayılan dil/tema, bakım modu | `sys_settings`                              |
+| Kullanıcı tercihleri                    | tema, dil                                 | tarayıcı (çerez: `slc_theme`, `slc_lang`)   |
 
 **`sys_settings`:** tek kayıt, sabit id `appsettings0001` (migration `1757107393_initial_settings.js`); oluşturma, silme ve listeleme kuralı kapalı, okuma herkese açık (ad ve logo oturumsuz sayfalarda da görünür). Bu yüzden koleksiyona **gizli bilgi konmaz**. Her ayar ayrı, tipli bir kolondur: PocketBase doğrular, `npm run pb:typegen` tipleri üretir. Yeni ayar: migration'da alan, `page.shared.ts`'te şema, sayfada girdi, `PublicSettings`'te alan.
 
@@ -361,7 +361,7 @@ Uygulama ayarları: `getSettings` → `view`, `updateSettings` → `update` (izi
 - **Yüklenirken:** şablonların `boundary` özelliği ilk yüklemede ortalanmış dönen halka gösterir ([`Spinner`](../../src/lib/components/base/spinner/spinner.svelte); kısa gecikmeyle belirir, ekran okuyucuya "Yükleniyor"). Drawer başlığında küçük (`compact`).
 - **Sunucu reddederse** (ör. izin sayfa açıkken kaldırıldı): şablonların `boundary` özelliği ortak [`Boundary`](../../src/lib/components/base/boundary/boundary.svelte) bileşenini kullanır; hata yalnızca o alanda (ör. drawer içinde) "Tekrar dene" ile gösterilir, sayfa kök hata sayfasına düşmez. Remote hataları boundary'ye `App.Error` biçiminde (`{ status, message, … }`) gelir.
 - **`getMyAccess` senkron okunur:** script'te bir kez `await getMyAccess()` (sayfa yetki bilinmeden çizilmesin), sonra `$derived(getMyAccess().current…)`. `$derived(await getMyAccess())` yazmayın: yetki değiştiren komutlar `getMyAccess`'i aynı yanıtta tazeler; her tazelemede async iş başlatan bu ifade, aynı yanıtla gelen tablo güncellemesini (yetki matrisi) sıra karışınca kaybettiriyordu (ekranda eski değer kalıyordu; satır sayısı da değiştiğinde ve yük altında).
-- **`await` sırası:** bileşen script'inde `await`'ten sonraki kod bileşen bağlamında çalışmaz (`getContext`, `createToaster`, `afterNavigate` hata verir). `$derived(await getMyAccess())` script'in **sonuna** yazılır.
+- **`await` sırası:** bileşen script'inde `await`'ten sonraki kod bileşen bağlamında çalışmaz (`getContext`, `createToaster`, `afterNavigate` hata verir). `await getMyAccess()` bu çağrılardan sonra, script'in **sonuna** yazılır.
 - **İzin değişince:** açık oturumda menü ve düğmeler sayfa yenilenene kadar eski kalır; sunucudaki kontrol ise her istekte güncel veriyi okur.
 
 ### Yetki ekranı (3d)

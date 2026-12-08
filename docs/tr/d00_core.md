@@ -498,7 +498,7 @@ Kullanıcının verdiği `onValueChange`, `restProps`'tan ayrılarak `userOnValu
 
 ### Çeviri anahtarları
 
-Dil yalnızca istemcide bilindiği için (`localStorage`) mesajlar sunucuda çevrilmez. Mesaj olarak bir **anahtar** taşınır ve istemcide çevrilir:
+Mesajlar sunucuda çevrilmez: dil değişince ekrandaki mesaj sunucudan yeniden istenmeden yeni dilde görünsün diye mesaj olarak bir **anahtar** taşınır ve istemcide çevrilir:
 
 ```ts
 // şema

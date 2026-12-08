@@ -498,7 +498,7 @@ The user-provided `onValueChange` is destructured out of `restProps` as `userOnV
 
 ### Translation keys
 
-Because the language is only known on the client (`localStorage`), messages are not translated on the server. A **key** is sent as the message and translated on the client:
+Messages are not translated on the server: so that a message already on screen switches to the new language without asking the server again, a **key** is sent as the message and translated on the client:
 
 ```ts
 // schema

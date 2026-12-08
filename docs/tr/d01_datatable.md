@@ -94,7 +94,6 @@ Tam özellikli kullanım (Simple CRUD'dan, kısaltılmış; `columns = TABLE.col
 	onRowActivate={(row) => drawer.show('update', row.id)}
 	onLoad={onTableLoad}
 	onError={(error) => toaster.error(error)}
-	onKeyDown={onTableKeyDown}
 	rowClass={(row) => (row.bool_optional ? 'font-semibold' : undefined)}
 >
 	{#snippet actions(row)}
@@ -1043,5 +1042,5 @@ Uygulamada **Veri Tablosu → Demolar** altında her özellik ayrı bir sayfada 
 | Kopyalama sonrası görsel işaret (Excel'deki kesik çizgi) | Yok   | Tablonun kendi "Kopyalandı" bildirimi.                                                             |
 | Seçili hücreye Ctrl+tıklamayla seçimden çıkarma          | Yok   | Bilinçli: Excel'in eski davranışı; çıkarmak aralığı bölmeyi gerektirir.                            |
 | Değişken satır yüksekliği / açılır satır                 | Yok   | Sanal kaydırma sabit satır yüksekliği varsayar.                                                    |
-| Filtrelerde VEYA, ilişki ve liste (çoklu seçim) alanları | Yok   | Filtreler VE ile birleşir; türler: text, number, date, bool, select.                               |
+| Filtrelerde VEYA, ilişki ve liste (çoklu seçim) alanları | Yok   | Filtreler VE ile birleşir; türler: text, number, date, datetime, bool, select.                     |
 | `defaultSort`'ta boşluk (`'-a, b'`)                      | Yok   | Derleme zamanı denetimi boşluksuz biçimi bekler: `'-a,b'`.                                         |

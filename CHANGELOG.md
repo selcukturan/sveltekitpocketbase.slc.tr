@@ -992,6 +992,10 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Düzeltildi
 
+- Belgelerde kodla çelişen yerler (TR ve EN): dil ve tema tercihi çerezde
+  (`localStorage` değil), `await getMyAccess()` sırası, CRUD örneğinde yinelenen
+  `onKeyDown`, filtre türlerinde eksik `datetime`, `app-toaster` konumu (sağ üst).
+
 - Üretim compose (`docker-compose-production.yml`) ortam değişkenlerini artık
   `env_file: .env.production` ile okuyor; tek kaynak bu dosya. Önceden
   `${ORIGIN}` gibi yer tutucular Coolify arayüzünden doluyordu; Coolify

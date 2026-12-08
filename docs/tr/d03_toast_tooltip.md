@@ -49,7 +49,7 @@ Kısa süreli bildirim: işlem sonucu, hata, bilgi. Bir **toaster** toast listes
 
 | Toaster             | Nerede                                            | Ne zaman                                                                                   |
 | ------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `app-toaster`       | Kök layout (`src/routes/+layout.svelte`), sağ alt | Uygulama geneli; sayfa değişince de görünür kalır. `getToaster('app-toaster')` ile alınır. |
+| `app-toaster`       | Kök layout (`src/routes/+layout.svelte`), sağ üst | Uygulama geneli; sayfa değişince de görünür kalır. `getToaster('app-toaster')` ile alınır. |
 | Sayfa toaster'ı     | Sayfanın kendisi                                  | Sayfaya ait bildirimler; sayfadan çıkınca kaybolur.                                        |
 | Drawer'ın toaster'ı | `Drawer` içinde (`drawer.toast(…)`)               | Drawer'a özgü; drawer'ın üst ortasında, drawer kapanınca temizlenir.                       |
 

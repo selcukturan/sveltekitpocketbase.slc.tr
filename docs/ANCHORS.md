@@ -132,13 +132,6 @@ Uygulamanın bağlandığı tüm Türkçe slug'lar korunmuştur (hiçbiri deği�
 
 ## Notlar
 
-Belgeler düzenlenirken fark edilen çelişkiler, güncel görünmeyen bilgiler ve temizlik notları (teknik gerçekler değiştirilmedi):
+Çeviri sırasında bulunan 6 çelişki koda bakılarak doğrulandı ve iki dilde de düzeltildi (alpha.302): menü verisi bölümündeki eski tablo artığı kaldırıldı; dil ve tema tercihi çerezde (`slc_lang`, `slc_theme`; `localStorage` değil); `await getMyAccess()` script'in sonuna yazılır; hızlı başlangıç örneğinde tek `onKeyDown`; filtre türlerine `datetime` eklendi; `app-toaster` sağ üstte (`top-right`).
 
-1. **`d02_layout.md` — "Menü verisi" bölümündeki eski tablo artığı:** Eski belgenin 114–125. satırlarında, menü veritabanına (`acl_resources`) taşınmadan önceki dönemden kalma başlık satırı eksik bir tablo ve tekrar eden bir `> [!NOTE]` bloğu vardı. Aynı bölümde tekrar oluşturduğu için temizlendi; `(group)` klasörleri notu mevcut nota birleştirildi (`menu-tree.spec.ts` zaten girişte bağlantılı).
-2. **`d02_layout.md` ve `d00_core.md` — Dil ve tema depolaması (`localStorage` vs çerez):**
-   - `d02_layout.md` "Uygulama ayarları" tablosunda kullanıcı tercihleri `localStorage: slc:theme, slc:lang` olarak geçerken, hemen altındaki "Uygulandıkları yer" paragrafında çerezler (`slc_lang`, `slc_theme`) anlatılıyor.
-   - `d00_core.md` "Çeviri anahtarları" bölümünde de dilin yalnızca istemcide bilindiği (`localStorage`) belirtiliyor (belge tarihi 2026-10-27 olduğu için SSR/çerez geçişinden önceki durum).
-3. **`d02_layout.md` — "Uygulanması (3c)" bölümünde `$derived(await getMyAccess())` çelişkisi:** Bir maddede "`$derived(await getMyAccess())` yazmayın" denirken, hemen sonraki "`await` sırası" maddesinde "`$derived(await getMyAccess())` script'in sonuna yazılır" ifadesi yer alıyor (muhtemelen `await getMyAccess()` kastediliyordu).
-4. **`d01_datatable.md` — "Hızlı başlangıç" kod bloğunda yinelenen `onKeyDown`:** Tam özellikli `<dt.DataTable ...>` örneğinde hem `onKeyDown={rowDelete.onKeyDown}` hem `onKeyDown={onTableKeyDown}` prop'u yer alıyor.
-5. **`d01_datatable.md` — Filtre türleri listesi:** "Tablo tanımı (`defineTable`)" bölümünde `datetime` filtresi anlatılıyor; "Sınırlar ve bilinçli tercihler" tablosundaki tür listesinde yalnızca `text, number, date, bool, select` geçiyor.
-6. **`d03_toast_tooltip.md` — `app-toaster` konumu:** "Toaster'lar" tablosunda `app-toaster` için "sağ alt" yazarken altındaki `position` maddesinde kök layout'taki uygulama toaster'ı için `'top-right'` (üst çubuğun altında) belirtiliyor.
+Bir belgedeki H2/H3 başlığı değişirse bu tablo ve uygulamadaki eşleme ([`src/lib/app/docs.ts`](../src/lib/app/docs.ts)) birlikte güncellenir.

@@ -47,11 +47,11 @@ Short-lived notification: operation result, error, info. A **toaster** holds the
 
 ### Toasters
 
-| Toaster          | Where                                                   | When                                                                                      |
-| ---------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `app-toaster`    | Root layout (`src/routes/+layout.svelte`), bottom-right | App-wide; stays visible across route changes. Retrieved with `getToaster('app-toaster')`. |
-| Page toaster     | Inside the page itself                                  | Page-specific notifications; disappears when leaving the page.                            |
-| Drawer's toaster | Inside `Drawer` (`drawer.toast(…)`)                     | Drawer-specific; top-center of the drawer, cleared when the drawer closes.                |
+| Toaster          | Where                                                | When                                                                                      |
+| ---------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `app-toaster`    | Root layout (`src/routes/+layout.svelte`), top right | App-wide; stays visible across route changes. Retrieved with `getToaster('app-toaster')`. |
+| Page toaster     | Inside the page itself                               | Page-specific notifications; disappears when leaving the page.                            |
+| Drawer's toaster | Inside `Drawer` (`drawer.toast(…)`)                  | Drawer-specific; top-center of the drawer, cleared when the drawer closes.                |
 
 Setting up a page toaster:
 
