@@ -995,6 +995,9 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 - Belgelerde kodla çelişen yerler (TR ve EN): dil ve tema tercihi çerezde
   (`localStorage` değil), `await getMyAccess()` sırası, CRUD örneğinde yinelenen
   `onKeyDown`, filtre türlerinde eksik `datetime`, `app-toaster` konumu (sağ üst).
+- DataTable belgesi (TR ve EN): satır geri dönüşümünde pencere boyunun kaydırmadan
+  bağımsız olduğu, yükseklik ya da yoğunluk değişince satırların bir kez yeniden
+  kurulduğu ve genişliğin etkilemediği açıklandı.
 
 - Üretim compose (`docker-compose-production.yml`) ortam değişkenlerini artık
   `env_file: .env.production` ile okuyor; tek kaynak bu dosya. Önceden
