@@ -135,6 +135,37 @@ Explains the toast notification and tooltip attachment APIs, durations/queuing/d
 
 ---
 
+## [`d04_getting_started.md`](./d04_getting_started.md) — Getting Started: Running Locally
+
+Cloning and running the project locally: requirements, quick start (`npm install`, `npm run pb`, `npm run dev`), preset demo accounts and warning, environment variables and ports, common commands, migrations, tests, troubleshooting.
+
+- [Requirements](./d04_getting_started.md#requirements)
+- [Quick start](./d04_getting_started.md#quick-start)
+- [Preset accounts](./d04_getting_started.md#preset-accounts)
+- [Environment variables and ports](./d04_getting_started.md#environment-variables-and-ports)
+- [Common commands](./d04_getting_started.md#common-commands)
+- [Database schema and migrations](./d04_getting_started.md#database-schema-and-migrations)
+- [Tests](./d04_getting_started.md#tests)
+- [Troubleshooting](./d04_getting_started.md#troubleshooting)
+
+---
+
+## [`d05_deployment.md`](./d05_deployment.md) — Deployment: Server Setup
+
+Deploying to a server: two containers (app and PocketBase), first steps for preset accounts, environment variables, Docker Compose setup, how the live demo is deployed with Coolify and Cloudflare, securing the PocketBase admin panel, updates, backups, pre-launch checklist.
+
+- [Overview](./d05_deployment.md#overview)
+- [Preset accounts: first steps](./d05_deployment.md#preset-accounts-first-steps)
+- [Environment variables](./d05_deployment.md#environment-variables)
+- [Deploying with Docker Compose](./d05_deployment.md#deploying-with-docker-compose)
+- [How we do it: Coolify and Cloudflare](./d05_deployment.md#how-we-do-it-coolify-and-cloudflare)
+- [PocketBase admin panel](./d05_deployment.md#pocketbase-admin-panel)
+- [Updates and migrations](./d05_deployment.md#updates-and-migrations)
+- [Backups](./d05_deployment.md#backups)
+- [Pre-launch checklist](./d05_deployment.md#pre-launch-checklist)
+
+---
+
 ## [`todo.md`](./todo.md) — To-Do
 
 Tracks deferred work, architectural decisions, open questions on permissions and notifications, and optional design/test follow-ups.
@@ -189,3 +220,5 @@ Quick lookup table for frequently searched concepts and identifiers:
 | Toast (`createToaster`, `add`, `update`, `promise`, `top-layer`)            | [`d03_toast_tooltip.md` — Toast](./d03_toast_tooltip.md#toast)                                                                                                                                       |
 | Tooltip (`tooltip`, `tooltipDelegate`, CSS anchor positioning)              | [`d03_toast_tooltip.md` — Tooltip](./d03_toast_tooltip.md#tooltip)                                                                                                                                   |
 | Deferred items (4c), open decisions                                         | [`todo.md` — Decisions](./todo.md#decisions), [Permissions](./todo.md#permissions)                                                                                                                   |
+| Setup, `npm run pb`, `npm run dev`, preset accounts, ports                  | [`d04_getting_started.md` — Quick start](./d04_getting_started.md#quick-start), [Preset accounts](./d04_getting_started.md#preset-accounts)                                                          |
+| Deployment, Docker Compose, Coolify, `.env.production`, backups             | [`d05_deployment.md` — Preset accounts: first steps](./d05_deployment.md#preset-accounts-first-steps), [Deploying with Docker Compose](./d05_deployment.md#deploying-with-docker-compose)            |

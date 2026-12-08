@@ -1,0 +1,112 @@
+# Deployment: Server Setup
+
+> Deploying the application to a server. What is described here is how the live demo ([slc.web.tr](https://slc.web.tr)) is deployed; it is a recommendation, not the only way. For local setup, see [`d04_getting_started.md`](./d04_getting_started.md).
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Preset accounts: first steps](#preset-accounts-first-steps)
+- [Environment variables](#environment-variables)
+- [Deploying with Docker Compose](#deploying-with-docker-compose)
+- [How we do it: Coolify and Cloudflare](#how-we-do-it-coolify-and-cloudflare)
+- [PocketBase admin panel](#pocketbase-admin-panel)
+- [Updates and migrations](#updates-and-migrations)
+- [Backups](#backups)
+- [Pre-launch checklist](#pre-launch-checklist)
+
+## Overview
+
+The application consists of two Docker containers ([`docker-compose-production.yml`](../../docker-compose-production.yml)):
+
+| Service        | Image                                    | Port   | Role                                                                 |
+| -------------- | ---------------------------------------- | ------ | -------------------------------------------------------------------- |
+| `s_app`        | [`Dockerfile.app`](../../Dockerfile.app) | `5554` | SvelteKit (Node.js) application; users connect only to this service. |
+| `s_pocketbase` | [`Dockerfile.pb`](../../Dockerfile.pb)   | `8097` | PocketBase; migrations, hooks, and database (`pb_data` volume).      |
+
+Request flow: **User → (Cloudflare) → reverse proxy → `s_app` → `s_pocketbase`**. The browser never connects to PocketBase directly; the app reaches PocketBase over Docker's internal network (`http://s_pocketbase:8097`).
+
+## Preset accounts: first steps
+
+> [!WARNING]
+> Migrations create two accounts whose **passwords are written in a public repository** so the setup can be tried right away:
+>
+> - PocketBase superuser: `demoadmin@slc.tr` (full access in PocketBase)
+> - Demo user: `demo@slc.tr` (application login)
+>
+> The moment the server is exposed to the internet, these accounts are publicly known. **Immediately after deploying, before doing anything else:**
+>
+> 1. Sign in to the PocketBase admin panel (`/_/`) with the superuser, create your own superuser under system collections → **`_superusers`**, and delete `demoadmin@slc.tr` (or at least change its password).
+> 2. In the **`sys_users`** collection, delete `demo@slc.tr` or change its password, and create your own users.
+> 3. The login page prefills the demo account credentials (for the live demo). Remove this in your own app: the initial `email` and `password` values and the `login_demo_hint` note in [`src/routes/(login)/login/+page.svelte`](<../../src/routes/(login)/login/+page.svelte>).
+> 4. Demo permissions are permissive: **Everyone** is allowed all actions on most resources ([`1757107394_initial_acl.js`](../../.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js)). Configure your own rules under **Settings → Access Control → Permissions** in the app.
+
+## Environment variables
+
+The **single source of truth** for production settings is [`.env.production`](../../.env.production); the compose file loads it via `env_file`. The file is tracked in git, so **never put secrets in it** (today it contains no secrets: port, URL, timezone).
+
+| Variable          | Value (example)            | Notes                                                                                       |
+| ----------------- | -------------------------- | ------------------------------------------------------------------------------------------- |
+| `ORIGIN`          | `https://slc.web.tr`       | **Replace with your own domain.** The app's external URL; forms will fail if this is wrong. |
+| `PORT`            | `5554`                     | Application port; must match `Dockerfile.app` and the compose file.                         |
+| `PB_PORT`         | `8097`                     | PocketBase port; must match `Dockerfile.pb` and the compose file.                           |
+| `PB_BACKEND_URL`  | `http://s_pocketbase:8097` | Internal network address the app uses to reach PocketBase.                                  |
+| `TZ`              | `Europe/Istanbul`          | Timezone.                                                                                   |
+| `BODY_SIZE_LIMIT` | `10485760`                 | Request body size limit (bytes).                                                            |
+
+The compose file deliberately contains no `${...}` placeholders and hardcodes the ports. Reason: platforms like Coolify auto-create an empty UI variable for every `${VAR}`; an empty value overrides the file and causes errors like `Invalid ORIGIN: ''` or `413` on every POST.
+
+## Deploying with Docker Compose
+
+On any Linux server with Docker installed:
+
+```bash
+git clone https://github.com/selcukturan/sveltekitpocketbase.slc.tr.git
+cd sveltekitpocketbase.slc.tr
+# Replace ORIGIN in .env.production with your own domain
+docker compose -f docker-compose-production.yml up -d --build
+```
+
+- The app listens on port `5554`. Place a reverse proxy in front of it for HTTPS (Caddy, Nginx, Traefik) and route your domain to port `5554`.
+- PocketBase data persists in `./pocketbase/pb_data` next to the compose file; it is not deleted when containers are rebuilt.
+- On first start, migrations run automatically; afterwards, complete the [preset accounts](#preset-accounts-first-steps) steps.
+
+To test the production images locally before pushing to a server: `npm run slc:production:docker` (`docker-compose-local.yml`, `.env.local`; app at <http://localhost:5554>).
+
+## How we do it: Coolify and Cloudflare
+
+The live demo is deployed with [Coolify](https://coolify.io) running on our own server:
+
+1. **New resource in Coolify:** GitHub repository, build pack **Docker Compose**, compose file `docker-compose-production.yml`.
+2. **No environment variables defined:** leave Coolify's environment variable screen empty; values come from `.env.production` (see [Environment variables](#environment-variables)).
+3. **Domain:** assign the domain to the `s_app` service in Coolify (in `https://domain:5554` format); Coolify's reverse proxy (Traefik) handles HTTPS and routing.
+4. **Persistent data:** PocketBase's `pb_data` folder is mounted as a persistent volume in Coolify so it survives redeployments.
+5. **Automatic deployment:** every push to `main` triggers a new deployment. Changes are therefore tested locally first (`npm run check`, `npm run test:e2e`) before pushing.
+6. **Cloudflare:** the domain's DNS lives on Cloudflare with traffic proxied through Cloudflare (DDoS protection, caching, SSL).
+
+## PocketBase admin panel
+
+PocketBase's admin panel (`/_/`) grants access to the entire database. Options:
+
+- **Keep it closed externally:** remove the `s_pocketbase` port mapping (`8097:8097`) from the compose file; the app already reaches PocketBase over the internal network. Access the panel via SSH tunneling when needed.
+- **If exposing it, protect it:** bind the panel to a domain and put an extra authentication layer in front of it (e.g., Cloudflare Access: one-time code sent only to allowed emails).
+
+In either case, change the passwords of the [preset accounts](#preset-accounts-first-steps).
+
+## Updates and migrations
+
+- Pull the new version and rebuild the images (`git pull` + `docker compose ... up -d --build`, or automatically on push in Coolify).
+- PocketBase applies new migrations automatically on startup. Schema changes therefore always ship as migration files; do not edit the schema manually from the production admin panel (it will diverge on the next deployment).
+- Release notes and upgrade steps: [`CHANGELOG.md`](../../CHANGELOG.md).
+
+## Backups
+
+All data (records, uploaded files, settings) lives in `pb_data`. Use PocketBase's built-in backup feature: **Settings → Backups** (scheduled backups, optional S3-compatible storage). Take a manual backup before any major update.
+
+## Pre-launch checklist
+
+- [ ] `ORIGIN` in `.env.production` is set to your own domain.
+- [ ] Preset accounts are deleted or their passwords changed; you have your own superuser.
+- [ ] Demo credentials are removed from the login page.
+- [ ] Permissions (**Settings → Access Control → Permissions**) are configured to your own rules.
+- [ ] PocketBase admin panel is closed externally or protected.
+- [ ] Backups are enabled.

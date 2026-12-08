@@ -1,0 +1,27 @@
+[🇹🇷 Türkçe](CHANGELOG.tr.md)
+
+# Changelog
+
+All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/). Releases are published via git tags (`v0.2.0`).
+
+The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives in git: `git show 7348b07:CHANGELOG.md`.
+
+## [Unreleased]
+
+Preparation for the first public release (`0.2.0`).
+
+### Added
+
+- **Page structure:** every page consists of three files: `page.shared.ts` (schemas), `page.remote.ts` (server, SvelteKit remote functions: `query`, `form`, `command`), and `+page.svelte` (UI).
+- **Validation:** field rules defined in one place (Valibot schema); three layers—client, server, and PocketBase. Errors appear under the relevant field in the active language.
+- **Form inputs:** components matching PocketBase field types (Text, Textarea, Email, Url, Number, Date, Datetime, Bool, Select, Relation, File).
+- **Data table (DataTable):** virtual scrolling, multi-column sorting, filters, pagination, column resizing, hiding and freezing, row selection, keyboard navigation, copy/paste, inline cell editing, context menu, and footer aggregations; user preferences persisted in the browser.
+- **Permission system:** resources (menu), actions, and role/user-based permissions; menus, buttons, and pages are filtered by permission, and the server verifies every request. Management screens are built into the app.
+- **Menu:** database-driven; menu tree, breadcrumb, and page search (Ctrl+K).
+- **Live notifications:** real-time notifications and read state powered by PocketBase's real-time stream and SvelteKit `query.live`.
+- **Application settings:** app name, logo, default language and theme, maintenance mode.
+- **UI:** Turkish and English, light/dark/system themes and high contrast, toast and tooltip, confirmation dialog, drawer.
+- **Security model:** the browser never connects to PocketBase directly; all requests pass through the SvelteKit server, using a dedicated PocketBase client per request.
+- **Tests:** end-to-end tests with Playwright (`npm run test:e2e`).
+- **Deployment:** Docker images (`Dockerfile.app`, `Dockerfile.pb`) and Docker Compose files.
+- **Documentation:** Turkish and English technical docs (`docs/tr`, `docs/en`), getting started and deployment guides; in-app **Docs** links matching the selected language and **Code** links pointing to each page's source.
