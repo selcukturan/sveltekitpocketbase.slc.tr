@@ -1,7 +1,18 @@
 {
 	"name": "sveltekitpocketbase.tr",
 	"private": true,
-	"version": "0.2.0-alpha.303",
+	"version": "0.2.0-alpha.304",
+	"description": "SvelteKit + PocketBase starter for closed-system admin panels and internal tools: type-safe remote functions, layered validation, DataTable, permissions, live notifications.",
+	"license": "MIT",
+	"author": "Selçuk Turan",
+	"homepage": "https://slc.web.tr",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/selcukturan/sveltekitpocketbase.slc.tr.git"
+	},
+	"engines": {
+		"node": ">=24"
+	},
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
@@ -13,10 +24,9 @@
 		"format": "prettier --write .",
 		"lint": "prettier --check . && eslint .",
 		"test:e2e": "playwright test",
-		"slc:dev:push": "git add . && git commit -m \"SLC CLI Auto Push\" && git push origin main",
 		"pb": "docker compose --file ./.slc-development/pocketbase/docker-compose.yml --env-file ./.env.development up -d --build",
 		"pb:typegen": "pocketbase-typegen --db ./.slc-production/pocketbase/pb_data/data.db --out ./src/lib/types/pocketbase-types.ts",
-		"slc:production:docker": "docker-compose -f docker-compose-local.yml --env-file ./.env.local up --build -d"
+		"slc:production:docker": "docker compose -f docker-compose-local.yml --env-file ./.env.local up --build -d"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

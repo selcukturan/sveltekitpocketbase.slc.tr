@@ -135,12 +135,42 @@ Bildirim (`toast`) ve ipucu (`tooltip`) bileşenlerinin API'sini, süre/kuyruk/b
 
 ---
 
+## [`d04_getting_started.md`](./d04_getting_started.md) — Kurulum: Kendi Bilgisayarında Çalıştırma
+
+Projeyi klonlayıp yerelde çalıştırma: gereksinimler, hızlı başlangıç (`npm install`, `npm run pb`, `npm run dev`), hazır demo hesapları ve uyarısı, ortam değişkenleri ve portlar, komutlar, migration'lar, testler, sorun giderme.
+
+- [Gereksinimler](./d04_getting_started.md#gereksinimler)
+- [Hızlı başlangıç](./d04_getting_started.md#hızlı-başlangıç)
+- [Hazır hesaplar](./d04_getting_started.md#hazır-hesaplar)
+- [Ortam değişkenleri ve portlar](./d04_getting_started.md#ortam-değişkenleri-ve-portlar)
+- [Sık kullanılan komutlar](./d04_getting_started.md#sık-kullanılan-komutlar)
+- [Veritabanı şeması ve migration'lar](./d04_getting_started.md#veritabanı-şeması-ve-migrationlar)
+- [Testler](./d04_getting_started.md#testler)
+- [Sorun giderme](./d04_getting_started.md#sorun-giderme)
+
+---
+
+## [`d05_deployment.md`](./d05_deployment.md) — Dağıtım: Sunucuya Kurulum
+
+Sunucuda yayına alma: iki konteyner (uygulama ve PocketBase), hazır hesaplar için ilk iş adımları, ortam değişkenleri, Docker Compose ile kurulum, canlı demonun Coolify ve Cloudflare ile yayınlanma biçimi, PocketBase panelinin korunması, güncelleme, yedekleme, yayın öncesi kontrol listesi.
+
+- [Genel bakış](./d05_deployment.md#genel-bakış)
+- [Hazır hesaplar: ilk iş](./d05_deployment.md#hazır-hesaplar-ilk-iş)
+- [Ortam değişkenleri](./d05_deployment.md#ortam-değişkenleri)
+- [Docker Compose ile kurulum](./d05_deployment.md#docker-compose-ile-kurulum)
+- [Biz böyle yapıyoruz: Coolify ve Cloudflare](./d05_deployment.md#biz-böyle-yapıyoruz-coolify-ve-cloudflare)
+- [PocketBase yönetim paneli](./d05_deployment.md#pocketbase-yönetim-paneli)
+- [Güncelleme ve migration'lar](./d05_deployment.md#güncelleme-ve-migrationlar)
+- [Yedekleme](./d05_deployment.md#yedekleme)
+- [Yayın öncesi kontrol listesi](./d05_deployment.md#yayın-öncesi-kontrol-listesi)
+
+---
+
 ## [`todo.md`](./todo.md) — Yapılacaklar
 
-Ertelenen işleri, mimari kararları (özel depo modeli, alan adları, Coolify), yetki ve bildirimlerdeki açık soruları ve isteğe bağlı tasarım/test takip maddelerini listeler.
+Ertelenen işleri, mimari kararları, yetki ve bildirimlerdeki açık soruları ve isteğe bağlı tasarım/test takip maddelerini listeler.
 
 - [Kararlar](./todo.md#kararlar)
-- [Markalama ve özel uygulama](./todo.md#markalama-ve-özel-uygulama)
 - [Yetki](./todo.md#yetki)
   - [Bildirimlerde "Tümünü kaldır": kalan sorular](./todo.md#bildirimlerde-tümünü-kaldır-kalan-sorular)
   - [İzin değişikliklerinin açık oturumlara yansıması (Aşama 4c)](./todo.md#izin-değişikliklerinin-açık-oturumlara-yansıması-aşama-4c)
@@ -189,4 +219,6 @@ Sık aranan kavramlar ve tanımlayıcılar için hızlı arama tablosu:
 | `search_label` ve Türkçe arama normalizasyonu                           | [`d02_layout.md` — `label` ve `search_label` (Türkçe arama)](./d02_layout.md#label-ve-search_label-türkçe-arama)                                                                                                            |
 | Toast (`createToaster`, `add`, `update`, `promise`, `top-layer`)        | [`d03_toast_tooltip.md` — Toast](./d03_toast_tooltip.md#toast)                                                                                                                                                              |
 | Tooltip (`tooltip`, `tooltipDelegate`, CSS anchor positioning)          | [`d03_toast_tooltip.md` — Tooltip](./d03_toast_tooltip.md#tooltip)                                                                                                                                                          |
-| Özel depo modeli (`.update/`), Coolify, ertelenen işler (4c)            | [`todo.md` — Markalama ve özel uygulama](./todo.md#markalama-ve-özel-uygulama), [Yetki](./todo.md#yetki)                                                                                                                    |
+| Ertelenen işler (4c), açık kararlar                                     | [`todo.md` — Kararlar](./todo.md#kararlar), [Yetki](./todo.md#yetki)                                                                                                                                                        |
+| Kurulum, `npm run pb`, `npm run dev`, hazır hesaplar, portlar           | [`d04_getting_started.md` — Hızlı başlangıç](./d04_getting_started.md#hızlı-başlangıç), [Hazır hesaplar](./d04_getting_started.md#hazır-hesaplar)                                                                           |
+| Dağıtım, Docker Compose, Coolify, `.env.production`, yedekleme          | [`d05_deployment.md` — Hazır hesaplar: ilk iş](./d05_deployment.md#hazır-hesaplar-ilk-iş), [Docker Compose ile kurulum](./d05_deployment.md#docker-compose-ile-kurulum)                                                     |

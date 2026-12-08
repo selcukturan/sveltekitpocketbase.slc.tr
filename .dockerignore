@@ -1,40 +1,33 @@
-# SLC ignore
-**/.slc-dev
+# Uygulama imajına (Dockerfile.app, COPY . .) gitmeyecekler. PocketBase imajı (Dockerfile.pb) yalnızca
+# .slc-production/pocketbase altındaki pb_hooks, pb_migrations ve pb_public klasörlerini kopyalar.
+
+# Bağımlılık ve derleme çıktıları (imajda yeniden üretilir)
+**/node_modules
 **/.svelte-kit
 **/build
-**/tests
-**/.eslintignore
-**/.npmrc
-**/.prettierignore
-**/.prettierrc
-**/.gitignore
-.eslintrc.cjs
+**/dist
 
-# https://docs.docker.com/engine/reference/builder/#dockerignore-file
-**/.classpath
-**/.dockerignore
+# Yerel veritabanı (geliştirme verisi imaja girmez)
+.slc-production/pocketbase/pb_data
+
+# Testler, belgeler, geliştirme araçları
+tests
+test-results
+playwright-report
+docs
+*.md
+LICENSE
+
+# Git, editör, Docker dosyaları
 **/.git
 **/.gitignore
-**/.project
-**/.settings
-**/.toolstarget
-**/.vs
 **/.vscode
-**/.next
-**/.cache
-**/*.*proj.user
-**/_.dbmdl
-\*\*/_.jfm
-**/charts
+**/.idea
+**/.claude
+**/.agents
+**/.DS_Store
+**/Dockerfile*
 **/docker-compose*
-\*\*/compose*
-**/Dockerfile\*
-**/node_modules
+**/compose*
+.dockerignore
 **/npm-debug.log
-**/obj
-**/secrets.dev.yaml
-**/values.dev.yaml
-**/build
-\*\*/dist
-LICENSE
-README.md

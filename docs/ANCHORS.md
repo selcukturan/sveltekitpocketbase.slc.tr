@@ -117,7 +117,6 @@ Uygulamanın bağlandığı tüm Türkçe slug'lar korunmuştur (hiçbiri deği�
 | `d03_toast_tooltip.md` | `konum-ve-üst-katman`                                       | `positioning-and-top-layer`                                             |
 | `d03_toast_tooltip.md` | `ne-zaman-kullanılmaz`                                      | `when-not-to-use`                                                       |
 | `todo.md`              | `kararlar`                                                  | `decisions`                                                             |
-| `todo.md`              | `markalama-ve-özel-uygulama`                                | `branding-and-private-app`                                              |
 | `todo.md`              | `yetki`                                                     | `permissions`                                                           |
 | `todo.md`              | `bildirimlerde-tümünü-kaldır-kalan-sorular`                 | `remove-all-in-notifications-open-questions`                            |
 | `todo.md`              | `izin-değişikliklerinin-açık-oturumlara-yansıması-aşama-4c` | `real-time-propagation-of-permission-changes-to-open-sessions-phase-4c` |

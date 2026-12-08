@@ -9,7 +9,7 @@
 > git diff 0742eb0..HEAD -- src/lib/app/menu src/lib/app/acl src/lib/server/acl.ts src/lib/components/layouts
 > ```
 >
-> Ayrıntılı geçmiş: [`CHANGELOG.md`](../../CHANGELOG.md) · Genel sayfa yapısı: [`d00_core.md`](./d00_core.md) · Tablo: [`d01_datatable.md`](./d01_datatable.md)
+> Ayrıntılı geçmiş: [`CHANGELOG.tr.md`](../../CHANGELOG.tr.md) · Genel sayfa yapısı: [`d00_core.md`](./d00_core.md) · Tablo: [`d01_datatable.md`](./d01_datatable.md)
 
 Uygulama tek bir iskeletten oluşur: üst çubuk, solda modül rayı, aktif modülün menü ağacı (genişletilebilir/daraltılabilir split pane) ve içerik. Menü veritabanındadır (`acl_resources`): her kullanıcı yalnızca erişebildiği sayfaları görür. Kayıtlar `parent` ile ağaca bağlanır.
 

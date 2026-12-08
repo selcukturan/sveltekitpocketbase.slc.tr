@@ -9,7 +9,7 @@
 > git diff e15b67d..HEAD -- src/lib/components/ui/datatable
 > ```
 >
-> Ayrıntılı geçmiş: [`CHANGELOG.md`](../../CHANGELOG.md) · Genel sayfa yapısı: [`d00_core.md`](./d00_core.md)
+> Ayrıntılı geçmiş: [`CHANGELOG.tr.md`](../../CHANGELOG.tr.md) · Genel sayfa yapısı: [`d00_core.md`](./d00_core.md)
 
 PocketBase listelerini SvelteKit remote functions ile gösteren, düzenleyen ve seçen, sanal kaydırmalı (satırları yeniden kullanan) bir veri tablosu. Excel'e yakın klavye ve fare davranışı (hücre gezinmesi, aralık seçimi, kopyala/yapıştır, hücre içi düzenleme), tek ya da çoklu satır seçimi, sağ tık menüsü, kolon ayarları, çoklu sıralama, filtreler ve footer hesapları içerir. Kolonlar ve sunucunun kabul ettiği izinler (sıralama, filtre, düzenleme) tek bir tablo tanımından (`defineTable`) türetilebilir.
 

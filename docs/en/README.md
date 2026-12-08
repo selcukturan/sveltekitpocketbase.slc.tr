@@ -137,10 +137,9 @@ Explains the toast notification and tooltip attachment APIs, durations/queuing/d
 
 ## [`todo.md`](./todo.md) — To-Do
 
-Tracks deferred work, architectural decisions (private repo model, domains, Coolify), open questions on permissions and notifications, and optional design/test follow-ups.
+Tracks deferred work, architectural decisions, open questions on permissions and notifications, and optional design/test follow-ups.
 
 - [Decisions](./todo.md#decisions)
-- [Branding and private app](./todo.md#branding-and-private-app)
 - [Permissions](./todo.md#permissions)
   - ["Remove all" in notifications: open questions](./todo.md#remove-all-in-notifications-open-questions)
   - [Real-time propagation of permission changes to open sessions (Phase 4c)](./todo.md#real-time-propagation-of-permission-changes-to-open-sessions-phase-4c)
@@ -189,4 +188,4 @@ Quick lookup table for frequently searched concepts and identifiers:
 | `search_label` and Turkish search normalization                             | [`d02_layout.md` — `label` and `search_label` (Turkish search)](./d02_layout.md#label-and-search_label-turkish-search)                                                                               |
 | Toast (`createToaster`, `add`, `update`, `promise`, `top-layer`)            | [`d03_toast_tooltip.md` — Toast](./d03_toast_tooltip.md#toast)                                                                                                                                       |
 | Tooltip (`tooltip`, `tooltipDelegate`, CSS anchor positioning)              | [`d03_toast_tooltip.md` — Tooltip](./d03_toast_tooltip.md#tooltip)                                                                                                                                   |
-| Private repo model (`.update/`), Coolify, deferred items (4c)               | [`todo.md` — Branding and private app](./todo.md#branding-and-private-app), [Permissions](./todo.md#permissions)                                                                                     |
+| Deferred items (4c), open decisions                                         | [`todo.md` — Decisions](./todo.md#decisions), [Permissions](./todo.md#permissions)                                                                                                                   |

@@ -9,7 +9,7 @@
 > git diff aaf12af..HEAD -- 'src/routes/(app)/app/grapes/crud/simple'
 > ```
 >
-> Ayrıntılı geçmiş: [`CHANGELOG.md`](../../CHANGELOG.md) · Tablo: [`d01_datatable.md`](./d01_datatable.md) · Yerleşim ve menü: [`d02_layout.md`](./d02_layout.md)
+> Ayrıntılı geçmiş: [`CHANGELOG.tr.md`](../../CHANGELOG.tr.md) · Tablo: [`d01_datatable.md`](./d01_datatable.md) · Yerleşim ve menü: [`d02_layout.md`](./d02_layout.md)
 
 > [!NOTE]
 > **Güncelleme notu (2026-11-27, `v0.2.0-alpha.213`):** Bu belgeden sonra Simple CRUD'da şunlar değişti:

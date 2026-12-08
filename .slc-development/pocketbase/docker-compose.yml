@@ -1,5 +1,5 @@
 # Geliştirme PocketBase'i: npm run pb (--env-file ./.env.development). Port .env.development PB_PORT'tan.
-# PB_DEV_SUFFIX: aynı makinede ikinci bir proje (ör. özel depo) kendi PocketBase'ini çalıştıracaksa compose proje
+# PB_DEV_SUFFIX: aynı makinede ikinci bir proje (ör. bu deponun bir kopyası) kendi PocketBase'ini çalıştıracaksa compose proje
 # adını ve konteyner adını ayırır (ör. PB_DEV_SUFFIX=_work). Boşsa ad "pocketbase", konteyner "c_pocketbase_slc".
 # Ayrılmazsa iki depo aynı compose projesini paylaşır ve biri diğerinin konteynerini durdurup yerine geçer.
 name: pocketbase${PB_DEV_SUFFIX:-}

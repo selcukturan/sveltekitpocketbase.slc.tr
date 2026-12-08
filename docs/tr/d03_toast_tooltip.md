@@ -9,7 +9,7 @@
 > git diff 6543824..HEAD -- src/lib/components/ui/toast src/lib/attachments/tooltip.svelte.ts
 > ```
 >
-> Ayrıntılı geçmiş: [`CHANGELOG.md`](../../CHANGELOG.md) · Genel sayfa yapısı: [`d00_core.md`](./d00_core.md) · Renkler ve yerleşim: [`d02_layout.md`](./d02_layout.md)
+> Ayrıntılı geçmiş: [`CHANGELOG.tr.md`](../../CHANGELOG.tr.md) · Genel sayfa yapısı: [`d00_core.md`](./d00_core.md) · Renkler ve yerleşim: [`d02_layout.md`](./d02_layout.md)
 
 - Toast: [`src/lib/components/ui/toast/`](../../src/lib/components/ui/toast/) (`toaster.svelte.ts` durum ve API, `toasts.svelte` görünüm, `top-layer.ts` üst katman, `types.d.ts`)
 - Tooltip: [`src/lib/attachments/tooltip.svelte.ts`](../../src/lib/attachments/tooltip.svelte.ts), stil [`src/lib/css/s11_tooltip.css`](../../src/lib/css/s11_tooltip.css)

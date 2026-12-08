@@ -1,0 +1,27 @@
+[🇬🇧 English](CHANGELOG.md)
+
+# Değişiklik Günlüğü
+
+Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) yapısını, sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr/) kurallarını izler. Sürümler git etiketiyle (`v0.2.0`) yayımlanır.
+
+`0.2.0` öncesi geliştirme sürümlerinin (`0.2.0-alpha.N`) ayrıntılı geçmişi git'tedir: `git show 7348b07:CHANGELOG.md`.
+
+## [Yayınlanmamış]
+
+İlk herkese açık sürüm (`0.2.0`) için hazırlık.
+
+### Eklendi
+
+- **Sayfa yapısı:** her sayfa üç dosyadan oluşur: `page.shared.ts` (şemalar), `page.remote.ts` (sunucu, SvelteKit remote functions: `query`, `form`, `command`) ve `+page.svelte` (arayüz).
+- **Doğrulama:** alan kuralları tek yerde (valibot şeması); istemci, sunucu ve PocketBase olmak üzere üç katman. Hatalar ilgili alanın altında, seçili dilde gösterilir.
+- **Form girdileri:** PocketBase alan tiplerine karşılık gelen bileşenler (Text, Textarea, Email, Url, Number, Date, Datetime, Bool, Select, Relation, File).
+- **Veri tablosu (DataTable):** sanal kaydırma, sıralama (çoklu), filtreler, sayfalama, kolon boyutlandırma, gizleme ve sabitleme, satır seçimi, klavye ile gezinme, kopyala/yapıştır, hücre düzenleme, sağ tık menüsü, alt toplamlar; kullanıcı ayarları tarayıcıda saklanır.
+- **Yetki sistemi:** kaynaklar (menü), işlemler ve rol/kullanıcı bazlı izinler; menü, düğmeler ve sayfalar izne göre süzülür, sunucu her istekte denetler. Yönetim ekranları uygulamanın içinde.
+- **Menü:** veritabanından gelir; menü ağacı, konum çubuğu ve sayfa araması (Ctrl+K).
+- **Canlı bildirimler:** PocketBase gerçek zamanlı akışı ve SvelteKit `query.live` ile anında bildirim ve okunma durumu.
+- **Uygulama ayarları:** uygulama adı, logo, varsayılan dil ve tema, bakım modu.
+- **Arayüz:** Türkçe ve İngilizce, açık/koyu/sistem teması ve yüksek kontrast, toast ve tooltip, onay penceresi, drawer.
+- **Güvenlik yaklaşımı:** tarayıcı PocketBase'e doğrudan bağlanmaz; tüm istekler SvelteKit sunucusundan geçer, her istek için ayrı PocketBase istemcisi kullanılır.
+- **Testler:** Playwright ile uçtan uca testler (`npm run test:e2e`).
+- **Dağıtım:** Docker imajları (`Dockerfile.app`, `Dockerfile.pb`) ve Docker Compose dosyaları.
+- **Belgeler:** Türkçe ve İngilizce teknik belgeler (`docs/tr`, `docs/en`), kurulum ve dağıtım rehberleri; uygulama sayfalarında seçili dile göre **Belge** ve sayfanın koduna giden **Kod** bağlantıları.

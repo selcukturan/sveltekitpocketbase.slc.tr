@@ -1,30 +1,14 @@
 # Yapılacaklar
 
-Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmişi `CHANGELOG.md` ve git'te kalır). Yeni madde eklerken **neden** ertelendiğini ve **nereye** dokunulacağını yazın.
+Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmişi `CHANGELOG.tr.md` ve git'te kalır). Yeni madde eklerken **neden** ertelendiğini ve **nereye** dokunulacağını yazın.
 
 ## Kararlar
 
 - **Demo ve kurulabilir altyapı:** bu uygulama hem demo hem de ileride doğrudan kurulacak başlangıç altyapısı. Kararlar ikisine birden uymalı.
-- **PocketBase portu üretimde açık:** demo için böyle kalır. Yönetim paneli Cloudflare Access ile korunur (kayıtlı e-postaya kod). Uygulama PocketBase'e iç ağdan (`s_pocketbase`) bağlanır; tarayıcı PocketBase'e gitmez (dosyalar `/app-logo` gibi sunucu üzerinden).
 - **`.env.*` dosyaları git'te kalır:** içlerinde sır yok (port, adres, saat dilimi); kural: bu dosyalara sır yazılmaz.
 - **SSR yalnızca uygulamada (`(app)`) kapalı** (alpha.290): tanıtım ve giriş sayfaları sunucuda çizilir.
-- Denetim (2026-12-03) Aşama 1–4 tamamlandı (alpha.285–289); ayrıntı `CHANGELOG.md`.
-
-## Markalama ve özel uygulama
-
-Ertelendi (2026-12-04); önce altyapı olgunlaşacak.
-
-- **Alan adları (2026-12-08 karar):** public uygulama `slc.web.tr` (`.env.production` `ORIGIN`); `sveltekitpocketbase.tr` → 301 `slc.web.tr` (Cloudflare yönlendirme kuralı, yol ve sorgu korunur; uygulamada kod yok); `slcwork.tr` özel iş uygulaması. Öneri olarak kalan: ürün adı "SLC Web Applications", `slc.tr` marka çatısı.
+- Denetim (2026-12-03) Aşama 1–4 tamamlandı (alpha.285–289); ayrıntı 0.2.0 öncesi CHANGELOG'da (`git show 7348b07:CHANGELOG.md`).
 - **Sürüm:** bugün `0.2.0-alpha.x`; ilk kararlı sürüm `0.2.0` olmalı (`0.1.0` semver'de geriye gider). Sürümler git etiketiyle (`v0.2.0`) yayımlanır; CHANGELOG'a "Yükseltme notları" bölümü.
-- **Özel depo modeli (kullanıcı kararı):** özel depo (ör. `slc-work`) public deponun tamamını içerir; public dosyalara dokunulmaz, güncellemeler `upstream` remote'undan `.update/update.sh vX.Y.Z` ile alınır (merge `-X theirs` + overlay/patch + check/build + commit; ayrıntılar `.update/README.md`). İş koduna ait her şey ayrı klasörlerde:
-  - `src/routes/(app)/app/slc-work/`
-  - `src/lib/slc-work/`
-  - PocketBase migration'ları: yeni dosyalar (zaman damgası çakışmaz), koleksiyon öneki (ör. `work_`).
-  - `git subtree` değerlendirildi, uygun değil: public kodu bir alt klasöre (`--prefix`) koyar, kökü desteklemez; oysa SvelteKit `package.json`, `src/routes` ve migration klasörünün kökte olmasını, `slc-work` klasörlerinin de public ağacın içinde olmasını gerektirir. Geri gönderme (`subtree push`) özelliğine de ihtiyaç yok (public dosyalara dokunulmuyor). Upstream remote + merge aynı işi daha sade yapar.
-- **Özel depoda farklı olan public dosyalar (2026-12-07: özel depo `slcwork.tr` açıldı; `.update/` yalnızca orada, git'te normal izlenir; public depoda yok):** elle değil, `.update/overlay/` (tüm dosya: resim, compose) ve `.update/patches/` (anahtar bazında: `.env*`, JSON/webmanifest, TS nesnesi; dil dosyaları dahil) ile tanımlanır, her güncellemeden sonra upstream sürümünün üzerine yeniden uygulanır. `merge=ours`/`rerere` planı bunun yerine geçti. Hangi dosyaların ele alınacağı `.update/README.md` → "Hangi dosyalar?".
-- **Amaç (kullanıcı kararı):** özel uygulama yalnızca kullanıcının kendi işi için; public altyapının araçlarını gerçek işte denemenin yolu. Pano kartları (`features.ts`) ve tanıtım sayfası özel depoda değiştirilmez; ek kayıt noktası **gerekmez**. Dil dosyası, env, manifest gibi küçük farklar `.update/patches` ile yapılır. Menü veriden (`acl_resources`) geldiği için iş modüllerinin menüsü migration ya da yetki ekranıyla eklenir; çevrilmemiş başlık sorun değil.
-- **Public depoda yapılacak tek şey:** ~~kısa bir "Kendi uygulamanı kur ve güncelle" belgesi~~ → yok: belge özel depodaki `.update/README.md` (ilk kurulum, güncelleme, overlay/patch, `slc-work` klasörleri).
-- **Coolify (slcwork.tr, 2026-12-07 yayında):** ayrı proje, özel depo için GitHub App, ayrı PocketBase volume'u, Cloudflare Access (pb.slcwork.tr). Değişkenler yalnızca `.env.production`'dan (compose `env_file`); Coolify'da değişken tanımlanmaz, boş bir Coolify değişkeni dosyadakini ezer (ör. boş `BODY_SIZE_LIMIT` → her POST 413). Yapılacak: gerçek veri için yedek (S3). Özel depoda da main'e push yayına alır: merge yerelde test edilmeden push edilmez.
 
 ## Yetki
 

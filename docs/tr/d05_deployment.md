@@ -1,0 +1,112 @@
+# Dağıtım: Sunucuya Kurulum
+
+> Uygulamayı bir sunucuda yayına alma. Burada anlatılan, canlı demonun ([slc.web.tr](https://slc.web.tr)) yayına alınma biçimidir; tek yol değildir, bir öneridir. Yerel kurulum için: [`d04_getting_started.md`](./d04_getting_started.md).
+
+## İçindekiler
+
+- [Genel bakış](#genel-bakış)
+- [Hazır hesaplar: ilk iş](#hazır-hesaplar-ilk-iş)
+- [Ortam değişkenleri](#ortam-değişkenleri)
+- [Docker Compose ile kurulum](#docker-compose-ile-kurulum)
+- [Biz böyle yapıyoruz: Coolify ve Cloudflare](#biz-böyle-yapıyoruz-coolify-ve-cloudflare)
+- [PocketBase yönetim paneli](#pocketbase-yönetim-paneli)
+- [Güncelleme ve migration'lar](#güncelleme-ve-migrationlar)
+- [Yedekleme](#yedekleme)
+- [Yayın öncesi kontrol listesi](#yayın-öncesi-kontrol-listesi)
+
+## Genel bakış
+
+Uygulama iki Docker konteynerinden oluşur ([`docker-compose-production.yml`](../../docker-compose-production.yml)):
+
+| Servis         | İmaj                                     | Port   | Görevi                                                                  |
+| -------------- | ---------------------------------------- | ------ | ----------------------------------------------------------------------- |
+| `s_app`        | [`Dockerfile.app`](../../Dockerfile.app) | `5554` | SvelteKit (Node.js) uygulaması; kullanıcılar yalnızca buna bağlanır.    |
+| `s_pocketbase` | [`Dockerfile.pb`](../../Dockerfile.pb)   | `8097` | PocketBase; migration'lar, hook'lar ve veritabanı (`pb_data` volume'u). |
+
+İstek akışı: **Kullanıcı → (Cloudflare) → ters vekil sunucu (reverse proxy) → `s_app` → `s_pocketbase`**. Tarayıcı PocketBase'e doğrudan bağlanmaz; uygulama PocketBase'e Docker'ın iç ağından (`http://s_pocketbase:8097`) ulaşır.
+
+## Hazır hesaplar: ilk iş
+
+> [!WARNING]
+> Migration'lar, kurulumun hemen denenebilmesi için **parolaları herkese açık depoda yazılı** iki hesap oluşturur:
+>
+> - PocketBase süper kullanıcı: `demoadmin@slc.tr` (PocketBase'de tam yetki)
+> - Demo kullanıcı: `demo@slc.tr` (uygulama girişi)
+>
+> Sunucu internete açıldığı anda bu hesaplar herkesçe bilinir. **Yayına aldıktan hemen sonra, başka hiçbir şey yapmadan önce:**
+>
+> 1. PocketBase yönetim panelinde (`/_/`) süper kullanıcıyla giriş yapın, sistem koleksiyonlarındaki **`_superusers`** listesinden kendi süper kullanıcınızı oluşturun ve `demoadmin@slc.tr` hesabını silin (ya da en azından parolasını değiştirin).
+> 2. **sys_users** koleksiyonunda `demo@slc.tr` hesabını silin ya da parolasını değiştirin, kendi kullanıcılarınızı oluşturun.
+> 3. Giriş sayfası demo hesabının bilgilerini hazır doldurur (canlı demo için). Kendi uygulamanızda bunu kaldırın: [`src/routes/(login)/login/+page.svelte`](<../../src/routes/(login)/login/+page.svelte>) içindeki `email` ve `password` başlangıç değerleri ile `login_demo_hint` notu.
+> 4. Demo yetkileri geniştir: **Herkes** rolü çoğu kaynakta tüm işlemlere izinlidir ([`1757107394_initial_acl.js`](../../.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js)). Uygulamada **Ayarlar → Yetkiler** ekranından kendi kurallarınızı verin.
+
+## Ortam değişkenleri
+
+Üretim ayarlarının **tek kaynağı** [`.env.production`](../../.env.production) dosyasıdır; compose dosyası onu `env_file` ile okur. Dosya git'te tutulur, bu yüzden **içine sır yazmayın** (bugün içinde sır yoktur: port, adres, saat dilimi).
+
+| Değişken          | Değer (örnek)              | Not                                                                                                  |
+| ----------------- | -------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `ORIGIN`          | `https://slc.web.tr`       | **Kendi alan adınızla değiştirin.** Uygulamanın dışarıdan görünen adresi; yanlışsa formlar çalışmaz. |
+| `PORT`            | `5554`                     | Uygulama portu; `Dockerfile.app` ve compose dosyasıyla aynı olmalı.                                  |
+| `PB_PORT`         | `8097`                     | PocketBase portu; `Dockerfile.pb` ve compose dosyasıyla aynı olmalı.                                 |
+| `PB_BACKEND_URL`  | `http://s_pocketbase:8097` | Uygulamanın PocketBase'e iç ağdan bağlandığı adres.                                                  |
+| `TZ`              | `Europe/Istanbul`          | Saat dilimi.                                                                                         |
+| `BODY_SIZE_LIMIT` | `10485760`                 | İstek gövdesi sınırı (bayt).                                                                         |
+
+Compose dosyasında bilerek hiç `${...}` yer tutucusu yoktur ve portlar sabit yazılıdır. Sebebi: Coolify gibi platformlar her `${DEĞİŞKEN}` için arayüzde boş bir değişken açar; boş değer dosyadakini ezer ve uygulama `Invalid ORIGIN: ''` ya da her POST'ta `413` gibi hatalar verir.
+
+## Docker Compose ile kurulum
+
+Docker kurulu herhangi bir Linux sunucuda:
+
+```bash
+git clone https://github.com/selcukturan/sveltekitpocketbase.slc.tr.git
+cd sveltekitpocketbase.slc.tr
+# .env.production içinde ORIGIN'i kendi alan adınızla değiştirin
+docker compose -f docker-compose-production.yml up -d --build
+```
+
+- Uygulama `5554` portunda açılır. HTTPS için önüne bir ters vekil sunucu koyun (Caddy, Nginx, Traefik) ve alan adınızı `5554` portuna yönlendirin.
+- PocketBase verisi compose dosyasının yanındaki `./pocketbase/pb_data` klasöründe kalır; konteyner yeniden kurulduğunda silinmez.
+- İlk açılışta migration'lar kendiliğinden uygulanır; ardından [hazır hesaplar](#hazır-hesaplar-ilk-iş) adımlarını yapın.
+
+Üretim imajlarını sunucuya göndermeden önce yerelde denemek için: `npm run slc:production:docker` (`docker-compose-local.yml`, `.env.local`; uygulama <http://localhost:5554>).
+
+## Biz böyle yapıyoruz: Coolify ve Cloudflare
+
+Canlı demo, kendi sunucumuzda çalışan [Coolify](https://coolify.io) ile yayınlanır:
+
+1. **Coolify'da yeni kaynak:** GitHub deposu, derleme türü **Docker Compose**, compose dosyası `docker-compose-production.yml`.
+2. **Ortam değişkeni tanımlanmaz:** Coolify'ın değişken ekranı boş bırakılır; değerler `.env.production`'dan gelir (bkz. [Ortam değişkenleri](#ortam-değişkenleri)).
+3. **Alan adı:** Coolify'da `s_app` servisine alan adı verilir (`https://alanadi:5554` biçiminde); Coolify'ın ters vekil sunucusu (Traefik) HTTPS'i ve yönlendirmeyi yapar.
+4. **Kalıcı veri:** PocketBase'in `pb_data` klasörü Coolify'da kalıcı volume olarak durur; yeniden dağıtımda silinmez.
+5. **Otomatik yayın:** `main` dalına her push yeni bir dağıtım başlatır. Bu yüzden değişiklikler önce yerelde test edilir (`npm run check`, `npm run test:e2e`), sonra push edilir.
+6. **Cloudflare:** alan adının DNS'i Cloudflare'dedir ve trafik Cloudflare vekilinden geçer (DDoS koruması, önbellek, SSL).
+
+## PocketBase yönetim paneli
+
+PocketBase'in yönetim paneli (`/_/`) veritabanının tamamına erişim verir. Seçenekler:
+
+- **Dışarı açmayın:** compose dosyasındaki `s_pocketbase` port eşlemesini (`8097:8097`) kaldırın; uygulama PocketBase'e iç ağdan zaten ulaşır. Panele gerektiğinde sunucuya SSH ile bağlanıp erişin.
+- **Açacaksanız koruyun:** paneli bir alan adına bağlayıp önüne ek bir kimlik doğrulama katmanı koyun (ör. Cloudflare Access: yalnızca izin verilen e-postalara tek kullanımlık kod).
+
+Her iki durumda da [hazır hesapların](#hazır-hesaplar-ilk-iş) parolalarını değiştirin.
+
+## Güncelleme ve migration'lar
+
+- Yeni sürümü çekip imajları yeniden kurun (`git pull` + `docker compose ... up -d --build`, ya da Coolify'da push ile otomatik).
+- PocketBase açılışta yeni migration'ları kendiliğinden uygular. Şema değişiklikleri bu yüzden her zaman migration dosyasıyla gelir; üretim panelinden elle şema değiştirmeyin (sonraki dağıtımla uyuşmaz).
+- Sürüm notları ve yükseltme adımları: [`CHANGELOG.tr.md`](../../CHANGELOG.tr.md).
+
+## Yedekleme
+
+Tüm veri (kayıtlar, yüklenen dosyalar, ayarlar) `pb_data` klasöründedir. PocketBase'in yerleşik yedekleme özelliğini kullanın: **Settings → Backups** (zamanlanmış yedek, isteğe bağlı S3 uyumlu depolama). Önemli bir güncellemeden önce elle bir yedek alın.
+
+## Yayın öncesi kontrol listesi
+
+- [ ] `.env.production` içinde `ORIGIN` kendi alan adınız.
+- [ ] Hazır hesaplar silindi ya da parolaları değiştirildi; kendi süper kullanıcınız var.
+- [ ] Giriş sayfasındaki demo bilgileri kaldırıldı.
+- [ ] Yetkiler (**Ayarlar → Yetkiler**) kendi kurallarınıza göre düzenlendi.
+- [ ] PocketBase paneli dışarı kapalı ya da korumalı.
+- [ ] Yedekleme açık.
