@@ -23,7 +23,7 @@ The application consists of two Docker containers ([`docker-compose-production.y
 | `s_app`        | [`Dockerfile.app`](../../Dockerfile.app) | `5554` | SvelteKit (Node.js) application; users connect only to this service. |
 | `s_pocketbase` | [`Dockerfile.pb`](../../Dockerfile.pb)   | `8097` | PocketBase; migrations, hooks, and database (`pb_data` volume).      |
 
-Request flow: **User → (Cloudflare) → reverse proxy → `s_app` → `s_pocketbase`**. The browser never connects to PocketBase directly; the app reaches PocketBase over Docker's internal network (`http://s_pocketbase:8097`).
+Request flow: **User → Cloudflare → Cloudflare Tunnel or a reverse proxy → `s_app` → `s_pocketbase`**. The browser never connects to PocketBase directly; the app reaches PocketBase over Docker's internal network (`http://s_pocketbase:8097`).
 
 ## Preset accounts: first steps
 
@@ -78,10 +78,12 @@ The live demo is deployed with [Coolify](https://coolify.io) running on our own 
 
 1. **New resource in Coolify:** GitHub repository, build pack **Docker Compose**, compose file `docker-compose-production.yml`.
 2. **No environment variables defined:** leave Coolify's environment variable screen empty; values come from `.env.production` (see [Environment variables](#environment-variables)).
-3. **Domain:** assign the domain to the `s_app` service in Coolify (in `https://domain:5554` format); Coolify's reverse proxy (Traefik) handles HTTPS and routing.
+3. **Domain:** assign the domain to the `s_app` service in Coolify in `http://domain:5554` format (not `https`). Cloudflare provides HTTPS; traffic reaches the server through the tunnel as plain HTTP. `ORIGIN` in `.env.production` is the address the browser sees: `https://domain`.
 4. **Persistent data:** PocketBase's `pb_data` folder is mounted as a persistent volume in Coolify so it survives redeployments.
 5. **Automatic deployment:** every push to `main` triggers a new deployment. Changes are therefore tested locally first (`npm run check`, `npm run test:e2e`) before pushing.
-6. **Cloudflare:** the domain's DNS lives on Cloudflare with traffic proxied through Cloudflare (DDoS protection, caching, SSL).
+6. **Cloudflare Tunnel:** the domain's DNS lives on Cloudflare. A Cloudflare tunnel (`cloudflared`) runs on the server, and the tunnel routes the domain to the app on the server at `http://localhost:5554`. Because the tunnel opens its connection outward from the server, no inbound port needs to be opened on the server to reach the app.
+7. **Caching disabled:** Cloudflare has a cache rule created from the **Bypass cache for everything** template. Reason: the HTML of the landing and login pages depends on the user's language and theme cookies; if cached, one user's page could be served to another.
+8. **Always Use HTTPS enabled:** Cloudflare redirects HTTP requests to HTTPS.
 
 ## PocketBase admin panel
 

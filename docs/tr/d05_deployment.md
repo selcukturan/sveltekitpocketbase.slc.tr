@@ -23,7 +23,7 @@ Uygulama iki Docker konteynerinden oluşur ([`docker-compose-production.yml`](..
 | `s_app`        | [`Dockerfile.app`](../../Dockerfile.app) | `5554` | SvelteKit (Node.js) uygulaması; kullanıcılar yalnızca buna bağlanır.    |
 | `s_pocketbase` | [`Dockerfile.pb`](../../Dockerfile.pb)   | `8097` | PocketBase; migration'lar, hook'lar ve veritabanı (`pb_data` volume'u). |
 
-İstek akışı: **Kullanıcı → (Cloudflare) → ters vekil sunucu (reverse proxy) → `s_app` → `s_pocketbase`**. Tarayıcı PocketBase'e doğrudan bağlanmaz; uygulama PocketBase'e Docker'ın iç ağından (`http://s_pocketbase:8097`) ulaşır.
+İstek akışı: **Kullanıcı → Cloudflare → Cloudflare Tunnel ya da ters vekil sunucu (reverse proxy) → `s_app` → `s_pocketbase`**. Tarayıcı PocketBase'e doğrudan bağlanmaz; uygulama PocketBase'e Docker'ın iç ağından (`http://s_pocketbase:8097`) ulaşır.
 
 ## Hazır hesaplar: ilk iş
 
@@ -78,10 +78,12 @@ Canlı demo, kendi sunucumuzda çalışan [Coolify](https://coolify.io) ile yay�
 
 1. **Coolify'da yeni kaynak:** GitHub deposu, derleme türü **Docker Compose**, compose dosyası `docker-compose-production.yml`.
 2. **Ortam değişkeni tanımlanmaz:** Coolify'ın değişken ekranı boş bırakılır; değerler `.env.production`'dan gelir (bkz. [Ortam değişkenleri](#ortam-değişkenleri)).
-3. **Alan adı:** Coolify'da `s_app` servisine alan adı verilir (`https://alanadi:5554` biçiminde); Coolify'ın ters vekil sunucusu (Traefik) HTTPS'i ve yönlendirmeyi yapar.
+3. **Alan adı:** Coolify'da `s_app` servisine alan adı `http://alanadi:5554` biçiminde verilir (`https` değil). HTTPS'i Cloudflare sağlar; trafik sunucuya tünelden düz HTTP olarak gelir. `.env.production` içindeki `ORIGIN` ise tarayıcının gördüğü adrestir: `https://alanadi`.
 4. **Kalıcı veri:** PocketBase'in `pb_data` klasörü Coolify'da kalıcı volume olarak durur; yeniden dağıtımda silinmez.
 5. **Otomatik yayın:** `main` dalına her push yeni bir dağıtım başlatır. Bu yüzden değişiklikler önce yerelde test edilir (`npm run check`, `npm run test:e2e`), sonra push edilir.
-6. **Cloudflare:** alan adının DNS'i Cloudflare'dedir ve trafik Cloudflare vekilinden geçer (DDoS koruması, önbellek, SSL).
+6. **Cloudflare Tunnel:** alan adının DNS'i Cloudflare'dedir. Sunucuda bir Cloudflare tüneli (`cloudflared`) çalışır ve alan adı tünelde sunucudaki uygulamaya, `http://localhost:5554` adresine yönlendirilir. Tünel bağlantıyı sunucudan dışarıya doğru kurduğu için uygulamaya erişim için sunucuda gelen bağlantılara port açmak gerekmez.
+7. **Önbellek kapalı:** Cloudflare'de **Bypass cache for everything** şablonuyla bir önbellek kuralı vardır. Sebep: tanıtım ve giriş sayfalarının HTML'i kullanıcının dil ve tema çerezine göre değişir; önbelleğe alınırsa bir kullanıcının sayfası başka bir kullanıcıya gidebilir.
+8. **Always Use HTTPS açık:** Cloudflare HTTP isteklerini HTTPS'e yönlendirir.
 
 ## PocketBase yönetim paneli
 
