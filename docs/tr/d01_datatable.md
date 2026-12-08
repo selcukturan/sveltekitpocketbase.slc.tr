@@ -9,13 +9,13 @@
 > git diff e15b67d..HEAD -- src/lib/components/ui/datatable
 > ```
 >
-> Ayrıntılı geçmiş: [`CHANGELOG.md`](../CHANGELOG.md) · Genel sayfa yapısı: [`d00_core_2026-10-27.md`](./d00_core_2026-10-27.md)
+> Ayrıntılı geçmiş: [`CHANGELOG.md`](../../CHANGELOG.md) · Genel sayfa yapısı: [`d00_core.md`](./d00_core.md)
 
 PocketBase listelerini SvelteKit remote functions ile gösteren, düzenleyen ve seçen, sanal kaydırmalı (satırları yeniden kullanan) bir veri tablosu. Excel'e yakın klavye ve fare davranışı (hücre gezinmesi, aralık seçimi, kopyala/yapıştır, hücre içi düzenleme), tek ya da çoklu satır seçimi, sağ tık menüsü, kolon ayarları, çoklu sıralama, filtreler ve footer hesapları içerir. Kolonlar ve sunucunun kabul ettiği izinler (sıralama, filtre, düzenleme) tek bir tablo tanımından (`defineTable`) türetilebilir.
 
-- Bileşen: [`src/lib/components/ui/datatable/`](../src/lib/components/ui/datatable/)
-- Örnek sayfalar: [`data-table/crud/simple/`](<../src/routes/(app)/app/data-table/crud/simple/>) (Basit CRUD, tam özellikli) ve [`data-table/demos/`](<../src/routes/(app)/app/data-table/demos/>) (her özellik ayrı sayfada; bkz. [Demolar](#demolar))
-- Uçtan uca testler: [`datatable.spec.ts`](../tests/e2e/datatable.spec.ts), [`filter.spec.ts`](../tests/e2e/filter.spec.ts), [`table-def.spec.ts`](../tests/e2e/table-def.spec.ts), [`datetime.spec.ts`](../tests/e2e/datetime.spec.ts) (`npm run test:e2e`) · Tip testi: [`utils/table.typetest.ts`](../src/lib/components/ui/datatable/utils/table.typetest.ts) (`npm run check`)
+- Bileşen: [`src/lib/components/ui/datatable/`](../../src/lib/components/ui/datatable/)
+- Örnek sayfalar: [`data-table/crud/simple/`](<../../src/routes/(app)/app/data-table/crud/simple/>) (Basit CRUD, tam özellikli) ve [`data-table/demos/`](<../../src/routes/(app)/app/data-table/demos/>) (her özellik ayrı sayfada; bkz. [Demolar](#demolar))
+- Uçtan uca testler: [`datatable.spec.ts`](../../tests/e2e/datatable.spec.ts), [`filter.spec.ts`](../../tests/e2e/filter.spec.ts), [`table-def.spec.ts`](../../tests/e2e/table-def.spec.ts), [`datetime.spec.ts`](../../tests/e2e/datetime.spec.ts) (`npm run test:e2e`) · Tip testi: [`utils/table.typetest.ts`](../../src/lib/components/ui/datatable/utils/table.typetest.ts) (`npm run check`)
 
 ---
 
@@ -1008,7 +1008,7 @@ npm run test:e2e
 
 ## Demolar
 
-Uygulamada **Veri Tablosu → Demolar** altında her özellik ayrı bir sayfada gösterilir ([`data-table/demos/`](<../src/routes/(app)/app/data-table/demos/>)). Hepsi Basit CRUD'un remote fonksiyonlarını kullanır (`demo_crud`); başlıktaki "Belge" bağlantısı bu belgede ilgili bölüme gider. Ortak çerçeve `DemoPage.svelte` (başlık ve açıklama, belge bağlantısı, demo verisi düğmesi, isteğe bağlı araç çubuğu ve bilgi alanı).
+Uygulamada **Veri Tablosu → Demolar** altında her özellik ayrı bir sayfada gösterilir ([`data-table/demos/`](<../../src/routes/(app)/app/data-table/demos/>)). Hepsi Basit CRUD'un remote fonksiyonlarını kullanır (`demo_crud`); başlıktaki "Belge" bağlantısı bu belgede ilgili bölüme gider. Ortak çerçeve `DemoPage.svelte` (başlık ve açıklama, belge bağlantısı, demo verisi düğmesi, isteğe bağlı araç çubuğu ve bilgi alanı).
 
 | Sayfa                 | Gösterdiği                                                                                   |
 | --------------------- | -------------------------------------------------------------------------------------------- |

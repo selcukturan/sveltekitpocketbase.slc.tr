@@ -31,7 +31,7 @@
 	};
 </script>
 
-<DemoPage description="dt_demo_api_desc" doc="dışarıdan-erişim-bindthis" {list}>
+<DemoPage description="dt_demo_api_desc" {list}>
 	{#snippet tools()}
 		<button type="button" class="slc-btn-outline h-9 px-3" onclick={() => table?.helpers.copy()}>{t('dt_copy')}</button>
 		<button type="button" class="slc-btn-outline h-9 px-3" onclick={() => table?.helpers.focus()}>{t('dt_demo_focus')}</button>

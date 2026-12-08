@@ -13,6 +13,17 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
 
 ### Eklendi
 
+- Sayfa başlıklarında **Belge** ve **Kod** bağlantıları (Veri Tablosu ve
+  Geliştirme sayfaları; ayarlarda yok). Belge GitHub'daki belgenin seçili
+  dildeki sürümüne ve o dildeki başlığına, Kod sayfanın klasörüne gider.
+  Eşleme tek yerde: `src/lib/app/docs.ts`; `Page.Header.Title` kendiliğinden
+  gösterir, başlığı olmayan sayfalar `Page.Header.Links` ile ekler. Belgesi
+  olmayan sayfalarda (Bildirimler, İkonlar vb.) yalnızca Kod.
+- Belgeler iki dilli: `docs/tr/` ve `docs/en/` aynı dosya adlarıyla, her dilde
+  fihrist (`README.md`), başlık eşleme tablosu `docs/ANCHORS.md`. Dosya
+  adlarından tarih kaldırıldı (`d00_core.md` …), `yapilacaklar.md` →
+  `todo.md`.
+
 - Bildirimler: canlı bağlantı 3 sn'den uzun koparsa zil soluklaşır ve sol
   altında uyarı işareti çıkar (erişilebilir adında ve ipucunda "Canlı bağlantı
   yok"); panelde "yeniden bağlanılıyor" notu ve düğmesi. Kopukken 15 sn'de bir,
@@ -529,6 +540,10 @@ kayıtlar konu başlıklarına göre gruplanmıştır.
   (`seedRecords`, `deleteSeedRecords`).
 
 ### Değişti
+
+- Veri Tablosu demolarındaki belge düğmesi ortak bağlantılara taşındı
+  (`DemoPage` `doc` prop'u kalktı); çeviri anahtarı `dt_demo_doc` →
+  `page_doc`, yeni `page_code`.
 
 - Public uygulamanın adresi `slc.web.tr` oldu (`.env.production` `ORIGIN`);
   `sveltekitpocketbase.tr` Cloudflare'de 301 ile yol ve sorgu korunarak

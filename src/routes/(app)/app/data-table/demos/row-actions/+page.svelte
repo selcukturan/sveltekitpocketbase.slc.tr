@@ -27,7 +27,7 @@
 
 <Toasts toasterName="page-toaster" />
 
-<DemoPage description="dt_demo_row_actions_desc" doc="satır-silme-createrowdelete" {list}>
+<DemoPage description="dt_demo_row_actions_desc" {list}>
 	<dt.DataTable
 		bind:this={table}
 		{list}

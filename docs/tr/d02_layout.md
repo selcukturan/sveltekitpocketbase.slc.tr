@@ -9,15 +9,15 @@
 > git diff 0742eb0..HEAD -- src/lib/app/menu src/lib/app/acl src/lib/server/acl.ts src/lib/components/layouts
 > ```
 >
-> Ayrıntılı geçmiş: [`CHANGELOG.md`](../CHANGELOG.md) · Genel sayfa yapısı: [`d00_core_2026-10-27.md`](./d00_core_2026-10-27.md) · Tablo: [`d01_datatable_2026-11-26.md`](./d01_datatable_2026-11-26.md)
+> Ayrıntılı geçmiş: [`CHANGELOG.md`](../../CHANGELOG.md) · Genel sayfa yapısı: [`d00_core.md`](./d00_core.md) · Tablo: [`d01_datatable.md`](./d01_datatable.md)
 
 Uygulama tek bir iskeletten oluşur: üst çubuk, solda modül rayı, aktif modülün menü ağacı (genişletilebilir/daraltılabilir split pane) ve içerik. Menü veritabanındadır (`acl_resources`): her kullanıcı yalnızca erişebildiği sayfaları görür. Kayıtlar `parent` ile ağaca bağlanır.
 
-- Menü: [`src/lib/app/menu/`](../src/lib/app/menu/) (`menu.ts` kullanıcının menüsü ve başlıklar, `tree.ts` saf yardımcılar)
-- Yetki: [`src/lib/app/acl/access.ts`](../src/lib/app/acl/access.ts) (saf çekirdek), [`src/lib/server/acl.ts`](../src/lib/server/acl.ts) (sunucu), [`src/lib/remotes/acl.remote.ts`](../src/lib/remotes/acl.remote.ts) (`getMyAccess`)
-- İskelet: [`src/lib/components/layouts/app/`](../src/lib/components/layouts/app/)
-- Sayfa şablonları: [`src/lib/components/templates/page/`](../src/lib/components/templates/page/) (`Page`, `Page.Header`, `Page.Main`, `Page.Footer`)
-- Testler: [`menu-tree.spec.ts`](../tests/e2e/menu-tree.spec.ts) (tarayıcısız), [`navigation.spec.ts`](../tests/e2e/navigation.spec.ts), yetki testleri ([aşağıda](#testler)) (`npm run test:e2e`)
+- Menü: [`src/lib/app/menu/`](../../src/lib/app/menu/) (`menu.ts` kullanıcının menüsü ve başlıklar, `tree.ts` saf yardımcılar)
+- Yetki: [`src/lib/app/acl/access.ts`](../../src/lib/app/acl/access.ts) (saf çekirdek), [`src/lib/server/acl.ts`](../../src/lib/server/acl.ts) (sunucu), [`src/lib/remotes/acl.remote.ts`](../../src/lib/remotes/acl.remote.ts) (`getMyAccess`)
+- İskelet: [`src/lib/components/layouts/app/`](../../src/lib/components/layouts/app/)
+- Sayfa şablonları: [`src/lib/components/templates/page/`](../../src/lib/components/templates/page/) (`Page`, `Page.Header`, `Page.Main`, `Page.Footer`)
+- Testler: [`menu-tree.spec.ts`](../../tests/e2e/menu-tree.spec.ts) (tarayıcısız), [`navigation.spec.ts`](../../tests/e2e/navigation.spec.ts), yetki testleri ([aşağıda](#testler)) (`npm run test:e2e`)
 
 ---
 
@@ -109,20 +109,7 @@ Menü `acl_resources` koleksiyonundaki menü kaynaklarıdır (`module`, `group`,
 - **Yetim ve döngü:** üst kaydı olmayan ya da döngüdeki kayıtlar köklerden ulaşılamadığı için ağaca girmez; uygulama çökmez.
 
 > [!NOTE]
-> Rotalar dosya tabanlıdır (`src/routes`); menü yalnızca bağlantı verir, rota üretmez. Her kaynağın `href`'inin gerçek bir `+page.svelte`'ye karşılık geldiğini, her modülün ikonu olduğunu ve her menü kaynağının `tr.ts` / `en.ts`'te `menu.<key>` çevirisi olduğunu [`acl-data.spec.ts`](../tests/e2e/acl-data.spec.ts) denetler.
-
------------ | --------------------------------------------------------------------------------------------------------- |
-| `id` | Tekil. Açık/kapalı grup tercihi bu anahtarla tutulur. |
-| `parent_id` | Üst kayıt; `null` ise **modül** (rayda görünür). |
-| `title` | **Çeviri anahtarı** (`tr.ts` / `en.ts`). Tiplidir: olmayan anahtar `npm run check`'te hata verir. |
-| `icon` | İkon adı. Modüllerde zorunlu (rayda yalnızca ikon görünür, ad ipucunda). |
-| `href` | Sayfa adresi. **Grupta yoktur**; grubun en az bir çocuğu olmalıdır. Modülün `href`'i rayın bağlantısıdır. |
-| `sort` | Kardeşler arasında sıra (küçük önce). Aralıklı verin (10, 20…): araya ekleme kolay olur. |
-
-`MENU = buildTree(MENU_RECORDS)`: kayıtlar `parent_id` ile bağlanır, kardeşler `sort`'a göre dizilir. Ebeveyni listede olmayan (yetim) ya da döngüdeki kayıtlar köklerden ulaşılamadığı için ağaca girmez; uygulama çökmez, kayıt görünmez.
-
-> [!NOTE]
-> Rotalar dosya tabanlıdır (`src/routes`); menü yalnızca bağlantı verir, rota üretmez. Menüdeki her `href`'in gerçek bir `+page.svelte`'ye karşılık geldiğini [`menu-tree.spec.ts`](../tests/e2e/menu-tree.spec.ts) denetler (`(group)` klasörleri adreste görünmez). Menü veritabanına taşındığında da bu denetim kırık bağlantıları yakalar.
+> Rotalar dosya tabanlıdır (`src/routes`); menü yalnızca bağlantı verir, rota üretmez. Her kaynağın `href`'inin gerçek bir `+page.svelte`'ye karşılık geldiğini, her modülün ikonu olduğunu ve her menü kaynağının `tr.ts` / `en.ts`'te `menu.<key>` çevirisi olduğunu [`acl-data.spec.ts`](../../tests/e2e/acl-data.spec.ts) denetler (`(group)` klasörleri adreste görünmez).
 
 ---
 
@@ -155,7 +142,7 @@ Yolun ilk düğümü raydaki **aktif modüldür**; son düğüm ağaçta `aria-c
 Üst çubuktaki **Ara** düğmesi ya da **Ctrl+K / ⌘K** bir arama penceresi açar; yazdıkça sayfalar süzülür, Enter seçili sayfayı açar.
 
 - **Liste kullanıcının menüsüdür** (`buildAccessMenu` → `menuEntries`): erişemediği sayfa listede hiç yoktur. Sayfası olan her düğüm bir sonuçtur (yaprak sayfalar ve alt menüsüz modüller); her sonuç başlığı ve yolu ile gösterilir ("Yetkiler — Ayarlar › Sistem").
-- **Arama** ([`app/menu/search.ts`](../src/lib/app/menu/search.ts), saf): Türkçe normalizasyon (`normalizeStringForTurkishSearch`: "GIRIS" → Giriş, "ogrenci" → Öğrenci). Seçili dildeki başlıkta, kaynağın adında (`label`), anahtarında ve yolunda arar; sorgunun her kelimesi geçmeli. Sıralama: başlık sorguyla başlıyor → başlıkta bir kelime sorguyla başlıyor → başlıkta geçiyor → yalnızca ad / anahtar / yolda; eşitlikte menü sırası. En fazla 50 sonuç.
+- **Arama** ([`app/menu/search.ts`](../../src/lib/app/menu/search.ts), saf): Türkçe normalizasyon (`normalizeStringForTurkishSearch`: "GIRIS" → Giriş, "ogrenci" → Öğrenci). Seçili dildeki başlıkta, kaynağın adında (`label`), anahtarında ve yolunda arar; sorgunun her kelimesi geçmeli. Sıralama: başlık sorguyla başlıyor → başlıkta bir kelime sorguyla başlıyor → başlıkta geçiyor → yalnızca ad / anahtar / yolda; eşitlikte menü sırası. En fazla 50 sonuç.
 - **Klavye:** ↑ ↓ ve Tab / Shift+Tab (sonda başa döner), Ctrl+Home / Ctrl+End, Enter açar, Esc kapatır. Tab odağı pencereden çıkarmaz (native modal `<dialog>` tek odaklanabilir öğede Tab'i tarayıcıya bırakıyordu). Odak arama kutusunda kalır; seçili sonuç `aria-activedescendant` ile bildirilir (WAI combobox + listbox). Fare: üzerine gelince seçilir, tıklayınca açılır.
 - **Pencere** native `<dialog>` (`showModal`): odak tuzağı ve Esc tarayıcıdan; dışarı tıklama kapatır; kapanınca odak açan öğeye döner. Pencere ve arka plan temaya göre: koyu temada kenarlık (`--line-strong`) ve daha koyu arka plan, yoksa koyu pencere koyu sayfadan ayrışmaz.
 
@@ -220,7 +207,7 @@ Modül için ayrı `+layout.svelte` yazmaya gerek yoktur. Modüle özgü bir şe
 ## Erişilebilirlik
 
 - **Tek `<main>`**: ekran okuyucunun "ana içeriğe atla" komutu doğru yere gider.
-- **Klavye (Tab ve F6)** — [`regions.ts`](../src/lib/components/layouts/app/regions.ts), test `keyboard-nav.spec.ts`:
+- **Klavye (Tab ve F6)** — [`regions.ts`](../../src/lib/components/layouts/app/regions.ts), test `keyboard-nav.spec.ts`:
   - İlk Tab **"İçeriğe geç"** (sabit konumda, odakta sol üste iner; içeriği itmez — `.slc-skip-link`); Enter odağı içeriğe taşır, sonraki Tab içeriğin ilk öğesi. Adres (`#`) değişmez: hash drawer için kullanılıyor.
   - **Sayfa değişince** odak içeriğe (`<main tabindex="-1">`, halkasız): Tab menüden değil içerikten başlar. Odak içerikteyse, adres yalnızca hash/sorguda değiştiyse ya da modal açıksa dokunulmaz.
   - **F6 / Shift+F6:** bölgeler (`data-slc-region`: üst çubuk, ray, menü ağacı, içerik) arasında. Ray ve ağaçta bulunulan sayfanın bağlantısına (yoksa menünün ilk bağlantısı), diğerlerinde ilk odaklanabilir öğeye. Görünmeyen bölge atlanır; modal açıkken çalışmaz. Son bölgeden sonra tarayıcıya bırakılır (adres çubuğu); tarayıcı F6 ile odağı geri verince ilk bölgeden sürer (Shift ile çıkıldıysa son bölge), fareyle dönülürse dokunulmaz.
@@ -283,7 +270,7 @@ Ayarlar türüne göre üç yerde tutulur:
 **Uygulandıkları yer:**
 
 - Ad ve logo: üst çubuk, ray, sekme başlığı (`Page.Header.Title`), giriş ve tanıtım sayfası. Logo `/app-logo?v=<updated>` rotasından (PocketBase adresi dışarı açılmaz; SVG için `sandbox` CSP).
-- Dil ve tema: kullanıcının tercihi çerezde (`slc_lang`: `tr`/`en`, `slc_theme`: `light`/`dark`/`system`; [`app/preferences.ts`](../src/lib/app/preferences.ts)), yoksa uygulama ayarlarındaki varsayılan. `hooks.server.ts` geçerli değeri HTML'e yazar (`app.html`: `%slc.lang%`, `%slc.theme%`, `%slc.themeClass%`, `window.__slc`) ve `page.data.lang` olarak verir; sunucu (SSR: tanıtım, giriş) tercih edilen dilde ve temada çizer, tam sayfa yenilemede dil sıçraması olmaz. `system` temasını sunucu bilemez, `app.html`'deki betik boyamadan önce çözer. Tercih yalnızca kullanıcı seçince yazılır (dil ve tema düğmeleri; 1 yıl, `SameSite=Lax`, `httpOnly` değil). Varsayılan dil İngilizce (`en`; migration `1757107393_initial_settings.js`, kodda yedek değer de `en`). Tanıtım ve giriş HTML'i çereze göre değiştiği için herkese açık (CDN) önbelleğe alınmamalı. E2E testleri Türkçe arayüzle yazıldığı için test tarayıcıları `slc_lang=tr` çereziyle başlar (`tests/e2e/helpers/session.ts`: `NO_SESSION`, `setPreference`; `auth.setup.ts`).
+- Dil ve tema: kullanıcının tercihi çerezde (`slc_lang`: `tr`/`en`, `slc_theme`: `light`/`dark`/`system`; [`app/preferences.ts`](../../src/lib/app/preferences.ts)), yoksa uygulama ayarlarındaki varsayılan. `hooks.server.ts` geçerli değeri HTML'e yazar (`app.html`: `%slc.lang%`, `%slc.theme%`, `%slc.themeClass%`, `window.__slc`) ve `page.data.lang` olarak verir; sunucu (SSR: tanıtım, giriş) tercih edilen dilde ve temada çizer, tam sayfa yenilemede dil sıçraması olmaz. `system` temasını sunucu bilemez, `app.html`'deki betik boyamadan önce çözer. Tercih yalnızca kullanıcı seçince yazılır (dil ve tema düğmeleri; 1 yıl, `SameSite=Lax`, `httpOnly` değil). Varsayılan dil İngilizce (`en`; migration `1757107393_initial_settings.js`, kodda yedek değer de `en`). Tanıtım ve giriş HTML'i çereze göre değiştiği için herkese açık (CDN) önbelleğe alınmamalı. E2E testleri Türkçe arayüzle yazıldığı için test tarayıcıları `slc_lang=tr` çereziyle başlar (`tests/e2e/helpers/session.ts`: `NO_SESSION`, `setPreference`; `auth.setup.ts`).
 - Bakım modu: `(app)/+layout.server.ts`; ayarları güncelleme izni (`settings.system.application` → `update`) olmayan kullanıcı uygulama yerine bakım ekranını görür. Arayüz kapısıdır: remote fonksiyonlar ve PocketBase API'si bakımda da çalışır.
 
 **Testler:** `app-settings.spec.ts` (ad, varsayılan tema, bakım modu, logo; değerleri geri yazar), `settings.spec.ts` (form davranışı).
@@ -324,13 +311,13 @@ Saftır (Svelte, PocketBase ve tarayıcı gerektirmez); PocketBase'den okunan ka
 
 `tree.ts`'e eklenenler: `pruneTree(roots, isVisible)` (kendi sayfası görünmeyen ama alt sayfası görünen düğüm bağlantısız başlık olarak kalır) ve `firstHref(node)` (raydaki modül bağlantısı: ilk görünür sayfa; kullanıcıya yalnızca "Basit CRUD" verilirse Grapes ikonu doğrudan oraya gider).
 
-**Sıkı koruma testi:** [`acl-data.spec.ts`](../tests/e2e/acl-data.spec.ts) `src/routes/(app)` altındaki her `+page.svelte`'nin veritabanındaki bir kaynakla eşleştiğini denetler. Yeni sayfa eklenip kaynağı unutulursa test kırılır.
+**Sıkı koruma testi:** [`acl-data.spec.ts`](../../tests/e2e/acl-data.spec.ts) `src/routes/(app)` altındaki her `+page.svelte`'nin veritabanındaki bir kaynakla eşleştiğini denetler. Yeni sayfa eklenip kaynağı unutulursa test kırılır.
 
 Neden PocketBase kuralı değil de sunucu kodu: "kişisel `deny` rolü ezer" mantığı PocketBase'in kural diliyle güvenilir yazılamaz (çoklu ilişkilerde koşullar aynı kayda bağlanamaz). Tarayıcı PocketBase'e erişmez (oturum çerezi `httpOnly`, istemcide PocketBase yok); her istek remote fonksiyonlardan geçtiği için kontrol orada yapılır.
 
 ### Başlangıç verisi
 
-[`1757107394_initial_acl.js`](../.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js) (alpha.295'te `1795740001`–`1795740011` migration'ları kurulum dosyalarına toplandı):
+[`1757107394_initial_acl.js`](../../.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js) (alpha.295'te `1795740001`–`1795740011` migration'ları kurulum dosyalarına toplandı):
 
 - **İşlemler:** 7 işlem (erişim, listeleme, görüntüleme, oluşturma, güncelleme, silme, dışa aktarma).
 - **Kaynaklar:** menü ağacı (alt menüsü olan modüllerin ve grupların `href`'i ve işlemi yok: raydaki bağlantı kullanıcının görebildiği ilk sayfaya gider) ve uygulama özellikleri (`app.language`, `app.notifications`, `app.notifications.remove_all`, `app.refresh`, `demo.seed`). Sayfa ve özelliklerde varsayılan işlem erişim; CRUD sayfasında yedi işlemin hepsi, uygulama ayarlarında ve İzinler'de erişim/görüntüleme/güncelleme, Kaynaklar ve İşlemler'de erişim/görüntüleme/oluşturma/güncelleme/silme.
@@ -350,7 +337,7 @@ Tarayıcı PocketBase'e doğrudan erişmediği için **asıl kontrol remote fonk
 | `app-layout.svelte`     | Menü `buildAppMenu`; `canAccessPage` false ise sayfanın yerine `Forbidden` çizilir (sayfa bileşeni kurulmaz, remote fonksiyonları çağrılmaz). Kaynağı olmayan sayfa da 403'tür.                                           |
 | Sayfa                   | `can(getMyAccess().current?.access ?? {}, key, 'create')` ile düğmeler gizlenir (ilk yükleme script'te bir kez `await getMyAccess()`). Sorgu önbellekte olduğundan yeni istek yapmaz.                                     |
 
-Simple CRUD örneği ([`page.remote.ts`](<../src/routes/(app)/app/data-table/crud/simple/page.remote.ts>)):
+Simple CRUD örneği ([`page.remote.ts`](<../../src/routes/(app)/app/data-table/crud/simple/page.remote.ts>)):
 
 ```ts
 const RESOURCE = 'data_table.crud.simple';
@@ -371,15 +358,15 @@ export const getList = query(TABLE.listParamsSchema, async (params) => {
 
 Uygulama ayarları: `getSettings` → `view`, `updateSettings` → `update` (izin yoksa Güncelle düğmesi kapalı).
 
-- **Yüklenirken:** şablonların `boundary` özelliği ilk yüklemede ortalanmış dönen halka gösterir ([`Spinner`](../src/lib/components/base/spinner/spinner.svelte); kısa gecikmeyle belirir, ekran okuyucuya "Yükleniyor"). Drawer başlığında küçük (`compact`).
-- **Sunucu reddederse** (ör. izin sayfa açıkken kaldırıldı): şablonların `boundary` özelliği ortak [`Boundary`](../src/lib/components/base/boundary/boundary.svelte) bileşenini kullanır; hata yalnızca o alanda (ör. drawer içinde) "Tekrar dene" ile gösterilir, sayfa kök hata sayfasına düşmez. Remote hataları boundary'ye `App.Error` biçiminde (`{ status, message, … }`) gelir.
+- **Yüklenirken:** şablonların `boundary` özelliği ilk yüklemede ortalanmış dönen halka gösterir ([`Spinner`](../../src/lib/components/base/spinner/spinner.svelte); kısa gecikmeyle belirir, ekran okuyucuya "Yükleniyor"). Drawer başlığında küçük (`compact`).
+- **Sunucu reddederse** (ör. izin sayfa açıkken kaldırıldı): şablonların `boundary` özelliği ortak [`Boundary`](../../src/lib/components/base/boundary/boundary.svelte) bileşenini kullanır; hata yalnızca o alanda (ör. drawer içinde) "Tekrar dene" ile gösterilir, sayfa kök hata sayfasına düşmez. Remote hataları boundary'ye `App.Error` biçiminde (`{ status, message, … }`) gelir.
 - **`getMyAccess` senkron okunur:** script'te bir kez `await getMyAccess()` (sayfa yetki bilinmeden çizilmesin), sonra `$derived(getMyAccess().current…)`. `$derived(await getMyAccess())` yazmayın: yetki değiştiren komutlar `getMyAccess`'i aynı yanıtta tazeler; her tazelemede async iş başlatan bu ifade, aynı yanıtla gelen tablo güncellemesini (yetki matrisi) sıra karışınca kaybettiriyordu (ekranda eski değer kalıyordu; satır sayısı da değiştiğinde ve yük altında).
 - **`await` sırası:** bileşen script'inde `await`'ten sonraki kod bileşen bağlamında çalışmaz (`getContext`, `createToaster`, `afterNavigate` hata verir). `$derived(await getMyAccess())` script'in **sonuna** yazılır.
 - **İzin değişince:** açık oturumda menü ve düğmeler sayfa yenilenene kadar eski kalır; sunucudaki kontrol ise her istekte güncel veriyi okur.
 
 ### Yetki ekranı (3d)
 
-Ayarlar → Yetkiler → **İzinler** ([`permissions/`](<../src/routes/(app)/app/settings/acl/permissions/>)). Ekran bizim bileşenlerimizle kurulur: özne seçimi `inputs/Select`, matris `DataTable`.
+Ayarlar → Yetkiler → **İzinler** ([`permissions/`](<../../src/routes/(app)/app/settings/acl/permissions/>)). Ekran bizim bileşenlerimizle kurulur: özne seçimi `inputs/Select`, matris `DataTable`.
 
 - **Kime (Select):** "Herkes", "Rol: …", "Kullanıcı: …". Değer `everyone` / `role:<id>` / `user:<id>`; matris sorgusunun filtresidir (`list.filter.subject` → `list.search()`).
 - **Matris (DataTable):** satır = kaynak (ağaç sırası, girintili; en altta "özellik" etiketli uygulama özellikleri), kolon = işlem. Kolonlar `acl_actions`'tan çalışma anında üretilir (`act_<key>`). Kaynakta tanımlı olmayan işlemin hücresi boş ve düzenlenemez (`DataCell editable={false}`; yapıştırmada atlanır).
@@ -399,18 +386,18 @@ Ayarlar → Yetkiler → **İzinler** ([`permissions/`](<../src/routes/(app)/app
 > [!NOTE]
 > Paralel tekil `create` istekleri PocketBase JS SDK'sının otomatik iptaline takılır (aynı adres → aynı istek anahtarı; yalnızca sonuncusu gider). Toplu yazmada batch API (ya da `requestKey: null`) kullanın.
 
-**Uygulama özellikleri:** üst çubukta Yenile `app.refresh`, bildirimler `app.notifications`, dil `app.language`; bildirim panelinde "Tümünü kaldır" `app.notifications.remove_all` izni yoksa görünmez. "Tümünü kaldır" sunucuda da denetlenir (`removeAllNotifications` → `requirePermission`); diğerleri yalnızca arayüz (bildirimlerin sunucu kontrolü [yapılacaklar](./yapilacaklar.md)'da). Hepsi `1757107394_initial_acl.js`'te Herkes → erişim ile gelir.
+**Uygulama özellikleri:** üst çubukta Yenile `app.refresh`, bildirimler `app.notifications`, dil `app.language`; bildirim panelinde "Tümünü kaldır" `app.notifications.remove_all` izni yoksa görünmez. "Tümünü kaldır" sunucuda da denetlenir (`removeAllNotifications` → `requirePermission`); diğerleri yalnızca arayüz (bildirimlerin sunucu kontrolü [yapılacaklar](./todo.md)'da). Hepsi `1757107394_initial_acl.js`'te Herkes → erişim ile gelir.
 
 ### Kaynak ve işlem düzenleme (3e)
 
-Ayarlar → Yetkiler → **Kaynaklar** ([`resources/`](<../src/routes/(app)/app/settings/acl/resources/>)) ve **İşlemler** ([`actions/`](<../src/routes/(app)/app/settings/acl/actions/>)): ayrı sayfalar, her birinde bir DataTable. Kaynak formundaki işlem seçenekleri Kaynaklar'ın kendi sorgusundan gelir (`getActionOptions`, Kaynaklar → görüntüleme izniyle).
+Ayarlar → Yetkiler → **Kaynaklar** ([`resources/`](<../../src/routes/(app)/app/settings/acl/resources/>)) ve **İşlemler** ([`actions/`](<../../src/routes/(app)/app/settings/acl/actions/>)): ayrı sayfalar, her birinde bir DataTable. Kaynak formundaki işlem seçenekleri Kaynaklar'ın kendi sorgusundan gelir (`getActionOptions`, Kaynaklar → görüntüleme izniyle).
 
 - **Kaynaklar:** menü ağacı sırasında, girintili ve ikonlu. Hücrede: ad, ikon (listeden), adres, eşleşme, sıra, aktif, gizli (adres yalnızca sayfa ve modülde, eşleşme yalnızca adresi olanda düzenlenir). Satırı açınca (çift tıklama, Enter ya da kalem) drawer formu: üst kaynak (modül ve gruplar), işlemler (çoklu seçim) ve diğerleri. **Anahtar ve tür yalnızca oluştururken** girilir; kod anahtarı kullanır (`requirePermission('data_table.crud.simple')`).
 - **İşlemler** (ayrı sayfa, kaynağı `settings.acl.actions`): ad ve sıra hücrede; "Kullanım" işlemin kaç kaynakta tanımlı olduğunu gösterir. Yeni işlem "İşlem oluştur" ile (anahtar: küçük harf, rakam, `_`).
 - **Yazma** yalnızca `create` / `update` / `delete` izni olanlarda (başlangıçta Admin ve Super Admin); diğerleri görür.
 - Her yazmadan sonra tablolar ve kullanıcının menüsü aynı yanıtta tazelenir. Hücre yazmaları ve silme PocketBase batch API'siyle.
 
-**Kurallar** (sunucuda, form ve hücre düzenlemede aynı: [`page.shared.ts`](<../src/routes/(app)/app/settings/acl/resources/page.shared.ts>) → `checkResource`; hata ilgili alanın altında ya da bildirimde):
+**Kurallar** (sunucuda, form ve hücre düzenlemede aynı: [`page.shared.ts`](<../../src/routes/(app)/app/settings/acl/resources/page.shared.ts>) → `checkResource`; hata ilgili alanın altında ya da bildirimde):
 
 | Kural                                                                                                | Neden                                                        |
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -422,7 +409,7 @@ Ayarlar → Yetkiler → **Kaynaklar** ([`resources/`](<../src/routes/(app)/app/
 | Alt kaynağı olan kaynak silinemez                                                                    | PocketBase ilişkiyi sessizce boşaltır, çocuklar köke düşerdi |
 | `access` silinemez; bir kaynakta kullanılan işlem silinemez                                          | Sayfa erişimi; tanımlı işlemi sessizce kaybetmemek           |
 
-- **Gerçek sayfa denetimi:** [`server/routes.ts`](../src/lib/server/routes.ts) uygulamanın `(app)` sayfalarını derleme anında `import.meta.glob` ile bilir. Kalıpta `(app)` yazılamaz (parantez glob sözdizimidir, hiçbir dosya eşleşmez): tüm `+page.svelte`'ler alınıp `(app)` altındakiler süzülür (`(group)` klasörleri adreste görünmez, `[param]` segmentleri her değerle eşleşir). Yeni bir sayfa dosyası eklendiğinde geliştirme sunucusu bunu hemen görür; üretimde yeni derlemeyle.
+- **Gerçek sayfa denetimi:** [`server/routes.ts`](../../src/lib/server/routes.ts) uygulamanın `(app)` sayfalarını derleme anında `import.meta.glob` ile bilir. Kalıpta `(app)` yazılamaz (parantez glob sözdizimidir, hiçbir dosya eşleşmez): tüm `+page.svelte`'ler alınıp `(app)` altındakiler süzülür (`(group)` klasörleri adreste görünmez, `[param]` segmentleri her değerle eşleşir). Yeni bir sayfa dosyası eklendiğinde geliştirme sunucusu bunu hemen görür; üretimde yeni derlemeyle.
 - **Adres alanı** metin şemasıyla (`input.Text`; izinli karakterlere `/` eklendi) doğrulanır; `/` ile başlayan uygulama yolu olması sunucudaki kuralda (`acl_href_format`).
 - **Tablolar sayfalamasız:** sorgular dizi döndürür; sayfa boyutu kutusu ve sayfalama gösterilmez.
 - Kaynak silinince izin satırları da silinir (cascade). Anahtarı kodda kullanılan bir kaynağı silmek o sayfayı developer / system dışındaki herkese kapatır.
@@ -430,19 +417,19 @@ Ayarlar → Yetkiler → **Kaynaklar** ([`resources/`](<../src/routes/(app)/app/
 ### `label` ve `search_label` (Türkçe arama)
 
 - `label` ve `search_label` alanı olan **her koleksiyonda** `search_label` kayıtta PocketBase hook'unda üretilir (`pb_hooks/main.pb.js` → `utils.applyLabels`): remote fonksiyonlardan da, PocketBase panelinden yapılan düzenlemede de.
-- Normalizasyon `normalizeStringForTurkishSearch` ile aynıdır: aksanlar silinir, küçük harf, `ı` → `i` (`ÖĞRENCİ IŞIKLARI` → `ogrenci isiklari`). Hook TypeScript içe aktaramadığı için kopyadır; iki kopyanın eşitliği [`search-label.spec.ts`](../tests/e2e/search-label.spec.ts) ile denetlenir.
+- Normalizasyon `normalizeStringForTurkishSearch` ile aynıdır: aksanlar silinir, küçük harf, `ı` → `i` (`ÖĞRENCİ IŞIKLARI` → `ogrenci isiklari`). Hook TypeScript içe aktaramadığı için kopyadır; iki kopyanın eşitliği [`search-label.spec.ts`](../../tests/e2e/search-label.spec.ts) ile denetlenir.
 - Aramada terim de aynı fonksiyondan geçer, sonra `search_label ~ {:q}` (ör. kayıt seçici: `relations.remote.ts`).
 - `acl_permissions`'ta `label` ilişkilerden yazılır: "Editör · Basit CRUD · Güncelleme".
 - Mevcut kayıtlar toplu yeniden hesaplanmadı (`demo_crud`'daki kayıtların `updated` tarihi değişmesin); her yeni kayıt ve düzenleme hook'tan geçer.
 
 ### Testler
 
-- [`acl-access.spec.ts`](../tests/e2e/acl-access.spec.ts): çekirdek, tarayıcısız; her kural örnek kullanıcılarla.
-- [`acl-data.spec.ts`](../tests/e2e/acl-data.spec.ts): gerçek veri; tutarlılık, her kaynak bağlantısının sayfası ve her sayfanın kaynağı, Herkes → tüm işlemler, modül ikonları, `menu.<key>` çevirileri; normal kullanıcı yazamaz, oturumsuz okuyamaz.
-- [`acl-admin.spec.ts`](../tests/e2e/acl-admin.spec.ts): yetki ekranı gerçek yazmayla. Geliştirme superuser'ı (`demoadmin@slc.tr`, migration `1757071369`) geçici bir yönetici ve hedef kullanıcı oluşturur, test sonunda siler. Demo yalnızca görür; yöneticinin verdiği kişisel engel hedefin isteğini **sunucuda 403** ile reddettirir; yapıştırma tek istekte birden çok hücreye yazar, geçersiz değeri reddeder; rolde engel yok (seçenek de yapıştırma da); hızlı art arda düzenlemede satır kalmaz; erişim engelinde menü budanır ve 403 görünümü. Kolonlar başlık adından bulunur (işlem listesi değişebilir). Testler demo kullanıcının **yönetici olmayan** rollerde olduğunu varsayar (`acl-data` da: demo yazamaz).
-- [`acl-resources.spec.ts`](../tests/e2e/acl-resources.spec.ts): kaynak ekranı geçici yöneticiyle. Demo yalnızca görür; olmayan adres Adres alanında reddedilir; özellik oluşturulur, hücrede adı düzenlenir, silinir; alt kaynağı olan silinemez; grubun adresi düzenlenemez; işlem oluşturulur, `access` ve kullanılan işlem silinemez. Test verisinin anahtarı `zz_e2e_` ile başlar ve test sonunda silinir; test işlemi en sona eklenir (sıra 9999) ki paralel çalışan yetki testinin kolonları kaymasın.
-- Ortak yardımcılar: [`helpers/pb-admin.ts`](../tests/e2e/helpers/pb-admin.ts) (superuser, geçici kullanıcı, `loginAs`).
-- [`acl-ui.spec.ts`](../tests/e2e/acl-ui.spec.ts): menü veritabanından, budama, 403 görünümü, ray bağlantısı, Simple CRUD düğmeleri, sunucu 403'ünün drawer'da kalması. Demo kullanıcı yetki satırı yazamadığı için `getMyAccess` yanıtı tarayıcıda daraltılır. Üst çubuktaki özellikler.
+- [`acl-access.spec.ts`](../../tests/e2e/acl-access.spec.ts): çekirdek, tarayıcısız; her kural örnek kullanıcılarla.
+- [`acl-data.spec.ts`](../../tests/e2e/acl-data.spec.ts): gerçek veri; tutarlılık, her kaynak bağlantısının sayfası ve her sayfanın kaynağı, Herkes → tüm işlemler, modül ikonları, `menu.<key>` çevirileri; normal kullanıcı yazamaz, oturumsuz okuyamaz.
+- [`acl-admin.spec.ts`](../../tests/e2e/acl-admin.spec.ts): yetki ekranı gerçek yazmayla. Geliştirme superuser'ı (`demoadmin@slc.tr`, migration `1757071369`) geçici bir yönetici ve hedef kullanıcı oluşturur, test sonunda siler. Demo yalnızca görür; yöneticinin verdiği kişisel engel hedefin isteğini **sunucuda 403** ile reddettirir; yapıştırma tek istekte birden çok hücreye yazar, geçersiz değeri reddeder; rolde engel yok (seçenek de yapıştırma da); hızlı art arda düzenlemede satır kalmaz; erişim engelinde menü budanır ve 403 görünümü. Kolonlar başlık adından bulunur (işlem listesi değişebilir). Testler demo kullanıcının **yönetici olmayan** rollerde olduğunu varsayar (`acl-data` da: demo yazamaz).
+- [`acl-resources.spec.ts`](../../tests/e2e/acl-resources.spec.ts): kaynak ekranı geçici yöneticiyle. Demo yalnızca görür; olmayan adres Adres alanında reddedilir; özellik oluşturulur, hücrede adı düzenlenir, silinir; alt kaynağı olan silinemez; grubun adresi düzenlenemez; işlem oluşturulur, `access` ve kullanılan işlem silinemez. Test verisinin anahtarı `zz_e2e_` ile başlar ve test sonunda silinir; test işlemi en sona eklenir (sıra 9999) ki paralel çalışan yetki testinin kolonları kaymasın.
+- Ortak yardımcılar: [`helpers/pb-admin.ts`](../../tests/e2e/helpers/pb-admin.ts) (superuser, geçici kullanıcı, `loginAs`).
+- [`acl-ui.spec.ts`](../../tests/e2e/acl-ui.spec.ts): menü veritabanından, budama, 403 görünümü, ray bağlantısı, Simple CRUD düğmeleri, sunucu 403'ünün drawer'da kalması. Demo kullanıcı yetki satırı yazamadığı için `getMyAccess` yanıtı tarayıcıda daraltılır. Üst çubuktaki özellikler.
 
 ---
 
@@ -460,6 +447,6 @@ Ayarlar → Yetkiler → **Kaynaklar** ([`resources/`](<../src/routes/(app)/app/
 | 3e    | Kaynak (menü) ve işlem düzenleme ekranı                                                                                                            | ✅ alpha.229 |
 | 4a    | Konum çubuğu (breadcrumb)                                                                                                                          | ✅ alpha.233 |
 | 4b    | Menüde arama (Ctrl+K)                                                                                                                              | ✅ alpha.235 |
-| 4c    | İzin değişikliklerinin açık oturumlara anında yansıması (plan: [yapılacaklar](./yapilacaklar.md))                                                  | Ertelendi    |
+| 4c    | İzin değişikliklerinin açık oturumlara anında yansıması (plan: [yapılacaklar](./todo.md))                                                          | Ertelendi    |
 
-**Sıradaki:** Aşama 4a ve 4b tamam; 4c (izin değişikliklerinin açık oturumlara yansıması) ertelendi, planı [yapılacaklar](./yapilacaklar.md)'da. Diğer açık işler de orada.
+**Sıradaki:** Aşama 4a ve 4b tamam; 4c (izin değişikliklerinin açık oturumlara anında yansıması) ertelendi, planı [yapılacaklar](./todo.md)'da. Diğer açık işler de orada.

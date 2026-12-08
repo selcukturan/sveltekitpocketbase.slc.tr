@@ -5,11 +5,12 @@
 	import { resourceTrail } from '#lib/app/acl/access.js';
 	import { menuTitle } from '#lib/app/menu/menu.js';
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';
+	import HeaderLinks from './HeaderLinks.svelte';
 
 	// Sayfa başlığı (Page.Header içinde): başlık verilmezse menüden gelir (sayfanın kaynağı, seçili dilde; bölümün
 	// "Giriş" sayfasında bölümün adı), böylece
 	// menü, konum çubuğu ve başlık hep aynı adı gösterir. Sekme başlığını (<title>) da ayarlar: sayfada ayrıca <Head> gerekmez.
-	// children: sağa yaslı eylemler (düğmeler vb.).
+	// Sağda sayfanın Belge ve Kod bağlantıları (HeaderLinks, app/docs.ts), ardından children: sayfanın eylemleri.
 	type Props = {
 		title?: string;
 		description?: string;
@@ -38,9 +39,8 @@
 		<h1 class="text-fg truncate text-lg font-semibold">{text}</h1>
 		{#if description}<p class="text-fg-subtle truncate text-sm">{description}</p>{/if}
 	</div>
-	{#if children}
-		<div class="ml-auto flex items-center gap-2">
-			{@render children()}
-		</div>
-	{/if}
+	<div class="ml-auto flex items-center gap-2 empty:hidden">
+		<HeaderLinks />
+		{@render children?.()}
+	</div>
 </div>

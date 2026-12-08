@@ -23,7 +23,7 @@
 	const cell = (e: { field: string; rowIndex: number }) => `${e.field} · ${e.rowIndex + 1}`;
 </script>
 
-<DemoPage description="dt_demo_events_desc" doc="olaylar" {list}>
+<DemoPage description="dt_demo_events_desc" {list}>
 	<dt.DataTable
 		{list}
 		{columns}

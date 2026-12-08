@@ -9,7 +9,7 @@
 > git diff aaf12af..HEAD -- 'src/routes/(app)/app/grapes/crud/simple'
 > ```
 >
-> Ayrıntılı geçmiş: [`CHANGELOG.md`](../CHANGELOG.md) · Tablo: [`d01_datatable_2026-11-26.md`](./d01_datatable_2026-11-26.md) · Yerleşim ve menü: [`d02_layout_2026-11-27.md`](./d02_layout_2026-11-27.md)
+> Ayrıntılı geçmiş: [`CHANGELOG.md`](../../CHANGELOG.md) · Tablo: [`d01_datatable.md`](./d01_datatable.md) · Yerleşim ve menü: [`d02_layout.md`](./d02_layout.md)
 
 > [!NOTE]
 > **Güncelleme notu (2026-11-27, `v0.2.0-alpha.213`):** Bu belgeden sonra Simple CRUD'da şunlar değişti:
@@ -29,7 +29,7 @@ Her sayfa üç dosyadan oluşur:
 | `page.remote.ts` | Sunucu           | `query` / `form` / `command` uç noktaları, PocketBase çağrıları          |
 | `+page.svelte`   | İstemci          | Sayfa, tablo, drawer ve formlar                                          |
 
-Örnek uygulama: [`src/routes/(app)/app/data-table/crud/simple/`](<../src/routes/(app)/app/data-table/crud/simple/>) (alpha.295'e kadar `grapes/crud/simple`; yukarıdaki git komutları eski yolu kullanır)
+Örnek uygulama: [`src/routes/(app)/app/data-table/crud/simple/`](<../../src/routes/(app)/app/data-table/crud/simple/>) (alpha.295'e kadar `grapes/crud/simple`; yukarıdaki git komutları eski yolu kullanır)
 
 ---
 
@@ -157,7 +157,7 @@ Aynı dosyada liste ve tek kayıt sorgularının parametre şemaları da bulunur
 
 ## Input builder'ları
 
-Konum: [`src/lib/app/schemas/inputs/`](../src/lib/app/schemas/inputs/)
+Konum: [`src/lib/app/schemas/inputs/`](../../src/lib/app/schemas/inputs/)
 
 Her builder PocketBase'deki bir alan tipine karşılık gelir. Varsayılan olarak `required: true`'dur; Bool bunun tek istisnasıdır.
 
@@ -301,13 +301,13 @@ export const deleteRecord = command(deleteParamsSchema, async (params) => {
 
 ### Yardımcılar
 
-| Yardımcı                        | Konum                                                                             | Görevi                                                                                                                                                                                                     |
-| ------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `toPbPayload(params, omit?)`    | [`utils/transform-params-helper.ts`](../src/lib/utils/transform-params-helper.ts) | `omit` ile verilen anahtarları çıkarır (örn. `'id'`), `undefined` değerleri atar, `_Plus` / `_Minus` → `+` / `-` çevirir.                                                                                  |
-| `throwFormError(err, params)`   | [`server/error.ts`](../src/lib/server/error.ts)                                   | PocketBase **400** alan hatalarını `invalid()` ile ilgili alana yazar. Diğer hatalarda `throwError` davranışını uygular.                                                                                   |
-| `throwError(err)`               | [`server/error.ts`](../src/lib/server/error.ts)                                   | Hatayı SvelteKit `error()` olarak fırlatır; istemcide toast ile gösterilir.                                                                                                                                |
-| `checkAuthenticated()`          | [`remotes/guarded.remote.ts`](../src/lib/remotes/guarded.remote.ts)               | Oturum kontrolü 🔒                                                                                                                                                                                         |
-| `requirePermission(key, işlem)` | [`server/acl.ts`](../src/lib/server/acl.ts)                                       | Oturum + yetki kontrolü 🔒: izin yoksa 403. Menüdeki bir sayfanın remote fonksiyonlarında `checkAuthenticated` yerine bu kullanılır (bkz. [d02 Yetki sistemi](./d02_layout_2026-11-27.md#uygulanması-3c)). |
+| Yardımcı                        | Konum                                                                                | Görevi                                                                                                                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toPbPayload(params, omit?)`    | [`utils/transform-params-helper.ts`](../../src/lib/utils/transform-params-helper.ts) | `omit` ile verilen anahtarları çıkarır (örn. `'id'`), `undefined` değerleri atar, `_Plus` / `_Minus` → `+` / `-` çevirir.                                                                       |
+| `throwFormError(err, params)`   | [`server/error.ts`](../../src/lib/server/error.ts)                                   | PocketBase **400** alan hatalarını `invalid()` ile ilgili alana yazar. Diğer hatalarda `throwError` davranışını uygular.                                                                        |
+| `throwError(err)`               | [`server/error.ts`](../../src/lib/server/error.ts)                                   | Hatayı SvelteKit `error()` olarak fırlatır; istemcide toast ile gösterilir.                                                                                                                     |
+| `checkAuthenticated()`          | [`remotes/guarded.remote.ts`](../../src/lib/remotes/guarded.remote.ts)               | Oturum kontrolü 🔒                                                                                                                                                                              |
+| `requirePermission(key, işlem)` | [`server/acl.ts`](../../src/lib/server/acl.ts)                                       | Oturum + yetki kontrolü 🔒: izin yoksa 403. Menüdeki bir sayfanın remote fonksiyonlarında `checkAuthenticated` yerine bu kullanılır (bkz. [d02 Yetki sistemi](./d02_layout.md#uygulanması-3c)). |
 
 `throwFormError` hataları şöyle yönlendirir:
 
@@ -322,7 +322,7 @@ export const deleteRecord = command(deleteParamsSchema, async (params) => {
 ### Ne zaman `form`, ne zaman `command`?
 
 - **`form`**: Kullanıcının doldurduğu alanlar varsa (create, update). Doğrulama, alan hataları ve `enhance` buradan gelir.
-- **`command`**: Alan olmayan, tek parametreli işlemler (delete, okundu işaretleme vb.). İstemcide `await deleteRecords({ ids }).updates(query)` ile çağrılır. Tablo sayfalarında silme ve hücre düzenleme için hazır yardımcılar var: `dt.createRowDelete`, `dt.createCellEdit` (bkz. [DataTable](./d01_datatable_2026-11-26.md)).
+- **`command`**: Alan olmayan, tek parametreli işlemler (delete, okundu işaretleme vb.). İstemcide `await deleteRecords({ ids }).updates(query)` ile çağrılır. Tablo sayfalarında silme ve hücre düzenleme için hazır yardımcılar var: `dt.createRowDelete`, `dt.createCellEdit` (bkz. [DataTable](./d01_datatable.md)).
 
 Listeyi yenilemek için sunucuda `requested(getList, 1).refreshAll()`, istemcide `.updates(query)` kullanılır.
 
@@ -394,7 +394,7 @@ Dikkat edersen `multiple`, seçenekler, `collection`, `accept` gibi prop'lar yok
 
 ### Gönderim akışı (`createFormSave`)
 
-Kaydetme sayfada yazılmaz; [`form_inputs/form-save.ts`](../src/lib/components/ui/form_inputs/form-save.ts) yapar. Dönen fonksiyon doğrudan `enhance`'e verilir:
+Kaydetme sayfada yazılmaz; [`form_inputs/form-save.ts`](../../src/lib/components/ui/form_inputs/form-save.ts) yapar. Dönen fonksiyon doğrudan `enhance`'e verilir:
 
 ```ts
 // Drawer'daki tablo formu: listeyi tazeler, kaydedince drawer'ı onay sormadan kapatır
@@ -411,7 +411,7 @@ const save = formInput.createFormSave({ updates: () => [getSettings()], onSucces
 
 Tazelenecek sorgular `list` (→ `list.updates`) ya da `updates` (gönderim anında çağrılır) ile verilir; `submit().updates(...)` yardımcının içindedir. Özel bir akış gerekiyorsa (ör. giriş sayfası) `enhance(async ({ submit }) => …)` doğrudan yazılır.
 
-Testler: drawer formları [`form-inputs.spec.ts`](../tests/e2e/form-inputs.spec.ts), sayfada açık kalan form (kayıttan sonra temiz form, Sıfırla, kalıcılık) [`settings.spec.ts`](../tests/e2e/settings.spec.ts).
+Testler: drawer formları [`form-inputs.spec.ts`](../../tests/e2e/form-inputs.spec.ts), sayfada açık kalan form (kayıttan sonra temiz form, Sıfırla, kalıcılık) [`settings.spec.ts`](../../tests/e2e/settings.spec.ts).
 
 > [!NOTE]
 > Sunucudaki `form` fonksiyonu başarıda bir değer döndürmelidir; bkz. [Kurallar ve tuzaklar](#kurallar-ve-tuzaklar). Bu bağımlılık, gönderimi Form bileşeni üstlenirse (`onsave` prop'u, `enhance` Form'un içinde) kalkar; şimdilik ertelendi.
@@ -420,7 +420,7 @@ Testler: drawer formları [`form-inputs.spec.ts`](../tests/e2e/form-inputs.spec.
 
 ## Form sarmalayıcıları (form_inputs)
 
-Konum: [`src/lib/components/ui/form_inputs/`](../src/lib/components/ui/form_inputs/)
+Konum: [`src/lib/components/ui/form_inputs/`](../../src/lib/components/ui/form_inputs/)
 
 İki katman vardır:
 
@@ -431,7 +431,7 @@ Konum: [`src/lib/components/ui/form_inputs/`](../src/lib/components/ui/form_inpu
 
 ### `useFormField`
 
-[`form-field.svelte.ts`](../src/lib/components/ui/form_inputs/form-field.svelte.ts) içindeki `useFormField` yardımcısı tüm sarmalayıcıların ortak işini yapar:
+[`form-field.svelte.ts`](../../src/lib/components/ui/form_inputs/form-field.svelte.ts) içindeki `useFormField` yardımcısı tüm sarmalayıcıların ortak işini yapar:
 
 ```ts
 const formField = useFormField(() => ({
@@ -543,7 +543,7 @@ Belirli bir alana ait olmayan hatalar `Form` bileşeninde inputların altında, 
    export const updateFormSchema = v.object({ ...input.Hidden('id'), ...createFormSchema.entries });
    export const deleteParamsSchema = v.object({ ...input.Hidden('id') });
    ```
-3. **`page.remote.ts`** — `getList`, `getOne`, `createForm`, `updateForm`, `deleteRecord`. Her birinde `requirePermission('<kaynak anahtarı>', '<işlem>')` (yalnızca oturum gerekiyorsa `checkAuthenticated()`; bkz. [d02](./d02_layout_2026-11-27.md#uygulanması-3c)), PocketBase çağrısında `toPbPayload`, hatada `throwFormError` (form) ya da `throwError` (query/command). İstemciden gelen parametreleri PocketBase'e yaymayın (`...params.options` yok); filtre değerlerini `pb.filter` yer tutucularıyla verin.
+3. **`page.remote.ts`** — `getList`, `getOne`, `createForm`, `updateForm`, `deleteRecord`. Her birinde `requirePermission('<kaynak anahtarı>', '<işlem>')` (yalnızca oturum gerekiyorsa `checkAuthenticated()`; bkz. [d02](./d02_layout.md#uygulanması-3c)), PocketBase çağrısında `toPbPayload`, hatada `throwFormError` (form) ya da `throwError` (query/command). İstemciden gelen parametreleri PocketBase'e yaymayın (`...params.options` yok); filtre değerlerini `pb.filter` yer tutucularıyla verin.
 4. **`+page.svelte`**:
    - `recordInputs` snippet'inde her alan için bir `formInput.X` (yalnızca `label`, `field`, `value`).
    - Drawer içinde `createForm.for('create')` ve `updateForm.for(id)`.

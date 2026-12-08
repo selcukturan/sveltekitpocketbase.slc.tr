@@ -19,6 +19,6 @@
 	];
 </script>
 
-<DemoPage description="dt_demo_footer_desc" doc="footer" {list}>
+<DemoPage description="dt_demo_footer_desc" {list}>
 	<dt.DataTable {list} {columns} {footers} persist="dt-demo-footer" />
 </DemoPage>

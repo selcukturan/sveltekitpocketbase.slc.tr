@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { superuserLogin, createUser, roleOf, remove, loginAs } from './helpers/pb-admin';
 
-// Veri Tablosu demoları: her sayfa açılır, tabloyu çizer, belgedeki bölüme bağlanır. "10.000 kayıt ekle" düğmesi
+// Veri Tablosu demoları: her sayfa açılır, tabloyu çizer, belgedeki bölüme ve koduna bağlanır. "10.000 kayıt ekle" düğmesi
 // yalnızca demo.seed izni olanlara görünür (Herkes'e verilmez; developer rolü her şeye izinli). Düğmeye basılmaz:
 // testler geliştirme veritabanına 10.000 kayıt eklemesin.
 const DEMOS: [path: string, title: string, anchor: string][] = [
@@ -27,8 +27,10 @@ for (const [path, title, anchor] of DEMOS) {
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
 		await expect(page.getByRole('grid').locator('[data-slc-table-datacell]').first()).toBeVisible();
 		const doc = page.getByRole('link', { name: 'Belge' });
-		await expect(doc).toHaveAttribute('href', new RegExp(`/docs/d01_datatable_[^#]+#${anchor}$`));
+		await expect(doc).toHaveAttribute('href', new RegExp(`/blob/main/docs/tr/d01_datatable\\.md#${anchor}$`));
 		await expect(doc).toHaveAttribute('target', '_blank');
+		const code = page.getByRole('link', { name: 'Kod' });
+		await expect(code).toHaveAttribute('href', new RegExp(`/tree/main/src/routes/\\(app\\)/app/data-table/demos/${path}$`));
 	});
 }
 

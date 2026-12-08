@@ -86,6 +86,7 @@
 				<Icon name={list.loading ? 'loader' : 'refresh'} size={16} class={list.loading ? 'animate-spin' : ''} />
 			</button>
 			{#snippet actions()}
+				<Page.Header.Links />
 				<SeedButton {list} />
 				{#if allow.create}
 					<button type="button" class="slc-btn-primary h-9 px-3" onclick={() => drawer.show('create')}>

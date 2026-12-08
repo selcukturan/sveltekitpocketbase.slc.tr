@@ -14,7 +14,7 @@
 	const columns = TABLE.columnsFor<Item>();
 </script>
 
-<DemoPage description="dt_demo_sorting_desc" doc="sıralama" {list}>
+<DemoPage description="dt_demo_sorting_desc" {list}>
 	<dt.DataTable {list} {columns} persist="dt-demo-sorting" />
 	{#snippet info()}
 		<code>{list.sort ? t('dt_demo_sort', { sort: list.sort }) : t('dt_demo_sort_none')}</code>

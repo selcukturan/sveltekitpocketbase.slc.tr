@@ -20,6 +20,6 @@
 
 <Toasts toasterName="page-toaster" />
 
-<DemoPage description="dt_demo_cell_edit_desc" doc="hücre-düzenleme" {list}>
+<DemoPage description="dt_demo_cell_edit_desc" {list}>
 	<dt.DataTable {list} {columns} {...cellEdit} persist="dt-demo-cell-edit" rowClass={(row) => (row.bool_optional ? 'font-semibold' : undefined)} />
 </DemoPage>

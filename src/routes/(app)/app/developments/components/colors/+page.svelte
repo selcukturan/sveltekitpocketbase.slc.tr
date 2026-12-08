@@ -2,7 +2,7 @@
 	import { t } from '#lib/app/localization/index.js';
 	import { Page } from '#lib/components/templates/index.js';
 
-	// Renk sistemi (docs/d02_layout "Renk sistemi"): anlamsal roller geçerli temada, altında sabit palet
+	// Renk sistemi (docs/tr/d02_layout.md "Renk sistemi"): anlamsal roller geçerli temada, altında sabit palet
 	const SEMANTIC = [
 		{ title: 'dev_colors_surfaces', names: ['bg-chrome', 'bg-canvas', 'bg-card', 'bg-overlay', 'bg-input', 'bg-muted', 'bg-subtle', 'bg-sunken', 'bg-inverse'] },
 		{ title: 'dev_colors_text_lines', names: ['fg', 'fg-muted', 'fg-subtle', 'fg-inverse', 'line', 'line-strong', 'focus'] },

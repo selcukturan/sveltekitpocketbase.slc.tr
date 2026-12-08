@@ -9,12 +9,12 @@
 > git diff 6543824..HEAD -- src/lib/components/ui/toast src/lib/attachments/tooltip.svelte.ts
 > ```
 >
-> Ayrıntılı geçmiş: [`CHANGELOG.md`](../CHANGELOG.md) · Genel sayfa yapısı: [`d00_core_2026-10-27.md`](./d00_core_2026-10-27.md) · Renkler ve yerleşim: [`d02_layout_2026-11-27.md`](./d02_layout_2026-11-27.md)
+> Ayrıntılı geçmiş: [`CHANGELOG.md`](../../CHANGELOG.md) · Genel sayfa yapısı: [`d00_core.md`](./d00_core.md) · Renkler ve yerleşim: [`d02_layout.md`](./d02_layout.md)
 
-- Toast: [`src/lib/components/ui/toast/`](../src/lib/components/ui/toast/) (`toaster.svelte.ts` durum ve API, `toasts.svelte` görünüm, `top-layer.ts` üst katman, `types.d.ts`)
-- Tooltip: [`src/lib/attachments/tooltip.svelte.ts`](../src/lib/attachments/tooltip.svelte.ts), stil [`src/lib/css/s11_tooltip.css`](../src/lib/css/s11_tooltip.css)
+- Toast: [`src/lib/components/ui/toast/`](../../src/lib/components/ui/toast/) (`toaster.svelte.ts` durum ve API, `toasts.svelte` görünüm, `top-layer.ts` üst katman, `types.d.ts`)
+- Tooltip: [`src/lib/attachments/tooltip.svelte.ts`](../../src/lib/attachments/tooltip.svelte.ts), stil [`src/lib/css/s11_tooltip.css`](../../src/lib/css/s11_tooltip.css)
 - Demolar: Geliştirme → Bileşenler → Toast ve Tooltip
-- Testler: [`toast.spec.ts`](../tests/e2e/toast.spec.ts), [`tooltip.spec.ts`](../tests/e2e/tooltip.spec.ts)
+- Testler: [`toast.spec.ts`](../../tests/e2e/toast.spec.ts), [`tooltip.spec.ts`](../../tests/e2e/tooltip.spec.ts)
 
 ---
 
@@ -32,6 +32,7 @@
   - [Testlerde toast](#testlerde-toast)
 - [Tooltip](#tooltip)
   - [Kullanım](#kullanım)
+  - [Çok sayıda öğe: `tooltipDelegate`](#çok-sayıda-öğe-tooltipdelegate)
   - [Seçenekler](#seçenekler)
   - [Davranış](#davranış)
   - [Erişilebilirlik](#tooltip-erişilebilirlik)
@@ -131,7 +132,7 @@ Sayfa toaster'ı kurmak:
 ### Üst katman ve diyaloglar
 
 - Toaster kabı `popover="manual"` ile **üst katmandadır** ve her yeni ya da güncellenen toast'ta yeniden açılır: sonradan açılan diyalog, drawer ve açılır panellerin de üstüne çıkar.
-- Modal bir diyalog (drawer, onay penceresi, `<dialog>.showModal()`) açıkken diyaloğun dışındaki her şey **inert** olur: toast görünse de düğmeleri tıklanmaz, duyurusu okunmazdı. Bu yüzden toaster (canlı bölgeleriyle birlikte) en son açılan modal diyaloğun içine taşınır, diyalog kapanınca yerine döner ([`top-layer.ts`](../src/lib/components/ui/toast/top-layer.ts)).
+- Modal bir diyalog (drawer, onay penceresi, `<dialog>.showModal()`) açıkken diyaloğun dışındaki her şey **inert** olur: toast görünse de düğmeleri tıklanmaz, duyurusu okunmazdı. Bu yüzden toaster (canlı bölgeleriyle birlikte) en son açılan modal diyaloğun içine taşınır, diyalog kapanınca yerine döner ([`top-layer.ts`](../../src/lib/components/ui/toast/top-layer.ts)).
 - Zaten bir diyaloğun içinde duran toaster (Drawer'ın kendi toaster'ı) taşınmaz.
 
 ### Tarifler
@@ -170,7 +171,7 @@ toaster.add({ type: 'info', title: t('notif_title'), duration: 10000, action: { 
 
 ### Testlerde toast
 
-Toast metni hem görünür toast'ta hem gizli canlı bölgede bulunur; `page.getByText('…')` iki öğe bulur. Testlerde [`helpers/toast.ts`](../tests/e2e/helpers/toast.ts) kullanılır:
+Toast metni hem görünür toast'ta hem gizli canlı bölgede bulunur; `page.getByText('…')` iki öğe bulur. Testlerde [`helpers/toast.ts`](../../tests/e2e/helpers/toast.ts) kullanılır:
 
 ```ts
 import { toast } from './helpers/toast';
@@ -250,7 +251,7 @@ Tipler: `import { tooltip, type TooltipOptions, type TooltipPosition } from '#li
 
 ### Konum ve üst katman
 
-- Konum **CSS anchor positioning** ile ([`s11_tooltip.css`](../src/lib/css/s11_tooltip.css)): açılınca tetikleyiciye `anchor-name: --slc-tooltip-anchor` verilir; `position-area` konumu seçer, `position-try-fallbacks` sığmazsa karşı tarafa döndürür, `position-visibility: anchor-visible` tetikleyici görünmez olunca gizler. Sayfa kayınca tooltip tetikleyiciyle birlikte hareket eder; JS konum hesabı yoktur.
+- Konum **CSS anchor positioning** ile ([`s11_tooltip.css`](../../src/lib/css/s11_tooltip.css)): açılınca tetikleyiciye `anchor-name: --slc-tooltip-anchor` verilir; `position-area` konumu seçer, `position-try-fallbacks` sığmazsa karşı tarafa döndürür, `position-visibility: anchor-visible` tetikleyici görünmez olunca gizler. Sayfa kayınca tooltip tetikleyiciyle birlikte hareket eder; JS konum hesabı yoktur.
 - Tetikleyicinin kendi `anchor-name`'i varsa (ör. Toggler tetikleyicisi) korunur: tooltip çapası listeye eklenir, kapanınca eski değer geri yüklenir.
 - Tooltip `popover="manual"` ile **üst katmandadır**: drawer, modal diyalog ve açılır paneller içindeki öğelerde de üstte görünür. Her gösterimde yeniden açılır (sonradan açılan katmanın da üstüne çıkar).
 - Gereksinim: CSS anchor positioning ve Popover API (Toggler ile aynı tarayıcı tabanı).

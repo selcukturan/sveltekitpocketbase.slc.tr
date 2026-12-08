@@ -17,7 +17,7 @@
 	const format = (n: number) => n.toLocaleString(getSelectedLang(), { maximumFractionDigits: 2 });
 </script>
 
-<DemoPage description="dt_demo_selection_desc" doc="satır-seçimi" {list}>
+<DemoPage description="dt_demo_selection_desc" {list}>
 	<dt.DataTable
 		{list}
 		{columns}

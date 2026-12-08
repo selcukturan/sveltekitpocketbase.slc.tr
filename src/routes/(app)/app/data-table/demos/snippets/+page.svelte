@@ -19,7 +19,7 @@
 	let visibleRows = $state<dt.VisibleRows>();
 </script>
 
-<DemoPage description="dt_demo_snippets_desc" doc="renderın-tam-kontrolü-snippetler" {list}>
+<DemoPage description="dt_demo_snippets_desc" {list}>
 	<dt.DataTable {list} {columns} {footers} persist="dt-demo-snippets" onVisibleRowsChange={(rows) => (visibleRows = rows)}>
 		{#snippet headerRow(hr)}
 			<dt.HeaderRow {hr}>

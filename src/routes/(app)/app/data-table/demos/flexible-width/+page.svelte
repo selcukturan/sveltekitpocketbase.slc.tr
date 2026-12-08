@@ -19,6 +19,6 @@
 	];
 </script>
 
-<DemoPage description="dt_demo_flexible_width_desc" doc="kolonlar" {list}>
+<DemoPage description="dt_demo_flexible_width_desc" {list}>
 	<dt.DataTable {list} {columns} persist="dt-demo-flexible-width" />
 </DemoPage>

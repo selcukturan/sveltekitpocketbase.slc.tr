@@ -49,7 +49,7 @@ const chooseSubject = async (page: Page, label: string) => {
 // Hücrede Enter → açılır liste → değer ('' = belirtilmemiş) → Enter ile kaydet
 // Hücre aktif olana kadar tıklanır; düzenleyici yalnızca hedef hücrede aranır; kayıt isteği gidene kadar yinelenir.
 // Değer zaten istenen değerse çağrılmamalı (istek gitmez). Tam suite'in yükünde nadiren arayüz tazelenen veriyi
-// göstermiyor (bkz. docs/yapilacaklar.md).
+// göstermiyor (bkz. docs/tr/todo.md).
 const setCell = async (page: Page, resource: string, action: string, value: '' | 'allow' | 'deny') => {
 	const target = await cell(page, resource, action);
 	await expect(async () => {

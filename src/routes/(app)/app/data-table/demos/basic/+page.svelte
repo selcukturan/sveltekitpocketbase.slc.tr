@@ -18,6 +18,6 @@
 	];
 </script>
 
-<DemoPage description="dt_demo_basic_desc" doc="hızlı-başlangıç" {list}>
+<DemoPage description="dt_demo_basic_desc" {list}>
 	<dt.DataTable {list} {columns} persist="dt-demo-basic" />
 </DemoPage>

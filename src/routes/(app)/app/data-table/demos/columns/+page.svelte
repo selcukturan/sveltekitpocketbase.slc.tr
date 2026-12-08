@@ -27,6 +27,6 @@
 	];
 </script>
 
-<DemoPage description="dt_demo_columns_desc" doc="kolonlar" {list}>
+<DemoPage description="dt_demo_columns_desc" {list}>
 	<dt.DataTable {list} {columns} persist="dt-demo-columns" />
 </DemoPage>

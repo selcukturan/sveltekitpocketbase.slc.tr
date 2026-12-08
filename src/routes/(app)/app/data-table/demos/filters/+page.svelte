@@ -13,7 +13,7 @@
 	const columns = TABLE.columnsFor<Item>();
 </script>
 
-<DemoPage description="dt_demo_filters_desc" doc="filtreler-definefilters-filterbar" {list}>
+<DemoPage description="dt_demo_filters_desc" {list}>
 	{#snippet tools()}
 		<dt.FilterBar {list} filters={TABLE.filters} />
 	{/snippet}

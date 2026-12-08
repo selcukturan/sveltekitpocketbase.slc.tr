@@ -59,4 +59,4 @@ Ertelendi (2026-12-04); önce altyapı olgunlaşacak.
 
 ## Tasarım
 
-- **Renk sistemi, isteğe bağlı kalanlar** (ihtiyaç doğunca; sistem `docs/d02_layout` "Renk sistemi"): `forced-colors` (yalnızca zemin rengiyle anlam taşıyan öğeler: Bool, seçili öğe, rozet), JS'siz sistem teması (`color-scheme: light dark` + üç durumlu tema düğmesi + iki `<meta theme-color media>`), değer ince ayarı, `--neutral-h`.
+- **Renk sistemi, isteğe bağlı kalanlar** (ihtiyaç doğunca; sistem: [d02_layout.md — Renk sistemi](./d02_layout.md#renk-sistemi)): `forced-colors` (yalnızca zemin rengiyle anlam taşıyan öğeler: Bool, seçili öğe, rozet), JS'siz sistem teması (`color-scheme: light dark` + üç durumlu tema düğmesi + iki `<meta theme-color media>`), değer ince ayarı, `--neutral-h`.

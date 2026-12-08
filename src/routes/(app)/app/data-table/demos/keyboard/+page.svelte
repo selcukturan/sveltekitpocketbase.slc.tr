@@ -17,7 +17,7 @@
 	let copied = $state<{ rows: number; cols: number }>();
 </script>
 
-<DemoPage description="dt_demo_keyboard_desc" doc="klavye-ve-fare" {list}>
+<DemoPage description="dt_demo_keyboard_desc" {list}>
 	<dt.DataTable
 		{list}
 		{columns}

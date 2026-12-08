@@ -14,7 +14,7 @@
 	const columns = TABLE.columnsFor<Item>();
 </script>
 
-<DemoPage description="dt_demo_appearance_desc" doc="görünüm-ve-kullanıcı-ayarları" {list}>
+<DemoPage description="dt_demo_appearance_desc" {list}>
 	<dt.DataTable
 		{list}
 		{columns}
