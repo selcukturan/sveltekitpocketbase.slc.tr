@@ -10,10 +10,10 @@
 	import { can } from '#lib/app/acl/access.js';
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';
 	import { ROLES, ROLE_TYPES, ROLE_STATUSES, TYPE_LEVELS, formatRange, roleCreateSchema, roleUpdateSchema, type RoleRow } from './page.shared';
-	import { getRoles, createRole, updateRole, updateRoleCells, deleteRoles } from './page.remote';
+	import { getRoles, createRole, updateRole, deleteRoles } from './page.remote';
 
-	// Rol düzenleme (acl_roles). Ad ve durum hücrede; tip ve seviye birlikte değiştiği için yalnızca drawer'da (seviye tipin
-	// aralığında olmalı: page.shared.ts → levelRange). Kurallar sunucuda ve PocketBase'de: kendi seviyesinden yüksek rol
+	// Rol düzenleme (acl_roles). Düzenleme yalnızca drawer'da (satır: çift tıklama, Enter ya da kalem); seviye tipin
+	// aralığında olmalı (page.shared.ts → levelRange). Kurallar sunucuda ve PocketBase'de: kendi seviyesinden yüksek rol
 	// oluşturulamaz ve düzenlenemez; kullanıcısı olan rol ve kendi rolü silinemez.
 	const toaster = createToaster({ name: 'roles-toaster' });
 	const list = dt.createList(getRoles, ROLES.listParamsSchema);
@@ -29,16 +29,8 @@
 	};
 
 	const save = formInput.createFormSave({ list, drawer, onSuccess: toaster.success, onError: toaster.error });
-	const cellEdit = dt.createCellEdit({ list, table: ROLES, save: updateRoleCells, onError: toaster.error });
 	const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteRoles, onSuccess: toaster.success, onError: toaster.error });
-	// Kendinden yüksek seviyeli rolün hücreleri düzenlenemez (sunucu ve PocketBase de reddeder)
-	const columns = ROLES.columnsFor<RoleRow>({
-		prepend: [{ field: '_actions', type: 'actions', label: 'dt_actions' }],
-		override: {
-			label: { editable: (row) => row.manageable },
-			status: { editable: (row) => row.manageable }
-		}
-	});
+	const columns = ROLES.columnsFor<RoleRow>({ prepend: [{ field: '_actions', type: 'actions', label: 'dt_actions' }] });
 	const typeOptions = ROLE_TYPES.map((type) => ({ value: type, label: type }));
 	const statusOptions = ROLE_STATUSES.map((status) => ({ value: status, label: status }));
 
@@ -99,7 +91,6 @@
 					bind:this={table}
 					{list}
 					{columns}
-					{...allow.update ? cellEdit : {}}
 					onKeyDown={allow.delete ? rowDelete.onKeyDown : undefined}
 					onRowActivate={(row) => allow.update && row.manageable && open('update', row.id)}
 					onError={(error) => toaster.error(error)}

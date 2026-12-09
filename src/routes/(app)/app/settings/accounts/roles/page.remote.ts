@@ -74,25 +74,6 @@ export const updateRole = form(roleUpdateSchema, async (p) => {
 	return updated.value;
 });
 
-// Hücre düzenleme: ad ve durum (tip ve seviye yalnızca formda; tablo şeması başka alanı kabul etmez)
-export const updateRoleCells = command(ROLES.cellsEditSchema, async (edits) => {
-	await requirePermission(RESOURCE, 'update'); // 🔒
-	const [roles, { roles: mine }] = await Promise.all([loadRoles(), getAcl()]);
-	const myLevels = mine.map((r) => r.level);
-	const patches: Record<string, Record<string, unknown>> = {};
-	for (const { id, field, value } of edits) patches[id] = { ...patches[id], [field]: value ?? '' };
-
-	for (const [id, patch] of Object.entries(patches)) {
-		const current = roles.find((r) => r.id === id);
-		if (!current) error(404, 'error_not_found', { type: 'general', errorId: 'accounts' });
-		if (!withinCeiling(myLevels, [current.level ?? 0])) fail('acc_level_ceiling');
-		if (mine.some((r) => r.id === id) && patch.status !== undefined && patch.status !== 'active') fail('acc_own_role');
-	}
-	const failure = await sendInBatches(pb(), Object.entries(patches), (b, [id, patch]) => b.collection(Collections.AclRoles).update(id, patch));
-	if (failure) throwError(failure); // hata olunca tabloyu istemci tazeler (dt.createCellEdit)
-	await refresh();
-});
-
 // Kullanıcısı olan rol silinemez (önce kullanıcılardan çıkarılır); izin satırları cascade ile silinir
 export const deleteRoles = command(deleteManySchema, async ({ ids }) => {
 	await requirePermission(RESOURCE, 'delete'); // 🔒

@@ -4,7 +4,7 @@ import { Collections } from '#lib/types/pocketbase-types.js';
 import { defineTable } from '#lib/components/ui/datatable/utils/table.js'; // saf: sunucuda da kullanılır
 
 // Kullanıcı düzenleme ekranının istemci ve sunucuda ortak tanımları (sys_users). Alan adları PocketBase ile aynı.
-// verified: giriş yapabilir (koleksiyonun auth kuralı "verified = true").
+// verified: giriş yapabilir (koleksiyonun auth kuralı "verified = true"). Hücre düzenleme yok: her şey drawer'da.
 
 export const oneParamsSchema = v.object({
 	id: v.pipe(v.string(), v.nonEmpty()),
@@ -14,12 +14,12 @@ export const oneParamsSchema = v.object({
 export const USERS = defineTable({
 	defaultSort: 'label',
 	columns: {
-		label: { label: 'acc_label', width: 'minmax(180px,2fr)', sortable: true, filter: true, edit: v.pipe(v.string(), v.trim(), v.nonEmpty('err_required')) },
+		label: { label: 'acc_label', width: 'minmax(180px,2fr)', sortable: true, filter: true },
 		email: { label: 'acc_user_email', width: 'minmax(200px,2fr)', sortable: true, filter: true },
-		verified: { label: 'acc_user_verified', type: 'bool', width: '90px', sortable: true, filter: true, edit: true },
+		verified: { label: 'acc_user_verified', type: 'bool', width: '90px', sortable: true, filter: true },
 		role: { label: 'acc_user_role', type: 'list', width: 'minmax(160px,1.5fr)' },
-		name: { label: 'acc_user_name', width: 'minmax(120px,1fr)', sortable: true, filter: true, edit: true },
-		surname: { label: 'acc_user_surname', width: 'minmax(120px,1fr)', sortable: true, filter: true, edit: true },
+		name: { label: 'acc_user_name', width: 'minmax(120px,1fr)', sortable: true, filter: true },
+		surname: { label: 'acc_user_surname', width: 'minmax(120px,1fr)', sortable: true, filter: true },
 		created: { label: 'dt_created', type: 'datetime', width: '170px', sortable: true }
 	}
 });

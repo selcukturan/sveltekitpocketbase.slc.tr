@@ -8,8 +8,9 @@ import { normalizeStringForTurkishSearch } from '#lib/utils/common.js';
 
 // Kayıt seçicinin (Relation input) arayabileceği koleksiyonlar: yalnızca ilişki alanlarının hedefleri. Yeni bir ilişki
 // alanı eklenince hedef koleksiyonu buraya eklenmeli. (Önceden '_' ile başlamayan her koleksiyon açıktı: sys_users,
-// sys_settings, acl_roles dahil.)
-const RELATION_COLLECTIONS = [Collections.DemoRelationInputMultiple, Collections.DemoRelationInputSingle] as const;
+// sys_settings, acl_roles dahil.) Okuma kullanıcının kendi oturumuyla: PocketBase list kuralı ayrıca geçerlidir
+// (acl_roles: Kullanıcılar ekranında rol seçimi; rolleri yalnızca demo ve admin ve üstü görür).
+const RELATION_COLLECTIONS = [Collections.DemoRelationInputMultiple, Collections.DemoRelationInputSingle, Collections.AclRoles] as const;
 // Çıktı tipi string kalır (Relation bileşenleri koleksiyonu genel tutar); izin listesi çalışma zamanında denetlenir
 const collection = v.pipe(
 	v.string(),

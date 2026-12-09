@@ -374,11 +374,13 @@ export const en = {
 	acl_action_not_defined: 'This action is not defined for this resource.',
 	acc_users_title: 'Users',
 	acc_roles_title: 'Roles',
-	acc_roles_hint: 'The level grants authority: admin and above (300) can write in management screens, 500 and above (system, developer) are allowed everything. Name and status are edited in the cell; type and level change together, so open the row (the level must be within the type range). You cannot create or edit a role above your own level; a role with users and your own role cannot be deleted.',
+	acc_roles_hint:
+		'The level grants authority: admin and above (300) can write in management screens, 500 and above (system, developer) are allowed everything. Open the row to edit (double-click, Enter or the pencil); the level must be within the type range. You cannot create or edit a role above your own level; a role with users and your own role cannot be deleted.',
 	acc_role_create: 'Create role',
 	acc_user_create: 'Create user',
 	acc_label: 'Name',
-	acc_role_level_hint: 'Ranges: demo 0–99, user 100–199, superuser 200–299, admin 300–399, superadmin 400–499, system 500–599, developer 600+. Choosing a type fills in its base level; it can be changed within the range (e.g. 250).',
+	acc_role_level_hint:
+		'Ranges: demo 0–99, user 100–199, superuser 200–299, admin 300–399, superadmin 400–499, system 500–599, developer 600+. Choosing a type fills in its base level; it can be changed within the range (e.g. 250).',
 	acc_role_level_range: '{type} range: {range}',
 	acc_level_range: 'The level must be within the range of the selected type.',
 	acc_label_min: 'Must be at least 3 characters.',

@@ -35,15 +35,15 @@ export const ROLES = defineTable({
 	defaultSort: '',
 	perPage: 1000,
 	columns: {
-		label: { label: 'acc_label', width: 'minmax(180px,2fr)', edit: v.pipe(v.string(), v.trim(), v.minLength(3, 'acc_label_min')) },
-		// tip ve seviye birlikte değişir (seviye tipin aralığında olmalı): yalnızca drawer'da düzenlenir, hücrede değil
+		label: { label: 'acc_label', width: 'minmax(180px,2fr)' },
 		type: { label: 'acc_role_type', width: '130px' },
 		level: { label: 'acc_role_level', type: 'number', width: '90px' },
-		status: { label: 'acc_role_status', width: '110px', options: ROLE_STATUSES, edit: true },
+		status: { label: 'acc_role_status', width: '110px', options: ROLE_STATUSES },
 		users: { label: 'acc_role_users', type: 'number', width: '110px' }
 	}
 });
-// manageable: oturumdaki kullanıcı bu rolü yönetebilir mi (seviye tavanı; değilse sil düğmesi ve hücre düzenleme kapalı)
+// Hücre düzenleme yok: her şey drawer'da (tip ve seviye birlikte değişir). manageable: oturumdaki kullanıcı bu rolü
+// yönetebilir mi (seviye tavanı; değilse düzenle ve sil düğmesi yok)
 export type RoleRow = { id: string; label: string; type: string; level: number; status: string; users: number; manageable: boolean };
 
 // level: 0 geçerli (demo); Number girdisi "zorunlu" için 0'ı reddettiği için isteğe bağlı, sınırı min ile

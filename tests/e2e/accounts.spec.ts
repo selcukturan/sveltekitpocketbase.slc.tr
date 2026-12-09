@@ -37,6 +37,18 @@ async function expectError(page: Page, text: string) {
 	await t.getByRole('button', { name: 'Kapat' }).click();
 	await expect(t).toHaveCount(0);
 }
+// Rol seçici (Relation): seçili olanları değiştirir (label: acl_roles.label)
+async function pickRoles(page: Page, form: Locator, labels: string[]) {
+	await form.getByLabel('Roller').click();
+	const picker = page.locator('dialog[open]').filter({ has: page.getByRole('button', { name: 'Seçimi kaydet' }) });
+	const items = picker.getByRole('checkbox');
+	await expect.poll(() => items.count(), { timeout: 10000 }).toBeGreaterThan(1);
+	for (const item of await items.all()) {
+		const checked = (await item.getAttribute('aria-checked')) === 'true';
+		if (checked !== labels.includes((await item.textContent())!.trim())) await item.click();
+	}
+	await picker.getByRole('button', { name: 'Seçimi kaydet' }).click();
+}
 async function confirmDelete(page: Page, row: Locator) {
 	await row.getByRole('button', { name: 'Sil' }).click();
 	await page.locator('dialog[open]').getByRole('button', { name: 'Sil' }).click();
@@ -134,15 +146,15 @@ test('kullanıcı: oluşturulur ve giriş yapar; girişi kapatılınca giremez; 
 
 	await page.getByRole('button', { name: 'Kullanıcı oluştur' }).click();
 	let form = drawer(page);
-	// Rol seçenekleri: kendi seviyesine kadar (developer yok)
-	await form.getByRole('combobox', { name: 'Roller' }).click();
-	await expect(page.getByRole('option', { name: /^Developer 1/ })).toHaveCount(0);
-	await page.getByRole('option', { name: 'User 1 (100)', exact: true }).click();
-	await page.keyboard.press('Escape');
 	await form.getByLabel('E-posta', { exact: true }).fill(email);
 	await form.getByLabel('Ad', { exact: true }).fill(`${TAG} Yeni`);
 	await form.getByLabel('Şifre', { exact: true }).fill(PASSWORD);
 	await form.getByLabel('Şifre (tekrar)', { exact: true }).fill('Baska-1234567');
+	// Kendi seviyesinden yüksek rol (developer) seçicide görünür ama verilemez: hata Roller alanının altında
+	await pickRoles(page, form, ['Developer 1']);
+	await form.getByRole('button', { name: 'Oluştur' }).click();
+	await expect(form.getByText('Kendi seviyenizden yüksek')).toBeVisible();
+	await pickRoles(page, form, ['User 1']);
 	await form.getByRole('button', { name: 'Oluştur' }).click();
 	await expect(form.getByText('Şifreler aynı değil.')).toBeVisible();
 	await form.getByLabel('Şifre (tekrar)', { exact: true }).fill(PASSWORD);
@@ -153,13 +165,18 @@ test('kullanıcı: oluşturulur ve giriş yapar; girişi kapatılınca giremez; 
 	expect(created).toMatchObject({ label: `${TAG} Yeni`, verified: true, role: [await roleOf('user')] });
 	expect((await signIn(email)).ok).toBe(true);
 
-	// Girişi kapat (hücre): giremez
+	// Hücre düzenlenmez: Enter satırı açar (drawer). Girişi kapat: giremez
 	await page.goto(USERS_URL);
 	await expect(rowOf(usersTable(page), email)).toBeVisible(); // başlıklar tablo yüklenince okunur
 	const headers = (await usersTable(page).getByRole('columnheader').allTextContents()).map((h) => h.trim());
 	await rowOf(usersTable(page), email).getByRole('gridcell').nth(headers.indexOf('Giriş')).click();
-	await page.keyboard.press('Enter'); // bool hücre Enter ile değişir
-	await expect.poll(async () => (await list('sys_users', `id = "${created.id}"`))[0].verified).toBe(false);
+	await page.keyboard.press('Enter');
+	await expect(page.locator('.slc-table-editor')).toHaveCount(0);
+	form = drawer(page);
+	await form.getByText('Giriş yapabilir (verified)').click();
+	await form.getByRole('button', { name: 'Güncelle' }).click();
+	await expect(page).not.toHaveURL(/cmd=/);
+	expect((await list('sys_users', `id = "${created.id}"`))[0].verified).toBe(false);
 	expect((await signIn(email)).ok).toBe(false);
 
 	// Şifre (manageRule: eski şifre gerekmez) ve giriş yeniden açılır

@@ -12,35 +12,20 @@
 	import { can } from '#lib/app/acl/access.js';
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';
 	import { USERS, userCreateSchema, userUpdateSchema, type UserRow } from './page.shared';
-	import { getUsers, getUser, getRoleOptions, createUser, updateUser, updateUserCells, deleteUsers } from './page.remote';
+	import { getUsers, getUser, createUser, updateUser, deleteUsers } from './page.remote';
 
-	// Kullanıcı düzenleme (sys_users). Görünen ad, ad, soyad ve giriş yapabilir hücrede; e-posta, roller ve şifre satırı
-	// açınca (drawer). Kurallar sunucuda ve PocketBase'de: kendi seviyesinden yüksek kullanıcı düzenlenemez, yüksek rol
+	// Kullanıcı düzenleme (sys_users). Düzenleme yalnızca drawer'da (satır: çift tıklama, Enter ya da kalem); roller kayıt
+	// seçicisiyle (Relation, acl_roles). Kurallar sunucuda ve PocketBase'de: kendi seviyesinden yüksek kullanıcı düzenlenemez, yüksek rol
 	// verilemez; kendini silemez, kendi rollerini ve girişini değiştiremez.
 	const toaster = createToaster({ name: 'users-toaster' });
 	const list = dt.createList(getUsers, USERS.listParamsSchema, { autoLoad: true });
-	const roleQuery = getRoleOptions();
 	const drawer = createHashDrawer({ noIdCommands: ['create'] });
 
 	let table = $state<ReturnType<typeof dt.DataTable<UserRow>>>();
 
 	const save = formInput.createFormSave({ list, drawer, onSuccess: toaster.success, onError: toaster.error });
-	const cellEdit = dt.createCellEdit({ list, table: USERS, save: updateUserCells, onError: toaster.error });
 	const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteUsers, onSuccess: toaster.success, onError: toaster.error });
-	// Kendinden yüksek seviyeli kullanıcının hücreleri düzenlenemez (sunucu ve PocketBase de reddeder)
-	const columns = USERS.columnsFor<UserRow>({
-		prepend: [{ field: '_actions', type: 'actions', label: 'dt_actions' }],
-		override: {
-			label: { editable: (row) => row.manageable },
-			verified: { editable: (row) => row.manageable },
-			name: { editable: (row) => row.manageable },
-			surname: { editable: (row) => row.manageable }
-		}
-	});
-
-	// Rol seçenekleri: verilebilenler (kendi seviyesine kadar) ve kullanıcının zaten sahip oldukları (görünsün diye)
-	const roleOptions = (held: string[] = []) =>
-		(roleQuery.current ?? []).filter((r) => r.assignable || held.includes(r.id)).map((r) => ({ value: r.id, label: `${r.label} (${r.level ?? 0})` }));
+	const columns = USERS.columnsFor<UserRow>({ prepend: [{ field: '_actions', type: 'actions', label: 'dt_actions' }] });
 
 	// await en sonda: await'ten sonraki kod bileşen bağlamında çalışmaz (getContext: createToaster… hata verir)
 	await getMyAccess(); // ilk yükleme; tazelemeler senkron (bkz. app-layout)
@@ -57,7 +42,7 @@
 	<formInput.Text label={t('acc_label')} field={fields.label} value={data.label} />
 	<formInput.Text label={t('acc_user_name')} field={fields.name} value={data.name} />
 	<formInput.Text label={t('acc_user_surname')} field={fields.surname} value={data.surname} />
-	<formInput.Select label={t('acc_user_role')} field={fields.role} value={data.roleIds ?? []} options={roleOptions(data.roleIds)} />
+	<formInput.Relation label={t('acc_user_role')} field={fields.role} value={data.roleIds ?? []} />
 	<formInput.Bool label={t('acc_user_verified')} text={t('acc_user_verified_text')} field={fields.verified} value={data.verified ?? true} />
 	<formInput.Password label={create ? t('acc_user_password') : t('acc_user_password_new')} field={fields._password} />
 	<formInput.Password label={t('acc_user_password_confirm')} field={fields._passwordConfirm} />
@@ -113,7 +98,6 @@
 				bind:this={table}
 				{list}
 				{columns}
-				{...allow.update ? cellEdit : {}}
 				onKeyDown={allow.delete ? rowDelete.onKeyDown : undefined}
 				onRowActivate={(row) => allow.update && row.manageable && drawer.show('update', row.id)}
 				onError={(error) => toaster.error(error)}

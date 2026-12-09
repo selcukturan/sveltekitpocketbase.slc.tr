@@ -92,14 +92,6 @@ export const getUser = query(oneParamsSchema, async ({ id }) => {
 	return toRow(user as unknown as DbUser, allows);
 });
 
-// Formdaki rol seçenekleri: yalnızca kendi seviyesine kadar olanlar verilebilir (sunucu ve PocketBase de denetler)
-export const getRoleOptions = query(async () => {
-	await requirePermission(RESOURCE, 'view'); // 🔒
-	const { roles: mine } = await getAcl();
-	const myLevels = mine.map((r) => r.level);
-	return (await loadRoles()).map((r) => ({ ...r, assignable: withinCeiling(myLevels, [r.level ?? 0]) }));
-});
-
 // ------------------------------------------------------------------------------------------------------------------------------
 // Yazma
 
@@ -145,24 +137,6 @@ export const updateUser = form(userUpdateSchema, async (p) => {
 	if (updated.isErr()) throwUserFormError(updated.error, p);
 	await refresh();
 	return { id };
-});
-
-// Hücre düzenleme: ad, soyad, görünen ad, giriş yapabilir
-export const updateUserCells = command(USERS.cellsEditSchema, async (edits) => {
-	await requirePermission(RESOURCE, 'update'); // 🔒
-	const patches: Record<string, Record<string, unknown>> = {};
-	for (const { id, field, value } of edits) patches[id] = { ...patches[id], [field]: value ?? '' };
-	const ids = Object.keys(patches);
-	const [{ me, allows }, users] = await Promise.all([ceiling(), loadUsers(ids)]);
-	for (const id of ids) {
-		const current = users.find((u) => u.id === id);
-		if (!current) error(404, 'error_not_found', { type: 'general', errorId: 'accounts' });
-		if (!allows(current.role)) fail('acc_level_ceiling');
-		if (id === me && patches[id].verified === false) fail('acc_self_verified');
-	}
-	const failure = await sendInBatches(pb(), Object.entries(patches), (b, [id, patch]) => b.collection(Collections.SysUsers).update(id, patch));
-	if (failure) throwError(failure); // hata olunca tabloyu istemci tazeler (dt.createCellEdit)
-	await refresh();
 });
 
 // Silme: kişisel izin satırları cascade ile silinir; bildirimlerdeki gönderen/alıcı ilişkisi boşalır

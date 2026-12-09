@@ -371,11 +371,13 @@ export const tr = {
 	acl_action_not_defined: 'Bu işlem bu kaynakta tanımlı değil.',
 	acc_users_title: 'Kullanıcılar',
 	acc_roles_title: 'Roller',
-	acc_roles_hint: 'Yetkiyi seviye verir: admin ve üstü (300) yönetim ekranlarında yazar, 500 ve üstü (system, developer) her şeye izinlidir. Ad ve durum hücrede; tip ve seviye birlikte değiştiği için satırı açın (seviye tipin aralığında olmalı). Kendi seviyenizden yüksek rol oluşturamaz ve düzenleyemezsiniz; kullanıcısı olan rol ve kendi rolünüz silinemez.',
+	acc_roles_hint:
+		'Yetkiyi seviye verir: admin ve üstü (300) yönetim ekranlarında yazar, 500 ve üstü (system, developer) her şeye izinlidir. Düzenlemek için satırı açın (çift tıklama, Enter ya da kalem); seviye tipin aralığında olmalı. Kendi seviyenizden yüksek rol oluşturamaz ve düzenleyemezsiniz; kullanıcısı olan rol ve kendi rolünüz silinemez.',
 	acc_role_create: 'Rol oluştur',
 	acc_user_create: 'Kullanıcı oluştur',
 	acc_label: 'Ad',
-	acc_role_level_hint: 'Aralıklar: demo 0–99, user 100–199, superuser 200–299, admin 300–399, superadmin 400–499, system 500–599, developer 600+. Tip seçilince seviye tabanıyla dolar; aralık içinde değiştirilebilir (ör. 250).',
+	acc_role_level_hint:
+		'Aralıklar: demo 0–99, user 100–199, superuser 200–299, admin 300–399, superadmin 400–499, system 500–599, developer 600+. Tip seçilince seviye tabanıyla dolar; aralık içinde değiştirilebilir (ör. 250).',
 	acc_role_level_range: '{type} aralığı: {range}',
 	acc_level_range: 'Seviye seçilen tipin aralığında olmalı.',
 	acc_label_min: 'En az 3 karakter olmalı.',
