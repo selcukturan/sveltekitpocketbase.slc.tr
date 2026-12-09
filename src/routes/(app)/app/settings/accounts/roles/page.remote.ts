@@ -7,11 +7,11 @@ import { throwError, throwFormError, mapUnknownToError } from '#lib/server/error
 import { pb, read, sendInBatches } from '#lib/server/pb-helpers.js';
 import { withinCeiling } from '#lib/app/acl/access.js';
 import { getMyAccess } from '#lib/remotes/acl.remote.js';
-import { ROLES, roleCreateSchema, deleteManySchema, type RoleRow } from './page.shared';
+import { ROLES, roleCreateSchema, roleUpdateSchema, deleteManySchema, levelInRange, type RoleRow } from './page.shared';
 
 // Rol düzenleme (acl_roles). Okuma ve yazma kullanıcının kendi oturumuyla; PocketBase kuralları ikinci katman (yazma admin
-// ve üstü, seviye tavanı). Burada aynı tavan önceden denetlenir (anlaşılır hata) ve kendini kilitlemeye karşı: kendi rolünü
-// silemez, pasif yapamaz, seviyesini düşüremez.
+// ve üstü, seviye tavanı). Burada aynı tavan önceden denetlenir (anlaşılır hata), seviye tipin aralığında olmalı
+// (page.shared.ts → levelRange) ve kendini kilitlemeye karşı: kendi rolünü silemez, pasif yapamaz, seviyesini düşüremez.
 const RESOURCE = 'settings.accounts.roles';
 
 type DbRole = Omit<RoleRow, 'users' | 'manageable'>;
@@ -39,22 +39,42 @@ export const getRoles = query(ROLES.listParamsSchema, async () => {
 	}));
 });
 
+// Form (oluşturma ve güncelleme) kuralları: alan → çeviri anahtarı. current: güncellenen rolün şimdiki hâli.
+type RoleDraft = { type: string; level: number; status: string };
+async function checkRole(next: RoleDraft, current?: DbRole & { id: string }) {
+	const { roles: mine } = await getAcl();
+	const myLevels = mine.map((r) => r.level);
+	if (!levelInRange(next.type, next.level)) invalid({ message: 'acc_level_range', path: ['level'] });
+	if (current && !withinCeiling(myLevels, [current.level ?? 0])) fail('acc_level_ceiling');
+	if (!withinCeiling(myLevels, [next.level])) invalid({ message: 'acc_level_ceiling', path: ['level'] });
+	if (current && mine.some((r) => r.id === current.id)) {
+		if (next.status !== 'active') invalid({ message: 'acc_own_role', path: ['status'] });
+		if (next.level < (current.level ?? 0)) invalid({ message: 'acc_own_role', path: ['level'] });
+	}
+}
+
 export const createRole = form(roleCreateSchema, async (p) => {
 	await requirePermission(RESOURCE, 'create'); // 🔒
-	const { roles: mine } = await getAcl();
-	if (
-		!withinCeiling(
-			mine.map((r) => r.level),
-			[p.level]
-		)
-	)
-		invalid({ message: 'acc_level_ceiling', path: ['level'] });
+	await checkRole(p);
 	const created = await ResultAsync.fromPromise(pb().collection(Collections.AclRoles).create(p), mapUnknownToError);
 	if (created.isErr()) throwFormError(created.error, p);
 	await refresh();
 	return created.value;
 });
 
+export const updateRole = form(roleUpdateSchema, async (p) => {
+	await requirePermission(RESOURCE, 'update'); // 🔒
+	const current = (await loadRoles()).find((r) => r.id === p.id);
+	if (!current) error(404, 'error_not_found', { type: 'general', errorId: 'accounts' });
+	await checkRole(p, current);
+	const { id, ...data } = p;
+	const updated = await ResultAsync.fromPromise(pb().collection(Collections.AclRoles).update(id, data), mapUnknownToError);
+	if (updated.isErr()) throwFormError(updated.error, p);
+	await refresh();
+	return updated.value;
+});
+
+// Hücre düzenleme: ad ve durum (tip ve seviye yalnızca formda; tablo şeması başka alanı kabul etmez)
 export const updateRoleCells = command(ROLES.cellsEditSchema, async (edits) => {
 	await requirePermission(RESOURCE, 'update'); // 🔒
 	const [roles, { roles: mine }] = await Promise.all([loadRoles(), getAcl()]);
@@ -65,9 +85,8 @@ export const updateRoleCells = command(ROLES.cellsEditSchema, async (edits) => {
 	for (const [id, patch] of Object.entries(patches)) {
 		const current = roles.find((r) => r.id === id);
 		if (!current) error(404, 'error_not_found', { type: 'general', errorId: 'accounts' });
-		const next = { ...current, ...patch } as DbRole;
-		if (!withinCeiling(myLevels, [current.level ?? 0, next.level])) fail('acc_level_ceiling');
-		if (mine.some((r) => r.id === id) && (next.status !== 'active' || next.level < (current.level ?? 0))) fail('acc_own_role');
+		if (!withinCeiling(myLevels, [current.level ?? 0])) fail('acc_level_ceiling');
+		if (mine.some((r) => r.id === id) && patch.status !== undefined && patch.status !== 'active') fail('acc_own_role');
 	}
 	const failure = await sendInBatches(pb(), Object.entries(patches), (b, [id, patch]) => b.collection(Collections.AclRoles).update(id, patch));
 	if (failure) throwError(failure); // hata olunca tabloyu istemci tazeler (dt.createCellEdit)

@@ -9,17 +9,24 @@
 	import { Toasts, createToaster } from '#lib/components/ui/toast/index.js';
 	import { can } from '#lib/app/acl/access.js';
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';
-	import { ROLES, ROLE_TYPES, ROLE_STATUSES, TYPE_LEVELS, roleCreateSchema, type RoleRow } from './page.shared';
-	import { getRoles, createRole, updateRoleCells, deleteRoles } from './page.remote';
+	import { ROLES, ROLE_TYPES, ROLE_STATUSES, TYPE_LEVELS, formatRange, roleCreateSchema, roleUpdateSchema, type RoleRow } from './page.shared';
+	import { getRoles, createRole, updateRole, updateRoleCells, deleteRoles } from './page.remote';
 
-	// Rol düzenleme (acl_roles). Ad, tip, seviye ve durum hücrede düzenlenir. Kurallar sunucuda ve PocketBase'de:
-	// kendi seviyesinden yüksek rol oluşturulamaz ve düzenlenemez; kullanıcısı olan rol ve kendi rolü silinemez.
+	// Rol düzenleme (acl_roles). Ad ve durum hücrede; tip ve seviye birlikte değiştiği için yalnızca drawer'da (seviye tipin
+	// aralığında olmalı: page.shared.ts → levelRange). Kurallar sunucuda ve PocketBase'de: kendi seviyesinden yüksek rol
+	// oluşturulamaz ve düzenlenemez; kullanıcısı olan rol ve kendi rolü silinemez.
 	const toaster = createToaster({ name: 'roles-toaster' });
 	const list = dt.createList(getRoles, ROLES.listParamsSchema);
 	const drawer = createHashDrawer({ noIdCommands: ['create'] });
 
 	let table = $state<ReturnType<typeof dt.DataTable<RoleRow>>>();
-	let newType = $state('user'); // oluşturma formunda seçilen tip: seviye bu tipin varsayılanıyla dolar
+	// Formda seçilen tip (undefined: henüz seçilmedi → oluşturmada user, düzenlemede rolün tipi). Tip değişince seviye
+	// alanı o tipin varsayılanıyla yeniden kurulur ({#key}); rolün kendi tipine dönülürse kendi seviyesi gelir.
+	let typeChoice = $state<string>();
+	const open = (cmd: 'create' | 'update', id?: string) => {
+		typeChoice = undefined;
+		drawer.show(cmd, id);
+	};
 
 	const save = formInput.createFormSave({ list, drawer, onSuccess: toaster.success, onError: toaster.error });
 	const cellEdit = dt.createCellEdit({ list, table: ROLES, save: updateRoleCells, onError: toaster.error });
@@ -29,8 +36,6 @@
 		prepend: [{ field: '_actions', type: 'actions', label: 'dt_actions' }],
 		override: {
 			label: { editable: (row) => row.manageable },
-			type: { editable: (row) => row.manageable },
-			level: { editable: (row) => row.manageable },
 			status: { editable: (row) => row.manageable }
 		}
 	});
@@ -51,6 +56,26 @@
 	<input.Button icon="close" iconOnly label={t('close')} class="rounded-full!" variant="ghost" color="neutral" onclick={drawer.close} />
 {/snippet}
 
+{#snippet roleInputs(fields: typeof createRole.fields | typeof updateRole.fields, data: Partial<RoleRow>)}
+	{@const type = typeChoice ?? data.type ?? 'user'}
+	<formInput.Text label={t('acc_label')} field={fields.label} value={data.label} />
+	<formInput.Select label={t('acc_role_type')} field={fields.type} value={type} options={typeOptions} onValueChange={({ value }) => (typeChoice = String(value))} />
+	{#key type}
+		<formInput.Number label={t('acc_role_level')} field={fields.level} value={type === data.type ? data.level : (TYPE_LEVELS[type] ?? 0)} />
+	{/key}
+	<p class="text-fg-muted -mt-2 text-sm" data-testid="acc-level-range">{t('acc_role_level_range', { type, range: formatRange(type) })}</p>
+	<formInput.Select label={t('acc_role_status')} field={fields.status} value={data.status ?? 'active'} options={statusOptions} />
+	<p class="text-fg-muted text-sm">{t('acc_role_level_hint')}</p>
+{/snippet}
+
+{#snippet formButtons(pending: boolean, isChanged: boolean | undefined, create: boolean)}
+	<formInput.Button variant="ghost" color="neutral" label={t('close')} onclick={drawer.close} />
+	<formInput.ButtonGroup>
+		<formInput.Button type="reset" variant="ghost" color="neutral" label={t('form_reset')} disabled={!isChanged} />
+		<formInput.Button type="submit" label={create ? t('create') : t('update')} disabled={pending || (!create && !isChanged)} />
+	</formInput.ButtonGroup>
+{/snippet}
+
 <Head>
 	<title>{t('acc_roles_title')} - {appName()}</title>
 </Head>
@@ -62,15 +87,7 @@
 		<h1 class="text-lg font-semibold">{t('acc_roles_title')}</h1>
 		<div class="ml-auto flex gap-2">
 			{#if allow.create}
-				<input.Button
-					variant="filled"
-					color="accent"
-					label={t('acc_role_create')}
-					onclick={() => {
-						newType = 'user';
-						drawer.show('create');
-					}}
-				/>
+				<input.Button variant="filled" color="accent" label={t('acc_role_create')} onclick={() => open('create')} />
 			{/if}
 		</div>
 	</Page.Header>
@@ -84,11 +101,13 @@
 					{columns}
 					{...allow.update ? cellEdit : {}}
 					onKeyDown={allow.delete ? rowDelete.onKeyDown : undefined}
+					onRowActivate={(row) => allow.update && row.manageable && open('update', row.id)}
 					onError={(error) => toaster.error(error)}
 					persist="acc-roles"
 					rowClass={(row) => (row.status === 'active' ? undefined : 'opacity-50')}
 				>
 					{#snippet actions(row)}
+						{#if allow.update && row.manageable}<dt.ActionButton label={t('update')} icon="update" onclick={() => open('update', row.id)} />{/if}
 						{#if allow.delete && row.manageable}
 							<dt.ActionButton label={t('delete')} icon="delete" class="text-danger-text!" onclick={() => rowDelete.remove([row.id])} />
 						{/if}
@@ -106,28 +125,35 @@
 					<DrawerFormContent.Content boundary>
 						<DrawerFormContent.Content.Form schema={roleCreateSchema} {form} onIsChange={drawer.setChanged} {...form.preflight(roleCreateSchema).enhance(save)}>
 							{#snippet inputs()}
-								<formInput.Text label={t('acc_label')} field={form.fields.label} />
-								<formInput.Select
-									label={t('acc_role_type')}
-									field={form.fields.type}
-									value={newType}
-									options={typeOptions}
-									onValueChange={({ value }) => (newType = String(value))}
-								/>
-								{#key newType}
-									<formInput.Number label={t('acc_role_level')} field={form.fields.level} value={TYPE_LEVELS[newType] ?? 0} />
-								{/key}
-								<formInput.Select label={t('acc_role_status')} field={form.fields.status} value="active" options={statusOptions} />
-								<p class="text-fg-muted text-sm">{t('acc_role_level_hint')}</p>
+								{@render roleInputs(form.fields, {})}
 							{/snippet}
 							{#snippet buttons({ isChanged } = {})}
-								<formInput.Button variant="ghost" color="neutral" label={t('close')} onclick={drawer.close} />
-								<formInput.ButtonGroup>
-									<formInput.Button type="reset" variant="ghost" color="neutral" label={t('form_reset')} disabled={!isChanged} />
-									<formInput.Button type="submit" label={t('create')} disabled={Boolean(form.pending)} />
-								</formInput.ButtonGroup>
+								{@render formButtons(Boolean(form.pending), isChanged, true)}
 							{/snippet}
 						</DrawerFormContent.Content.Form>
+					</DrawerFormContent.Content>
+				</DrawerFormContent>
+			{:else if drawer.cmd === 'update' && drawer.id && allow.update}
+				{@const form = updateRole.for(drawer.id)}
+				{@const record = list.query?.current?.find((r) => r.id === drawer.id)}
+				<DrawerFormContent>
+					<DrawerFormContent.Header label={`${t('update')} - ${record?.label ?? drawer.id}`}>{@render closeButton()}</DrawerFormContent.Header>
+					<DrawerFormContent.Content boundary>
+						{#if !record}
+							<p>{t('error_not_found')}</p>
+						{:else if !record.manageable}
+							<p class="text-danger-text text-sm">{t('acc_level_ceiling')}</p>
+						{:else}
+							<DrawerFormContent.Content.Form schema={roleUpdateSchema} {form} onIsChange={drawer.setChanged} {...form.preflight(roleUpdateSchema).enhance(save)}>
+								{#snippet inputs()}
+									<formInput.Hidden field={form.fields.id} value={record.id} />
+									{@render roleInputs(form.fields, record)}
+								{/snippet}
+								{#snippet buttons({ isChanged } = {})}
+									{@render formButtons(Boolean(form.pending), isChanged, false)}
+								{/snippet}
+							</DrawerFormContent.Content.Form>
+						{/if}
 					</DrawerFormContent.Content>
 				</DrawerFormContent>
 			{/if}

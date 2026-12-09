@@ -60,39 +60,56 @@ test('demo kullanıcı: kullanıcılarda yalnızca kendini görür, rolleri gör
 	await expect(rolesTable(page).getByRole('button', { name: 'Sil' })).toHaveCount(0);
 });
 
-test('rol: tip seviyeyi doldurur; kendi seviyesinden yüksek rol oluşturulamaz; oluşturulur, düzenlenir, kullanımdaysa silinmez, sonra silinir', async ({ browser }) => {
+test("rol: tip seviyeyi doldurur, seviye tipin aralığında olmalı, kendi seviyesinden yüksek rol oluşturulamaz; tip ve seviye yalnızca drawer'da düzenlenir", async ({
+	browser
+}) => {
 	const page = await loginAs(browser, admin.email);
 	await page.goto(ROLES_URL);
-	// Kendinden yüksek rol (developer 600): sil düğmesi yok
+	// Kendinden yüksek rol (developer 600): düzenle ve sil düğmesi yok
 	await expect(rowOf(rolesTable(page), 'Developer 1')).toBeVisible();
 	await expect(rowOf(rolesTable(page), 'Developer 1').getByRole('button', { name: 'Sil' })).toHaveCount(0);
+	await expect(rowOf(rolesTable(page), 'Developer 1').getByRole('button', { name: 'Güncelle' })).toHaveCount(0);
 
 	await page.getByRole('button', { name: 'Rol oluştur' }).click();
-	const form = drawer(page);
+	let form = drawer(page);
 	await form.getByLabel('Ad', { exact: true }).fill(`${TAG} rol`);
 	await expect(form.getByLabel('Seviye', { exact: true })).toHaveValue('100'); // varsayılan tip user
+	await expect(form.getByTestId('acc-level-range')).toHaveText('user aralığı: 100–199');
 	await pick(page, form, 'Tip', 'developer');
 	await expect(form.getByLabel('Seviye', { exact: true })).toHaveValue('600');
+	await expect(form.getByTestId('acc-level-range')).toHaveText('developer aralığı: 600+');
 	await form.getByRole('button', { name: 'Oluştur' }).click();
 	await expect(form.getByText('Kendi seviyenizden yüksek')).toBeVisible();
 	expect(await list('acl_roles', `label ~ "${TAG}"`)).toEqual([]);
 
+	// superuser: 200–299; aralık dışı (350) reddedilir, aralık içi (250) kaydedilir
 	await pick(page, form, 'Tip', 'superuser');
 	await expect(form.getByLabel('Seviye', { exact: true })).toHaveValue('200');
+	await form.getByLabel('Seviye', { exact: true }).fill('350');
+	await form.getByRole('button', { name: 'Oluştur' }).click();
+	await expect(form.getByText('Seviye seçilen tipin aralığında olmalı.')).toBeVisible();
+	await form.getByLabel('Seviye', { exact: true }).fill('250');
 	await form.getByRole('button', { name: 'Oluştur' }).click();
 	await expect(rowOf(rolesTable(page), `${TAG} rol`)).toBeVisible();
 	const [role] = await list('acl_roles', `label = "${TAG} rol"`);
-	expect(role).toMatchObject({ type: 'superuser', level: 200, status: 'active' });
+	expect(role).toMatchObject({ type: 'superuser', level: 250, status: 'active' });
 
-	// Hücrede seviye: tavanı aşan değer reddedilir
+	// Seviye hücresi düzenlenmez: Enter satırı açar (drawer). Tip ve seviye birlikte değişir.
 	const headers = (await rolesTable(page).getByRole('columnheader').allTextContents()).map((h) => h.trim());
 	await rowOf(rolesTable(page), `${TAG} rol`).getByRole('gridcell').nth(headers.indexOf('Seviye')).click();
 	await page.keyboard.press('Enter');
-	await page.keyboard.press('Control+a');
-	await page.keyboard.type('700');
-	await page.keyboard.press('Enter');
-	await expectError(page, 'Kendi seviyenizden yüksek');
-	expect((await list('acl_roles', `id = "${role.id}"`))[0].level).toBe(200);
+	await expect(page.locator('.slc-table-editor')).toHaveCount(0);
+	form = drawer(page);
+	await expect(form.getByLabel('Seviye', { exact: true })).toHaveValue('250'); // rolün kendi seviyesi
+	await pick(page, form, 'Tip', 'admin');
+	await expect(form.getByLabel('Seviye', { exact: true })).toHaveValue('300');
+	await form.getByLabel('Seviye', { exact: true }).fill('450'); // admin: 300–399
+	await form.getByRole('button', { name: 'Güncelle' }).click();
+	await expect(form.getByText('Seviye seçilen tipin aralığında olmalı.')).toBeVisible();
+	await form.getByLabel('Seviye', { exact: true }).fill('300');
+	await form.getByRole('button', { name: 'Güncelle' }).click();
+	await expect(page).not.toHaveURL(/cmd=/);
+	expect((await list('acl_roles', `id = "${role.id}"`))[0]).toMatchObject({ type: 'admin', level: 300 });
 
 	// Kullanımda: silinmez
 	const holder = await createUser(`${TAG}-holder@test.slc`, `${TAG} Holder`, role.id);

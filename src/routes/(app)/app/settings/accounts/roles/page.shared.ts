@@ -12,15 +12,33 @@ export const ROLE_STATUSES = Object.values(AclRolesStatusOptions);
 // Yeni rolde tip seçilince seviye bununla dolar (değiştirilebilir; aralara yeni seviye girer, ör. 250)
 export const TYPE_LEVELS: Record<string, number> = { demo: 0, user: 100, superuser: 200, admin: 300, superadmin: 400, system: 500, developer: 600 };
 
-const level = v.pipe(v.number(), v.integer(), v.minValue(0));
+/**
+ * Tipin geçerli seviye aralığı: kendi tabanından bir sonraki tipin tabanının bir eksiğine kadar (user: 100–199). En üst
+ * tipin (developer) üst sınırı yok. Bilinmeyen tip: undefined.
+ */
+export function levelRange(type: string): { min: number; max: number | null } | undefined {
+	const min = TYPE_LEVELS[type];
+	if (min === undefined) return undefined;
+	const above = Object.values(TYPE_LEVELS).filter((level) => level > min);
+	return { min, max: above.length ? Math.min(...above) - 1 : null };
+}
+export const levelInRange = (type: string, level: number) => {
+	const range = levelRange(type);
+	return range !== undefined && level >= range.min && (range.max === null || level <= range.max);
+};
+export const formatRange = (type: string) => {
+	const range = levelRange(type);
+	return range ? (range.max === null ? `${range.min}+` : `${range.min}–${range.max}`) : '';
+};
 
 export const ROLES = defineTable({
 	defaultSort: '',
 	perPage: 1000,
 	columns: {
 		label: { label: 'acc_label', width: 'minmax(180px,2fr)', edit: v.pipe(v.string(), v.trim(), v.minLength(3, 'acc_label_min')) },
-		type: { label: 'acc_role_type', width: '130px', options: ROLE_TYPES, edit: true },
-		level: { label: 'acc_role_level', type: 'number', width: '90px', edit: level },
+		// tip ve seviye birlikte değişir (seviye tipin aralığında olmalı): yalnızca drawer'da düzenlenir, hücrede değil
+		type: { label: 'acc_role_type', width: '130px' },
+		level: { label: 'acc_role_level', type: 'number', width: '90px' },
 		status: { label: 'acc_role_status', width: '110px', options: ROLE_STATUSES, edit: true },
 		users: { label: 'acc_role_users', type: 'number', width: '110px' }
 	}
@@ -35,5 +53,7 @@ export const roleCreateSchema = v.object({
 	...input.Number('level', { required: false, onlyInt: true, min: 0 }),
 	...input.Select('status', { values: ROLE_STATUSES })
 });
+
+export const roleUpdateSchema = v.object({ ...input.Hidden('id'), ...roleCreateSchema.entries });
 
 export const deleteManySchema = v.object({ ids: v.pipe(v.array(v.pipe(v.string(), v.nonEmpty())), v.minLength(1), v.maxLength(1000)) });
