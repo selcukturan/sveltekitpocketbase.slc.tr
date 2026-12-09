@@ -293,6 +293,24 @@ Permissions for every menu destination and application feature: inherited from r
 - **Role level (`acl_roles.level`):** rules do not list role names, they compare the level. demo 0, user 100, superuser 200, admin 300, superadmin 400, system 500, developer 600; a new role slots in between with a level (e.g. 250) and no rule needs to change. The "active, admin and above" rule: `@request.auth.id != "" && @request.auth.role.status ?= "active" && @request.auth.role.level ?>= 300`.
 - **Rules (PocketBase):** read requires an authenticated user with an active role (for permissions: only own rows, own role's rows, and Everyone rows; admin and above see all); write requires admin and above (`level ≥ 300`). `sys_users`: everyone sees themselves, admin and above see all users (for per-user grants in the permissions screen).
 
+### Users and roles
+
+Two screens under **Settings › Users and Roles**: **Users** (`sys_users`) and **Roles** (`acl_roles`). Field names match PocketBase; `verified` is the login switch (the collection's auth rule is `verified = true`). Write access is for admin and above; Everyone can view the screens, though PocketBase rules restrict regular users to seeing only themselves.
+
+**Level ceiling** (against privilege escalation): nobody can manage a user or role with a level higher than their own, or assign a higher-level role. An admin cannot edit a developer, change their password, delete them, assign the developer role to anyone, or create a role above 300. The ceiling is enforced in PocketBase rules, the server checks the same condition upfront (for clear error messages), and the UI disables action buttons and cell editing on unmanageable rows.
+
+| Rule                                       | Expression                                                                                                                      |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Target user (`update`, `delete`, `manage`) | `role:length = 0 \|\| @request.auth.role.level >= role.level`                                                                   |
+| Assigned roles (`create`, `update`)        | `@request.body.role:isset = false \|\| @request.body.role:length = 0 \|\| @request.auth.role.level >= @request.body.role.level` |
+| Role (`acl_roles`)                         | `@request.auth.role.level >= @request.body.level` (create), `>= level` (update, delete)                                         |
+
+- **Comparison without `?`:** when both sides are multi-valued, `>=` means the condition must hold for every pair—**all** of the actor's roles must be greater than or equal to **all** of the target's roles. Using `?>=` would mean "any pair" and leave a hole (an admin could manage someone with roles `{user, developer}`). For someone with multiple roles, their lowest role determines the ceiling: a user holding both `admin` and `user` can only manage up to level 100. PocketBase has no "highest role" operator; this fails safe.
+- **Users with no roles:** comparisons over an empty set evaluate to false, so `role:length = 0` is included explicitly.
+- **`manageRule`:** runs in addition to create and update rules; allows changing passwords without the old password, as well as changing email and `verified` directly. Uses the same ceiling: an admin cannot change a higher-level user's password. Side effect: when `emailVisibility` is off, only actors passing `manageRule` can see another user's email; unmanageable users appear with an empty email in the list.
+- **Anti-self-lockout** (server-side only): you cannot delete yourself, change your own roles, disable your own login, or change your own password from this screen (which would invalidate your session); you cannot delete, deactivate, or lower the level of your own role. A role that still has users cannot be deleted.
+- **Password fields** are submitted as `_password` and `_passwordConfirm`: SvelteKit never sends underscore-prefixed fields back to the client with form values; the server maps them to `password`.
+
 ### Effective permission
 
 For each resource + action, evaluated in order: **personal row** (`deny` overrides roles, `allow` grants) → **any active role** `allow` → **Everyone** row → otherwise **denied**. Roles only use `allow`; `deny` exists only at the personal level. An active role with level 500 and above (`system`, `developer`) is allowed everything (prevents self-lockout); the level is checked, not the type (`SUPER_LEVEL`). Without `access`, other actions have no effect. Module and group headings appear only if at least one accessible page exists beneath them.

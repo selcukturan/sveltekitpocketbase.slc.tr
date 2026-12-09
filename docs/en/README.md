@@ -98,6 +98,7 @@ Covers the single-shell layout, responsive screen sizes, database-driven menu tr
 - [Color system](./d02_layout.md#color-system)
 - [Application settings](./d02_layout.md#application-settings)
 - [Permission system](./d02_layout.md#permission-system)
+  - [Users and roles](./d02_layout.md#users-and-roles)
   - [Effective permission](./d02_layout.md#effective-permission)
   - [Core functions (`src/lib/app/acl/access.ts`)](./d02_layout.md#core-functions-srclibappaclaccessts)
   - [Initial seed data](./d02_layout.md#initial-seed-data)
