@@ -1,0 +1,95 @@
+import { query, form, command, requested } from '$app/server';
+import { error, invalid } from '@sveltejs/kit';
+import { ResultAsync } from 'neverthrow';
+import { Collections } from '#lib/types/pocketbase-types.js';
+import { requirePermission, getAcl } from '#lib/server/acl.js';
+import { throwError, throwFormError, mapUnknownToError } from '#lib/server/error.js';
+import { pb, read, sendInBatches } from '#lib/server/pb-helpers.js';
+import { withinCeiling } from '#lib/app/acl/access.js';
+import { getMyAccess } from '#lib/remotes/acl.remote.js';
+import { ROLES, roleCreateSchema, deleteManySchema, type RoleRow } from './page.shared';
+
+// Rol düzenleme (acl_roles). Okuma ve yazma kullanıcının kendi oturumuyla; PocketBase kuralları ikinci katman (yazma admin
+// ve üstü, seviye tavanı). Burada aynı tavan önceden denetlenir (anlaşılır hata) ve kendini kilitlemeye karşı: kendi rolünü
+// silemez, pasif yapamaz, seviyesini düşüremez.
+const RESOURCE = 'settings.accounts.roles';
+
+type DbRole = Omit<RoleRow, 'users' | 'manageable'>;
+
+const loadRoles = () => read(pb().collection(Collections.AclRoles).getFullList({ fields: 'id,label,type,level,status', sort: 'level,label' })) as Promise<DbRole[]>;
+const loadUserRoles = () => read(pb().collection(Collections.SysUsers).getFullList({ fields: 'role' })) as Promise<{ role: string[] }[]>;
+
+const fail = (message: string): never => error(400, message, { type: 'general', errorId: 'accounts' });
+
+async function refresh() {
+	await requested(getRoles, 1).refreshAll();
+	void getMyAccess().refresh(); // kendi rolünün adı ya da seviyesi değişmiş olabilir
+}
+
+// Okuma (sayfalamasız: dizi döner). Kullanıcı sayısı: görebildiği kullanıcılar arasında (admin ve üstü hepsini görür)
+export const getRoles = query(ROLES.listParamsSchema, async () => {
+	await requirePermission(RESOURCE, 'view'); // 🔒
+	const [roles, users, { roles: mine }] = await Promise.all([loadRoles(), loadUserRoles(), getAcl()]);
+	const myLevels = mine.map((r) => r.level);
+	return roles.map((r): RoleRow => ({
+		...r,
+		level: r.level ?? 0,
+		users: users.filter((u) => u.role.includes(r.id)).length,
+		manageable: withinCeiling(myLevels, [r.level ?? 0])
+	}));
+});
+
+export const createRole = form(roleCreateSchema, async (p) => {
+	await requirePermission(RESOURCE, 'create'); // 🔒
+	const { roles: mine } = await getAcl();
+	if (
+		!withinCeiling(
+			mine.map((r) => r.level),
+			[p.level]
+		)
+	)
+		invalid({ message: 'acc_level_ceiling', path: ['level'] });
+	const created = await ResultAsync.fromPromise(pb().collection(Collections.AclRoles).create(p), mapUnknownToError);
+	if (created.isErr()) throwFormError(created.error, p);
+	await refresh();
+	return created.value;
+});
+
+export const updateRoleCells = command(ROLES.cellsEditSchema, async (edits) => {
+	await requirePermission(RESOURCE, 'update'); // 🔒
+	const [roles, { roles: mine }] = await Promise.all([loadRoles(), getAcl()]);
+	const myLevels = mine.map((r) => r.level);
+	const patches: Record<string, Record<string, unknown>> = {};
+	for (const { id, field, value } of edits) patches[id] = { ...patches[id], [field]: value ?? '' };
+
+	for (const [id, patch] of Object.entries(patches)) {
+		const current = roles.find((r) => r.id === id);
+		if (!current) error(404, 'error_not_found', { type: 'general', errorId: 'accounts' });
+		const next = { ...current, ...patch } as DbRole;
+		if (!withinCeiling(myLevels, [current.level ?? 0, next.level])) fail('acc_level_ceiling');
+		if (mine.some((r) => r.id === id) && (next.status !== 'active' || next.level < (current.level ?? 0))) fail('acc_own_role');
+	}
+	const failure = await sendInBatches(pb(), Object.entries(patches), (b, [id, patch]) => b.collection(Collections.AclRoles).update(id, patch));
+	if (failure) throwError(failure); // hata olunca tabloyu istemci tazeler (dt.createCellEdit)
+	await refresh();
+});
+
+// Kullanıcısı olan rol silinemez (önce kullanıcılardan çıkarılır); izin satırları cascade ile silinir
+export const deleteRoles = command(deleteManySchema, async ({ ids }) => {
+	await requirePermission(RESOURCE, 'delete'); // 🔒
+	const [roles, users, { roles: mine }] = await Promise.all([loadRoles(), loadUserRoles(), getAcl()]);
+	const deleting = roles.filter((r) => ids.includes(r.id));
+	if (
+		!withinCeiling(
+			mine.map((r) => r.level),
+			deleting.map((r) => r.level ?? 0)
+		)
+	)
+		fail('acc_level_ceiling');
+	if (mine.some((r) => ids.includes(r.id))) fail('acc_own_role');
+	if (users.some((u) => u.role.some((id) => ids.includes(id)))) fail('acc_role_in_use');
+	const failure = await sendInBatches(pb(), ids, (b, id) => b.collection(Collections.AclRoles).delete(id));
+	if (failure) throwError(failure); // hata olunca tabloyu istemci tazeler (dt.createRowDelete)
+	await refresh();
+	return { deleted: ids.length };
+});

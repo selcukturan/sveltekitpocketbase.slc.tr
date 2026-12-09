@@ -10,7 +10,8 @@
 // 3. Herkes satırı (role ve user boş).
 // 4. Hiçbiri yoksa kapalı.
 // Ek kurallar: yalnızca aktif kaynaklar ve kaynağın actions listesindeki işlemler; access yoksa diğer işlemler de yok;
-// developer/system tipinde aktif rolü olan her şeye izinli (yetki ekranında kendini kilitlemeye karşı).
+// seviyesi SUPER_LEVEL (500: system, developer) ve üstü aktif rolü olan her şeye izinli (yetki ekranında kendini
+// kilitlemeye karşı). Tip değil seviye bakılır: rol tipi yalnızca açıklamadır, yetkiyi seviye verir.
 
 import { buildTree, hrefMatches, pruneTree, type MenuNode, type MenuRecord } from '../menu/tree.js';
 
@@ -30,14 +31,26 @@ export type AclResource = {
 	actions: string[]; // acl_actions id'leri
 };
 export type AclPermission = { resource: string; action: string; role: string; user: string; effect: 'allow' | 'deny' };
-export type AclRole = { id: string; type: string; status: string };
+export type AclRole = { id: string; type: string; status: string; level: number };
 export type AclSubject = { id: string; roles: AclRole[] };
 
 // Etkin izinler: kaynak anahtarı → izinli işlem anahtarları (JSON'a dönüşebilir: istemciye gönderilir)
 export type Access = Record<string, string[]>;
 
 export const ACCESS = 'access';
-export const SUPER_ROLE_TYPES = ['developer', 'system'];
+/** Rol seviyeleri (acl_roles.level; PocketBase kurallarıyla aynı sayılar). */
+export const ADMIN_LEVEL = 300; // admin ve üstü: yönetim ekranlarında yazma
+export const SUPER_LEVEL = 500; // system, developer: her şeye izinli
+
+/**
+ * Seviye tavanı (kullanıcı ve rol yönetiminde yetki yükseltmeye karşı). PocketBase kuralıyla aynı anlam
+ * (`@request.auth.role.level >= role.level`, soru işaretsiz): işlemi yapanın TÜM rolleri hedefin TÜM seviyelerine eşit ya
+ * da yüksek olmalı. Birden çok rolü olanda en düşük rolü belirler. Rolü olmayan işlem yapamaz; hedef boşsa geçer.
+ */
+export const withinCeiling = (mine: readonly number[], target: readonly number[]) => mine.length > 0 && target.every((t) => mine.every((m) => m >= t));
+
+/** Aktif rolleri arasında seviyesi SUPER_LEVEL ve üstü olan var mı (her şeye izinli). */
+export const isSuperRole = (roles: readonly AclRole[]) => roles.some((role) => role.status === 'active' && (role.level ?? 0) >= SUPER_LEVEL);
 
 export function resolvePermissions(input: {
 	subject: AclSubject;
@@ -49,7 +62,7 @@ export function resolvePermissions(input: {
 	const actionKey = new Map(actions.map((a) => [a.id, a.key]));
 	const activeRoles = subject.roles.filter((role) => role.status === 'active');
 	const roleIds = new Set(activeRoles.map((role) => role.id));
-	const isSuper = activeRoles.some((role) => SUPER_ROLE_TYPES.includes(role.type));
+	const isSuper = isSuperRole(activeRoles);
 
 	// Hücre: kaynak id + işlem id → { kişisel, rol allow var mı, Herkes }
 	type Cell = { personal?: 'allow' | 'deny'; roleAllow: boolean; everyone?: 'allow' | 'deny' };

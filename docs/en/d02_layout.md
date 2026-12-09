@@ -295,7 +295,7 @@ Permissions for every menu destination and application feature: inherited from r
 
 ### Effective permission
 
-For each resource + action, evaluated in order: **personal row** (`deny` overrides roles, `allow` grants) → **any active role** `allow` → **Everyone** row → otherwise **denied**. Roles only use `allow`; `deny` exists only at the personal level. `developer` / `system` roles are allowed everything (prevents self-lockout). Without `access`, other actions have no effect. Module and group headings appear only if at least one accessible page exists beneath them.
+For each resource + action, evaluated in order: **personal row** (`deny` overrides roles, `allow` grants) → **any active role** `allow` → **Everyone** row → otherwise **denied**. Roles only use `allow`; `deny` exists only at the personal level. An active role with level 500 and above (`system`, `developer`) is allowed everything (prevents self-lockout); the level is checked, not the type (`SUPER_LEVEL`). Without `access`, other actions have no effect. Module and group headings appear only if at least one accessible page exists beneath them.
 
 ### Core functions (`src/lib/app/acl/access.ts`)
 

@@ -293,9 +293,27 @@ Menüden gidilen her yer ve uygulama özellikleri için izinler; rollerden gelir
 - **Rol seviyesi (`acl_roles.level`):** kurallar rol adlarını saymaz, seviyeyi karşılaştırır. demo 0, user 100, superuser 200, admin 300, superadmin 400, system 500, developer 600; yeni bir rol araya bir seviyeyle girer (ör. 250) ve kurallara dokunmak gerekmez. "Aktif, admin ve üstü" kuralı: `@request.auth.id != "" && @request.auth.role.status ?= "active" && @request.auth.role.level ?>= 300`.
 - **Kurallar (PocketBase):** okuma giriş yapmış ve rolü aktif kullanıcı (izinlerde yalnızca kendi satırları, rolünün satırları ve Herkes satırları; admin ve üstü hepsini); yazma admin ve üstü roller (`level ≥ 300`). `sys_users`: herkes kendini, admin ve üstü roller tüm kullanıcıları görür (yetki ekranında kişisel izin için).
 
+### Kullanıcılar ve roller
+
+**Ayarlar › Kullanıcılar ve Roller** altında iki ekran: **Kullanıcılar** (`sys_users`) ve **Roller** (`acl_roles`). Alan adları PocketBase ile aynıdır; `verified` giriş anahtarıdır (koleksiyonun auth kuralı `verified = true`). Yazma admin ve üstü roller içindir; Herkes ekranları görür ama PocketBase kuralı gereği normal kullanıcı yalnızca kendini görür.
+
+**Seviye tavanı** (yetki yükseltmeye karşı): kimse kendi seviyesinden yüksek bir kullanıcıyı ya da rolü yönetemez, yüksek seviyeli rol veremez. Admin; developer'ı düzenleyemez, şifresini değiştiremez, silemez, kimseye developer rolü veremez, 300'ün üstünde rol oluşturamaz. Tavan PocketBase kurallarındadır, sunucu aynısını önceden denetler (anlaşılır hata) ve arayüz yönetilemeyen satırda düğmeleri ve hücre düzenlemeyi kapatır.
+
+| Kural                                          | İfade                                                                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Hedef kullanıcı (`update`, `delete`, `manage`) | `role:length = 0 \|\| @request.auth.role.level >= role.level`                                                                   |
+| Verilen roller (`create`, `update`)            | `@request.body.role:isset = false \|\| @request.body.role:length = 0 \|\| @request.auth.role.level >= @request.body.role.level` |
+| Rol (`acl_roles`)                              | `@request.auth.role.level >= @request.body.level` (oluşturma), `>= level` (düzenleme, silme)                                    |
+
+- **Soru işaretsiz karşılaştırma:** iki taraf da çoklu olduğunda `>=` her çift için geçerli olmalı demektir: işlemi yapanın **tüm** rolleri hedefin **tüm** rollerine eşit ya da yüksek. `?>=` ise "herhangi bir çift" olurdu ve açık bırakırdı (admin, rolleri {user, developer} olan birini yönetebilirdi). Birden çok rolü olanda en düşük rolü belirler: admin rolüne ek olarak user rolü de olan biri yalnızca 100 seviyesine kadar yönetir. PocketBase'de "en yüksek rol" ifadesi yok; bu güvenli yöndür.
+- **Rolü olmayan kullanıcı:** boş kümede karşılaştırma yanlış döner; `role:length = 0` ayrıca yazılır.
+- **`manageRule`:** create ve update kurallarına ek olarak çalışır; şifreyi eski şifre olmadan, e-postayı ve `verified`'ı doğrudan değiştirmeye izin verir. Aynı tavanla: admin kendinden yüksek kullanıcının şifresini değiştiremez. Yan etkisi: `emailVisibility` kapalıyken başkasının e-postasını yalnızca manageRule'u geçen görür; yönetilemeyen kullanıcının e-postası listede boş gelir.
+- **Kendini kilitlemeye karşı** (yalnızca sunucuda): kendini silemez, kendi rollerini değiştiremez, kendi girişini kapatamaz, kendi şifresini bu ekrandan değiştiremez (oturumu düşerdi); kendi rolünü silemez, pasif yapamaz, seviyesini düşüremez. Kullanıcısı olan rol silinemez.
+- **Şifre alanları** `_password` ve `_passwordConfirm` adıyla gönderilir: SvelteKit alt çizgili alanları form değerleriyle istemciye geri göndermez; sunucuda `password` alanına çevrilir.
+
 ### Etkin izin
 
-Her kaynak + işlem için sırayla: **kişisel satır** (deny rolleri ezer, allow ekler) → **aktif rollerden biri** `allow` → **Herkes** satırı → yoksa **kapalı**. Rollerde yalnızca `allow` kullanılır; engelleme kişisel düzeydedir. `developer` / `system` rolleri her şeye izinlidir (kendini kilitlemeye karşı). `access` yoksa diğer işlemler işlemez. Modül ve grup başlıkları, altında erişilebilen bir sayfa varsa görünür.
+Her kaynak + işlem için sırayla: **kişisel satır** (deny rolleri ezer, allow ekler) → **aktif rollerden biri** `allow` → **Herkes** satırı → yoksa **kapalı**. Rollerde yalnızca `allow` kullanılır; engelleme kişisel düzeydedir. Seviyesi 500 ve üstü aktif rol (`system`, `developer`) her şeye izinlidir (kendini kilitlemeye karşı); tip değil seviye bakılır (`SUPER_LEVEL`). `access` yoksa diğer işlemler işlemez. Modül ve grup başlıkları, altında erişilebilen bir sayfa varsa görünür.
 
 ### Çekirdek fonksiyonlar (`src/lib/app/acl/access.ts`)
 

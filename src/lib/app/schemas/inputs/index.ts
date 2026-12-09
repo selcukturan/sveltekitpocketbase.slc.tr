@@ -10,3 +10,4 @@ export { Url } from './url';
 export { Textarea } from './textarea';
 export { Bool } from './bool';
 export { Relation } from './relation';
+export { Password } from './password';

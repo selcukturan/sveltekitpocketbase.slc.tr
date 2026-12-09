@@ -42,10 +42,10 @@ const resources: AclResource[] = [
 	res('f', { kind: 'feature' })
 ];
 
-const editor: AclRole = { id: 'editor', type: 'user', status: 'active' };
-const viewer: AclRole = { id: 'viewer', type: 'user', status: 'active' };
-const retired: AclRole = { id: 'retired', type: 'user', status: 'passive' };
-const developer: AclRole = { id: 'dev', type: 'developer', status: 'active' };
+const editor: AclRole = { id: 'editor', type: 'user', status: 'active', level: 100 };
+const viewer: AclRole = { id: 'viewer', type: 'user', status: 'active', level: 100 };
+const retired: AclRole = { id: 'retired', type: 'user', status: 'passive', level: 100 };
+const developer: AclRole = { id: 'dev', type: 'developer', status: 'active', level: 600 };
 
 const perm = (resource: string, action: string, effect: 'allow' | 'deny', subject: { role?: string; user?: string } = {}): AclPermission => ({
 	resource: `r_${resource}`,
@@ -93,12 +93,15 @@ test('izin hesabı: rol birleşimi, kişisel satır rolü ezer, Herkes, varsayı
 	expect(can(ayse, 'yok')).toBe(false);
 });
 
-test('izin hesabı: developer/system rolü her şeye izinli (yalnızca aktif kaynaklar, tanımlı işlemler); pasifse değil', () => {
+test('izin hesabı: seviyesi 500 ve üstü rol her şeye izinli (yalnızca aktif kaynaklar, tanımlı işlemler); pasifse değil', () => {
 	const dev = resolve('dev-user', [developer]);
 	expect(dev['a']).toEqual(['access', 'list', 'update', 'export']);
 	expect(dev['off']).toBeUndefined();
 	expect(dev['mod']).toBeUndefined(); // başlıkların işlemi yok (görünürlük alttaki sayfalardan)
 	expect(resolve('x', [{ ...developer, status: 'passive' }])['a']).toBeUndefined();
+	// tip değil seviye: developer tipli ama 300 seviyeli rol ayrıcalıklı değil; user tipli 500 seviyeli rol ayrıcalıklı
+	expect(resolve('x', [{ ...developer, level: 300 }])['a']).toBeUndefined();
+	expect(resolve('x', [{ ...editor, level: 500 }])['a']).toEqual(['access', 'list', 'update', 'export']);
 });
 
 test('sayfa eşleştirme: birebir, sondaki /, prefix ile alt adresler; eşleşmeyen ve pasif sayfa yok', () => {

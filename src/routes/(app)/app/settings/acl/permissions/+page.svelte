@@ -6,7 +6,7 @@
 	import * as input from '#lib/components/ui/inputs/index.js';
 	import * as dt from '#lib/components/ui/datatable/index.js';
 	import { Toasts, createToaster } from '#lib/components/ui/toast/index.js';
-	import { SUPER_ROLE_TYPES } from '#lib/app/acl/access.js';
+	import { isSuperRole } from '#lib/app/acl/access.js';
 	import { menuTitle } from '#lib/app/menu/menu.js';
 	import { matrixParamsSchema, parseSubject, ACTION_FIELD, type MatrixRow, type Effect } from './page.shared';
 	import { getPermissionSubjects, getPermissionMatrix, setPermissions } from './page.remote';
@@ -65,7 +65,7 @@
 	const isSuper = $derived.by(() => {
 		const user = subjects.users.find((u) => u.id === subject.user);
 		const roles = subjects.roles.filter((r) => r.id === subject.role || user?.role.includes(r.id));
-		return roles.some((r) => r.status === 'active' && SUPER_ROLE_TYPES.includes(r.type));
+		return isSuperRole(roles);
 	});
 
 	// Kolonlar işlemlerden (veritabanı): kaynak adı + işlem başına bir hücre. Engel seçeneği yalnızca kullanıcıda.

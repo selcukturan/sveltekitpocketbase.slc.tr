@@ -98,6 +98,7 @@ Tek iskeletli uygulama yerleşimini, ekran boyutlarını, veritabanı tabanlı m
 - [Renk sistemi](./d02_layout.md#renk-sistemi)
 - [Uygulama ayarları](./d02_layout.md#uygulama-ayarları)
 - [Yetki sistemi](./d02_layout.md#yetki-sistemi)
+  - [Kullanıcılar ve roller](./d02_layout.md#kullanıcılar-ve-roller)
   - [Etkin izin](./d02_layout.md#etkin-izin)
   - [Çekirdek fonksiyonlar (`src/lib/app/acl/access.ts`)](./d02_layout.md#çekirdek-fonksiyonlar-srclibappaclaccessts)
   - [Başlangıç verisi](./d02_layout.md#başlangıç-verisi)

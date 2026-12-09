@@ -10,7 +10,7 @@ import { resolvePermissions, can, ACCESS, type Access, type AclAction, type AclP
 // zaten yalnızca kendi satırlarını, rollerinin satırlarını ve Herkes satırlarını döndürür. Etkin izin app/acl/access.ts'te
 // hesaplanır. Sonuç istek başına bir kez hesaplanır (aynı istekte birden çok kontrol tek okuma yapar).
 
-export type Acl = { resources: AclResource[]; access: Access };
+export type Acl = { resources: AclResource[]; access: Access; roles: AclRole[] }; // roles: oturumdaki kullanıcının tüm rolleri (pasifler dahil)
 
 const cache = new WeakMap<App.Locals, Promise<Acl>>();
 
@@ -18,7 +18,7 @@ const RESOURCE_FIELDS = 'id,key,label,kind,parent,icon,href,match,sort,active,hi
 
 async function load(locals: App.Locals): Promise<Acl> {
 	const user = locals.user;
-	if (!user?.id) return { resources: [], access: {} };
+	if (!user?.id) return { resources: [], access: {}, roles: [] };
 
 	const pb = locals.pb;
 	const result = await ResultAsync.fromPromise(
@@ -26,14 +26,14 @@ async function load(locals: App.Locals): Promise<Acl> {
 			pb.collection(Collections.AclActions).getFullList({ fields: 'id,key' }),
 			pb.collection(Collections.AclResources).getFullList({ fields: RESOURCE_FIELDS, sort: 'sort' }),
 			pb.collection(Collections.AclPermissions).getFullList({ fields: 'resource,action,role,user,effect' }),
-			pb.collection(Collections.SysUsers).getOne(user.id, { expand: 'role', fields: 'expand.role.id,expand.role.type,expand.role.status' })
+			pb.collection(Collections.SysUsers).getOne(user.id, { expand: 'role', fields: 'expand.role.id,expand.role.type,expand.role.status,expand.role.level' })
 		]),
 		mapUnknownToError
 	);
 	if (result.isErr()) throwError(result.error);
 
 	const [actions, resources, permissions, me] = result.value;
-	const roles = ((me.expand as { role?: AclRole[] } | undefined)?.role ?? []).map(({ id, type, status }) => ({ id, type, status }));
+	const roles = ((me.expand as { role?: AclRole[] } | undefined)?.role ?? []).map(({ id, type, status, level }) => ({ id, type, status, level: level ?? 0 }));
 	const list = resources as unknown as AclResource[];
 	const access = resolvePermissions({
 		subject: { id: user.id, roles },
@@ -41,7 +41,7 @@ async function load(locals: App.Locals): Promise<Acl> {
 		resources: list,
 		permissions: permissions as unknown as AclPermission[]
 	});
-	return { resources: list, access };
+	return { resources: list, access, roles };
 }
 
 /** Oturumdaki kullanıcının kaynakları ve etkin izinleri (istek başına bir kez okunur). Oturum yoksa boş. */

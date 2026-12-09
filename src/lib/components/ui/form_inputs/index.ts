@@ -6,6 +6,7 @@ export { default as Select } from './Select.svelte';
 export { default as Relation } from './Relation.svelte';
 export { default as File } from './File.svelte';
 export { default as Email } from './Email.svelte';
+export { default as Password } from './Password.svelte';
 export { default as Date } from './Date.svelte';
 export { default as Datetime } from './Datetime.svelte';
 export { default as Textarea } from './Textarea.svelte';

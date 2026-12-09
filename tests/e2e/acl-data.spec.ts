@@ -38,6 +38,8 @@ const ADMIN_ONLY: Record<string, string[]> = {
 	'settings.acl.permissions': ['update'],
 	'settings.acl.resources': ['create', 'update', 'delete'],
 	'settings.acl.actions': ['create', 'update', 'delete'],
+	'settings.accounts.users': ['create', 'update', 'delete'],
+	'settings.accounts.roles': ['create', 'update', 'delete'],
 	'demo.seed': ['access'] // kimseye verilmez: developer/system rolleri her şeye izinli
 };
 

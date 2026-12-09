@@ -88,6 +88,7 @@ Uygulamanın bağlandığı tüm Türkçe slug'lar korunmuştur (hiçbiri deği�
 | `d02_layout.md`          | `renk-sistemi`                                              | `color-system`                                                          |
 | `d02_layout.md`          | `uygulama-ayarları`                                         | `application-settings`                                                  |
 | `d02_layout.md`          | `yetki-sistemi`                                             | `permission-system`                                                     |
+| `d02_layout.md`          | `kullanıcılar-ve-roller`                                    | `users-and-roles`                                                       |
 | `d02_layout.md`          | `etkin-izin`                                                | `effective-permission`                                                  |
 | `d02_layout.md`          | `çekirdek-fonksiyonlar-srclibappaclaccessts`                | `core-functions-srclibappaclaccessts`                                   |
 | `d02_layout.md`          | `başlangıç-verisi`                                          | `initial-seed-data`                                                     |
