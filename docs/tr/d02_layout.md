@@ -290,7 +290,8 @@ Menüden gidilen her yer ve uygulama özellikleri için izinler; rollerden gelir
 - **Satır yoksa belirtilmemiş:** üçüncü bir değer saklanmaz; ekrandaki "rolden gelsin" satırın silinmesidir.
 - **Tekil hücre:** `(resource, action, role, user)` tekil indeks. Kaynak, işlem, rol ya da kullanıcı silinince izinleri de silinir (cascade).
 - **Yeni izin türü** (ör. "ayar yapabilir") koleksiyona alan eklemeden: `acl_actions`'a bir kayıt, ilgili kaynağın `actions` listesine eklenir.
-- **Kurallar (PocketBase):** okuma giriş yapmış kullanıcı (izinlerde yalnızca kendi satırları, rollerinin satırları ve Herkes satırları; yöneticiler hepsini); yazma yönetici rolleri (`admin`, `superadmin`, `system`, `developer`). `sys_users`: herkes kendini, admin ve üstü roller (`order ≥ 30`) tüm kullanıcıları görür (yetki ekranında kişisel izin için).
+- **Rol seviyesi (`acl_roles.level`):** kurallar rol adlarını saymaz, seviyeyi karşılaştırır. demo 0, user 100, superuser 200, admin 300, superadmin 400, system 500, developer 600; yeni bir rol araya bir seviyeyle girer (ör. 250) ve kurallara dokunmak gerekmez. "Aktif, admin ve üstü" kuralı: `@request.auth.id != "" && @request.auth.role.status ?= "active" && @request.auth.role.level ?>= 300`.
+- **Kurallar (PocketBase):** okuma giriş yapmış ve rolü aktif kullanıcı (izinlerde yalnızca kendi satırları, rolünün satırları ve Herkes satırları; admin ve üstü hepsini); yazma admin ve üstü roller (`level ≥ 300`). `sys_users`: herkes kendini, admin ve üstü roller tüm kullanıcıları görür (yetki ekranında kişisel izin için).
 
 ### Etkin izin
 

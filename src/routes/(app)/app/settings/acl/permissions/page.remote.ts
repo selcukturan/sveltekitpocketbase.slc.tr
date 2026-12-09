@@ -19,7 +19,7 @@ type PermissionRow = AclPermission & { id: string };
 
 const loadActions = () =>
 	read(pb().collection(Collections.AclActions).getFullList({ fields: 'id,key,label,sort', sort: 'sort' })) as Promise<(AclAction & { label: string })[]>;
-const loadRoles = () => read(pb().collection(Collections.AclRoles).getFullList({ fields: 'id,label,type,status', sort: 'order' })) as Promise<Role[]>;
+const loadRoles = () => read(pb().collection(Collections.AclRoles).getFullList({ fields: 'id,label,type,status', sort: 'level' })) as Promise<Role[]>;
 
 /** Ekranın üst kısmı: özne seçimi (roller, kullanıcılar), kolonlar (işlemler) ve düzenleme izni. */
 export const getPermissionSubjects = query(async () => {

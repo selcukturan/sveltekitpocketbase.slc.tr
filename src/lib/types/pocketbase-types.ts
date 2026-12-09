@@ -181,7 +181,7 @@ export type AclRolesRecord = {
 	created: IsoAutoDateString
 	id: string
 	label: string
-	order?: number
+	level?: number
 	search_label: string
 	status: AclRolesStatusOptions
 	type: AclRolesTypeOptions

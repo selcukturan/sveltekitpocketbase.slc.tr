@@ -290,7 +290,8 @@ Permissions for every menu destination and application feature: inherited from r
 - **No row means unspecified:** no third state is stored; "inherit from role" in the UI simply deletes the row.
 - **Unique cell:** unique index on `(resource, action, role, user)`. Deleting a resource, action, role, or user cascades to its permissions.
 - **New permission type** (e.g. "can configure") without schema changes: add a record to `acl_actions` and include it in the resource's `actions` list.
-- **Rules (PocketBase):** read requires authentication (for permissions: only own rows, own roles' rows, and Everyone rows; admins see all); write requires admin roles (`admin`, `superadmin`, `system`, `developer`). `sys_users`: everyone sees themselves, admin and above (`order ≥ 30`) see all users (for per-user grants in the permissions screen).
+- **Role level (`acl_roles.level`):** rules do not list role names, they compare the level. demo 0, user 100, superuser 200, admin 300, superadmin 400, system 500, developer 600; a new role slots in between with a level (e.g. 250) and no rule needs to change. The "active, admin and above" rule: `@request.auth.id != "" && @request.auth.role.status ?= "active" && @request.auth.role.level ?>= 300`.
+- **Rules (PocketBase):** read requires an authenticated user with an active role (for permissions: only own rows, own role's rows, and Everyone rows; admin and above see all); write requires admin and above (`level ≥ 300`). `sys_users`: everyone sees themselves, admin and above see all users (for per-user grants in the permissions screen).
 
 ### Effective permission
 

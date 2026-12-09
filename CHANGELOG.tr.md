@@ -16,7 +16,7 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **Doğrulama:** alan kuralları tek yerde (valibot şeması); istemci, sunucu ve PocketBase olmak üzere üç katman. Hatalar ilgili alanın altında, seçili dilde gösterilir.
 - **Form girdileri:** PocketBase alan tiplerine karşılık gelen bileşenler (Text, Textarea, Email, Url, Number, Date, Datetime, Bool, Select, Relation, File).
 - **Veri tablosu (DataTable):** sanal kaydırma, sıralama (çoklu), filtreler, sayfalama, kolon boyutlandırma, gizleme ve sabitleme, satır seçimi, klavye ile gezinme, kopyala/yapıştır, hücre düzenleme, sağ tık menüsü, alt toplamlar; kullanıcı ayarları tarayıcıda saklanır.
-- **Yetki sistemi:** kaynaklar (menü), işlemler ve rol/kullanıcı bazlı izinler; menü, düğmeler ve sayfalar izne göre süzülür, sunucu her istekte denetler. Yönetim ekranları uygulamanın içinde.
+- **Yetki sistemi:** kaynaklar (menü), işlemler ve rol/kullanıcı bazlı izinler; menü, düğmeler ve sayfalar izne göre süzülür, sunucu her istekte denetler. PocketBase kuralları rol adlarını saymaz, rol seviyesini (`level`, ör. admin ve üstü `>= 300`) karşılaştırır. Yönetim ekranları uygulamanın içinde.
 - **Menü:** veritabanından gelir; menü ağacı, konum çubuğu ve sayfa araması (Ctrl+K).
 - **Canlı bildirimler:** PocketBase gerçek zamanlı akışı ve SvelteKit `query.live` ile anında bildirim ve okunma durumu.
 - **Uygulama ayarları:** uygulama adı, logo, varsayılan dil ve tema, bakım modu.
