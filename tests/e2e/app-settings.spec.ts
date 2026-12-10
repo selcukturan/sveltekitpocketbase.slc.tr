@@ -1,12 +1,14 @@
 /// <reference types="node" /> // Buffer (setInputFiles)
-import { test, expect, type Page } from '@playwright/test';
-import { superuserLogin, api, list, createUser, remove, roleOf, loginAs } from './helpers/pb-admin';
+import { type Page } from '@playwright/test';
+import { test, expect } from './helpers/admin-test';
+import { superuserLogin, api, createUser, remove, roleOf, loginAs } from './helpers/pb-admin';
 import { toast } from './helpers/toast';
 import { NO_SESSION } from './helpers/session';
 
 // Uygulama ayarları (sys_settings; src/lib/server/settings.ts) uygulamaya yansır: ad üst çubukta, varsayılan tema
 // tercihi olmayan tarayıcıda, bakım modu yetkisi olmayan kullanıcıda. Ayarlar arayüzden değiştirilir (sunucudaki
-// önbellek ancak kaydetmeyle boşalır) ve test sonunda eski değerlerine döner.
+// önbellek ancak kaydetmeyle boşalır) ve test sonunda eski değerlerine döner. Güncelleme admin ve üstünde (demo değil):
+// sayfa geçici admin kullanıcısıyla açılır (helpers/admin-test).
 const URL = '/app/settings/system/application';
 
 test.describe.configure({ mode: 'serial' }); // aynı tek kaydı değiştirirler
@@ -118,24 +120,16 @@ test('varsayılan dil: sunucu (SSR) o dilde çizer; tercihi olmayan tarayıcıda
 
 test('bakım modu: ayarları güncelleyemeyen kullanıcı bakım ekranını görür; güncelleyebilen uygulamayı kullanır', async ({ page, browser }) => {
 	const email = `e2e-bakim-${Date.now()}@slc.tr`;
-	const userId = await createUser(email, 'E2E Bakım', await roleOf('user'));
+	const userId = await createUser(email, 'E2E Bakım', await roleOf('user')); // user rolü ayarları güncelleyemez
 	try {
-		// Kişisel deny: bu kullanıcı ayarları güncelleyemez (Herkes'e verilen izni ezer)
-		const [resource] = await list('acl_resources', 'key = "settings.system.application"');
-		const [action] = await list('acl_actions', 'key = "update"');
-		await api('collections/acl_permissions/records', {
-			method: 'POST',
-			body: JSON.stringify({ resource: resource.id, action: action.id, user: userId, effect: 'deny', label: 'e2e bakım deny' })
-		});
-
-		// Remote ucu doğrudan çağrılınca da bakım geçerli: Basit CRUD listesinin adresi (demo oturumunda yakalanır)
+		// Remote ucu doğrudan çağrılınca da bakım geçerli: Basit CRUD listesinin adresi (admin oturumunda yakalanır)
 		const listRequest = page.waitForRequest(/\/_app\/remote\/[^?]*getList/);
 		await page.goto('/app/data-table/crud/simple');
 		const listUrl = (await listRequest).url();
 
 		await saveSettings(page, setMaintenance(true, 'e2e bakım mesajı'));
 		await page.goto('/app');
-		await expect(page.getByRole('banner')).toBeVisible(); // demo kullanıcı güncelleyebilir: uygulama açık
+		await expect(page.getByRole('banner')).toBeVisible(); // admin güncelleyebilir: uygulama açık
 		expect(((await (await page.request.get(listUrl)).json()) as { type: string }).type).toBe('result');
 
 		const other = await loginAs(browser, email);
@@ -170,4 +164,51 @@ test('logo: yüklenince rayda ve girişte ayarlardaki logo (/app-logo); kaldır�
 		await saveSettings(page, (p) => p.getByRole('button', { name: /dosyasını kaldır/ }).click());
 	}
 	await expect(logo).toHaveAttribute('src', '/images/logo/logo_512.png');
+});
+
+// Form durumu: sayfada açık kalan form (drawer yok). createFormSave + Form'un markClean'i (form.result) birlikte: kayıttan
+// sonra form "değişiklik yok" durumuna döner.
+const nameInput = (page: Page) => page.getByLabel('Uygulama adı');
+const updateButton = (page: Page) => page.getByRole('button', { name: 'Güncelle' });
+const resetButton = (page: Page) => page.getByRole('button', { name: 'Sıfırla' });
+
+async function save(page: Page, value: string) {
+	await nameInput(page).fill(value);
+	await expect(updateButton(page)).toBeEnabled();
+	await updateButton(page).click();
+	await expect(toast(page, 'Başarıyla kaydedildi!').last()).toBeVisible();
+}
+
+test('ayarlar: değişince düğmeler açılır, Sıfırla geri alır; kayıttan sonra form temiz, yenilemede değer kalıcı', async ({ page }) => {
+	await page.goto(URL);
+	await expect(nameInput(page)).toBeVisible();
+	const original = await nameInput(page).inputValue();
+
+	// Başlangıç: değişiklik yok
+	await expect(updateButton(page)).toBeDisabled();
+	await expect(resetButton(page)).toBeDisabled();
+
+	// Sıfırla: ilk değere döner
+	await nameInput(page).fill(`${original} x`);
+	await expect(resetButton(page)).toBeEnabled();
+	await resetButton(page).click();
+	await expect(nameInput(page)).toHaveValue(original);
+	await expect(updateButton(page)).toBeDisabled();
+
+	const changed = `seed-e2e-${Date.now().toString(36)}`;
+	try {
+		await save(page, changed);
+		// markClean: form açık kalır, kaydedilen değer yeni ilk değerdir
+		await expect(nameInput(page)).toHaveValue(changed);
+		await expect(updateButton(page)).toBeDisabled();
+		await expect(resetButton(page)).toBeDisabled();
+
+		// Kalıcı ve yenilemede değişiklik uyarısı yok
+		await page.reload();
+		await expect(nameInput(page)).toHaveValue(changed);
+		await expect(updateButton(page)).toBeDisabled();
+	} finally {
+		if ((await nameInput(page).inputValue()) !== original) await save(page, original);
+	}
+	await expect(nameInput(page)).toHaveValue(original);
 });

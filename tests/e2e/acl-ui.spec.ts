@@ -115,18 +115,19 @@ test('uygulama özellikleri: izin yoksa üst çubukta yenile, bildirimler, dil v
 	await expect(header.getByRole('button', { name: 'Yenile' })).toBeVisible();
 	await expect(header.getByRole('button', { name: 'Dil: Türkçe' })).toBeVisible();
 	const buttons = await header.getByRole('button').count();
-	await header.getByRole('button', { name: /Bildirimler/ }).click();
-	await expect(page.getByRole('button', { name: 'Tümünü kaldır' })).toBeVisible();
-	await page.keyboard.press('Escape');
-
-	// Yalnızca "Tümünü kaldır" kapalı: bildirimler açık, düğme yok
-	await withAccess(page, (access) => {
-		delete access['app.notifications.remove_all'];
-	});
-	await page.reload();
+	// "Tümünü kaldır" yalnızca system ve developer'da (Herkes'e verilmez): demo oturumunda bildirimler açık, düğme yok
 	await header.getByRole('button', { name: /Bildirimler/ }).click();
 	await expect(page.getByRole('button', { name: 'Yeniden bağlan' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Tümünü kaldır' })).toHaveCount(0);
+	await page.keyboard.press('Escape');
+
+	// İzin gelince düğme görünür
+	await withAccess(page, (access) => {
+		access['app.notifications.remove_all'] = ['access'];
+	});
+	await page.reload();
+	await header.getByRole('button', { name: /Bildirimler/ }).click();
+	await expect(page.getByRole('button', { name: 'Tümünü kaldır' })).toBeVisible();
 	await page.keyboard.press('Escape');
 
 	await page.unrouteAll();

@@ -7,6 +7,7 @@ const devEnv = loadEnv('development', process.cwd(), '');
 process.env.PORT ??= devEnv.PORT || '5173';
 process.env.PB_PORT ??= devEnv.PB_PORT || '8099';
 const baseURL = `http://localhost:${process.env.PORT}`;
+const GLOBAL = /app-settings\.spec\.ts/;
 
 /**
  * Uçtan uca testler (tests/e2e). Çalıştırma: `npm run test:e2e`
@@ -14,6 +15,9 @@ const baseURL = `http://localhost:${process.env.PORT}`;
  * - PocketBase ayakta olmalı (`npm run pb`).
  * - "setup" projesi bir kez giriş yapar (login sayfasında demo bilgileri hazır gelir) ve oturumu kaydeder;
  *   diğer testler bu oturumla başlar.
+ * - "global" projesi uygulamanın genelini etkileyen testleri (uygulama ayarları: bakım modu, varsayılan dil ve tema) diğer
+ *   testler bittikten sonra tek başına çalıştırır: bakım açıkken demo oturumu (ayarları güncelleyemez) bakım ekranına düşer.
+ *   Yalnızca bu dosyayı koşmak için: `npx playwright test app-settings --no-deps` (önce bir kez setup koşmuş olmalı).
  */
 export default defineConfig({
 	testDir: 'tests/e2e',
@@ -35,8 +39,15 @@ export default defineConfig({
 		{ name: 'setup', testMatch: /auth\.setup\.ts/ },
 		{
 			name: 'chromium',
+			testIgnore: GLOBAL,
 			use: { ...devices['Desktop Chrome'], storageState: 'tests/e2e/.auth/user.json' },
 			dependencies: ['setup']
+		},
+		{
+			name: 'global',
+			testMatch: GLOBAL,
+			use: { ...devices['Desktop Chrome'], storageState: 'tests/e2e/.auth/user.json' },
+			dependencies: ['chromium']
 		}
 	]
 });
