@@ -136,3 +136,23 @@ test('çıkış tam sayfa yüklemesidir: demo → developer geçişinde yetkiler
 		await remove('sys_users', id);
 	}
 });
+
+test("çıkıştan sonra geri tuşu uygulamayı göstermez: (app) no-store, bfcache'ten dönen sayfa yeniden yüklenir", async ({ page, request }) => {
+	expect((await request.get('/app/settings')).headers()['cache-control']).toBe('no-store'); // bfcache'e alınmaz
+	expect((await request.get('/')).headers()['cache-control']).toBeUndefined(); // yalnızca (app)
+
+	await page.goto('/app/settings');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ayarlar');
+	// Tarayıcı no-store'u yok sayıp sayfayı önbellekten getirirse (pageshow persisted): sayfa baştan yüklenir
+	const reload = page.waitForRequest((r) => r.resourceType() === 'document' && r.url().endsWith('/app/settings'));
+	await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+	await reload;
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ayarlar');
+
+	await page.getByRole('button', { name: 'Kullanıcı menüsü' }).click();
+	await page.getByRole('menuitem', { name: 'Çıkış Yap' }).click();
+	await expect(page).toHaveURL(/\/login$/);
+	await page.goBack();
+	await expect(page).toHaveURL(/\/login$/); // oturum yok: (app)/+layout.server.ts girişe yönlendirir
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Merhaba, Hoş Geldiniz');
+});

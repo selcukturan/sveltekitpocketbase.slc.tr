@@ -21,6 +21,7 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **Kullanıcılar ve roller:** kullanıcı (oluşturma, rol atama, giriş anahtarı, şifre belirleme) ve rol yönetimi ekranları. Seviye tavanı PocketBase kurallarında: kimse kendi seviyesinden yüksek kullanıcıyı ya da rolü yönetemez, yüksek rol veremez; kendini kilitlemeye karşı ek kurallar. Rol seviyesi tipin aralığında olmalı (admin 300–399…); kullanıcı ve rol düzenleme yalnızca drawer'da, roller kayıt seçicisiyle (Relation); kullanıcının ad ve soyadı zorunlu, görünen adı (label) bunlardan üretilir.
 - **Demo kullanıcısı:** uygulama ayarlarını güncelleyemez ve tüm bildirimleri kaldıramaz; günde 5 silme, 5 bildirim gönderme ve 5 form girişi yapabilir (sayaç tarayıcıda).
 - **Giriş ve çıkış:** remote fonksiyon değil, klasik form (tam sayfa yüklemesi, JS olmadan da çalışır); başka bir kullanıcıyla girildiğinde menü ve düğmeler önceki kullanıcının yetkileriyle çizilmez.
+- **Çıkıştan sonra geri tuşu:** uygulama sayfaları tarayıcının geri/ileri önbelleğine alınmaz (`no-store`), önbellekten dönen sayfa yeniden yüklenir; geri tuşu eski sayfayı değil giriş sayfasını gösterir.
 - **Tablo silmeleri:** promise toast; silme sürerken "Siliniyor…", bitince aynı toast başarı ya da hata mesajına döner.
 - **Yeni sürüm bildirimi:** yayından sonra açık sekmede "Yeni sürüm yayınlandı" bildirimi (Yenile düğmesiyle); sonraki sayfa geçişi tam yükleme olur, sekme eski kodla kalmaz.
 - **Menü:** veritabanından gelir; menü ağacı, konum çubuğu ve sayfa araması (Ctrl+K).

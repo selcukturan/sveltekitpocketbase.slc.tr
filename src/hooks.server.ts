@@ -70,6 +70,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 		);
 	}
 
+	// 🚫💾 Uygulama sayfaları önbelleğe alınmaz ##########################################################################################
+	// (app) ssr=false: sunucu boş bir kabuk döner, oturum denetimi ((app)/+layout.server.ts) sonradan veri isteğinde çalışır;
+	// bu yüzden başlık load'daki setHeaders ile değil burada. no-store: tarayıcı geri/ileri önbelleğine (bfcache) almaz,
+	// çıkıştan sonra geri tuşu eski sayfayı bellekten getirmez, sunucuya sorar. Yedeği: (app)/+layout.svelte pageshow.
+	if (event.route.id?.startsWith('/(app)')) response.headers.set('cache-control', 'no-store');
+
 	// 🏆 ############################################################################################################################
 	return response;
 };
