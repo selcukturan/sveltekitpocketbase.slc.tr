@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { dismissLiveNotifications } from './helpers/toast';
 
 // Tarih-saat: gerçek an, uygulama saat diliminde (config.timezone = Europe/Istanbul, UTC+3) girilir ve gösterilir.
 // Tarayıcı bilerek New York saatinde: sonuçlar tarayıcıya değil uygulama saat dilimine göre olmalı.
@@ -28,6 +29,9 @@ async function applyRange(page: Page, from: string, to: string) {
 	await panel.getByRole('button', { name: 'Ara' }).click();
 }
 const applyDay = (page: Page, day: string) => applyRange(page, `${day}T00:00`, `${day}T23:59`);
+
+// Paralel testlerin canlı bildirim toast'u "Filtreler" düğmesini örtmesin
+test.beforeEach(({ page }) => dismissLiveNotifications(page));
 
 test('tarih-saat uygulama saat diliminde; tarih her yerde aynı gün; filtre uygulama saat diliminde (gün ve saat)', async ({ page }) => {
 	const stamp = `seed-e2e-${Date.now().toString(36)}`;

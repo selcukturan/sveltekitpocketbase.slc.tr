@@ -19,7 +19,6 @@
 		onBeforeOpen,
 		onBeforeClose,
 		escClose = true,
-		animationDuration = 150, // Animasyon süresini, JS ve CSS'te senkronize tut.
 		...props
 	}: {
 		children?: Snippet;
@@ -28,14 +27,12 @@
 		onBeforeOpen?: () => boolean | Promise<boolean>;
 		onBeforeClose?: () => boolean | Promise<boolean>;
 		escClose?: boolean;
-		animationDuration?: number;
 	} = $props();
 
 	const compId = $props.id();
 	const toasterId = `drawer-toaster-${compId}`;
 	let dialog: HTMLDialogElement | null = $state(null);
 	let isOpen = $state(false);
-	let isClosing = $state(false); // Kapanma animasyonu durumunu tutmak için bir state
 
 	// Drawer'a özgü toaster: her bildirim ayrı toast (aynı mesaj birleştirilmez)
 	const drawerToaster = createToaster({ name: toasterId, position: 'top-center', dedupe: false });
@@ -87,28 +84,24 @@
 		onOpen?.();
 	};
 
-	const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+	// Kapanış animasyonsuz ve beklemesiz: izin alınınca diyalog hemen kapanır. (Eskiden CSS animasyonu için 150 ms
+	// bekleniyordu; bu arada içerik kaldırılmış, diyalog hâlâ açıktı ve o aralıkta yapılan bir işlem — ör. listede
+	// arama — tabloyu eski veride takılı bırakabiliyordu.) Açılış animasyonu CSS'te durur.
+	let closing = false; // onay sorulurken (onBeforeClose) ikinci bir kapatma isteği yok sayılır
 	const hide = async () => {
-		if (isClosing) return; // Kapatma işlemi zaten başladıysa tekrar çalıştırma
-
-		let canClose = true; // Varsayılan olarak kapatılabileceği kabul edilir.
-		const result = onBeforeClose?.();
-		if (result !== undefined) {
-			canClose = result instanceof Promise ? await result : result;
+		if (!isOpen || closing) return;
+		closing = true;
+		try {
+			const result = onBeforeClose?.();
+			const canClose = result instanceof Promise ? await result : (result ?? true);
+			if (!canClose) return;
+			isOpen = false;
+			removeAllToast();
+			dialog?.close();
+			onClose?.();
+		} finally {
+			closing = false;
 		}
-		if (!canClose) return; // Kapatma izni yoksa fonksiyondan erken çık
-
-		isClosing = true; // Artık kapatma işlemi başlayabilir. Kapatma işlemi CSS `.closing` animasyonu başlar.
-		await sleep(animationDuration); // CSS animasyonu için bekleniyor. Kod burada duraklar.
-		isClosing = false; // Bekleme bittikten sonraki işlemler. Kapatma işlemi CSS `.closing` animasyonu bitti. Diyalog kapatılıyor.
-
-		isOpen = false; // Artık kapalı durumda. Kapatma işlemi CSS `.closing` animasyonu bitti.
-		await tick();
-
-		removeAllToast();
-
-		dialog?.close();
-		onClose?.();
 	};
 
 	const dialogAttach: Attachment = (element) => {
@@ -187,9 +180,8 @@
 <!-- {#if isOpen} -->
 
 <dialog
-	style="--animation-duration: {animationDuration / 1000}s; --animation-move: 200px;"
+	style="--animation-move: 200px;"
 	{closedby}
-	class:closing={isClosing}
 	class="slc-dialog slc-dialog-right {dialogClasses} {dialogFocusOverrideClasses}"
 	bind:this={dialog}
 	{@attach focustrap}

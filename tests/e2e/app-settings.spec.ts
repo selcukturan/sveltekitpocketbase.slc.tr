@@ -84,6 +84,8 @@ test('varsayılan tema, tarayıcıda tercih yokken uygulanır', async ({ page, b
 	}
 });
 
+const TITLE_TR = 'Bir sonraki web uygulamanız için sağlam bir başlangıç'; // ana sayfa (/) başlığı
+
 const pickLanguage = (label: string) => async (page: Page) => {
 	await page.getByRole('combobox', { name: 'Varsayılan dil' }).click();
 	await page.getByRole('option', { name: label }).click();
@@ -95,10 +97,12 @@ test('varsayılan dil: sunucu (SSR) o dilde çizer; tercihi olmayan tarayıcıda
 		// Oturumsuz, dil tercihi olmayan tarayıcı
 		const fresh = await browser.newContext({ storageState: { cookies: [], origins: [] } });
 
-		// Sunucunun HTML'i: <html lang> ve metinler aynı dilde (önceden metinler her zaman İngilizceydi)
-		const html = await (await fresh.request.get('/login')).text();
+		// Sunucunun HTML'i: <html lang> ve metinler aynı dilde (önceden metinler her zaman İngilizceydi).
+		// SSR açık olan ana sayfa (/) ile; giriş sayfası ssr = false, sunucu yalnızca kabuk gönderir (lang yine doğru).
+		const html = await (await fresh.request.get('/')).text();
 		expect(html).toContain('<html lang="tr"');
-		expect(html).toContain('Merhaba, Hoş Geldiniz');
+		expect(html).toContain(TITLE_TR);
+		expect(await (await fresh.request.get('/login')).text()).toContain('<html lang="tr"');
 
 		// Tarayıcıda: sunucudan gelen ilk metin ve hidrasyon sonrası aynı (dil sıçraması yok)
 		const other = await fresh.newPage();
@@ -109,9 +113,9 @@ test('varsayılan dil: sunucu (SSR) o dilde çizer; tercihi olmayan tarayıcıda
 				(window as unknown as { reportHeading: (text: string) => void }).reportHeading(document.querySelector('h1')?.textContent ?? '')
 			)
 		);
-		await other.goto('/login');
-		await expect(other.getByRole('heading', { level: 1 })).toHaveText('Merhaba, Hoş Geldiniz');
-		expect(firstHeadings).toEqual(['Merhaba, Hoş Geldiniz']);
+		await other.goto('/');
+		await expect(other.getByRole('heading', { level: 1 })).toHaveText(TITLE_TR);
+		expect(firstHeadings).toEqual([TITLE_TR]);
 		await fresh.close();
 	} finally {
 		await saveSettings(page, pickLanguage('English'));

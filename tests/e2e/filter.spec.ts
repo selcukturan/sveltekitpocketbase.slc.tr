@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { dismissLiveNotifications } from './helpers/toast';
 
 // FilterBar + defineFilters: metin (satır içi), sayı aralığı ve evet/hayır (panel), birlikte (VE) uygulanma, Temizle.
 // Test kendi kayıtlarını oluşturur ('seed-e2e-…') ve sonunda siler.
@@ -24,6 +25,9 @@ async function searchStamp(page: Page, stamp: string, count: number) {
 	await textFilter(page).press('Enter');
 	await expect(rows(page)).toHaveCount(count);
 }
+
+// Paralel testlerin canlı bildirim toast'u "Filtreler" düğmesini örtmesin
+test.beforeEach(({ page }) => dismissLiveNotifications(page));
 
 test('filtreler: metin, sayı aralığı, evet/hayır birlikte uygulanır; Temizle sıfırlar', async ({ page }) => {
 	await page.goto(URL);
