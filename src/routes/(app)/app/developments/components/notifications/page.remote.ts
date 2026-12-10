@@ -12,8 +12,9 @@ const RESOURCE = 'developments.components.notifications'; // yetki kaynağı (ac
 // message alanı PocketBase editörü (HTML): düz metin kaçışlanır, satır sonları <br> olur
 const toHtml = (text: string) => `<p>${text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/\n/g, '<br>')}</p>`;
 
-// Oturumdaki kullanıcı kendine bildirim gönderir. PocketBase kuralı: from ve from_label gönderenin kendisi; alıcı
-// listesi (to) boş değilse rol şartı yok. Bildirim canlı akışla (SSE) üst çubuktaki panele düşer.
+// Oturumdaki kullanıcı kendine bildirim gönderir. Gönderen (from) ve etiketi (from_label) PocketBase hook'unda oturumdaki
+// kullanıcıdan yazılır (pb_hooks/main.pb.js), burada gönderilmez. Alıcı listesi (to) boş değilse rol şartı yok.
+// Bildirim canlı akışla (SSE) üst çubuktaki panele düşer.
 export const sendToMe = form(sendSchema, async (params) => {
 	await requirePermission(RESOURCE); // 🔒
 
@@ -23,8 +24,6 @@ export const sendToMe = form(sendSchema, async (params) => {
 
 	const result = await ResultAsync.fromPromise(
 		locals.pb.collection(Collections.SysNotification).create({
-			from: me.id,
-			from_label: me.label,
 			to: [me.id],
 			title: params.title,
 			message: toHtml(params.message),

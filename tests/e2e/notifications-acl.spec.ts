@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { superuserLogin, api, list, remove, roleOf, createUser, loginAs } from './helpers/pb-admin.ts';
+import { superuserLogin, api, list, remove, roleOf, createUser, loginAs, PB, PASSWORD } from './helpers/pb-admin.ts';
 
 // Bildirim uçları sunucuda `app.notifications` iznini denetler (notifications.remote.ts). İzinli kullanıcının
 // isteği yakalanır (komut sunucuya gitmeden kesilir: kimsenin verisi değişmez), aynı istek izni engellenmiş
@@ -122,5 +122,43 @@ test('silinmiş bildirimi işaretlemek 404 döner (500 "Internal Error" değil)'
 		await page.context().close();
 		const left = await list('sys_notification', `title = "${title}"`);
 		for (const r of left) await remove('sys_notification', r.id);
+	}
+});
+
+test('gönderen ve etiketi sunucuda oturumdaki kullanıcıdan yazılır (istemcinin değeri yok sayılır, ad değişince etiket güncel)', async () => {
+	// Kullanıcının kendi oturumuyla doğrudan PocketBase API'si (kural ve hook: pb_hooks/main.pb.js)
+	const auth = await (
+		await fetch(`${PB}/api/collections/sys_users/auth-with-password`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ identity: allowed.email, password: PASSWORD })
+		})
+	).json();
+	const send = async (title: string) => {
+		const res = await fetch(`${PB}/api/collections/sys_notification/records`, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json', authorization: auth.token },
+			body: JSON.stringify({ title, message: 'e2e', type: 'notification', to: [allowed.id], from: denied.id, from_label: 'Sahte Ad' })
+		});
+		expect(res.status, await res.clone().text()).toBe(200);
+		return (await res.json()) as { id: string; from: string; from_label: string };
+	};
+	const ids: string[] = [];
+	try {
+		const first = await send(`e2e gönderen ${stamp}`);
+		ids.push(first.id);
+		expect(first).toMatchObject({ from: allowed.id, from_label: `Bildirim izinli ${stamp}` });
+
+		// Ad ve soyad değişir (label hook'ta yeniden üretilir); aynı oturumla gönderilen bildirimde etiket yeni ad
+		await api(`collections/sys_users/records/${allowed.id}`, { method: 'PATCH', body: JSON.stringify({ name: 'Yeni', surname: `Ad ${stamp}` }) });
+		const second = await send(`e2e gönderen 2 ${stamp}`);
+		ids.push(second.id);
+		expect(second).toMatchObject({ from: allowed.id, from_label: `Yeni Ad ${stamp}` });
+
+		// Süper kullanıcının oluşturduğu bildirim (beforeAll) sistem bildirimi olarak kalır
+		const [system] = await list('sys_notification', `id = "${notificationId}"`);
+		expect(system).toMatchObject({ from: '', from_label: '' });
+	} finally {
+		for (const id of ids) await remove('sys_notification', id);
 	}
 });

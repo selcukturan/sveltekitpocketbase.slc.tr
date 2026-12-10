@@ -444,6 +444,7 @@ Ayarlar → Yetkiler → **Kaynaklar** ([`resources/`](<../../src/routes/(app)/a
 - Aramada terim de aynı fonksiyondan geçer, sonra `search_label ~ {:q}` (ör. kayıt seçici: `relations.remote.ts`).
 - `acl_permissions`'ta `label` ilişkilerden yazılır: "Editör · Basit CRUD · Güncelleme".
 - `sys_users`'ta `label` ad ve soyaddan yazılır ("Ad Soyad", boşluklar kırpılır). Kullanıcı formunda label alanı yok, ad ve soyad zorunlu (yalnızca boşluk olan değeri sunucu reddeder). Veritabanında zorunlu değiller: ikisi de boşsa (ör. eski kayıt, panelden) label olduğu gibi kalır. Kullanıcının etiketi değişince ona ait izin satırlarının label'ı kendiliğinden yenilenmez (izin kaydı düzenlenince yenilenir).
+- `sys_notification`'da gönderen (`from`) ve etiketi (`from_label`) [`main.pb.js`](../../.slc-production/pocketbase/pb_hooks/main.pb.js) içinde (`onRecordCreateRequest`) oturumdaki kullanıcıdan yazılır; istemcinin gönderdiği değerler yok sayılır. Etiket, istek anındaki label'dır (ad değişse de güncel); sonradan ad değişirse eski bildirimlerde eski ad kalır (gönderildiği andaki ad). Süper kullanıcının (panel) oluşturduğu bildirim yazıldığı gibi kalır: `from` boşsa "Sistem". Kural (`createRule`) bu alanları denetlemez ([`1796895000_notification_sender.js`](../../.slc-production/pocketbase/pb_migrations/1796895000_notification_sender.js)).
 - Mevcut kayıtlar toplu yeniden hesaplanmadı (`demo_crud`'daki kayıtların `updated` tarihi değişmesin); her yeni kayıt ve düzenleme hook'tan geçer.
 
 ### Testler

@@ -4,9 +4,9 @@ onBootstrap((e) => {
 	utils.hello('world.');
 	console.log('App initialized!');
 
-	// 🔼 - veritabanına erişim sağlanamaz.
+	// 🔼 e.next() öncesi: uygulama henüz kurulmadı, veritabanına erişilemez (erişim hata verir).
 	e.next();
-	// 🔽 - veritabanına erişim sağlanabilir.
+	// 🔽 e.next() sonrası: veritabanı açık (e.app ile okunup yazılabilir).
 
 	// e.app
 });
@@ -23,10 +23,14 @@ onRecordUpdate((e) => {
 	e.next();
 });
 
-// Gönderen etiketi her zaman sunucuda, `from` kaydından yazılır; istemcinin gönderdiği değer yok sayılır.
-/* onRecordCreateRequest((e) => {
-	const fromId = e.record.get('from');
-	const sender = fromId ? e.app.findRecordById('sys_users', fromId) : null;
-	e.record.set('from_label', sender ? sender.get('label') : '');
+// Bildirimi gönderen (from) ve etiketi (from_label) her zaman sunucuda, oturumdaki kullanıcıdan yazılır; istemcinin
+// gönderdiği değerler yok sayılır. e.auth her istekte veritabanından okunur: label güncel (ad/soyad değişse de).
+// Süper kullanıcı (PocketBase paneli, sistem bildirimi) yazdığını korur: from boş = "Sistem". Kod içinden kaydetmeler
+// (e.app.save) bu hook'tan geçmez. Kural (createRule) bu yüzden from/from_label'ı denetlemez (1796895000_notification_sender.js).
+onRecordCreateRequest((e) => {
+	if (e.auth && e.auth.collection().name === 'sys_users') {
+		e.record.set('from', e.auth.id);
+		e.record.set('from_label', e.auth.getString('label'));
+	}
 	e.next();
-}, 'sys_notification'); */
+}, 'sys_notification');
