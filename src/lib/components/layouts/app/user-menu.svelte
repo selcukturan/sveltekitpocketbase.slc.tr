@@ -19,7 +19,7 @@
 
 	// await yok: beklerken üst çubuk menüsüz çizilip menü sonradan beliriyordu (yanıp sönme). Kullanıcı gelene kadar avatar
 	// boyutunda iskelet. Sorgular bileşen kurulurken bir kez oluşturulur, .current okunur ($derived içinde getUser()
-	// çağrılırsa sorgu her hesaplamada yeniden kurulur ve yanıt bileşene ulaşmaz: derived_inert). Çıkış tam sayfa yüklemesidir (bkz. routes/logout).
+	// çağrılırsa sorgu her hesaplamada yeniden kurulur ve yanıt bileşene ulaşmaz: derived_inert). Çıkış tam sayfa yüklemesidir (bkz. routes/(auth)/logout).
 	const userQuery = getUser();
 	const accessQuery = getMyAccess();
 	const user = $derived(userQuery.current);
@@ -126,8 +126,8 @@
 				{/if}
 
 				<hr class="slc-menu-separator" />
-				<!-- Düz form: tam sayfa yüklemesi, önceki kullanıcının sorguları bellekte kalmaz (bkz. routes/logout) -->
-				<form method="POST" action={resolve('/logout')}>
+				<!-- Düz form: tam sayfa yüklemesi, önceki kullanıcının sorguları bellekte kalmaz (bkz. routes/(auth)/logout) -->
+				<form method="POST" action={resolve('/(auth)/logout')}>
 					<button type="submit" role="menuitem" tabindex="-1" class="slc-menu-item text-danger-text! w-full">
 						<Icon name="log_out" size={18} />
 						<span class="flex-1">{t('logout')}</span>

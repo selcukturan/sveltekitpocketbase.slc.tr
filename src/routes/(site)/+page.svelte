@@ -11,7 +11,7 @@
 	// Herkese açık tanıtım sayfası: üst çubuk, hero, özellikler, teknolojiler, çağrı, alt bilgi.
 	let { data } = $props();
 
-	const cta = $derived(data.loggedIn ? { href: resolve('/(app)/app'), label: t('landing_open_app') } : { href: resolve('/(login)/login'), label: t('landing_try_demo') });
+	const cta = $derived(data.loggedIn ? { href: resolve('/(app)/app'), label: t('landing_open_app') } : { href: resolve('/(auth)/login'), label: t('landing_try_demo') });
 
 	const tech = ['SvelteKit', 'Svelte 5', 'PocketBase', 'Tailwind CSS 4', 'TypeScript', 'Valibot', 'Playwright'];
 </script>

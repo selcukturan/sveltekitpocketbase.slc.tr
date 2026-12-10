@@ -13,6 +13,7 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 ### Eklendi
 
 - **Sayfa yapısı:** her sayfa üç dosyadan oluşur: `page.shared.ts` (şemalar), `page.remote.ts` (sunucu, SvelteKit remote functions: `query`, `form`, `command`) ve `+page.svelte` (arayüz).
+- **Route grupları:** her route bir grupta: `(site)` tanıtım, `(auth)` giriş ve çıkış, `(app)` uygulama, `(public)` arayüzsüz açık uçlar (`/app-logo`). Adresler değişmedi.
 - **Doğrulama:** alan kuralları tek yerde (valibot şeması); istemci, sunucu ve PocketBase olmak üzere üç katman. Hatalar ilgili alanın altında, seçili dilde gösterilir.
 - **Form girdileri:** PocketBase alan tiplerine karşılık gelen bileşenler (Text, Textarea, Email, Url, Number, Date, Datetime, Bool, Select, Relation, File).
 - **Veri tablosu (DataTable):** sanal kaydırma, sıralama (çoklu), filtreler, sayfalama, kolon boyutlandırma, gizleme ve sabitleme, satır seçimi, klavye ile gezinme, kopyala/yapıştır, hücre düzenleme, sağ tık menüsü, alt toplamlar; kullanıcı ayarları tarayıcıda saklanır.

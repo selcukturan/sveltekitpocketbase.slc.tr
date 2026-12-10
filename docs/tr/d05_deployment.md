@@ -37,7 +37,7 @@ Uygulama iki Docker konteynerinden oluşur ([`docker-compose-production.yml`](..
 >
 > 1. PocketBase yönetim panelinde (`/_/`) süper kullanıcıyla giriş yapın, sistem koleksiyonlarındaki **`_superusers`** listesinden kendi süper kullanıcınızı oluşturun ve `demoadmin@slc.tr` hesabını silin (ya da en azından parolasını değiştirin).
 > 2. **sys_users** koleksiyonunda `demo@slc.tr` hesabını silin ya da parolasını değiştirin, kendi kullanıcılarınızı oluşturun.
-> 3. Giriş sayfası demo hesabının bilgilerini hazır doldurur (canlı demo için). Kendi uygulamanızda bunu kaldırın: [`src/routes/(login)/login/+page.svelte`](<../../src/routes/(login)/login/+page.svelte>) içindeki `email` ve `password` başlangıç değerleri ile `login_demo_hint` notu.
+> 3. Giriş sayfası demo hesabının bilgilerini hazır doldurur (canlı demo için). Kendi uygulamanızda bunu kaldırın: [`src/routes/(auth)/login/+page.svelte`](<../../src/routes/(auth)/login/+page.svelte>) içindeki `email` ve `password` başlangıç değerleri ile `login_demo_hint` notu.
 > 4. Demo yetkileri geniştir: **Herkes** rolü çoğu kaynakta tüm işlemlere izinlidir ([`1757107394_initial_acl.js`](../../.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js)). Uygulamada **Ayarlar → Yetkiler → İzinler** ekranından kendi kurallarınızı verin.
 
 ## Ortam değişkenleri

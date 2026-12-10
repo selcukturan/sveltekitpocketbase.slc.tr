@@ -17,7 +17,7 @@
 		</span>
 		<h1 class="text-xl font-semibold">{t('maintenance_title')}</h1>
 		<p class="text-fg-muted whitespace-pre-line">{message}</p>
-		<form method="POST" action={resolve('/logout')}>
+		<form method="POST" action={resolve('/(auth)/logout')}>
 			<button type="submit" class="slc-btn-outline">{t('logout')}</button>
 		</form>
 	</div>

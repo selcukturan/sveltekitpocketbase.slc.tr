@@ -13,6 +13,7 @@ Preparation for the first public release (`0.2.0`).
 ### Added
 
 - **Page structure:** every page consists of three files: `page.shared.ts` (schemas), `page.remote.ts` (server, SvelteKit remote functions: `query`, `form`, `command`), and `+page.svelte` (UI).
+- **Route groups:** every route lives in a group: `(site)` landing, `(auth)` login and logout, `(app)` the application, `(public)` public endpoints without UI (`/app-logo`). URLs are unchanged.
 - **Validation:** field rules defined in one place (Valibot schema); three layers—client, server, and PocketBase. Errors appear under the relevant field in the active language.
 - **Form inputs:** components matching PocketBase field types (Text, Textarea, Email, Url, Number, Date, Datetime, Bool, Select, Relation, File).
 - **Data table (DataTable):** virtual scrolling, multi-column sorting, filters, pagination, column resizing, hiding and freezing, row selection, keyboard navigation, copy/paste, inline cell editing, context menu, and footer aggregations; user preferences persisted in the browser.

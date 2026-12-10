@@ -37,7 +37,7 @@ Request flow: **User → Cloudflare → Cloudflare Tunnel or a reverse proxy →
 >
 > 1. Sign in to the PocketBase admin panel (`/_/`) with the superuser, create your own superuser under system collections → **`_superusers`**, and delete `demoadmin@slc.tr` (or at least change its password).
 > 2. In the **`sys_users`** collection, delete `demo@slc.tr` or change its password, and create your own users.
-> 3. The login page prefills the demo account credentials (for the live demo). Remove this in your own app: the initial `email` and `password` values and the `login_demo_hint` note in [`src/routes/(login)/login/+page.svelte`](<../../src/routes/(login)/login/+page.svelte>).
+> 3. The login page prefills the demo account credentials (for the live demo). Remove this in your own app: the initial `email` and `password` values and the `login_demo_hint` note in [`src/routes/(auth)/login/+page.svelte`](<../../src/routes/(auth)/login/+page.svelte>).
 > 4. Demo permissions are permissive: **Everyone** is allowed all actions on most resources ([`1757107394_initial_acl.js`](../../.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js)). Configure your own rules under **Settings → Access Control → Permissions** in the app.
 
 ## Environment variables

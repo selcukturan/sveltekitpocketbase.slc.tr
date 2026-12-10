@@ -26,7 +26,7 @@ export const checkAuthenticated = query(() => {
 	}
 });
 
-// Çıkış: routes/logout/+server.ts (düz form, tam sayfa yüklemesi)
+// Çıkış: routes/(auth)/logout/+server.ts (düz form, tam sayfa yüklemesi)
 
 export const login = form(loginSchema, async ({ email, _password }) => {
 	const { locals } = getRequestEvent();
