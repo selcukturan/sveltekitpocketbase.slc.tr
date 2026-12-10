@@ -135,10 +135,10 @@
 									</dt.DataCell>
 								{:else if dc.col.data.field === 'label'}
 									<dt.DataCell {dr} {dc} class={dr.row.kind === 'module' || dr.row.kind === 'group' ? 'font-semibold' : undefined}>
-										<span class="flex min-w-0 items-center gap-1.5" style:padding-left="{dr.row.depth * 1.25}rem">
+										<dt.TreeIndent depth={dr.row.depth} class="flex min-w-0 items-center gap-1.5">
 											{#if dr.row.icon && ICONS.includes(dr.row.icon)}<Icon name={dr.row.icon as IconKey} size={16} />{/if}
 											<span class="truncate">{dr.row.label}</span>
-										</span>
+										</dt.TreeIndent>
 									</dt.DataCell>
 								{:else if dc.col.data.field === 'kind'}
 									<dt.DataCell {dr} {dc}>{t(`acl_kind_${dr.row.kind}`)}</dt.DataCell>

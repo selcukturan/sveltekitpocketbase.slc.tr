@@ -151,9 +151,9 @@
 								{@const field = dc.col.data.field as string}
 								{#if field === 'label'}
 									<dt.DataCell {dr} {dc} class={dr.row.kind === 'module' || dr.row.kind === 'group' ? 'font-semibold' : undefined}>
-										<span class="truncate" style:padding-left="{dr.row.kind === 'feature' ? 0 : dr.row.depth * 1.25}rem">
+										<dt.TreeIndent depth={dr.row.kind === 'feature' ? 0 : dr.row.depth} class="truncate">
 											{menuTitle({ id: dr.row.key, title: dr.row.label })}
-										</span>
+										</dt.TreeIndent>
 										{#if dr.row.kind === 'feature'}<span class="text-fg-subtle ml-2 text-xs">({t('acl_feature')})</span>{/if}
 									</dt.DataCell>
 								{:else}

@@ -122,23 +122,23 @@ datatable/
   parts/   iç parçalar (alt bar, düzenleyici, işlem butonu)
 ```
 
-| Dosya                                               | Görevi                                                                                                                                                 |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `DataTable.svelte`                                  | Kök bileşen: context'i kurar, grid'i, alt barı ve iskeleti çizer; satır seçimini tutar (başlangıç `selected`, değişiklik `table.helpers`).             |
-| `HeaderCell` / `DataCell` / `FooterCell` (+ `…Row`) | Hücre bileşenleri; kendi satır snippet'inizde kullanılabilir.                                                                                          |
-| `Value.svelte`                                      | Değeri kolon tipine göre gösterir (tarih/sayı dile göre, bool ✓, liste virgülle…).                                                                     |
-| `state/context.svelte.ts`                           | `TableContext`: props, veri uzlaştırma, sanal kaydırma, kolon yerleşimi, freeze, olay dinleyicileri, kopyalama, özet.                                  |
-| `state/navigation.svelte.ts`                        | `GridCursor`: aktif hücre, aralık(lar), klavye gezinmesi, görünür alana kaydırma.                                                                      |
-| `state/selection.svelte.ts`                         | `RowSelection`: satır seçimi (`id` ile).                                                                                                               |
-| `state/editing.svelte.ts`                           | `CellEditor`: hücre düzenleme, doğrulama, yapıştırma, "kaydediliyor" durumu.                                                                           |
-| `state/list-state.svelte.ts`                        | `ListState` / `createList`: filtre, sayfalama, sıralama ve sorgu.                                                                                      |
-| `utils/sort.ts`                                     | Sıralama metni: `parseSort`, `formatSort`, `nextSort`, `isValidSort` (saf; sunucuda da kullanılır).                                                    |
-| `utils/footer.ts`                                   | Footer kısayolları: `parseAggregate`, `aggregate`, `formatAggregate`.                                                                                  |
-| `utils/format.ts`                                   | Intl biçimlendirici önbelleği: `numberFormat`, `dateFormat` (her seçenek + dil için bir kez kurulur).                                                  |
-| `utils/filter.ts`                                   | `defineFilters`: filtre tanımından doğrulama şeması, güvenli PocketBase filtresi ve FilterBar alanları.                                                |
-| `utils/table.ts`                                    | `defineTable`: kolonlar ve izinler tek tanımda; liste/düzenleme şemaları, filtreler, `canEdit`, `columnsFor<Item>()`.                                  |
-| `parts/CellInput.svelte`                            | Hücre düzenleyicisi (metin, sayı, tarih, liste).                                                                                                       |
-| `parts/`                                            | Alt bar parçaları (sayfalama, sayfa başına, kolonlar, ayarlar), işlem butonu, sağ tık menüsü (`ContextMenu`, `MenuItem`), filtre çubuğu (`FilterBar`). |
+| Dosya                                               | Görevi                                                                                                                                                                                                     |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DataTable.svelte`                                  | Kök bileşen: context'i kurar, grid'i, alt barı ve iskeleti çizer; satır seçimini tutar (başlangıç `selected`, değişiklik `table.helpers`).                                                                 |
+| `HeaderCell` / `DataCell` / `FooterCell` (+ `…Row`) | Hücre bileşenleri; kendi satır snippet'inizde kullanılabilir.                                                                                                                                              |
+| `Value.svelte`                                      | Değeri kolon tipine göre gösterir (tarih/sayı dile göre, bool ✓, liste virgülle…).                                                                                                                         |
+| `state/context.svelte.ts`                           | `TableContext`: props, veri uzlaştırma, sanal kaydırma, kolon yerleşimi, freeze, olay dinleyicileri, kopyalama, özet.                                                                                      |
+| `state/navigation.svelte.ts`                        | `GridCursor`: aktif hücre, aralık(lar), klavye gezinmesi, görünür alana kaydırma.                                                                                                                          |
+| `state/selection.svelte.ts`                         | `RowSelection`: satır seçimi (`id` ile).                                                                                                                                                                   |
+| `state/editing.svelte.ts`                           | `CellEditor`: hücre düzenleme, doğrulama, yapıştırma, "kaydediliyor" durumu.                                                                                                                               |
+| `state/list-state.svelte.ts`                        | `ListState` / `createList`: filtre, sayfalama, sıralama ve sorgu.                                                                                                                                          |
+| `utils/sort.ts`                                     | Sıralama metni: `parseSort`, `formatSort`, `nextSort`, `isValidSort` (saf; sunucuda da kullanılır).                                                                                                        |
+| `utils/footer.ts`                                   | Footer kısayolları: `parseAggregate`, `aggregate`, `formatAggregate`.                                                                                                                                      |
+| `utils/format.ts`                                   | Intl biçimlendirici önbelleği: `numberFormat`, `dateFormat` (her seçenek + dil için bir kez kurulur).                                                                                                      |
+| `utils/filter.ts`                                   | `defineFilters`: filtre tanımından doğrulama şeması, güvenli PocketBase filtresi ve FilterBar alanları.                                                                                                    |
+| `utils/table.ts`                                    | `defineTable`: kolonlar ve izinler tek tanımda; liste/düzenleme şemaları, filtreler, `canEdit`, `columnsFor<Item>()`.                                                                                      |
+| `parts/CellInput.svelte`                            | Hücre düzenleyicisi (metin, sayı, tarih, liste).                                                                                                                                                           |
+| `parts/`                                            | Alt bar parçaları (sayfalama, sayfa başına, kolonlar, ayarlar), işlem butonu, sağ tık menüsü (`ContextMenu`, `MenuItem`), filtre çubuğu (`FilterBar`), ağaç girintisi ve kılavuz çizgileri (`TreeIndent`). |
 
 Tasarım ilkeleri:
 
