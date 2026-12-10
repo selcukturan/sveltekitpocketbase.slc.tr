@@ -24,7 +24,7 @@
 	let table = $state<ReturnType<typeof dt.DataTable<UserRow>>>();
 
 	const save = formInput.createFormSave({ list, drawer, onSuccess: toaster.success, onError: toaster.error });
-	const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteUsers, onSuccess: toaster.success, onError: toaster.error });
+	const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteUsers, toaster });
 	const columns = USERS.columnsFor<UserRow>({ prepend: [{ field: '_actions', type: 'actions', label: 'dt_actions' }] });
 
 	// await en sonda: await'ten sonraki kod bileşen bağlamında çalışmaz (getContext: createToaster… hata verir)

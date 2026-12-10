@@ -27,7 +27,7 @@
 	// Tablo içinde hücre düzenleme: doğrulama (TABLE şeması), anında gösterme, kaydetme ve hata bildirimi
 	const cellEdit = dt.createCellEdit({ list, table: TABLE, save: updateCells, onError: toaster.error });
 	// Satır silme: onay, silme, seçimden çıkarma, bildirim; Delete tuşu (onKeyDown) ve sağ tık hedefleri (targetsOf)
-	const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteRecords, onSuccess: toaster.success, onError: toaster.error });
+	const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteRecords, toaster });
 
 	// await en sonda: await'ten sonraki kod bileşen bağlamında çalışmaz (getContext: createToaster… hata verir)
 	// İzinler (acl_resources: data_table.crud.simple): izin olmayan işlemin düğmesi görünmez, hücreler düzenlenemez.

@@ -20,6 +20,7 @@ Preparation for the first public release (`0.2.0`).
 - **Users and roles:** screens to manage users (create, assign roles, sign-in switch, set password) and roles. A level ceiling lives in the PocketBase rules: nobody can manage a user or role above their own level or grant a higher role; extra rules prevent locking yourself out. A role's level must be within its type range (admin 300–399…); users and roles are edited only in the drawer, roles are chosen with the record picker (Relation); a user's first and last name are required and the display name (label) is built from them.
 - **Demo user:** cannot update the application settings or remove all notifications; limited to 5 deletions, 5 sent notifications and 5 form submissions per day (counter kept in the browser).
 - **Logout:** a full page load; after signing in as another user, the menu and buttons are no longer drawn with the previous user's permissions.
+- **Table deletions:** promise toast; "Deleting…" while the deletion runs, then the same toast turns into the success or error message.
 - **Menu:** database-driven; menu tree, breadcrumb, and page search (Ctrl+K).
 - **Live notifications:** real-time notifications and read state powered by PocketBase's real-time stream and SvelteKit `query.live`.
 - **Application settings:** app name, logo, default language and theme, maintenance mode.

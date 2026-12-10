@@ -26,13 +26,7 @@
 
 	const saveResource = formInput.createFormSave({ list: resourceList, drawer, onSuccess: toaster.success, onError: toaster.error });
 	const resourceCellEdit = dt.createCellEdit({ list: resourceList, table: RESOURCES, save: updateResourceCells, onError: toaster.error });
-	const resourceDelete = dt.createRowDelete({
-		list: resourceList,
-		table: () => resourceTable,
-		remove: deleteResources,
-		onSuccess: toaster.success,
-		onError: toaster.error
-	});
+	const resourceDelete = dt.createRowDelete({ list: resourceList, table: () => resourceTable, remove: deleteResources, toaster });
 
 	// Seçenekler (formlar): üst kaynak yalnızca modül ya da grup; işlemler veritabanından
 	const resourceRows = $derived(resourceList.query?.current ?? []);

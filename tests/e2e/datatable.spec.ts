@@ -434,8 +434,16 @@ test('onKeyDown ile Delete toplu siler, sağ tık menüsü ve rowClass çalış�
 	await cell(page, 0, 3).click();
 	await page.keyboard.press('Delete');
 	await expect(page.getByText('2 seçili')).toBeVisible();
+	// Promise toast: silme sürerken "siliniyor", bitince aynı toast "silindi" (komut isteği yarım saniye bekletilir)
+	await page.route('**/_app/remote/**', async (route) => {
+		if (route.request().method() === 'POST') await new Promise((r) => setTimeout(r, 500));
+		await route.continue();
+	});
 	await page.locator('dialog[open]').getByRole('button', { name: 'Sil' }).click();
+	await expect(toast(page, '2 kayıt siliniyor.')).toBeVisible();
 	await expect(toast(page, '2 kayıt silindi.')).toBeVisible();
+	await expect(toast(page, '2 kayıt siliniyor.')).toHaveCount(0); // ayrı toast değil, aynısı güncellendi
+	await page.unroute('**/_app/remote/**');
 	await expect(rows).toHaveCount(1);
 	await expect(page.getByText(/\d+ seçili/)).toHaveCount(0); // silinenler seçimden çıkarıldı (table.helpers.deselect)
 

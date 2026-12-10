@@ -29,7 +29,7 @@
 	};
 
 	const save = formInput.createFormSave({ list, drawer, onSuccess: toaster.success, onError: toaster.error });
-	const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteRoles, onSuccess: toaster.success, onError: toaster.error });
+	const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteRoles, toaster });
 	const columns = ROLES.columnsFor<RoleRow>({ prepend: [{ field: '_actions', type: 'actions', label: 'dt_actions' }] });
 	const typeOptions = ROLE_TYPES.map((type) => ({ value: type, label: type }));
 	const statusOptions = ROLE_STATUSES.map((status) => ({ value: status, label: status }));

@@ -14,7 +14,7 @@
 
 	type Item = Awaited<ReturnType<typeof getList>>['items'][number];
 	let table = $state<ReturnType<typeof dt.DataTable<Item>>>(); // seçim tablodan okunur (createRowDelete)
-	const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteRecords, onSuccess: toaster.success, onError: toaster.error });
+	const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteRecords, toaster });
 
 	const columns = TABLE.columnsFor<Item>({
 		prepend: [

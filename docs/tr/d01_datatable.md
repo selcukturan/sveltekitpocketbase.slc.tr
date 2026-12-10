@@ -605,7 +605,8 @@ export const deleteRecords = command(deleteManySchema, async ({ ids }) => {
 ```ts
 // +page.svelte
 let table = $state<ReturnType<typeof dt.DataTable<Item>>>();
-const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteRecords, onSuccess: toaster.success, onError: toaster.error });
+const toaster = createToaster({ name: 'items-toaster' });
+const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteRecords, toaster });
 ```
 
 ```svelte
@@ -620,11 +621,11 @@ const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteR
 </dt.DataTable>
 ```
 
-| Üye             | Ne yapar                                                                                                                            |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `remove(ids)`   | Onay sorar (tek kayıtta id ile, çokta sayıyla), onaylanırsa siler; başarıda `onSuccess(başlık, açıklama)`, hatada `onError(error)`. |
-| `targetsOf(id)` | Sağ tık hedefleri: satır seçimdeyse tüm seçim, değilse yalnızca o satır.                                                            |
-| `onKeyDown`     | Delete tuşu: seçili satırlar, seçim yoksa aktif hücrenin satırı. `preventDefault` yalnızca işlenince çağrılır.                      |
+| Üye             | Ne yapar                                                                                                                                                                                                         |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `remove(ids)`   | Onay sorar (tek kayıtta id ile, çokta sayıyla), onaylanırsa siler. Bildirim promise toast'tur (`toaster.promise`): silme sürerken "Siliniyor…", bitince aynı toast başarıya ya da sunucunun hata mesajına döner. |
+| `targetsOf(id)` | Sağ tık hedefleri: satır seçimdeyse tüm seçim, değilse yalnızca o satır.                                                                                                                                         |
+| `onKeyDown`     | Delete tuşu: seçili satırlar, seçim yoksa aktif hücrenin satırı. `preventDefault` yalnızca işlenince çağrılır.                                                                                                   |
 
 > [!NOTE]
 > `{...rowDelete}` ile yayılmaz: `remove` ve `targetsOf` DataTable özelliği değildir, tanınmayan özellik olarak HTML'e düşerdi. `onKeyDown` açıkça bağlanır. Sayfa başka tuşlar da işleyecekse kendi `onKeyDown`'ını yazıp içinde `rowDelete.onKeyDown(e, ctx)` çağırır.

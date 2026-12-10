@@ -32,6 +32,12 @@ const sameMessage = (a: Toast, b: Toast) => a.type === b.type && a.title === b.t
 // Süre ne zaman durur: fare üstünde, klavye odağı içinde, sekme arka planda. Herhangi biri sürdükçe durur.
 type PauseReason = 'hover' | 'focus' | 'hidden';
 
+/** Hata toast'unun başlığı ve açıklaması (error() ve promise() hatası için): HttpError'da sunucu mesajı, değilse genel metin. */
+export const errorToast = (error: unknown, description?: string): Toast => {
+	const message = isHttpError(error) ? error.body.message : undefined;
+	return { title: t('error'), description: description ?? (message ? t(message, undefined, message) : t('error_generic')) };
+};
+
 class Toaster {
 	options: Required<ToasterOptions>;
 	toasts = $state<Toast[]>([]); // görünenler (en fazla options.max)
@@ -68,14 +74,7 @@ class Toaster {
 	readonly success = (title: string, description?: string) => this.add({ type: 'success', title, description });
 
 	// HttpError ise sunucu mesajı (çeviri anahtarı olabilir), değilse genel hata metni gösterilir
-	readonly error = (error: unknown, description?: string) => {
-		const message = isHttpError(error) ? error.body.message : undefined;
-		this.add({
-			type: 'error',
-			title: t('error'),
-			description: description ?? (message ? t(message, undefined, message) : t('error_generic'))
-		});
-	};
+	readonly error = (error: unknown, description?: string) => this.add({ type: 'error', ...errorToast(error, description) });
 
 	/**
 	 * Ekler; id'si verilen toast zaten varsa (görünen ya da kuyrukta) onu günceller, süresi yeniden başlar.

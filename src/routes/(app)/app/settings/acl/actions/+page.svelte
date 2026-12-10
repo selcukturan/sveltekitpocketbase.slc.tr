@@ -22,7 +22,7 @@
 
 	const save = formInput.createFormSave({ list, drawer, onSuccess: toaster.success, onError: toaster.error });
 	const cellEdit = dt.createCellEdit({ list, table: ACTIONS, save: updateActionCells, onError: toaster.error });
-	const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteActions, onSuccess: toaster.success, onError: toaster.error });
+	const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteActions, toaster });
 	const columns = ACTIONS.columnsFor<ActionRow>({ prepend: [{ field: '_actions', type: 'actions', label: 'dt_actions' }] });
 
 	// await en sonda: await'ten sonraki kod bileşen bağlamında çalışmaz (getContext: createToaster… hata verir)
