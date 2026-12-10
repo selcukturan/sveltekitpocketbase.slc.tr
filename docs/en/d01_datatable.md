@@ -547,9 +547,9 @@ const columns: dt.Column<Item>[] = [
 Editable fields and their validations live in the table definition (`edit`, row rule `editable`); client and server share the same schema (see [Table definition](#table-definition-definetable)).
 
 ```ts
-// page.remote.ts — single command: a single cell also arrives as a one-element list
+// page.remote.ts — single command: a single cell also arrives as a one-element list (RESOURCE: the page's permission resource)
 export const updateCells = command(TABLE.cellsEditSchema, async (edits) => {
-	await checkAuthenticated();
+	await requirePermission(RESOURCE, 'update'); // 🔒
 	await assertEditable(edits); // for fields with a row rule: fetch record, TABLE.canEdit, 403 if not
 	// group by record, one request per record: update(id, { [field]: value ?? '' })
 	await requested(getList, 1).refreshAll();
@@ -593,9 +593,9 @@ The list query may be paginated (`ListResult`, `{ items, … }`) or unpaginated 
 The page-agnostic parts of deletion live in one helper: confirmation dialog, delete command, list refresh, removing deleted rows from selection (`table.helpers.deselect`), and toast notification. Because it reads selection from the table, it takes the table reference (`bind:this`).
 
 ```ts
-// page.remote.ts — single command: a single record also arrives as a one-element list
+// page.remote.ts — single command: a single record also arrives as a one-element list (RESOURCE: the page's permission resource)
 export const deleteRecords = command(deleteManySchema, async ({ ids }) => {
-	await checkAuthenticated();
+	await requirePermission(RESOURCE, 'delete'); // 🔒
 	// collection.delete(id) for each id; throwError on failure
 	await requested(getList, 1).refreshAll();
 });

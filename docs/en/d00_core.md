@@ -94,6 +94,8 @@ Example implementation: [`src/routes/(app)/app/data-table/crud/simple/`](<../../
 | `(app)`    | Application (`/app/…`)                                                                                                                                                         | Redirects to `/login` if unauthenticated; client-rendered only (`ssr = false`)                                       |
 | `(public)` | Headless public endpoints (`/app-logo`)                                                                                                                                        | Public; sets its own cache header                                                                                    |
 
+**Session** ([`hooks.server.ts`](../../src/hooks.server.ts)): on every request, the token in the cookie (`sess`, httpOnly) is refreshed against PocketBase (`authRefresh`; background requests, [`server/authRefresh.ts`](../../src/lib/server/authRefresh.ts), and `(public)` are excluded). If PocketBase rejects the token (401/403/404: invalid token, deleted or disabled account), the session is cleared. On transient errors (PocketBase down or restarting, network, 5xx, 429 rate limit), the cookie is preserved and only that request is treated as unauthenticated—outages do not sign users out. An app page opened during an outage redirects to login; once PocketBase is back, refreshing the page is enough.
+
 **Page gate** ([`hooks.server.ts`](../../src/hooks.server.ts)): page requests (excluding `__data.json` data and remote requests) are redirected on the server before rendering:
 
 | Request                  | Session | Result         |
@@ -101,7 +103,7 @@ Example implementation: [`src/routes/(app)/app/data-table/crud/simple/`](<../../
 | `(app)` page             | none    | 302 → `/login` |
 | `(auth)` page (GET only) | active  | 302 → `/app`   |
 
-If redirection lived only in the layout `load` (`ssr = false`), the server would first send the empty shell and redirect only after JS loaded and made the data request, flashing the page briefly on Back/Forward. Data and remote requests handle their own redirects (layout `load` functions, `checkAuthenticated`); client-side navigations go through them. `(auth)` checks GET only so logout (`POST /logout`) and login form submissions are not redirected.
+If redirection lived only in the layout `load` (`ssr = false`), the server would first send the empty shell and redirect only after JS loaded and made the data request, flashing the page briefly on Back/Forward. Data and remote requests handle their own redirects (layout `load` functions, `requireUser` / `requirePermission`); client-side navigations go through them. `(auth)` checks GET only so logout (`POST /logout`) and login form submissions are not redirected.
 
 **Do not place `+server.ts` under `(app)`:** the gate redirects every unauthenticated request whose route id starts with `/(app)` to `/login`; an API endpoint would be caught by the same rule (an unauthenticated client would receive 302 instead of JSON). Likewise, a GET endpoint under `(auth)` would redirect an authenticated client to `/app`. Place public endpoints under `(public)`; authenticated work belongs in remote functions.
 
@@ -312,7 +314,10 @@ On the server, these keys are converted to PocketBase format by `toPbPayload` (`
 import { getRequestEvent, query, form, command, requested } from '$app/server';
 import { throwError, throwFormError, mapUnknownToError } from '#lib/server/error.js';
 import { toPbPayload } from '#lib/utils/transform-params-helper.js';
+import { requirePermission } from '#lib/server/acl.js';
 import { listParamsSchema, oneParamsSchema, createFormSchema, updateFormSchema, deleteParamsSchema } from './page.shared';
+
+const RESOURCE = 'data_table.crud.simple'; // permission resource key (Settings → Access Control → Resources)
 
 export const getList = query(listParamsSchema, async (params) => {
 	/* ... */
@@ -322,7 +327,7 @@ export const getOne = query(oneParamsSchema, async (params) => {
 });
 
 export const createForm = form(createFormSchema, async (params) => {
-	await checkAuthenticated(); // 🔒
+	await requirePermission(RESOURCE, 'create'); // 🔒
 	const { locals } = getRequestEvent();
 
 	const createdResult = await ResultAsync.fromPromise(locals.pb.collection(Collections.DemoCrud).create(toPbPayload(params)), mapUnknownToError);
@@ -345,13 +350,13 @@ export const deleteRecord = command(deleteParamsSchema, async (params) => {
 
 ### Helpers
 
-| Helper                           | Location                                                                             | Responsibility                                                                                                                                                                            |
-| -------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `toPbPayload(params, omit?)`     | [`utils/transform-params-helper.ts`](../../src/lib/utils/transform-params-helper.ts) | Removes keys listed in `omit` (e.g., `'id'`), drops `undefined` values, converts `_Plus` / `_Minus` → `+` / `-`.                                                                          |
-| `throwFormError(err, params)`    | [`server/error.ts`](../../src/lib/server/error.ts)                                   | Maps PocketBase **400** field errors to the corresponding field via `invalid()`. Falls back to `throwError` for other errors.                                                             |
-| `throwError(err)`                | [`server/error.ts`](../../src/lib/server/error.ts)                                   | Throws a SvelteKit `error()`; displayed as a toast on the client.                                                                                                                         |
-| `checkAuthenticated()`           | [`remotes/guarded.remote.ts`](../../src/lib/remotes/guarded.remote.ts)               | Session check 🔒                                                                                                                                                                          |
-| `requirePermission(key, action)` | [`server/acl.ts`](../../src/lib/server/acl.ts)                                       | Session + permission check 🔒: 403 if unauthorized. Used instead of `checkAuthenticated` in remote functions of menu pages (see [d02 Permission system](./d02_layout.md#enforcement-3c)). |
+| Helper                           | Location                                                                             | Responsibility                                                                                                                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toPbPayload(params, omit?)`     | [`utils/transform-params-helper.ts`](../../src/lib/utils/transform-params-helper.ts) | Removes keys listed in `omit` (e.g., `'id'`), drops `undefined` values, converts `_Plus` / `_Minus` → `+` / `-`.                                                                                           |
+| `throwFormError(err, params)`    | [`server/error.ts`](../../src/lib/server/error.ts)                                   | Maps PocketBase **400** field errors to the corresponding field via `invalid()`. Falls back to `throwError` for other errors.                                                                              |
+| `throwError(err)`                | [`server/error.ts`](../../src/lib/server/error.ts)                                   | Throws a SvelteKit `error()`; displayed as a toast on the client.                                                                                                                                          |
+| `requireUser()`                  | [`server/acl.ts`](../../src/lib/server/acl.ts)                                       | Session-only check 🔒 (no maintenance or permission check): endpoints not tied to a resource                                                                                                               |
+| `requirePermission(key, action)` | [`server/acl.ts`](../../src/lib/server/acl.ts)                                       | Session + permission check 🔒: 403 if unauthorized, 503 during maintenance. Used instead of `requireUser` in remote functions of menu pages (see [d02 Permission system](./d02_layout.md#enforcement-3c)). |
 
 `throwFormError` routes errors as follows:
 
@@ -587,7 +592,7 @@ Errors that do not belong to a specific field are displayed in a red box below t
    export const updateFormSchema = v.object({ ...input.Hidden('id'), ...createFormSchema.entries });
    export const deleteParamsSchema = v.object({ ...input.Hidden('id') });
    ```
-3. **`page.remote.ts`** — `getList`, `getOne`, `createForm`, `updateForm`, `deleteRecord`. Call `requirePermission('<resource key>', '<action>')` in each (or `checkAuthenticated()` if only a session is required; see [d02](./d02_layout.md#enforcement-3c)), use `toPbPayload` for PocketBase calls, and handle errors with `throwFormError` (form) or `throwError` (query/command). Do not spread client parameters into PocketBase (no `...params.options`); pass filter values using `pb.filter` placeholders.
+3. **`page.remote.ts`** — `getList`, `getOne`, `createForm`, `updateForm`, `deleteRecord`. Call `requirePermission('<resource key>', '<action>')` in each (or `requireUser()` if only a session is required; see [d02](./d02_layout.md#enforcement-3c)), use `toPbPayload` for PocketBase calls, and handle errors with `throwFormError` (form) or `throwError` (query/command). Do not spread client parameters into PocketBase (no `...params.options`); pass filter values using `pb.filter` placeholders.
 4. **`+page.svelte`**:
    - One `formInput.X` per field in the `recordInputs` snippet (only `label`, `field`, `value`).
    - `createForm.for('create')` and `updateForm.for(id)` inside the drawer.
