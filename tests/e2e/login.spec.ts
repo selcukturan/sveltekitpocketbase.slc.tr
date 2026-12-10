@@ -57,3 +57,11 @@ test('form adresi sabit: adres çubuğunda başka bir yol kalsa da giriş çalı
 	await page.getByRole('button', { name: 'Giriş' }).click();
 	await expect(page).toHaveURL(/\/app$/);
 });
+
+test('oturumsuz uygulama sayfası sunucuda girişe yönlenir (boş uygulama kabuğu gönderilmez; hooks.server.ts)', async ({ request }) => {
+	for (const path of ['/app', '/app/settings']) {
+		const response = await request.get(path, { maxRedirects: 0 });
+		expect(response.status(), path).toBe(302);
+		expect(response.headers()['location'], path).toBe('/login');
+	}
+});

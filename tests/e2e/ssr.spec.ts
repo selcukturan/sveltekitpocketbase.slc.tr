@@ -18,8 +18,10 @@ test('tanıtım ve giriş sayfaları sunucuda içerikle (tercih yoksa varsayıla
 		expect(html, path).toContain(english);
 		expect(html, path).toContain('<html lang="en"');
 	}
-	// /app oturumsuz: sunucu yalnızca kabuğu döner (içerik tarayıcıda, yönlendirme orada)
-	expect(await (await request.get('/app')).text()).not.toContain('<main');
+	// /app oturumsuz: sunucu uygulamayı çizmez, doğrudan girişe yönlendirir (hooks.server.ts)
+	const app = await request.get('/app', { maxRedirects: 0 });
+	expect(app.status()).toBe(302);
+	expect(await app.text()).not.toContain('<main');
 	await context.close();
 });
 

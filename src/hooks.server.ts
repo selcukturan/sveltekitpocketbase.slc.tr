@@ -44,13 +44,22 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const lang = pick(event.cookies.get(LANG_COOKIE), LANGS) ?? settings.default_language;
 	const theme = pick(event.cookies.get(THEME_COOKIE), THEMES) ?? settings.default_theme;
 	event.locals.lang = lang;
-	const response = await resolve(event, {
-		transformPageChunk: ({ html }) =>
-			html
-				.replaceAll('%slc.lang%', lang)
-				.replaceAll('%slc.theme%', theme)
-				.replaceAll('%slc.themeClass%', theme === 'dark' ? 'dark' : '')
-	});
+
+	// 🚪 Oturumsuz uygulama sayfası: sunucuda doğrudan girişe ##########################################################################
+	// (app) ssr=false: yönlendirme yalnızca (app)/+layout.server.ts'te olsaydı sunucu önce boş uygulama kabuğunu gönderir,
+	// yönlendirme JS yüklenip veri isteği yapılınca olurdu (çıkıştan sonra geri tuşunda uygulama bir an görünüyordu).
+	// Yalnızca sayfa isteği: veri (__data.json) ve remote istekleri kendi yönlendirmelerini yapar (layout load,
+	// checkAuthenticated). Yanıt aşağıdaki çerez adımından geçer (geçersiz çerez silinir).
+	const toLogin = !event.locals.user && event.route.id?.startsWith('/(app)') && !event.isDataRequest && !event.isRemoteRequest;
+	const response = toLogin
+		? new Response(null, { status: 302, headers: { location: '/login' } })
+		: await resolve(event, {
+				transformPageChunk: ({ html }) =>
+					html
+						.replaceAll('%slc.lang%', lang)
+						.replaceAll('%slc.theme%', theme)
+						.replaceAll('%slc.themeClass%', theme === 'dark' ? 'dark' : '')
+			});
 	// 🔽 - istek sunucu tarafından işlendikten sonraki kodlar aşağıdadır.
 	// 📡 after resolving the request #################################################################################################
 

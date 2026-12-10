@@ -22,7 +22,7 @@ Preparation for the first public release (`0.2.0`).
 - **Notification sender:** `from_label` is written by a PocketBase hook from the sender (`from`) (client values are ignored, also for records created in the admin panel); an API rule ensures the sender is the signed-in user.
 - **Demo user:** cannot update the application settings or remove all notifications; limited to 5 deletions, 5 sent notifications and 5 form submissions per day (counter kept in the browser).
 - **Login and logout:** classic forms instead of remote functions (full page load, works without JS; the login form always posts to `/login`, whatever path the address bar shows); after signing in as another user, the menu and buttons are no longer drawn with the previous user's permissions.
-- **Back button after logout:** app pages are kept out of the browser back/forward cache (`no-store`), and a page restored from it is reloaded; the back button shows the login page instead of the old page.
+- **Back button after logout:** app pages are kept out of the browser back/forward cache (`no-store`), and a page restored from it is reloaded; the back button shows the login page instead of the old page. A sessionless request for an app page is redirected to login on the server (the app shell never flashes).
 - **Table deletions:** promise toast; "Deleting…" while the deletion runs, then the same toast turns into the success or error message.
 - **New version notice:** after a release, open tabs show "A new version is available" (with a Reload button); the next page change is a full page load, so the tab does not keep running old code.
 - **Menu:** database-driven; menu tree, breadcrumb, and page search (Ctrl+K).

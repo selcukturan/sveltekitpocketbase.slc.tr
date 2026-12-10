@@ -96,6 +96,7 @@ Her sayfa üç dosyadan oluşur:
 
 - [`hooks.server.ts`](../../src/hooks.server.ts) `(app)` yanıtlarına `cache-control: no-store` ekler (tarayıcı sayfayı bu önbelleğe almaz). Başlık load'daki `setHeaders` ile verilmez: `ssr = false` olduğu için sunucu boş bir kabuk döner, layout `load`'u sonradan veri isteğinde çalışır.
 - Yine de önbellekten dönen sayfa ([`(app)/+layout.svelte`](<../../src/routes/(app)/+layout.svelte>), `pageshow` olayında `persisted`) baştan yüklenir.
+- Oturumsuz bir uygulama sayfası isteği `hooks.server.ts`'te doğrudan `/login`'e yönlendirilir (302). Yönlendirme yalnızca layout'ta olsaydı sunucu önce boş uygulama kabuğunu gönderir, yönlendirme JS yüklenip veri isteği yapılınca olurdu; geri tuşunda uygulama bir an görünürdü. Veri (`__data.json`) ve remote istekleri bu adımdan geçmez, kendi yönlendirmelerini yapar (layout `load`, `checkAuthenticated`).
 
 Playwright'ın tarayıcısında bfcache kapalıdır; testte bu durum olay taklidiyle denenir ([`user-menu.spec.ts`](../../tests/e2e/user-menu.spec.ts)).
 

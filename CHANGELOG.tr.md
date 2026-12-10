@@ -22,7 +22,7 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **Bildirim gönderen:** `from_label` PocketBase hook'unda gönderenden (`from`) yazılır (istemcinin değeri yok sayılır, panelden kayıtta da); gönderenin oturumdaki kullanıcı olmasını kural denetler.
 - **Demo kullanıcısı:** uygulama ayarlarını güncelleyemez ve tüm bildirimleri kaldıramaz; günde 5 silme, 5 bildirim gönderme ve 5 form girişi yapabilir (sayaç tarayıcıda).
 - **Giriş ve çıkış:** remote fonksiyon değil, klasik form (tam sayfa yüklemesi, JS olmadan da çalışır; giriş formu adres çubuğundaki yoldan bağımsız olarak `/login`'e gönderilir); başka bir kullanıcıyla girildiğinde menü ve düğmeler önceki kullanıcının yetkileriyle çizilmez.
-- **Çıkıştan sonra geri tuşu:** uygulama sayfaları tarayıcının geri/ileri önbelleğine alınmaz (`no-store`), önbellekten dönen sayfa yeniden yüklenir; geri tuşu eski sayfayı değil giriş sayfasını gösterir.
+- **Çıkıştan sonra geri tuşu:** uygulama sayfaları tarayıcının geri/ileri önbelleğine alınmaz (`no-store`), önbellekten dönen sayfa yeniden yüklenir; geri tuşu eski sayfayı değil giriş sayfasını gösterir. Oturumsuz uygulama sayfası isteği sunucuda doğrudan girişe yönlenir (uygulama kabuğu bir an bile görünmez).
 - **Tablo silmeleri:** promise toast; silme sürerken "Siliniyor…", bitince aynı toast başarı ya da hata mesajına döner.
 - **Yeni sürüm bildirimi:** yayından sonra açık sekmede "Yeni sürüm yayınlandı" bildirimi (Yenile düğmesiyle); sonraki sayfa geçişi tam yükleme olur, sekme eski kodla kalmaz.
 - **Menü:** veritabanından gelir; menü ağacı, konum çubuğu ve sayfa araması (Ctrl+K).
