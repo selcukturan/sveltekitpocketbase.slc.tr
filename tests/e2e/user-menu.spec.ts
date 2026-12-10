@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { superuserLogin, createUser, remove, roleOf, PASSWORD } from './helpers/pb-admin';
 import { toast } from './helpers/toast';
 import { expectTooltip } from './helpers/tooltip';
 
@@ -105,4 +106,33 @@ test('menüdeki "Ayarlar" sayfayı yenilemeden açar (istemci yönlendirmesi; To
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ayarlar');
 	await expect(page.getByRole('menu')).toBeHidden();
 	expect(documents).toEqual([]);
+});
+
+test('çıkış tam sayfa yüklemesidir: demo → developer geçişinde yetkiler yenilenir (önceki kullanıcının yetkileri bellekte kalmaz)', async ({ page }) => {
+	await superuserLogin();
+	const email = `e2e-dev-${Date.now().toString(36)}@slc.tr`;
+	const id = await createUser(email, 'E2E Dev', await roleOf('developer'));
+	try {
+		const firstRow = page.getByRole('row').nth(1);
+		await page.goto('/app/settings/acl/actions');
+		await expect(firstRow).toBeVisible();
+		await expect(firstRow.getByRole('button')).toHaveCount(0); // demo: satır işlemi yok
+
+		await page.getByRole('button', { name: 'Kullanıcı menüsü' }).click();
+		await page.getByRole('menuitem', { name: 'Çıkış Yap' }).click();
+		await expect(page).toHaveURL(/\/login$/);
+		await page.waitForLoadState('networkidle'); // giriş sayfası SSR: düğme hidrasyondan sonra çalışır
+		await page.getByLabel('E-posta').fill(email);
+		await page.getByLabel('Şifre').fill(PASSWORD);
+		await page.getByRole('button', { name: 'Giriş' }).click();
+		await expect(page).toHaveURL(/\/app$/);
+
+		// İstemci içi geçiş (tam yükleme yok): yetkiler yine de developer'ınki
+		await page.getByRole('navigation', { name: 'Modüller' }).getByRole('link', { name: 'Ayarlar' }).click();
+		await page.getByRole('navigation', { name: 'Ayarlar' }).getByRole('link', { name: 'İşlemler' }).click();
+		await expect(page).toHaveURL(/\/app\/settings\/acl\/actions$/);
+		await expect(firstRow.getByRole('button').first()).toBeVisible();
+	} finally {
+		await remove('sys_users', id);
+	}
 });

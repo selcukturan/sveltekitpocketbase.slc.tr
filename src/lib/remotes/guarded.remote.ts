@@ -26,17 +26,7 @@ export const checkAuthenticated = query(() => {
 	}
 });
 
-export const logout = form(async () => {
-	const { locals } = getRequestEvent();
-
-	locals.auth.clear();
-	locals.user = null;
-
-	await requested(getUser, 1).refreshAll();
-
-	throw redirect(307, '/login');
-	// return { success: true };
-});
+// Çıkış: routes/logout/+server.ts (düz form, tam sayfa yüklemesi)
 
 export const login = form(loginSchema, async ({ email, _password }) => {
 	const { locals } = getRequestEvent();

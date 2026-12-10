@@ -5,7 +5,7 @@
 	import { config } from '#lib/app/config.js';
 	import { canAccessPage } from '#lib/app/acl/access.js';
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';
-	import { getUser, logout } from '#lib/remotes/guarded.remote.js';
+	import { getUser } from '#lib/remotes/guarded.remote.js';
 	import { Toggler } from '#lib/components/base/toggler/index.js';
 	import { Icon, type IconKey } from '#lib/components/icons/index.js';
 	import { getToaster } from '#lib/components/ui/toast/index.js';
@@ -19,7 +19,7 @@
 
 	// await yok: beklerken üst çubuk menüsüz çizilip menü sonradan beliriyordu (yanıp sönme). Kullanıcı gelene kadar avatar
 	// boyutunda iskelet. Sorgular bileşen kurulurken bir kez oluşturulur, .current okunur ($derived içinde getUser()
-	// çağrılırsa sorgu her hesaplamada yeniden kurulur ve yanıt bileşene ulaşmaz: derived_inert). Çıkışta tazelenir.
+	// çağrılırsa sorgu her hesaplamada yeniden kurulur ve yanıt bileşene ulaşmaz: derived_inert). Çıkış tam sayfa yüklemesidir (bkz. routes/logout).
 	const userQuery = getUser();
 	const accessQuery = getMyAccess();
 	const user = $derived(userQuery.current);
@@ -126,15 +126,8 @@
 				{/if}
 
 				<hr class="slc-menu-separator" />
-				<form
-					{...logout.enhance(async ({ submit }) => {
-						try {
-							await submit().updates(getUser);
-						} catch {
-							toast.add({ type: 'error', title: t('error'), description: t('logout') });
-						}
-					})}
-				>
+				<!-- Düz form: tam sayfa yüklemesi, önceki kullanıcının sorguları bellekte kalmaz (bkz. routes/logout) -->
+				<form method="POST" action={resolve('/logout')}>
 					<button type="submit" role="menuitem" tabindex="-1" class="slc-menu-item text-danger-text! w-full">
 						<Icon name="log_out" size={18} />
 						<span class="flex-1">{t('logout')}</span>

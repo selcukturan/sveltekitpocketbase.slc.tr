@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from '#lib/app/localization/index.js';
 	import { appName, appLogo, appSettings } from '#lib/app/settings.js';
-	import { logout } from '#lib/remotes/guarded.remote.js';
+	import { resolve } from '$app/paths';
 	import { Icon } from '#lib/components/icons/index.js';
 
 	// Bakım modu (uygulama ayarları): yetkisi olmayan kullanıcı uygulama yerine bunu görür
@@ -17,7 +17,7 @@
 		</span>
 		<h1 class="text-xl font-semibold">{t('maintenance_title')}</h1>
 		<p class="text-fg-muted whitespace-pre-line">{message}</p>
-		<form {...logout}>
+		<form method="POST" action={resolve('/logout')}>
 			<button type="submit" class="slc-btn-outline">{t('logout')}</button>
 		</form>
 	</div>
