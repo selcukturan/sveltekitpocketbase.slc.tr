@@ -42,7 +42,16 @@
 		if (from.url.pathname === to.url.pathname && from.url.search === to.url.search) return;
 		location.reload();
 	});
+
+	// Sayfa tarayıcının geri/ileri önbelleğinden (bfcache) döndüyse baştan yüklenir: oturum sunucuda yeniden denetlenir
+	// (çıkıştan sonra geri tuşu uygulama yerine girişe, girişten sonra giriş yerine uygulamaya gider) ve eski içerik
+	// gösterilmez. Asıl önlem no-store (hooks.server.ts); bazı tarayıcılar onu yok sayıp sayfayı yine önbelleğe alabilir.
+	const onpageshow = (event: PageTransitionEvent) => {
+		if (event.persisted) location.reload();
+	};
 </script>
+
+<svelte:window {onpageshow} />
 
 <Icons />
 <Toasts {toasterName} />

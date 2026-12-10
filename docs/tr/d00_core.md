@@ -89,20 +89,29 @@ Her sayfa üç dosyadan oluşur:
 
 | Grup       | İçerik                                                                                                                                                                             | Denetim ve çizim                                                                                                    |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `(site)`   | Tanıtım sayfası (`/`)                                                                                                                                                              | Herkese açık, SSR                                                                                                   |
+| `(site)`   | Tanıtım sayfası (`/`)                                                                                                                                                              | Herkese açık, SSR; içerik oturuma göre değişir ("Uygulamaya git" / "Demoyu dene")                                   |
 | `(auth)`   | `login` (form action, [`+page.server.ts`](<../../src/routes/(auth)/login/+page.server.ts>)), `logout` ([`+server.ts`](<../../src/routes/(auth)/logout/+server.ts>), yalnızca POST) | Oturum varsa `/app`'e yönlendirir (çıkış uç noktası layout'tan geçmez). Yalnızca tarayıcıda çizilir (`ssr = false`) |
-| `(app)`    | Uygulama (`/app/…`)                                                                                                                                                                | Oturum yoksa `/login`'e yönlendirir; yalnızca tarayıcıda çizilir (`ssr = false`); yanıtlar `no-store` (aşağıda)     |
-| `(public)` | Arayüzü olmayan açık uçlar (`/app-logo`)                                                                                                                                           | Herkese açık                                                                                                        |
+| `(app)`    | Uygulama (`/app/…`)                                                                                                                                                                | Oturum yoksa `/login`'e yönlendirir; yalnızca tarayıcıda çizilir (`ssr = false`)                                    |
+| `(public)` | Arayüzü olmayan açık uçlar (`/app-logo`)                                                                                                                                           | Herkese açık; kendi önbellek başlığını verir                                                                        |
 
-**`(app)` altına `+server.ts` konmaz:** `hooks.server.ts` route kimliği `/(app)` ile başlayan her oturumsuz isteği (veri ve remote istekleri hariç) `/login`'e yönlendirir ve `(app)` yanıtlarına `no-store` ekler; bir API uç noktası da bu kurala takılır (oturumsuz istemci JSON yerine 302 alır). Herkese açık uç noktalar `(public)`'e konur; oturum isteyen işler remote fonksiyonla yapılır.
+**Sayfa kapısı** ([`hooks.server.ts`](../../src/hooks.server.ts)): sayfa isteği (veri `__data.json` ve remote istekleri değil) sunucuda, çizimden önce yönlendirilir:
 
-**Çıkıştan sonra geri tuşu:** tarayıcı geri tuşunda sayfayı sunucuya sormadan geri/ileri önbelleğinden (bfcache) getirebilir; o zaman `(app)` layout denetimi çalışmaz ve eski sayfa görünür. Üç önlem:
+| İstek                           | Oturum | Sonuç          |
+| ------------------------------- | ------ | -------------- |
+| `(app)` sayfası                 | yok    | 302 → `/login` |
+| `(auth)` sayfası (yalnızca GET) | var    | 302 → `/app`   |
 
-- [`hooks.server.ts`](../../src/hooks.server.ts) `(app)` yanıtlarına `cache-control: no-store` ekler (tarayıcı sayfayı bu önbelleğe almaz). Başlık load'daki `setHeaders` ile verilmez: `ssr = false` olduğu için sunucu boş bir kabuk döner, layout `load`'u sonradan veri isteğinde çalışır.
-- Yine de önbellekten dönen sayfa ([`(app)/+layout.svelte`](<../../src/routes/(app)/+layout.svelte>), `pageshow` olayında `persisted`) baştan yüklenir.
-- Oturumsuz bir uygulama sayfası isteği `hooks.server.ts`'te doğrudan `/login`'e yönlendirilir (302). Yönlendirme yalnızca layout'ta olsaydı sunucu önce boş uygulama kabuğunu gönderir, yönlendirme JS yüklenip veri isteği yapılınca olurdu; geri tuşunda uygulama bir an görünürdü. Veri (`__data.json`) ve remote istekleri bu adımdan geçmez, kendi yönlendirmelerini yapar (layout `load`, `checkAuthenticated`).
+Yönlendirme yalnızca layout `load`'unda olsaydı (`ssr = false`) sunucu önce boş kabuğu gönderir, yönlendirme JS yüklenip veri isteği yapılınca olurdu; geri/ileri tuşunda sayfa bir an görünürdü. Veri ve remote istekleri kendi yönlendirmelerini yapar (layout `load`'ları, `checkAuthenticated`); istemci içi geçişler onlardan geçer. `(auth)`'ta yalnızca GET: çıkış (`POST /logout`) ve giriş formunun gönderimi yönlendirilmez.
 
-Playwright'ın tarayıcısında bfcache kapalıdır; testte bu durum olay taklidiyle denenir ([`user-menu.spec.ts`](../../tests/e2e/user-menu.spec.ts)).
+**`(app)` altına `+server.ts` konmaz:** kapı route kimliği `/(app)` ile başlayan her oturumsuz isteği `/login`'e yönlendirir; bir API uç noktası da bu kurala takılır (oturumsuz istemci JSON yerine 302 alır). `(auth)` altındaki bir GET uç noktası da oturumlu istemciyi `/app`'e yollar. Herkese açık uç noktalar `(public)`'e konur; oturum isteyen işler remote fonksiyonla yapılır.
+
+**Giriş ve çıkıştan sonra geri/ileri tuşu:** tarayıcı geri/ileri tuşunda sayfayı sunucuya sormadan geri/ileri önbelleğinden (bfcache) ya da HTTP önbelleğinden (geri/ileri gezinmede süresi geçmiş kopya da kullanılır) getirebilir; o zaman kapı ve layout denetimleri çalışmaz, eski sayfa görünür (ör. çıkıştan sonra uygulama ya da tanıtım sayfasında "Uygulamaya git"). Üç önlem:
+
+- Kapı (yukarıda): sunucuya gelen sayfa isteği oturuma göre yönlendirilir.
+- [`hooks.server.ts`](../../src/hooks.server.ts) `(public)` dışındaki bütün yanıtlara `cache-control: no-store` ekler (tarayıcı sayfayı önbelleğe almaz, her seferinde sunucuya sorar). Başlık load'daki `setHeaders` ile verilmez: `ssr = false` sayfalarda sayfa isteğinde load çalışmaz.
+- Yine de önbellekten dönen sayfa ([kök `+layout.svelte`](../../src/routes/+layout.svelte), `pageshow` olayında `persisted`) baştan yüklenir.
+
+Testler: [`user-menu.spec.ts`](../../tests/e2e/user-menu.spec.ts) (çıkıştan sonra geri, girişten sonra geri, geri-ileri sırası, tanıtım sayfası). Playwright'ın tarayıcısında bfcache kapalıdır; `pageshow` yedeği olay taklidiyle denenir.
 
 ---
 

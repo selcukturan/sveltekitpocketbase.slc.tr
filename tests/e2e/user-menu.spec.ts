@@ -139,7 +139,8 @@ test('çıkış tam sayfa yüklemesidir: demo → developer geçişinde yetkiler
 
 test("çıkıştan sonra geri tuşu uygulamayı göstermez: (app) no-store, bfcache'ten dönen sayfa yeniden yüklenir", async ({ page, request }) => {
 	expect((await request.get('/app/settings')).headers()['cache-control']).toBe('no-store'); // bfcache'e alınmaz
-	expect((await request.get('/')).headers()['cache-control']).toBeUndefined(); // yalnızca (app)
+	expect((await request.get('/')).headers()['cache-control']).toBe('no-store'); // (site) de oturuma bağlı
+	expect((await request.get('/app-logo')).headers()['cache-control']).not.toBe('no-store'); // (public) önbelleklenir
 
 	await page.goto('/app/settings');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ayarlar');
@@ -154,5 +155,44 @@ test("çıkıştan sonra geri tuşu uygulamayı göstermez: (app) no-store, bfca
 	await expect(page).toHaveURL(/\/login$/);
 	await page.goBack();
 	await expect(page).toHaveURL(/\/login$/); // oturum yok: hooks.server.ts uygulama sayfasını sunucuda girişe yönlendirir (302)
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Merhaba, Hoş Geldiniz');
+});
+
+test('girişten sonra geri tuşu giriş sayfasını göstermez: hooks.server.ts oturumlu giriş isteğini sunucuda uygulamaya yönlendirir (302)', async ({ page }) => {
+	await page.goto('/app/settings');
+	await page.getByRole('button', { name: 'Kullanıcı menüsü' }).click();
+	await page.getByRole('menuitem', { name: 'Çıkış Yap' }).click();
+	await expect(page).toHaveURL(/\/login$/);
+	await page.getByRole('button', { name: 'Giriş' }).click();
+	await expect(page).toHaveURL(/\/app$/);
+
+	// Giriş sayfası (ssr=false) boş kabuk olarak bile gelmez: sayfa isteği sunucuda yönlendirilir
+	const loginDoc = page.waitForResponse((r) => r.request().resourceType() === 'document' && r.url().endsWith('/login'));
+	await page.goBack();
+	expect((await loginDoc).status()).toBe(302);
+	await expect(page).toHaveURL(/\/app$/);
+	await expect(page.getByRole('button', { name: 'Giriş' })).toHaveCount(0);
+});
+
+test('çıkıştan sonra geri ve ileri: tanıtım sayfası oturumsuz çizilir (no-store), uygulama sayfaları girişe döner', async ({ page }) => {
+	await page.goto('/');
+	await expect(page.getByRole('link', { name: 'Uygulamaya git' }).first()).toBeVisible();
+	await page.goto('/app/settings');
+	await page.getByRole('button', { name: 'Kullanıcı menüsü' }).click();
+	await page.getByRole('menuitem', { name: 'Çıkış Yap' }).click();
+	await expect(page).toHaveURL(/\/login$/);
+
+	await page.goBack(); // /app/settings → girişe
+	await expect(page).toHaveURL(/\/login$/);
+	await page.goBack(); // tanıtım sayfası önbellekten değil sunucudan: "Uygulamaya git" yerine "Demoyu dene"
+	await expect(page).toHaveURL(/\/$/);
+	await expect(page.getByRole('link', { name: 'Demoyu dene' }).first()).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Uygulamaya git' })).toHaveCount(0);
+
+	await page.goForward(); // uygulama sayfasının kaydı: yine giriş
+	await expect(page).toHaveURL(/\/login$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Merhaba, Hoş Geldiniz');
+	await page.goForward();
+	await expect(page).toHaveURL(/\/login$/);
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Merhaba, Hoş Geldiniz');
 });

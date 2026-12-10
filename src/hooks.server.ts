@@ -45,21 +45,25 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const theme = pick(event.cookies.get(THEME_COOKIE), THEMES) ?? settings.default_theme;
 	event.locals.lang = lang;
 
-	// 🚪 Oturumsuz uygulama sayfası: sunucuda doğrudan girişe ##########################################################################
-	// (app) ssr=false: yönlendirme yalnızca (app)/+layout.server.ts'te olsaydı sunucu önce boş uygulama kabuğunu gönderir,
-	// yönlendirme JS yüklenip veri isteği yapılınca olurdu (çıkıştan sonra geri tuşunda uygulama bir an görünüyordu).
-	// Yalnızca sayfa isteği: veri (__data.json) ve remote istekleri kendi yönlendirmelerini yapar (layout load,
-	// checkAuthenticated). Yanıt aşağıdaki çerez adımından geçer (geçersiz çerez silinir).
-	const toLogin = !event.locals.user && event.route.id?.startsWith('/(app)') && !event.isDataRequest && !event.isRemoteRequest;
-	const response = toLogin
-		? new Response(null, { status: 302, headers: { location: '/login' } })
-		: await resolve(event, {
-				transformPageChunk: ({ html }) =>
-					html
-						.replaceAll('%slc.lang%', lang)
-						.replaceAll('%slc.theme%', theme)
-						.replaceAll('%slc.themeClass%', theme === 'dark' ? 'dark' : '')
-			});
+	// 🚪 Sayfa kapısı: oturumsuz uygulama sayfası → giriş, oturumlu giriş sayfası → uygulama ###########################################
+	// (app) ve (auth) ssr=false: yönlendirme yalnızca layout load'da olsaydı sunucu önce boş kabuğu gönderir, yönlendirme
+	// JS yüklenip veri isteği yapılınca olurdu (geri/ileri tuşunda sayfa bir an görünüyordu). Yalnızca sayfa isteği: veri
+	// (__data.json) ve remote istekleri kendi yönlendirmelerini yapar (layout load'lar, checkAuthenticated). (auth)'ta yalnızca
+	// GET: çıkış (POST /logout) ve giriş formu gönderimi yönlendirilmez. Yanıt aşağıdaki çerez adımından geçer.
+	const isPage = !event.isDataRequest && !event.isRemoteRequest;
+	const group = event.route.id?.split('/')[1];
+	const toLogin = isPage && !event.locals.user && group === '(app)';
+	const toApp = isPage && !!event.locals.user && group === '(auth)' && event.request.method === 'GET';
+	const response =
+		toLogin || toApp
+			? new Response(null, { status: 302, headers: { location: toLogin ? '/login' : '/app' } })
+			: await resolve(event, {
+					transformPageChunk: ({ html }) =>
+						html
+							.replaceAll('%slc.lang%', lang)
+							.replaceAll('%slc.theme%', theme)
+							.replaceAll('%slc.themeClass%', theme === 'dark' ? 'dark' : '')
+				});
 	// 🔽 - istek sunucu tarafından işlendikten sonraki kodlar aşağıdadır.
 	// 📡 after resolving the request #################################################################################################
 
@@ -79,11 +83,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 		);
 	}
 
-	// 🚫💾 Uygulama sayfaları önbelleğe alınmaz ##########################################################################################
-	// (app) ssr=false: sunucu boş bir kabuk döner, oturum denetimi ((app)/+layout.server.ts) sonradan veri isteğinde çalışır;
-	// bu yüzden başlık load'daki setHeaders ile değil burada. no-store: tarayıcı geri/ileri önbelleğine (bfcache) almaz,
-	// çıkıştan sonra geri tuşu eski sayfayı bellekten getirmez, sunucuya sorar. Yedeği: (app)/+layout.svelte pageshow.
-	if (event.route.id?.startsWith('/(app)')) response.headers.set('cache-control', 'no-store');
+	// 🚫💾 Sayfalar önbelleğe alınmaz ###################################################################################################
+	// Her sayfa oturuma bağlı: (app) ve (auth) yukarıdaki kapıdan geçer, (site) oturuma göre farklı çizilir ("Uygulamaya git"
+	// / "Demoyu dene"). no-store: tarayıcı geri/ileri önbelleğine (bfcache) almaz; giriş ya da çıkıştan sonra geri/ileri
+	// tuşu eski sayfayı bellekten getirmez, sunucuya sorar. (app) ve (auth) ssr=false olduğundan başlık load'daki setHeaders
+	// ile değil burada (sayfa isteğinde load çalışmaz). İstisna (public): herkese açık önbelleklenen yanıtlar (/app-logo).
+	// Yedeği: kök +layout.svelte pageshow.
+	if (event.route.id && group !== '(public)') response.headers.set('cache-control', 'no-store');
 
 	// 🏆 ############################################################################################################################
 	return response;
