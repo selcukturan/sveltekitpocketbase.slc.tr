@@ -14,25 +14,28 @@ const sessionKey = (auth: App.Locals['auth']) => auth.token + JSON.stringify(aut
 export const handle: Handle = async ({ event, resolve }) => {
 	const isProduction = NODE_ENV === 'production';
 
+	// Route grubu: (site), (auth), (app), (public); bulunamayan adreste undefined
+	const group = event.route.id?.split('/')[1];
+
 	// 🚀 PB ve AuthStore örneği oluştur ##############################################################################################
-	const { pb, auth } = createPocketBaseInstance(event);
+	// (public) oturum bilmez: çerez hiç okunmaz; locals.auth boş, locals.user null, locals.pb anonim. Yanıtları herkese
+	// açık önbelleklenir; oturum değişmediği için set-cookie de yazılmaz (oturumu silmek çerezi silerdi).
+	const { pb, auth } = createPocketBaseInstance(event, group !== '(public)');
 	event.locals.pb = pb;
 	event.locals.auth = auth;
 	// Çerezden okunan oturum; istek sonunda değişmediyse set-cookie gönderilmez
 	const sessionAtStart = sessionKey(auth);
 
-	// Route grubu: (site), (auth), (app), (public); bulunamayan adreste undefined
-	const group = event.route.id?.split('/')[1];
-
 	// ⌛🔒 Token kontrolü ve yenileme ################################################################################################
-	// (public) yanıtları herkese açık önbelleklenir, yenilenen token çereze yazılmaz (aşağıda): yenileme atlanır.
 	// Hata: PocketBase token'ı reddettiyse (401/403/404: geçersiz token, silinmiş ya da kapatılmış hesap) oturum silinir.
 	// Geçici hatada (PocketBase kapalı ya da yeniden başlıyor, ağ, 5xx, 429 istek sınırı) çerez korunur, yalnızca bu istek
-	// oturumsuz sayılır: kesinti herkesin oturumunu kapatmaz, doğrulanamayan çerezle de kapıdan geçilmez.
+	// oturumsuz sayılır: kesinti herkesin oturumunu kapatmaz, doğrulanamayan çerezle de kapıdan geçilmez. Token locals.pb'de
+	// kalır (çerez korunsun); korumalı yollar locals.user'a baktığı için kapanır, PocketBase çağrıları token'ı kendisi
+	// doğrular. Arka plan istekleri (shouldSkipAuthRefresh) de yenilemez: boşta kalan oturumun süresi dolsun diye.
 	let unverified = false;
 	try {
 		if (event.locals.auth.isValid) {
-			if (group !== '(public)' && !shouldSkipAuthRefresh(event)) {
+			if (!shouldSkipAuthRefresh(event)) {
 				await event.locals.pb.collection(Collections.SysUsers).authRefresh();
 			}
 		} else {

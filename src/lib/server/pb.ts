@@ -18,11 +18,11 @@ export class CustomAuthStore extends BaseAuthStore {
 // IP okunamadı uyarısı sunucu açık kaldığı sürece bir kez yazılır (her istekte log dolmasın)
 let addressWarned = false;
 
-// Fabrika Fonksiyonu (Tüm kurulumu yöneten yer)
-export function createPocketBaseInstance(event: RequestEvent): { pb: TypedPocketBase; auth: CustomAuthStore } {
+// Fabrika Fonksiyonu (Tüm kurulumu yöneten yer). withSession: false → çerez okunmaz, istemci anonimdir ((public) uçları).
+export function createPocketBaseInstance(event: RequestEvent, withSession = true): { pb: TypedPocketBase; auth: CustomAuthStore } {
 	const auth = new CustomAuthStore();
 
-	auth.loadFromCookie(event.request.headers.get('cookie') || '');
+	if (withSession) auth.loadFromCookie(event.request.headers.get('cookie') || '');
 
 	const pb = new PocketBase(PB_BACKEND_URL, auth, 'tr-TR') as TypedPocketBase;
 
