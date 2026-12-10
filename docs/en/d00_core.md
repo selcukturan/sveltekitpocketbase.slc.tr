@@ -444,9 +444,9 @@ const save = formInput.createFormSave({ updates: () => [getSettings()], onSucces
 | Success                   | `drawer?.closeClean()`, `onSuccess('toast_saved_title', …)`     |
 | Server error (403, 500 …) | `onError(error)` → toast                                        |
 
-Queries to refresh are provided via `list` (→ `list.updates`) or `updates` (invoked at submission time); `submit().updates(...)` is handled inside the helper. When a custom flow is needed (e.g., login page), `enhance(async ({ submit }) => …)` is written directly.
+Queries to refresh are provided via `list` (→ `list.updates`) or `updates` (invoked at submission time); `submit().updates(...)` is handled inside the helper. When a custom flow is needed, `enhance(async ({ submit }) => …)` is written directly.
 
-Tests: drawer forms in [`form-inputs.spec.ts`](../../tests/e2e/form-inputs.spec.ts), persistent page form (clean state after save, Reset, persistence) in [`settings.spec.ts`](../../tests/e2e/settings.spec.ts).
+Tests: drawer forms in [`form-inputs.spec.ts`](../../tests/e2e/form-inputs.spec.ts), persistent page form (clean state after save, Reset, persistence) in [`app-settings.spec.ts`](../../tests/e2e/app-settings.spec.ts).
 
 > [!NOTE]
 > The server `form` function must return a value on success; see [Rules and pitfalls](#rules-and-pitfalls). This dependency would go away if the Form component owned submission (`onsave` prop, `enhance` inside Form); deferred for now.

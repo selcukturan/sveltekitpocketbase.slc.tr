@@ -53,6 +53,7 @@ The **single source of truth** for production settings is [`.env.production`](..
 | `PB_BACKEND_URL`  | `http://s_pocketbase:8097` | Internal network address the app uses to reach PocketBase.                                  |
 | `TZ`              | `Europe/Istanbul`          | Timezone.                                                                                   |
 | `BODY_SIZE_LIMIT` | `10485760`                 | Request body size limit (bytes).                                                            |
+| `ADDRESS_HEADER`  | `CF-Connecting-IP`         | Header from which the visitor's IP is read. See [Rate limiting](#rate-limiting).            |
 
 The compose file deliberately contains no `${...}` placeholders and hardcodes the ports. Reason: platforms like Coolify auto-create an empty UI variable for every `${VAR}`; an empty value overrides the file and causes errors like `Invalid ORIGIN: ''` or `413` on every POST.
 
@@ -99,7 +100,19 @@ In either case, change the passwords of the [preset accounts](#preset-accounts-f
 
 PocketBase's rate limiter (**Settings → Application → Rate limiting**) ships with default rules (e.g., `*:auth`: 2 login attempts per 3 seconds) but is disabled by default. Enabling it throttles login attempts; when exceeded, the login form shows "Too many attempts…" ([`login/+page.server.ts`](<../../src/routes/(auth)/login/+page.server.ts>), PocketBase's 429 response).
 
-**Real client IP first:** requests to PocketBase are sent by the SvelteKit server, not the browser. Because PocketBase tracks limits per IP, without configuration all users appear as a single IP (the app server) and share one quota. The app forwards the visitor's IP in the `cf-connecting-ip` header ([`server/pb.ts`](../../src/lib/server/pb.ts)); add this header under **Settings → Application → Trusted proxy** in PocketBase. Only trust this header if PocketBase is not directly reachable (or sits behind Cloudflare, which overwrites the header itself); otherwise a client could spoof an IP and bypass the limit.
+**Real client IP first:** requests to PocketBase are sent by the SvelteKit server, not the browser. Because PocketBase tracks limits per IP, without configuration all users appear as a single IP (the app server) and share one quota. Therefore, the app forwards the visitor's IP on every request as a single value in the `cf-connecting-ip` header ([`server/pb.ts`](../../src/lib/server/pb.ts)); add this header under **Settings → Application → Trusted proxy** in PocketBase.
+
+The app does not guess the visitor's IP itself; adapter-node is told which header to read via environment variables (`event.getClientAddress()`):
+
+- **Behind Cloudflare** (our setup): `ADDRESS_HEADER=CF-Connecting-IP`. Cloudflare sets this header itself.
+- **Behind another proxy** (nginx, Traefik, Caddy): `ADDRESS_HEADER=X-Forwarded-For` and `XFF_DEPTH=1` (the number of proxies in front of you). The list is counted from the right; the leftmost value supplied by the client is never used.
+- **No proxy:** omit `ADDRESS_HEADER`; the socket address of the connection is used.
+
+When `ADDRESS_HEADER` is set, `event.getClientAddress()` reads the IP from that header; when unset, it returns the connection's address. Behind a proxy, that address is the proxy's own IP (e.g. `172.18.x.x` on a Docker network): without the variable, all users still count as a single IP. The variable is read from the environment at server startup, not baked into the build.
+
+The header can only be trusted if the app is reachable **exclusively** through that proxy. If the app's port is exposed directly, a client can forge the header and appear as a different IP on every request to bypass the limit. If the expected header is missing from a request, the app sends no IP to PocketBase (that request counts under the app server's IP).
+
+**PocketBase setup:** enter `CF-Connecting-IP` in **Trusted IP proxy headers**. The **IP priority** option (leftmost vs. rightmost IP) only matters for comma-separated lists like `X-Forwarded-For`; because the app always sends a single IP, it can stay at the default. The **Resolved user IP** box in the same section verifies your configuration: when accessing the panel through Cloudflare, Cloudflare also attaches this header to panel requests, so you should see your own IP there (not a Docker network address). Then check the **Logs** screen to confirm that requests coming from the app (e.g. login) record the visitor's IP.
 
 ## Updates and migrations
 
@@ -120,5 +133,5 @@ All data (records, uploaded files, settings) lives in `pb_data`. Use PocketBase'
 - [ ] Demo credentials are removed from the login page.
 - [ ] Permissions (**Settings → Access Control → Permissions**) are configured to your own rules.
 - [ ] PocketBase admin panel is closed externally or protected.
-- [ ] If rate limiting is enabled, `cf-connecting-ip` is configured under **Trusted proxy** (otherwise all users count as a single IP).
+- [ ] If rate limiting is enabled, `cf-connecting-ip` is configured under **Trusted proxy** (otherwise all users count as a single IP) and `ADDRESS_HEADER` in `.env.production` matches the proxy in front of your app (if not Cloudflare, use `X-Forwarded-For` + `XFF_DEPTH`; if no proxy, remove the line).
 - [ ] Backups are enabled.
