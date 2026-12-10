@@ -32,9 +32,7 @@ const LABELS = [
 
 async function openCreate(page: Page) {
 	await page.goto(URL);
-	// Tablo dolunca sayfa hazırdır (yetki bilgisi gelmiş, düğmeler çizilmiş). Tam koşuda paralel testler aynı sunucuya ve
-	// büyük tabloya yüklenir, ilk hücre ara sıra 5 sn'yi aşar: openUpdate gibi 10 sn.
-	await expect(cell(page, 0, 3)).toBeVisible({ timeout: 10_000 });
+	await expect(cell(page, 0, 3)).toBeVisible();
 	await page.getByRole('button', { name: 'Oluştur' }).first().click();
 	await expect(drawer(page).getByLabel('Metin (Gerekli)')).toBeVisible();
 	return drawer(page);

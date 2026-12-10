@@ -24,6 +24,9 @@ export default defineConfig({
 	fullyParallel: false,
 	retries: 0,
 	reporter: [['list']],
+	// Tam koşuda paralel testler tek dev sunucusuna, tek PocketBase'e ve büyük tabloya (demo_crud) yüklenir; ilk yükleme ara
+	// sıra varsayılan 5 sn'yi aşıyordu. Geçen testleri yavaşlatmaz (koşul sağlanınca hemen ilerler); kısa süreler açıkça verilir.
+	expect: { timeout: 10_000 },
 	use: {
 		baseURL,
 		trace: 'retain-on-failure',
