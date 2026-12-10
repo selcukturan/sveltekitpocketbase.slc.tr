@@ -36,6 +36,7 @@ Her sayfa üç dosyadan oluşur:
 ## İçindekiler
 
 - [Temel ilkeler](#temel-ilkeler)
+- [Gezinme kuralı ve route grupları](#gezinme-kuralı-ve-route-grupları)
 - [Genel akış](#genel-akış)
 - [page.shared.ts: şemalar](#pagesharedts-şemalar)
 - [Input builder'ları](#input-builderları)
@@ -68,6 +69,35 @@ Her sayfa üç dosyadan oluşur:
    Boş değer (`''`, `0`, `[]`) için diğer kontroller (`min`, `max` vb.) atlanır; boşluğu yalnızca `required` kontrol eder.
 
 5. **Doğrulama üç katmanlıdır.** Önce istemcide ön kontrol (preflight), sonra sunucuda valibot, en son PocketBase. Üç katmandan gelen hatalar da ilgili input'un altında, çevrilmiş olarak görünür.
+6. **Her istek remote fonksiyondur; giriş ve çıkış hariç.** Ayrıntı: [Gezinme kuralı ve route grupları](#gezinme-kuralı-ve-route-grupları).
+
+---
+
+## Gezinme kuralı ve route grupları
+
+| İş              | Nasıl çalışır                                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Giriş, çıkış    | Klasik form (`<form method="POST">`, enhance yok). Sunucu 303 ile yönlendirir, tarayıcı sayfayı baştan yükler. JS olmadan da çalışır. |
+| Diğer her şey   | Remote fonksiyonlar (`query`, `form`, `command`) ve istemci içi geçiş (sayfa yenilenmez).                                             |
+| Erişim denetimi | Her grubun `+layout.server.ts` dosyası. Asıl yetki denetimi yine her remote fonksiyonda (`requirePermission`).                        |
+
+**Neden giriş ve çıkış tam sayfa yüklemesi:** tarayıcıdaki sorgu önbelleği (yetkiler, menü, bildirimler…) oturuma bağlıdır. Kullanıcı değişip sayfa yenilenmezse önceki kullanıcının verisi bellekte kalır: demo'dan çıkıp developer olarak girince düğmeler sayfa yenilenene kadar demo'ya göre çiziliyordu. Tam yükleme belleği boşaltır; her sorguyu tek tek tazelemeye gerek kalmaz.
+
+**Route grupları** (adrese girmez; her route bir gruptadır):
+
+| Grup       | İçerik                                                                                                                                                                             | Denetim ve çizim                                                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `(site)`   | Tanıtım sayfası (`/`)                                                                                                                                                              | Herkese açık, SSR                                                                                               |
+| `(auth)`   | `login` (form action, [`+page.server.ts`](<../../src/routes/(auth)/login/+page.server.ts>)), `logout` ([`+server.ts`](<../../src/routes/(auth)/logout/+server.ts>), yalnızca POST) | Oturum varsa `/app`'e yönlendirir (çıkış uç noktası layout'tan geçmez). Giriş sayfası SSR                       |
+| `(app)`    | Uygulama (`/app/…`)                                                                                                                                                                | Oturum yoksa `/login`'e yönlendirir; yalnızca tarayıcıda çizilir (`ssr = false`); yanıtlar `no-store` (aşağıda) |
+| `(public)` | Arayüzü olmayan açık uçlar (`/app-logo`)                                                                                                                                           | Herkese açık                                                                                                    |
+
+**Çıkıştan sonra geri tuşu:** tarayıcı geri tuşunda sayfayı sunucuya sormadan geri/ileri önbelleğinden (bfcache) getirebilir; o zaman `(app)` layout denetimi çalışmaz ve eski sayfa görünür. İki önlem:
+
+- [`hooks.server.ts`](../../src/hooks.server.ts) `(app)` yanıtlarına `cache-control: no-store` ekler (tarayıcı sayfayı bu önbelleğe almaz). Başlık load'daki `setHeaders` ile verilmez: `ssr = false` olduğu için sunucu boş bir kabuk döner, layout `load`'u sonradan veri isteğinde çalışır.
+- Yine de önbellekten dönen sayfa ([`(app)/+layout.svelte`](<../../src/routes/(app)/+layout.svelte>), `pageshow` olayında `persisted`) baştan yüklenir.
+
+Playwright'ın tarayıcısında bfcache kapalıdır; testte bu durum olay taklidiyle denenir ([`user-menu.spec.ts`](../../tests/e2e/user-menu.spec.ts)).
 
 ---
 

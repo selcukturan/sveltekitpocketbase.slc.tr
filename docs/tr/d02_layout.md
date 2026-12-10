@@ -385,7 +385,7 @@ Uygulama ayarları: `getSettings` → `view`, `updateSettings` → `update` (izi
 - **`getMyAccess` senkron okunur:** script'te bir kez `await getMyAccess()` (sayfa yetki bilinmeden çizilmesin), sonra `$derived(getMyAccess().current…)`. `$derived(await getMyAccess())` yazmayın: yetki değiştiren komutlar `getMyAccess`'i aynı yanıtta tazeler; her tazelemede async iş başlatan bu ifade, aynı yanıtla gelen tablo güncellemesini (yetki matrisi) sıra karışınca kaybettiriyordu (ekranda eski değer kalıyordu; satır sayısı da değiştiğinde ve yük altında).
 - **`await` sırası:** bileşen script'inde `await`'ten sonraki kod bileşen bağlamında çalışmaz (`getContext`, `createToaster`, `afterNavigate` hata verir). `await getMyAccess()` bu çağrılardan sonra, script'in **sonuna** yazılır.
 - **İzin değişince:** açık oturumda menü ve düğmeler sayfa yenilenene kadar eski kalır; sunucudaki kontrol ise her istekte güncel veriyi okur.
-- **Çıkış tam sayfa yüklemesidir:** çıkış düğmesi `/logout` adresine düz form gönderir ([`routes/(auth)/logout/+server.ts`](<../../src/routes/(auth)/logout/+server.ts>): oturumu siler, girişe yönlendirir). Tarayıcı sayfayı baştan yüklediği için önceki kullanıcının bellekteki sorguları (yetkiler, bildirimler…) silinir. Remote form ile istemci içi geçişte yetki sorgusu tazelenmiyordu: demo'dan çıkıp developer olarak girince düğmeler sayfa yenilenene kadar demo'ya göre çiziliyordu.
+- **Giriş ve çıkış tam sayfa yüklemesidir:** kullanıcı değişince önceki kullanıcının tarayıcıdaki yetki sorguları kalmaz (bkz. [Gezinme kuralı ve route grupları](./d00_core.md#gezinme-kuralı-ve-route-grupları)).
 
 ### Yetki ekranı (3d)
 
