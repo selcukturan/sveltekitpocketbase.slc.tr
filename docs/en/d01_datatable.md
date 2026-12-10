@@ -122,23 +122,23 @@ datatable/
   parts/   internal parts (bottom bar, editor, action button)
 ```
 
-| File                                                | Responsibility                                                                                                                                       |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DataTable.svelte`                                  | Root component: sets up context, renders the grid, bottom bar, and skeleton; owns row selection (initial `selected`, mutations via `table.helpers`). |
-| `HeaderCell` / `DataCell` / `FooterCell` (+ `…Row`) | Cell components; usable inside your own row snippets.                                                                                                |
-| `Value.svelte`                                      | Formats values by column type (locale-aware date/number, bool ✓, comma-joined list…).                                                                |
-| `state/context.svelte.ts`                           | `TableContext`: props, data reconciliation, virtual scrolling, column layout, freeze, event listeners, copy, summary.                                |
-| `state/navigation.svelte.ts`                        | `GridCursor`: active cell, range(s), keyboard navigation, scroll-into-view.                                                                          |
-| `state/selection.svelte.ts`                         | `RowSelection`: row selection (by `id`).                                                                                                             |
-| `state/editing.svelte.ts`                           | `CellEditor`: cell editing, validation, paste, "saving" state.                                                                                       |
-| `state/list-state.svelte.ts`                        | `ListState` / `createList`: filter, pagination, sorting, and query.                                                                                  |
-| `utils/sort.ts`                                     | Sort string utilities: `parseSort`, `formatSort`, `nextSort`, `isValidSort` (pure; also used on the server).                                         |
-| `utils/footer.ts`                                   | Footer shortcuts: `parseAggregate`, `aggregate`, `formatAggregate`.                                                                                  |
-| `utils/format.ts`                                   | Intl formatter cache: `numberFormat`, `dateFormat` (instantiated once per options + locale).                                                         |
-| `utils/filter.ts`                                   | `defineFilters`: validation schema, safe PocketBase filter, and FilterBar fields from a filter definition.                                           |
-| `utils/table.ts`                                    | `defineTable`: columns and permissions in one definition; list/edit schemas, filters, `canEdit`, `columnsFor<Item>()`.                               |
-| `parts/CellInput.svelte`                            | Cell editor (text, number, date, select).                                                                                                            |
-| `parts/`                                            | Bottom bar parts (pagination, per-page, columns, settings), action button, context menu (`ContextMenu`, `MenuItem`), filter bar (`FilterBar`).       |
+| File                                                | Responsibility                                                                                                                                                                                  |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DataTable.svelte`                                  | Root component: sets up context, renders the grid, bottom bar, and skeleton; owns row selection (initial `selected`, mutations via `table.helpers`).                                            |
+| `HeaderCell` / `DataCell` / `FooterCell` (+ `…Row`) | Cell components; usable inside your own row snippets.                                                                                                                                           |
+| `Value.svelte`                                      | Formats values by column type (locale-aware date/number, bool ✓, comma-joined list…).                                                                                                           |
+| `state/context.svelte.ts`                           | `TableContext`: props, data reconciliation, virtual scrolling, column layout, freeze, event listeners, copy, summary.                                                                           |
+| `state/navigation.svelte.ts`                        | `GridCursor`: active cell, range(s), keyboard navigation, scroll-into-view.                                                                                                                     |
+| `state/selection.svelte.ts`                         | `RowSelection`: row selection (by `id`).                                                                                                                                                        |
+| `state/editing.svelte.ts`                           | `CellEditor`: cell editing, validation, paste, "saving" state.                                                                                                                                  |
+| `state/list-state.svelte.ts`                        | `ListState` / `createList`: filter, pagination, sorting, and query.                                                                                                                             |
+| `utils/sort.ts`                                     | Sort string utilities: `parseSort`, `formatSort`, `nextSort`, `isValidSort` (pure; also used on the server).                                                                                    |
+| `utils/footer.ts`                                   | Footer shortcuts: `parseAggregate`, `aggregate`, `formatAggregate`.                                                                                                                             |
+| `utils/format.ts`                                   | Intl formatter cache: `numberFormat`, `dateFormat` (instantiated once per options + locale).                                                                                                    |
+| `utils/filter.ts`                                   | `defineFilters`: validation schema, safe PocketBase filter, and FilterBar fields from a filter definition.                                                                                      |
+| `utils/table.ts`                                    | `defineTable`: columns and permissions in one definition; list/edit schemas, filters, `canEdit`, `columnsFor<Item>()`.                                                                          |
+| `parts/CellInput.svelte`                            | Cell editor (text, number, date, select).                                                                                                                                                       |
+| `parts/`                                            | Bottom bar parts (pagination, per-page, columns, settings), action button, context menu (`ContextMenu`, `MenuItem`), filter bar (`FilterBar`), tree indentation and guide lines (`TreeIndent`). |
 
 Design principles:
 
@@ -903,6 +903,7 @@ All colors come from CSS variables and adapt automatically to light and dark the
 - **`persist` keys must be unique across the app.** Two tables sharing a key overwrite each other's settings.
 - **`freezeLeft` / `freezeRight` count visible columns.** For example, the select column is hidden when `selection` is off, shifting the count by one.
 - **Pagination and sorting are locked while a request is in flight.** Both the UI is disabled and `ListState` ignores calls.
+- **Pagination controls hide when there are few records.** Page buttons appear only when there are multiple pages, and the per-page selector appears only when the record count exceeds the smallest option (30) (otherwise every option yields the same result). The range text (`1–12 / 12 records`) always stays.
 - **Batch operation limit:** Paste and bulk delete schemas accept at most 1,000 items per request.
 - **Breaking change (alpha.171):** `RangeInfo` now contains `ranges: CellRange[]`; `KeyContext.range` was renamed to `ranges`.
 - **Breaking change (alpha.208):** `bind:range` was removed; read the range summary via `onRangeChange(info)`.
