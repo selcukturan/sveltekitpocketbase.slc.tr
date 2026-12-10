@@ -10,6 +10,7 @@
 - [Deploying with Docker Compose](#deploying-with-docker-compose)
 - [How we do it: Coolify and Cloudflare](#how-we-do-it-coolify-and-cloudflare)
 - [PocketBase admin panel](#pocketbase-admin-panel)
+- [Rate limiting](#rate-limiting)
 - [Updates and migrations](#updates-and-migrations)
 - [Backups](#backups)
 - [Pre-launch checklist](#pre-launch-checklist)
@@ -94,6 +95,12 @@ PocketBase's admin panel (`/_/`) grants access to the entire database. Options:
 
 In either case, change the passwords of the [preset accounts](#preset-accounts-first-steps).
 
+## Rate limiting
+
+PocketBase's rate limiter (**Settings → Application → Rate limiting**) ships with default rules (e.g., `*:auth`: 2 login attempts per 3 seconds) but is disabled by default. Enabling it throttles login attempts; when exceeded, the login form shows "Too many attempts…" ([`login/+page.server.ts`](<../../src/routes/(auth)/login/+page.server.ts>), PocketBase's 429 response).
+
+**Real client IP first:** requests to PocketBase are sent by the SvelteKit server, not the browser. Because PocketBase tracks limits per IP, without configuration all users appear as a single IP (the app server) and share one quota. The app forwards the visitor's IP in the `cf-connecting-ip` header ([`server/pb.ts`](../../src/lib/server/pb.ts)); add this header under **Settings → Application → Trusted proxy** in PocketBase. Only trust this header if PocketBase is not directly reachable (or sits behind Cloudflare, which overwrites the header itself); otherwise a client could spoof an IP and bypass the limit.
+
 ## Updates and migrations
 
 - Pull the new version and rebuild the images (`git pull` + `docker compose ... up -d --build`, or automatically on push in Coolify).
@@ -113,4 +120,5 @@ All data (records, uploaded files, settings) lives in `pb_data`. Use PocketBase'
 - [ ] Demo credentials are removed from the login page.
 - [ ] Permissions (**Settings → Access Control → Permissions**) are configured to your own rules.
 - [ ] PocketBase admin panel is closed externally or protected.
+- [ ] If rate limiting is enabled, `cf-connecting-ip` is configured under **Trusted proxy** (otherwise all users count as a single IP).
 - [ ] Backups are enabled.

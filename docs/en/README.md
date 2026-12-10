@@ -162,6 +162,7 @@ Deploying to a server: two containers (app and PocketBase), first steps for pres
 - [Deploying with Docker Compose](./d05_deployment.md#deploying-with-docker-compose)
 - [How we do it: Coolify and Cloudflare](./d05_deployment.md#how-we-do-it-coolify-and-cloudflare)
 - [PocketBase admin panel](./d05_deployment.md#pocketbase-admin-panel)
+- [Rate limiting](./d05_deployment.md#rate-limiting)
 - [Updates and migrations](./d05_deployment.md#updates-and-migrations)
 - [Backups](./d05_deployment.md#backups)
 - [Pre-launch checklist](./d05_deployment.md#pre-launch-checklist)

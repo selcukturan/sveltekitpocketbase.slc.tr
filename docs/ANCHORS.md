@@ -134,6 +134,7 @@ Uygulamanın bağlandığı tüm Türkçe slug'lar korunmuştur (hiçbiri deği�
 | `d05_deployment.md`      | `docker-compose-ile-kurulum`                                | `deploying-with-docker-compose`                                         |
 | `d05_deployment.md`      | `biz-böyle-yapıyoruz-coolify-ve-cloudflare`                 | `how-we-do-it-coolify-and-cloudflare`                                   |
 | `d05_deployment.md`      | `pocketbase-yönetim-paneli`                                 | `pocketbase-admin-panel`                                                |
+| `d05_deployment.md`      | `rate-limiting-istek-sınırı`                                | `rate-limiting`                                                         |
 | `d05_deployment.md`      | `güncelleme-ve-migrationlar`                                | `updates-and-migrations`                                                |
 | `d05_deployment.md`      | `yedekleme`                                                 | `backups`                                                               |
 | `d05_deployment.md`      | `yayın-öncesi-kontrol-listesi`                              | `pre-launch-checklist`                                                  |

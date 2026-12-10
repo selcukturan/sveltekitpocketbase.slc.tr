@@ -162,6 +162,7 @@ Sunucuda yayına alma: iki konteyner (uygulama ve PocketBase), hazır hesaplar i
 - [Docker Compose ile kurulum](./d05_deployment.md#docker-compose-ile-kurulum)
 - [Biz böyle yapıyoruz: Coolify ve Cloudflare](./d05_deployment.md#biz-böyle-yapıyoruz-coolify-ve-cloudflare)
 - [PocketBase yönetim paneli](./d05_deployment.md#pocketbase-yönetim-paneli)
+- [Rate limiting: istek sınırı](./d05_deployment.md#rate-limiting-istek-sınırı)
 - [Güncelleme ve migration'lar](./d05_deployment.md#güncelleme-ve-migrationlar)
 - [Yedekleme](./d05_deployment.md#yedekleme)
 - [Yayın öncesi kontrol listesi](./d05_deployment.md#yayın-öncesi-kontrol-listesi)
