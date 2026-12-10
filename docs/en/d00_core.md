@@ -89,20 +89,29 @@ Example implementation: [`src/routes/(app)/app/data-table/crud/simple/`](<../../
 
 | Group      | Contents                                                                                                                                                                       | Guard and rendering                                                                                                  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `(site)`   | Landing page (`/`)                                                                                                                                                             | Public, SSR                                                                                                          |
+| `(site)`   | Landing page (`/`)                                                                                                                                                             | Public, SSR; content adapts to session ("Open the app" / "Try the demo")                                             |
 | `(auth)`   | `login` (form action, [`+page.server.ts`](<../../src/routes/(auth)/login/+page.server.ts>)), `logout` ([`+server.ts`](<../../src/routes/(auth)/logout/+server.ts>), POST only) | Redirects to `/app` if authenticated (the logout endpoint bypasses the layout). Client-rendered only (`ssr = false`) |
-| `(app)`    | Application (`/app/…`)                                                                                                                                                         | Redirects to `/login` if unauthenticated; client-rendered only (`ssr = false`); responses use `no-store` (below)     |
-| `(public)` | Headless public endpoints (`/app-logo`)                                                                                                                                        | Public                                                                                                               |
+| `(app)`    | Application (`/app/…`)                                                                                                                                                         | Redirects to `/login` if unauthenticated; client-rendered only (`ssr = false`)                                       |
+| `(public)` | Headless public endpoints (`/app-logo`)                                                                                                                                        | Public; sets its own cache header                                                                                    |
 
-**Do not place `+server.ts` under `(app)`:** `hooks.server.ts` redirects every unauthenticated request whose route id starts with `/(app)` (excluding data and remote requests) to `/login` and adds `no-store` to `(app)` responses; an API endpoint would be caught by the same rule (an unauthenticated client would receive 302 instead of JSON). Place public endpoints under `(public)`; authenticated work belongs in remote functions.
+**Page gate** ([`hooks.server.ts`](../../src/hooks.server.ts)): page requests (excluding `__data.json` data and remote requests) are redirected on the server before rendering:
 
-**Back button after logout:** on Back, the browser may restore a page from the back/forward cache (bfcache) without asking the server, skipping the `(app)` layout guard and showing the stale page. Three safeguards:
+| Request                  | Session | Result         |
+| ------------------------ | ------- | -------------- |
+| `(app)` page             | none    | 302 → `/login` |
+| `(auth)` page (GET only) | active  | 302 → `/app`   |
 
-- [`hooks.server.ts`](../../src/hooks.server.ts) adds `cache-control: no-store` to `(app)` responses (preventing the browser from storing the page in bfcache). The header is not set via `setHeaders` in `load`: because `ssr = false`, the server returns an empty shell and the layout `load` runs later during the data request.
-- Any page still restored from cache ([`(app)/+layout.svelte`](<../../src/routes/(app)/+layout.svelte>), `persisted` on `pageshow`) triggers a full reload.
-- Unauthenticated app page requests are redirected straight to `/login` (302) in `hooks.server.ts`. If redirection lived only in the layout, the server would first send the empty app shell and redirect only after JS loaded and made the data request, flashing the app briefly on Back. Data (`__data.json`) and remote requests bypass this step and handle their own redirects (layout `load`, `checkAuthenticated`).
+If redirection lived only in the layout `load` (`ssr = false`), the server would first send the empty shell and redirect only after JS loaded and made the data request, flashing the page briefly on Back/Forward. Data and remote requests handle their own redirects (layout `load` functions, `checkAuthenticated`); client-side navigations go through them. `(auth)` checks GET only so logout (`POST /logout`) and login form submissions are not redirected.
 
-Playwright's browser disables bfcache, so tests simulate this event ([`user-menu.spec.ts`](../../tests/e2e/user-menu.spec.ts)).
+**Do not place `+server.ts` under `(app)`:** the gate redirects every unauthenticated request whose route id starts with `/(app)` to `/login`; an API endpoint would be caught by the same rule (an unauthenticated client would receive 302 instead of JSON). Likewise, a GET endpoint under `(auth)` would redirect an authenticated client to `/app`. Place public endpoints under `(public)`; authenticated work belongs in remote functions.
+
+**Back/Forward button after login and logout:** on Back/Forward, the browser may restore a page from the back/forward cache (bfcache) or the HTTP cache (back/forward navigation can even serve stale entries) without asking the server, bypassing the gate and layout guards and showing a stale page (e.g., the app after logout, or "Open the app" on the landing page). Three safeguards:
+
+- The gate (above): incoming page requests are redirected on the server based on session state.
+- [`hooks.server.ts`](../../src/hooks.server.ts) adds `cache-control: no-store` to all responses outside `(public)` (the browser does not cache the page and asks the server every time). The header is not set via `setHeaders` in `load`: on `ssr = false` pages, `load` does not run during the document request.
+- Any page still restored from cache ([root `+layout.svelte`](../../src/routes/+layout.svelte), `persisted` on `pageshow`) triggers a full reload.
+
+Tests: [`user-menu.spec.ts`](../../tests/e2e/user-menu.spec.ts) (back after logout, back after login, back-forward sequence, landing page). Playwright's browser disables bfcache, so the `pageshow` fallback is tested with a synthetic event.
 
 ---
 
