@@ -167,6 +167,7 @@ export const tr = {
 	error_internal_server: 'Sunucu hatası!',
 	error_bad_request: 'Geçersiz istek!',
 	error_user_or_password_incorrect: 'E-posta veya şifre hatalı!',
+	error_too_many_attempts: 'Çok fazla deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.',
 	err0001: 'Bilinmeyen bir hata oluştu!',
 	// input validation messages (params: InputMeta)
 	err_required: 'Bu alan gereklidir.',

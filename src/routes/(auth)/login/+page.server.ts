@@ -18,10 +18,13 @@ export const actions: Actions = {
 		try {
 			await locals.pb.collection(Collections.SysUsers).authWithPassword(parsed.output.email, parsed.output.password);
 		} catch (err) {
-			// PocketBase hatalı e-posta/şifrede 400 döner; diğerleri (bağlantı vb.) beklenmedik hata
-			const wrong = err instanceof ClientResponseError && err.status === 400;
-			if (!wrong) console.error('Giriş hatası:', err);
-			return fail(wrong ? 400 : 500, { message: wrong ? 'error_user_or_password_incorrect' : 'error_unexpected' });
+			// PocketBase hatalı e-posta/şifrede 400, istek sınırı aşılınca (Settings → Rate limiting) 429 döner;
+			// diğerleri (bağlantı vb.) beklenmedik hata
+			const status = err instanceof ClientResponseError ? err.status : 0;
+			if (status === 400) return fail(400, { message: 'error_user_or_password_incorrect' });
+			if (status === 429) return fail(429, { message: 'error_too_many_attempts' });
+			console.error('Giriş hatası:', err);
+			return fail(500, { message: 'error_unexpected' });
 		}
 
 		redirect(303, '/app');

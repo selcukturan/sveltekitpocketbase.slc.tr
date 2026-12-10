@@ -171,6 +171,7 @@ export const en = {
 	error_internal_server: 'Internal server error!',
 	error_bad_request: 'Bad request!',
 	error_user_or_password_incorrect: 'E-mail or password is incorrect!',
+	error_too_many_attempts: 'Too many attempts. Please wait a moment and try again.',
 	err0001: 'An unknown error occurred!',
 	// input validation messages (params: InputMeta)
 	err_required: 'This field is required.',

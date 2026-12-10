@@ -10,6 +10,7 @@
 - [Docker Compose ile kurulum](#docker-compose-ile-kurulum)
 - [Biz böyle yapıyoruz: Coolify ve Cloudflare](#biz-böyle-yapıyoruz-coolify-ve-cloudflare)
 - [PocketBase yönetim paneli](#pocketbase-yönetim-paneli)
+- [Rate limiting: istek sınırı](#rate-limiting-istek-sınırı)
 - [Güncelleme ve migration'lar](#güncelleme-ve-migrationlar)
 - [Yedekleme](#yedekleme)
 - [Yayın öncesi kontrol listesi](#yayın-öncesi-kontrol-listesi)
@@ -94,6 +95,12 @@ PocketBase'in yönetim paneli (`/_/`) veritabanının tamamına erişim verir. S
 
 Her iki durumda da [hazır hesapların](#hazır-hesaplar-ilk-iş) parolalarını değiştirin.
 
+## Rate limiting: istek sınırı
+
+PocketBase'in istek sınırı (**Settings → Application → Rate limiting**) varsayılan kurallarla gelir (ör. `*:auth`: 3 saniyede 2 giriş denemesi) ama kapalıdır. Açınca giriş denemeleri sınırlanır; sınır aşılınca giriş formu "Çok fazla deneme yapıldı…" der ([`login/+page.server.ts`](../../src/routes/(auth)/login/+page.server.ts), PocketBase'in 429 yanıtı).
+
+**Önce gerçek istemci IP'si:** PocketBase'e istekleri tarayıcı değil SvelteKit sunucusu gönderir. PocketBase sınırı IP başına tuttuğu için, ayar yapılmazsa bütün kullanıcılar tek IP (uygulama sunucusu) sayılır ve sınır herkes için ortak dolar. Uygulama ziyaretçinin IP'sini `cf-connecting-ip` başlığıyla iletir ([`server/pb.ts`](../../src/lib/server/pb.ts)); PocketBase'de **Settings → Application → Trusted proxy** altında bu başlığı ekleyin. Başlığa yalnızca PocketBase'e doğrudan erişilemiyorsa (ya da önünde başlığı kendisi yazan Cloudflare varsa) güvenin; aksi hâlde istemci sahte bir IP yazıp sınırı aşabilir.
+
 ## Güncelleme ve migration'lar
 
 - Yeni sürümü çekip imajları yeniden kurun (`git pull` + `docker compose ... up -d --build`, ya da Coolify'da push ile otomatik).
@@ -113,4 +120,5 @@ Tüm veri (kayıtlar, yüklenen dosyalar, ayarlar) `pb_data` klasöründedir. Po
 - [ ] Giriş sayfasındaki demo bilgileri kaldırıldı.
 - [ ] Yetkiler (**Ayarlar → Yetkiler → İzinler**) kendi kurallarınıza göre düzenlendi.
 - [ ] PocketBase paneli dışarı kapalı ya da korumalı.
+- [ ] İstek sınırı açıksa **Trusted proxy**'de `cf-connecting-ip` tanımlı (yoksa bütün kullanıcılar tek IP sayılır).
 - [ ] Yedekleme açık.
