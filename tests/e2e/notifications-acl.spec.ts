@@ -125,8 +125,8 @@ test('silinmiş bildirimi işaretlemek 404 döner (500 "Internal Error" değil)'
 	}
 });
 
-test('gönderen ve etiketi sunucuda oturumdaki kullanıcıdan yazılır (istemcinin değeri yok sayılır, ad değişince etiket güncel)', async () => {
-	// Kullanıcının kendi oturumuyla doğrudan PocketBase API'si (kural ve hook: pb_hooks/main.pb.js)
+test("gönderen kuralla, etiketi hook'ta: başkası adına gönderilemez; from_label gönderenden yazılır (istemcinin değeri yok sayılır, ad değişince güncel)", async () => {
+	// Kullanıcının kendi oturumuyla doğrudan PocketBase API'si (createRule ve pb_hooks/utils.js → applyLabels)
 	const auth = await (
 		await fetch(`${PB}/api/collections/sys_users/auth-with-password`, {
 			method: 'POST',
@@ -134,17 +134,22 @@ test('gönderen ve etiketi sunucuda oturumdaki kullanıcıdan yazılır (istemci
 			body: JSON.stringify({ identity: allowed.email, password: PASSWORD })
 		})
 	).json();
-	const send = async (title: string) => {
-		const res = await fetch(`${PB}/api/collections/sys_notification/records`, {
+	const post = (title: string, from: string) =>
+		fetch(`${PB}/api/collections/sys_notification/records`, {
 			method: 'POST',
 			headers: { 'content-type': 'application/json', authorization: auth.token },
-			body: JSON.stringify({ title, message: 'e2e', type: 'notification', to: [allowed.id], from: denied.id, from_label: 'Sahte Ad' })
+			body: JSON.stringify({ title, message: 'e2e', type: 'notification', to: [allowed.id], from, from_label: 'Sahte Ad' })
 		});
+	const send = async (title: string) => {
+		const res = await post(title, allowed.id);
 		expect(res.status, await res.clone().text()).toBe(200);
 		return (await res.json()) as { id: string; from: string; from_label: string };
 	};
 	const ids: string[] = [];
 	try {
+		// Başkası adına: kural reddeder (createRule: @request.body.from = @request.auth.id)
+		expect((await post(`e2e sahte ${stamp}`, denied.id)).status).toBe(400);
+
 		const first = await send(`e2e gönderen ${stamp}`);
 		ids.push(first.id);
 		expect(first).toMatchObject({ from: allowed.id, from_label: `Bildirim izinli ${stamp}` });

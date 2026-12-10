@@ -1,25 +1,25 @@
 /// <reference path="../pb_data/types.d.ts" />
-// Bildirim gönderen ve etiketi artık hook'ta oturumdaki kullanıcıdan yazılır (pb_hooks/main.pb.js →
-// onRecordCreateRequest 'sys_notification'). İstemcinin from ve from_label göndermesi gerekmez; kuraldaki eşitlik
-// şartları kalkar (gönderilen değer zaten yok sayılıyor).
+// Bildirim etiketi (from_label) artık kayıt hook'unda gönderenden (from) yazılır (pb_hooks/utils.js → applyLabels).
+// İstemcinin from_label göndermesi gerekmez; kuraldaki from_label eşitlik şartı kalkar. Gönderenin oturumdaki kullanıcı
+// olması (@request.body.from = @request.auth.id) kuralda kalır: başkası adına bildirim gönderilemez.
 
-const SENDER = '@request.body.from = @request.auth.id &&\n@request.body.from_label = @request.auth.label &&\n';
+const LABEL = '@request.body.from_label = @request.auth.label &&\n';
 const OLD_COMMENT = '// Kendi adına gönderir; herkese duyuru (to boş). admin ve üstü (level >= 300)';
-const NEW_COMMENT = "// Gönderen ve etiketi hook'ta oturumdaki kullanıcıdan yazılır (main.pb.js); herkese duyuru (to boş): admin ve üstü (level >= 300)";
+const NEW_COMMENT = "// Kendi adına gönderir (from_label hook'ta from'dan yazılır); herkese duyuru (to boş): admin ve üstü (level >= 300)";
 
 migrate(
 	(app) => {
 		const collection = app.findCollectionByNameOrId('sys_notification');
 		const rule = collection.createRule ?? '';
-		if (!rule.includes(SENDER)) throw new Error('sys_notification createRule beklenen biçimde değil: ' + rule);
-		collection.createRule = rule.replace(SENDER, '').replace(OLD_COMMENT, NEW_COMMENT);
+		if (!rule.includes(LABEL)) throw new Error('sys_notification createRule beklenen biçimde değil: ' + rule);
+		collection.createRule = rule.replace(LABEL, '').replace(OLD_COMMENT, NEW_COMMENT);
 		app.save(collection);
 	},
 	(app) => {
 		const collection = app.findCollectionByNameOrId('sys_notification');
 		collection.createRule = (collection.createRule ?? '')
 			.replace(NEW_COMMENT, OLD_COMMENT)
-			.replace('@request.auth.role.status ?= "active" &&\n', '@request.auth.role.status ?= "active" &&\n' + SENDER);
+			.replace('@request.body.from = @request.auth.id &&\n', '@request.body.from = @request.auth.id &&\n' + LABEL);
 		app.save(collection);
 	}
 );
