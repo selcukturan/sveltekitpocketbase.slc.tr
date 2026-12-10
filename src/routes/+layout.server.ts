@@ -1,7 +1,8 @@
 import type { LayoutServerLoad } from './$types';
 import { getAppSettings } from '#lib/server/settings.js';
 
-// SSR tanıtım ve giriş sayfalarında açık (ilk boyama, arama motorları); uygulamada (app) kapalı: (app)/+layout.server.ts
+// SSR yalnızca tanıtım sayfasında açık (ilk boyama, arama motorları); giriş ve uygulama tarayıcıda çizilir (ssr = false:
+// (auth)/+layout.server.ts, (app)/+layout.server.ts). Dil ve tema her sayfada sunucuda <html>'e yazılır (hooks.server.ts).
 export const prerender = false;
 
 // Uygulama ayarları her sayfada (page.data.settings; src/lib/app/settings.ts). Önbellekten okunur.

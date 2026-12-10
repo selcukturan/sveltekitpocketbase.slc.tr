@@ -2,7 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import type { LayoutServerLoad } from './$types';
 import { isUnderMaintenance } from '#lib/server/acl.js';
 
-// Uygulama yalnızca tarayıcıda çizilir (remote fonksiyonlar, canlı sorgular, tarayıcı tercihleri). Tanıtım ve giriş SSR.
+// Uygulama yalnızca tarayıcıda çizilir (remote fonksiyonlar, canlı sorgular, tarayıcı tercihleri). SSR yalnızca tanıtımda.
 export const ssr = false;
 
 // Bakım modunu kapatabilenler (ayarları güncelleme izni) uygulamayı kullanmaya devam eder; diğerleri bakım ekranını görür.

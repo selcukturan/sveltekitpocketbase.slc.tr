@@ -33,9 +33,10 @@ export function createPocketBaseInstance(event: RequestEvent): { pb: TypedPocket
 			return null;
 		}
 	})();
+	// Tarayıcının kimliği de iletilir (PocketBase logları)
+	const userAgent = event.request.headers.get('user-agent');
 
 	pb.beforeSend = (url, options) => {
-		const userAgent = event.request.headers.get('user-agent');
 		const newHeaders = { ...options.headers };
 
 		if (userIp) newHeaders['cf-connecting-ip'] = userIp;
