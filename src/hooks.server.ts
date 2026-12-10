@@ -14,7 +14,9 @@ const sessionKey = (auth: App.Locals['auth']) => auth.token + JSON.stringify(aut
 export const handle: Handle = async ({ event, resolve }) => {
 	const isProduction = NODE_ENV === 'production';
 
-	// Route grubu: (site), (auth), (app), (public); bulunamayan adreste undefined
+	// Route grubu: (site), (auth), (app), (public). route.id bulunamayan adreste VE remote query isteklerinde null'dır
+	// (/_app/remote/... bir route'la eşleşmez), group da undefined: oturum kararı route.id'nin varlığına bağlanmaz
+	// (bağlansaydı remote sorgular oturumsuz sayılırdı). Bulunamayan adreste token yenilenmesi zararsız, seyrek bir iştir.
 	const group = event.route.id?.split('/')[1];
 
 	// 🚀 PB ve AuthStore örneği oluştur ##############################################################################################
