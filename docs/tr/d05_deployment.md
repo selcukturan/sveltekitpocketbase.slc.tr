@@ -108,7 +108,11 @@ Uygulama ziyaretçinin IP'sini kendisi tahmin etmez; adapter-node'a ortam deği�
 - **Başka bir vekil arkasında** (nginx, Traefik, Caddy): `ADDRESS_HEADER=X-Forwarded-For` ve `XFF_DEPTH=1` (önünüzdeki vekil sayısı). Liste sağdan sayılır; istemcinin listeye kendi yazdığı sol uç kullanılmaz.
 - **Vekil yoksa:** `ADDRESS_HEADER` vermeyin; bağlantının (soketin) adresi kullanılır.
 
+`ADDRESS_HEADER` tanımlıysa `event.getClientAddress()` IP'yi o başlıktan alır; tanımlı değilse bağlantının adresini döner. Vekil arkasında bu, vekilin adresidir (ör. Docker ağındaki `172.18.x.x`): değişken verilmezse bütün kullanıcılar yine tek IP sayılır. Değişken sunucu açılırken ortamdan okunur, derlemeye gömülmez.
+
 Başlığa ancak uygulamaya **yalnızca** o vekil üzerinden ulaşılabiliyorsa güvenilebilir. Uygulamanın portu dışarıya açıksa istemci başlığı kendisi yazar ve her istekte başka bir IP görünüp sınır aşılabilir. Başlık beklenip istekte yoksa uygulama PocketBase'e IP göndermez (o istek uygulama sunucusunun IP'si sayılır).
+
+**PocketBase ayarı:** **Trusted IP proxy headers** alanına `CF-Connecting-IP` yazın. **IP priority** seçeneği (soldaki ya da sağdaki IP) yalnızca `X-Forwarded-For` gibi virgüllü listelerde önemlidir; uygulama her zaman tek IP gönderdiği için varsayılanda bırakılabilir. Panelin aynı bölümündeki **Resolved user IP** kutusu ayarın doğruluğunu gösterir: panele Cloudflare üzerinden girildiğinde Cloudflare bu başlığı panel isteklerine de koyar, kutuda kendi IP'nizi görmelisiniz (Docker ağı adresi değil). Ardından **Logs** ekranında uygulamadan gelen isteklerin (ör. giriş) ziyaretçi IP'siyle göründüğünü kontrol edin.
 
 ## Güncelleme ve migration'lar
 

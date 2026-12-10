@@ -12,8 +12,7 @@ const RULES = ['listRule', 'viewRule', 'createRule', 'updateRule', 'deleteRule']
 
 const OLD_ADMIN =
 	'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")';
-const OLD_PERMISSIONS_READ =
-	'@request.auth.id != "" && (user = @request.auth.id || (user = "" && (role = "" || role ?= @request.auth.role.id)) || (' + OLD_ADMIN + '))';
+const OLD_PERMISSIONS_READ = '@request.auth.id != "" && (user = @request.auth.id || (user = "" && (role = "" || role ?= @request.auth.role.id)) || (' + OLD_ADMIN + '))';
 
 const ADMIN_WRITE = '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300';
 const PERMISSIONS_READ =
@@ -65,7 +64,8 @@ function run(app, up) {
 	}
 	roles.fields.getByName(from).name = to;
 	app.save(roles);
-	app.db()
+	app
+		.db()
 		.newQuery(up ? 'UPDATE acl_roles SET level = level * 10' : 'UPDATE acl_roles SET "order" = "order" / 10')
 		.execute();
 

@@ -444,9 +444,9 @@ const save = formInput.createFormSave({ updates: () => [getSettings()], onSucces
 | Başarılı                   | `drawer?.closeClean()`, `onSuccess('toast_saved_title', …)`              |
 | Sunucu hatası (403, 500 …) | `onError(error)` → toast                                                 |
 
-Tazelenecek sorgular `list` (→ `list.updates`) ya da `updates` (gönderim anında çağrılır) ile verilir; `submit().updates(...)` yardımcının içindedir. Özel bir akış gerekiyorsa (ör. giriş sayfası) `enhance(async ({ submit }) => …)` doğrudan yazılır.
+Tazelenecek sorgular `list` (→ `list.updates`) ya da `updates` (gönderim anında çağrılır) ile verilir; `submit().updates(...)` yardımcının içindedir. Özel bir akış gerekiyorsa `enhance(async ({ submit }) => …)` doğrudan yazılır.
 
-Testler: drawer formları [`form-inputs.spec.ts`](../../tests/e2e/form-inputs.spec.ts), sayfada açık kalan form (kayıttan sonra temiz form, Sıfırla, kalıcılık) [`settings.spec.ts`](../../tests/e2e/settings.spec.ts).
+Testler: drawer formları [`form-inputs.spec.ts`](../../tests/e2e/form-inputs.spec.ts), sayfada açık kalan form (kayıttan sonra temiz form, Sıfırla, kalıcılık) [`app-settings.spec.ts`](../../tests/e2e/app-settings.spec.ts).
 
 > [!NOTE]
 > Sunucudaki `form` fonksiyonu başarıda bir değer döndürmelidir; bkz. [Kurallar ve tuzaklar](#kurallar-ve-tuzaklar). Bu bağımlılık, gönderimi Form bileşeni üstlenirse (`onsave` prop'u, `enhance` Form'un içinde) kalkar; şimdilik ertelendi.
