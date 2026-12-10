@@ -11,6 +11,7 @@ Uygulamanın bağlandığı tüm Türkçe slug'lar korunmuştur (hiçbiri deği�
 | ------------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
 | `d00_core.md`            | `içindekiler`                                               | `table-of-contents`                                                     |
 | `d00_core.md`            | `temel-ilkeler`                                             | `core-principles`                                                       |
+| `d00_core.md`            | `gezinme-kuralı-ve-route-grupları`                          | `navigation-rule-and-route-groups`                                      |
 | `d00_core.md`            | `genel-akış`                                                | `overall-flow`                                                          |
 | `d00_core.md`            | `pagesharedts-şemalar`                                      | `pagesharedts-schemas`                                                  |
 | `d00_core.md`            | `input-builderları`                                         | `input-builders`                                                        |

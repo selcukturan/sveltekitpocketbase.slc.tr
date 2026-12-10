@@ -9,6 +9,7 @@ Türkçe sürüm: [`../tr/README.md`](../tr/README.md) · Heading anchor map: [`
 Describes the three-file CRUD page architecture (`page.shared.ts`, `page.remote.ts`, `+page.svelte`), Valibot input builders, form wrappers (`form_inputs`), and three-layer validation with translated error messages. Also covers adding new CRUD pages and new input types.
 
 - [Core principles](./d00_core.md#core-principles)
+- [Navigation rule and route groups](./d00_core.md#navigation-rule-and-route-groups)
 - [Overall flow](./d00_core.md#overall-flow)
 - [page.shared.ts: schemas](./d00_core.md#pagesharedts-schemas)
 - [Input builders](./d00_core.md#input-builders)

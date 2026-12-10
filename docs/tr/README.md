@@ -9,6 +9,7 @@ English version: [`../en/README.md`](../en/README.md) · Başlık eşleme tablos
 Üç dosyalı CRUD sayfa yapısını (`page.shared.ts`, `page.remote.ts`, `+page.svelte`), Valibot input builder'larını, form sarmalayıcılarını (`form_inputs`) ve üç katmanlı doğrulama ile hata mesajı akışını anlatır. Yeni CRUD sayfası ve yeni input tipi ekleme adımlarını da içerir.
 
 - [Temel ilkeler](./d00_core.md#temel-ilkeler)
+- [Gezinme kuralı ve route grupları](./d00_core.md#gezinme-kuralı-ve-route-grupları)
 - [Genel akış](./d00_core.md#genel-akış)
 - [page.shared.ts: şemalar](./d00_core.md#pagesharedts-şemalar)
 - [Input builder'ları](./d00_core.md#input-builderları)

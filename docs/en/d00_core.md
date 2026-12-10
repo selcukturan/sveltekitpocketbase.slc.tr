@@ -36,6 +36,7 @@ Example implementation: [`src/routes/(app)/app/data-table/crud/simple/`](<../../
 ## Table of Contents
 
 - [Core principles](#core-principles)
+- [Navigation rule and route groups](#navigation-rule-and-route-groups)
 - [Overall flow](#overall-flow)
 - [page.shared.ts: schemas](#pagesharedts-schemas)
 - [Input builders](#input-builders)
@@ -68,6 +69,35 @@ Example implementation: [`src/routes/(app)/app/data-table/crud/simple/`](<../../
    For empty values (`''`, `0`, `[]`), other checks (`min`, `max`, etc.) are skipped; emptiness is checked solely by `required`.
 
 5. **Validation has three layers.** First client-side preflight, then server-side valibot, and finally PocketBase. Errors from all three layers are displayed translated under the corresponding input.
+6. **Every request is a remote function, except login and logout.** Details: [Navigation rule and route groups](#navigation-rule-and-route-groups).
+
+---
+
+## Navigation rule and route groups
+
+| Task            | How it works                                                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Login, logout   | Classic form (`<form method="POST">`, no enhance). The server responds with a 303 redirect and the browser reloads from scratch. Works without JS too. |
+| Everything else | Remote functions (`query`, `form`, `command`) and client-side navigation (no full page reload).                                                        |
+| Access control  | Each group's `+layout.server.ts`. Real permission checks still run in every remote function (`requirePermission`).                                     |
+
+**Why login and logout are full page reloads:** the browser's query cache (permissions, menu, notifications…) is tied to the session. If the user changes without a reload, the previous user's data stays in memory: signing out of demo and signing in as developer kept buttons rendered for demo until a full reload. A full reload clears memory so you don't have to refresh every query individually.
+
+**Route groups** (omitted from URLs; every route belongs to a group):
+
+| Group      | Contents                                                                                                                                                                       | Guard and rendering                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `(site)`   | Landing page (`/`)                                                                                                                                                             | Public, SSR                                                                                                      |
+| `(auth)`   | `login` (form action, [`+page.server.ts`](<../../src/routes/(auth)/login/+page.server.ts>)), `logout` ([`+server.ts`](<../../src/routes/(auth)/logout/+server.ts>), POST only) | Redirects to `/app` if authenticated (the logout endpoint bypasses the layout). Login page is SSR                |
+| `(app)`    | Application (`/app/…`)                                                                                                                                                         | Redirects to `/login` if unauthenticated; client-rendered only (`ssr = false`); responses use `no-store` (below) |
+| `(public)` | Headless public endpoints (`/app-logo`)                                                                                                                                        | Public                                                                                                           |
+
+**Back button after logout:** on Back, the browser may restore a page from the back/forward cache (bfcache) without asking the server, skipping the `(app)` layout guard and showing the stale page. Two safeguards:
+
+- [`hooks.server.ts`](../../src/hooks.server.ts) adds `cache-control: no-store` to `(app)` responses (preventing the browser from storing the page in bfcache). The header is not set via `setHeaders` in `load`: because `ssr = false`, the server returns an empty shell and the layout `load` runs later during the data request.
+- Any page still restored from cache ([`(app)/+layout.svelte`](<../../src/routes/(app)/+layout.svelte>), `persisted` on `pageshow`) triggers a full reload.
+
+Playwright's browser disables bfcache, so tests simulate this event ([`user-menu.spec.ts`](../../tests/e2e/user-menu.spec.ts)).
 
 ---
 
