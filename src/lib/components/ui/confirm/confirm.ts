@@ -14,7 +14,8 @@ export const confirm = async (options: ConfirmOptions = {}) => {
 
 	const isConfirmed = await confirmInstance.open();
 
-	unmount(confirmInstance);
+	// Yanıt hemen döner; bileşen kapanış animasyonu bitince sökülür (beklenmez)
+	void confirmInstance.closed().then(() => unmount(confirmInstance));
 
 	return isConfirmed;
 };

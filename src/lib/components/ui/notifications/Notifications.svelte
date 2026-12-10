@@ -88,10 +88,10 @@
 		dialog?.show();
 	};
 	// Okundu işaretini kapanışta koyuyoruz: "Okunmamışlar" filtresinde satır, dialog açıkken listeden düşmesin.
+	// Seçim temizlenmez: kapanış animasyonunda içerik görünür kalır; Dialog içeriği animasyon bitince kaldırır,
+	// sonraki açılışta openItem seçimi yeniler.
 	const onDialogClose = () => {
 		if (selected) stream.markRead(selected);
-		selectedId = null;
-		lastSelected = null;
 	};
 </script>
 

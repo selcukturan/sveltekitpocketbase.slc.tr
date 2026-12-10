@@ -179,15 +179,7 @@
 
 <!-- {#if isOpen} -->
 
-<dialog
-	style="--animation-move: 200px;"
-	{closedby}
-	class="slc-dialog slc-dialog-right {dialogClasses} {dialogFocusOverrideClasses}"
-	bind:this={dialog}
-	{@attach focustrap}
-	{@attach dialogAttach}
-	{...props}
->
+<dialog {closedby} class="{dialogClasses} {dialogFocusOverrideClasses}" bind:this={dialog} {@attach focustrap} {@attach dialogAttach} {...props}>
 	<Toasts toasterName={toasterId} />
 	<div class="h-full w-full">
 		{@render children?.()}
@@ -208,7 +200,42 @@
 		max-height: none;
 		max-height: 100%;
 		height: 100%;
-		/* Başlangıçta dialog görünmez ve animasyona hazır */
-		opacity: 0;
+	}
+
+	/* Yalnızca açılış animasyonu (sağdan kayma), CSS ile: geçiş yalnızca [open] hâlinde tanımlı, @starting-style'dan
+	   başlar. Kapanışta geçiş yok: diyalog hemen kapanır (içeriği sayfa kapanışta kaldırır; animasyonda boş panel
+	   kayardı). Aynı yöntem: confirm.svelte, base/dialog, mobile-nav.svelte. */
+	dialog[open] {
+		opacity: 1;
+		translate: 0 0;
+		transition:
+			opacity 150ms ease-out,
+			translate 150ms ease-out;
+	}
+	@starting-style {
+		dialog[open] {
+			opacity: 0;
+			translate: 200px 0;
+		}
+	}
+
+	dialog::backdrop {
+		background-color: color-mix(in oklab, var(--bg-backdrop) 50%, transparent);
+	}
+	dialog[open]::backdrop {
+		opacity: 1;
+		transition: opacity 150ms ease-out;
+	}
+	@starting-style {
+		dialog[open]::backdrop {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		dialog[open],
+		dialog[open]::backdrop {
+			transition: none;
+		}
 	}
 </style>

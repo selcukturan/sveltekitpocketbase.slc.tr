@@ -5,6 +5,7 @@
 	import type { Attachment } from 'svelte/attachments';
 	import { Button } from '#lib/components/ui/inputs/index.js';
 	import type { ConfirmOptions } from './confirm.js';
+	import { afterDialogTransitions } from '#lib/components/base/dialog/index.js';
 
 	let { title, message, yes, no, danger = false }: ConfirmOptions = $props();
 
@@ -43,13 +44,16 @@
 		});
 	};
 
-	// Native <dialog>; açılış/kapanış animasyonu henüz yok, kapanış beklemesizdir. İlk yanıt geçerli (sonrakiler yok sayılır).
+	// Kapanış beklemesiz: dialog hemen kapanır, yanıt hemen döner; animasyon CSS'te (aşağıda). İlk yanıt geçerli.
 	const hide = (log: string, value: boolean) => {
 		if (!resolvePromise) return;
 		dialog?.close();
 		resolvePromise?.(value);
 		resolvePromise = null;
 	};
+
+	// Kapanış animasyonu bitince çözülür (confirm.ts bileşeni ancak o zaman söker)
+	export const closed = () => afterDialogTransitions(dialog);
 
 	const dialogAttach: Attachment = (element) => {
 		if (!(element instanceof HTMLDialogElement)) {
@@ -145,8 +149,51 @@
 </dialog>
 
 <style>
+	/* Açılış/kapanış animasyonu yalnızca CSS (mobile-nav.svelte ile aynı yöntem): `display` ve `overlay` geçişe
+	   katılır (allow-discrete), tarayıcı kapanırken diyaloğu animasyon boyunca ekranda tutar; açılış @starting-style'dan
+	   başlar. JS beklemez. Desteklemeyen tarayıcıda animasyonsuz açılıp kapanır. */
+	dialog {
+		opacity: 0;
+		translate: 0 20px;
+		transition:
+			opacity 150ms ease-out,
+			translate 150ms ease-out,
+			display 150ms allow-discrete,
+			overlay 150ms allow-discrete;
+	}
+	dialog[open] {
+		opacity: 1;
+		translate: 0 0;
+	}
+	@starting-style {
+		dialog[open] {
+			opacity: 0;
+			translate: 0 20px;
+		}
+	}
+
 	dialog::backdrop {
 		background-color: color-mix(in oklab, var(--bg-backdrop) 50%, transparent);
 		backdrop-filter: blur(2px);
+		opacity: 0;
+		transition:
+			opacity 150ms ease-out,
+			display 150ms allow-discrete,
+			overlay 150ms allow-discrete;
+	}
+	dialog[open]::backdrop {
+		opacity: 1;
+	}
+	@starting-style {
+		dialog[open]::backdrop {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		dialog,
+		dialog::backdrop {
+			transition: none;
+		}
 	}
 </style>

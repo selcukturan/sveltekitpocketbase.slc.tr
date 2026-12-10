@@ -28,7 +28,7 @@ Preparation for the first public release (`0.2.0`).
 - **Menu:** database-driven; menu tree, breadcrumb, and page search (Ctrl+K).
 - **Live notifications:** real-time notifications and read state powered by PocketBase's real-time stream and SvelteKit `query.live`.
 - **Application settings:** app name, logo, default language and theme, maintenance mode.
-- **UI:** Turkish and English, light/dark/system themes and high contrast, toast and tooltip, confirmation dialog, drawer (native `<dialog>`; closes immediately, without waiting for a closing animation).
+- **UI:** Turkish and English, light/dark/system themes and high contrast, toast and tooltip, confirmation dialog, drawer (native `<dialog>`; animation is CSS-only and closing never waits: the confirmation dialog and dialogs animate on open and close, the drawer on open).
 - **Security model:** the browser never connects to PocketBase directly; all requests pass through the SvelteKit server, using a dedicated PocketBase client per request.
 - **Tests:** end-to-end tests with Playwright (`npm run test:e2e`).
 - **Deployment:** Docker images (`Dockerfile.app`, `Dockerfile.pb`) and Docker Compose files.
