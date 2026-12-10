@@ -6,22 +6,20 @@
 	import { features } from '#lib/app/features.js';
 	import { t } from '#lib/app/localization/index.js';
 	import { resolve } from '$app/paths';
+	import { enhance, applyAction } from '$app/forms';
 	import { Icon } from '#lib/components/icons/index.js';
 
 	// Giriş: geniş ekranda solda marka paneli (öne çıkan üç bölüm, illüstrasyon), sağda form kartı; dar ekranda yalnızca form.
-	// Form klasik gönderimdir (enhance yok, +page.server.ts → actions): başarıda sunucu /app'e yönlendirir ve sayfa baştan
-	// yüklenir; hatada sayfa form.message ile yeniden çizilir. JS yüklenmeden de çalışır.
+	// Form action'a (+page.server.ts) enhance ile gönderilir. Başarıda sunucu /app'e yönlendirir; goto değil tam sayfa
+	// yüklemesi yapılır (önceki kullanıcının tarayıcıdaki sorguları kalmaz). Hatada form.message formda gösterilir.
 	let { form } = $props();
 
 	const highlights = features.filter((f) => ['settings.acl.permissions', 'data_table.demos.basic', 'developments.components.notifications'].includes(f.key));
 
-	// Demo bilgileri hazır gelir; hatalı gönderimden sonra sunucu girilen e-postayı geri verir (şifre geri gelmez).
-	// bind:value: sayfa SSR, kullanıcı JS yüklenmeden yazmaya başlayabilir; hidrasyon yazılanı korur.
-	// svelte-ignore state_referenced_locally (her gönderim sayfayı baştan yükler; form sonradan değişmez)
-	let email = $state(form?.email ?? 'demo@slc.tr');
-	// svelte-ignore state_referenced_locally
-	let password = $state(form ? '' : 'SLc1234567');
-	// Gönderilirken düğme kilitlenir. Geri tuşuyla sayfa tarayıcı belleğinden dönerse (bfcache) kilit kalkar.
+	// Demo bilgileri hazır gelir (canlı demo; kendi uygulamanızda kaldırın)
+	let email = $state('demo@slc.tr');
+	let password = $state('SLc1234567');
+	// Gönderilirken düğme kilitlenir. Girişten sonra geri tuşuyla sayfa tarayıcı belleğinden dönerse (bfcache) kilit kalkar.
 	let submitting = $state(false);
 
 	const inputClass =
@@ -90,7 +88,21 @@
 				</p>
 
 				<!-- action açık: adres çubuğunda başka bir yol kalsa da (ileri/geri, istemci yönlendirmesi) form /login'e gider -->
-				<form method="POST" action={resolve('/(auth)/login')} class="mt-5 flex flex-col gap-4" onsubmit={() => (submitting = true)}>
+				<form
+					method="POST"
+					action={resolve('/(auth)/login')}
+					class="mt-5 flex flex-col gap-4"
+					use:enhance={() => {
+						submitting = true;
+						return async ({ result }) => {
+							// Başarı: tam sayfa yüklemesi (bkz. yukarı)
+							if (result.type === 'redirect') return location.assign(result.location);
+							submitting = false;
+							// fail(): form.message; beklenmedik hata: hata sayfası
+							await applyAction(result);
+						};
+					}}
+				>
 					<label class="flex flex-col gap-1.5">
 						<span class="text-fg text-sm font-medium select-none">{t('login_page_email_label')}</span>
 						<input name="email" type="email" required bind:value={email} autocomplete="username" class={inputClass} />
@@ -101,7 +113,7 @@
 						<input name="password" type="password" required bind:value={password} autocomplete="current-password" class={inputClass} />
 					</label>
 
-					<!-- Sunucudan dönen hata (doğrulama, hatalı e-posta/şifre): çeviri anahtarı -->
+					<!-- Sunucudan dönen hata (fail: doğrulama, hatalı e-posta/şifre): çeviri anahtarı -->
 					{#if form?.message}
 						<p role="alert" class="border-danger-line bg-danger-soft text-danger-text flex items-center gap-2 rounded-lg border p-3 text-sm">
 							<Icon name="circle_x" size={16} />{t(form.message, undefined, form.message)}
