@@ -110,7 +110,7 @@ Yönlendirme yalnızca layout `load`'unda olsaydı (`ssr = false`) sunucu önce 
 **Giriş ve çıkıştan sonra geri/ileri tuşu:** tarayıcı geri/ileri tuşunda sayfayı sunucuya sormadan geri/ileri önbelleğinden (bfcache) ya da HTTP önbelleğinden (geri/ileri gezinmede süresi geçmiş kopya da kullanılır) getirebilir; o zaman kapı ve layout denetimleri çalışmaz, eski sayfa görünür (ör. çıkıştan sonra uygulama ya da tanıtım sayfasında "Uygulamaya git"). Üç önlem:
 
 - Kapı (yukarıda): sunucuya gelen sayfa isteği oturuma göre yönlendirilir.
-- [`hooks.server.ts`](../../src/hooks.server.ts) `(public)` dışındaki bütün yanıtlara `cache-control: no-store` ekler (tarayıcı sayfayı önbelleğe almaz, her seferinde sunucuya sorar). Başlık load'daki `setHeaders` ile verilmez: `ssr = false` sayfalarda sayfa isteğinde load çalışmaz.
+- [`hooks.server.ts`](../../src/hooks.server.ts) `(public)` dışındaki bütün yanıtlara (bulunamayan adres dahil) `cache-control: no-store` ekler (tarayıcı sayfayı önbelleğe almaz, her seferinde sunucuya sorar). Remote yanıtlarına dokunmaz: SvelteKit onlara kendisi `private, no-store` verir. Başlık load'daki `setHeaders` ile verilmez: `ssr = false` sayfalarda sayfa isteğinde load çalışmaz.
 - Yine de önbellekten dönen sayfa ([kök `+layout.svelte`](../../src/routes/+layout.svelte), `pageshow` olayında `persisted`) baştan yüklenir.
 
 Testler: [`user-menu.spec.ts`](../../tests/e2e/user-menu.spec.ts) (çıkıştan sonra geri, girişten sonra geri, geri-ileri sırası, tanıtım sayfası). Playwright'ın tarayıcısında bfcache kapalıdır; `pageshow` yedeği olay taklidiyle denenir.

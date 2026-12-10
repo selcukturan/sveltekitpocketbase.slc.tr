@@ -141,6 +141,7 @@ test("çıkıştan sonra geri tuşu uygulamayı göstermez: (app) no-store, bfca
 	expect((await request.get('/app/settings')).headers()['cache-control']).toBe('no-store'); // bfcache'e alınmaz
 	expect((await request.get('/')).headers()['cache-control']).toBe('no-store'); // (site) de oturuma bağlı
 	expect((await request.get('/app-logo')).headers()['cache-control']).not.toBe('no-store'); // (public) önbelleklenir
+	expect((await request.get('/olmayan-adres')).headers()['cache-control']).toBe('no-store'); // bulunamayan adres de
 
 	await page.goto('/app/settings');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ayarlar');

@@ -14,15 +14,17 @@ const sessionKey = (auth: App.Locals['auth']) => auth.token + JSON.stringify(aut
 export const handle: Handle = async ({ event, resolve }) => {
 	const isProduction = NODE_ENV === 'production';
 
-	// Route grubu: (site), (auth), (app), (public). route.id bulunamayan adreste VE remote query isteklerinde null'dır
-	// (/_app/remote/... bir route'la eşleşmez), group da undefined: oturum kararı route.id'nin varlığına bağlanmaz
-	// (bağlansaydı remote sorgular oturumsuz sayılırdı). Bulunamayan adreste token yenilenmesi zararsız, seyrek bir iştir.
+	// Route grubu: (site), (auth), (app), (public). route.id bulunamayan adreste null'dır (group undefined; token yenilenmesi
+	// zararsız, seyrek bir iş). Remote isteklerde route.id güvenilir değildir: query'de null (/_app/remote/... bir route'la
+	// eşleşmez), command ve form'da çağıran sayfanın route'u (istemcinin gönderdiği x-sveltekit-pathname başlığından).
+	// Bu yüzden remote isteklerle ilgili kararlar route.id'ye değil isRemoteRequest'e bakar: remote istek (public) sayılmaz.
 	const group = event.route.id?.split('/')[1];
+	const isPublic = !event.isRemoteRequest && group === '(public)';
 
 	// 🚀 PB ve AuthStore örneği oluştur ##############################################################################################
 	// (public) oturum bilmez: çerez hiç okunmaz; locals.auth boş, locals.user null, locals.pb anonim. Yanıtları herkese
 	// açık önbelleklenir; oturum değişmediği için set-cookie de yazılmaz (oturumu silmek çerezi silerdi).
-	const { pb, auth } = createPocketBaseInstance(event, group !== '(public)');
+	const { pb, auth } = createPocketBaseInstance(event, !isPublic);
 	event.locals.pb = pb;
 	event.locals.auth = auth;
 	// Çerezden okunan oturum; istek sonunda değişmediyse set-cookie gönderilmez
@@ -102,9 +104,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Her sayfa oturuma bağlı: (app) ve (auth) yukarıdaki kapıdan geçer, (site) oturuma göre farklı çizilir ("Uygulamaya git"
 	// / "Demoyu dene"). no-store: tarayıcı geri/ileri önbelleğine (bfcache) almaz; giriş ya da çıkıştan sonra geri/ileri
 	// tuşu eski sayfayı bellekten getirmez, sunucuya sorar. (app) ve (auth) ssr=false olduğundan başlık load'daki setHeaders
-	// ile değil burada (sayfa isteğinde load çalışmaz). İstisna (public): herkese açık önbelleklenen yanıtlar (/app-logo).
+	// ile değil burada (sayfa isteğinde load çalışmaz). Bulunamayan adres (404) de no-store. İstisnalar: (public) herkese açık
+	// önbelleklenen yanıtlar (/app-logo); remote yanıtlarına SvelteKit kendisi 'private, no-store' verir, dokunulmaz.
 	// Yedeği: kök +layout.svelte pageshow.
-	if (event.route.id && group !== '(public)') response.headers.set('cache-control', 'no-store');
+	if (!event.isRemoteRequest && !isPublic) response.headers.set('cache-control', 'no-store');
 
 	// 🏆 ############################################################################################################################
 	return response;
