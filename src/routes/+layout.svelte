@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '#lib/css/app.css';
 	import { untrack } from 'svelte';
-	import { beforeNavigate } from '$app/navigation';
+	import { afterNavigate } from '$app/navigation';
 	import { updated } from '$app/state';
 	import { t } from '#lib/app/localization/index.js';
 	import { Icons } from '#lib/components/icons/index.js';
@@ -17,8 +17,8 @@
 
 	// Yeni sürüm yayınlanınca (updated.current: SvelteKit sunucudaki sürümü yanıtlardan ve yoklamayla öğrenir, bkz.
 	// vite.config version.pollInterval) açık sekme eski kodla kalmasın: kullanıcıya haber verilir ve sonraki sayfa
-	// geçişi istemci içi değil tam yükleme olur (yeni kod indirilir). Yazılmamış form gibi açık işi bozmamak için
-	// sayfa kendiliğinden yenilenmez.
+	// geçişinden sonra sayfa yenilenir (yeni kod indirilir). Yazılmamış form gibi açık işi bozmamak için sayfa
+	// kendiliğinden, geçiş olmadan yenilenmez.
 	$effect(() => {
 		if (!updated.current) return;
 		// untrack: add toaster durumunu okuyup yazar; izlenirse effect kendini yeniden tetikler (sonsuz döngü)
@@ -33,8 +33,14 @@
 		);
 	});
 
-	beforeNavigate(({ willUnload, to }) => {
-		if (updated.current && !willUnload && to?.url) location.href = to.url.href;
+	// Geçiş tamamlandıktan sonra (afterNavigate, beforeNavigate değil): SvelteKit beforeNavigate dinleyicilerinin hepsini
+	// çağırır, biri iptal etse de. Burada tam yükleme başlatılsaydı kaydedilmemiş formun iptali (Form.svelte) işe yaramaz,
+	// uygulamanın onayıyla tarayıcının "siteden ayrıl" uyarısı üst üste çıkardı. Geçiş tamamlandıysa form izin vermiştir;
+	// yeni sayfada kaydedilmemiş bir şey yoktur. Yalnızca hash değişen geçişler (drawer aç/kapa) yenilemez.
+	afterNavigate(({ from, to, type }) => {
+		if (!updated.current || type === 'enter' || !from || !to) return;
+		if (from.url.pathname === to.url.pathname && from.url.search === to.url.search) return;
+		location.reload();
 	});
 </script>
 
