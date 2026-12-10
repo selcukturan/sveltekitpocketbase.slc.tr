@@ -23,9 +23,18 @@ export function createPocketBaseInstance(event: RequestEvent): { pb: TypedPocket
 
 	const pb = new PocketBase(PB_BACKEND_URL, auth, 'tr-TR') as TypedPocketBase;
 
-	pb.beforeSend = (url, options) => {
-		const userIp = event.request.headers.get('cf-connecting-ip') || event.request.headers.get('x-forwarded-for') || event.request.headers.get('x-real-ip') || null;
+	// Ziyaretçinin IP'si PocketBase'e tek değer olarak iletilir (istek sınırı IP başına tutulur). IP'yi adapter-node
+	// çözer: ADDRESS_HEADER (ör. CF-Connecting-IP) ya da X-Forwarded-For + XFF_DEPTH; ayar yoksa soket adresi.
+	// İstemcinin yazdığı başlıklar burada okunmaz. Başlık beklenip gelmediyse adapter hata fırlatır; IP gönderilmez.
+	const userIp = (() => {
+		try {
+			return event.getClientAddress() || null;
+		} catch {
+			return null;
+		}
+	})();
 
+	pb.beforeSend = (url, options) => {
 		const userAgent = event.request.headers.get('user-agent');
 		const newHeaders = { ...options.headers };
 

@@ -29,7 +29,7 @@ Preparation for the first public release (`0.2.0`).
 - **Live notifications:** real-time notifications and read state powered by PocketBase's real-time stream and SvelteKit `query.live`.
 - **Application settings:** app name, logo, default language and theme, maintenance mode.
 - **UI:** Turkish and English, light/dark/system themes and high contrast, toast and tooltip, confirmation dialog, drawer (native `<dialog>`; animation is CSS-only and closing never waits: the confirmation dialog and dialogs animate on open and close, the drawer on open).
-- **Security model:** the browser never connects to PocketBase directly; all requests pass through the SvelteKit server, using a dedicated PocketBase client per request.
+- **Security model:** the browser never connects to PocketBase directly; all requests pass through the SvelteKit server, using a dedicated PocketBase client per request. The visitor's IP (for PocketBase rate limiting) is resolved via the `ADDRESS_HEADER` setting (`CF-Connecting-IP` behind Cloudflare), not from client-supplied headers, and forwarded to PocketBase as a single value.
 - **Tests:** end-to-end tests with Playwright (`npm run test:e2e`).
 - **Deployment:** Docker images (`Dockerfile.app`, `Dockerfile.pb`) and Docker Compose files.
 - **Documentation:** Turkish and English technical docs (`docs/tr`, `docs/en`), getting started and deployment guides; in-app **Docs** links matching the selected language and **Code** links pointing to each page's source.

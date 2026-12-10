@@ -12,9 +12,10 @@ export const toast = (page: Page, text?: string | RegExp) => {
 /**
  * Başka bir testin gönderdiği canlı bildirim toast'u ("Aç" eylemli) sağ üstte sayfa başlığındaki düğmeleri (ör.
  * "Filtreler") örtebilir; Playwright tıklamayı toast kaybolana kadar bekletir, test süresi dolar. Paralel testlerde
- * aynı kullanıcıya bildirim gidebildiği için bu testlerde böyle bir toast çıkınca kapatılır.
+ * aynı kullanıcıya bildirim gidebildiği için bu testlerde böyle bir toast çıkınca gizlenir. "Kapat"a tıklanmaz: tıklama
+ * açık bir panelin (ör. filtre paneli) dışına düşer ve paneli kapatır.
  */
 export const dismissLiveNotifications = (page: Page) =>
 	page.addLocatorHandler(toast(page).filter({ has: page.getByRole('button', { name: 'Aç', exact: true }) }), async (item) => {
-		await item.getByRole('button', { name: 'Kapat', exact: true }).click();
+		await item.evaluate((el) => ((el as HTMLElement).style.display = 'none'));
 	});
