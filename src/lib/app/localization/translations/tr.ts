@@ -480,6 +480,8 @@ export const tr = {
 	skip_to_content: 'İçeriğe geç',
 	language_current: 'Dil: Türkçe',
 	user_menu_database: 'Yerel veritabanı',
+	new_version_title: 'Yeni sürüm yayınlandı',
+	new_version_description: 'Son değişiklikler için sayfayı yenileyin. Başka bir sayfaya geçtiğinizde kendiliğinden yenilenir.',
 	coming_soon: 'Yakında',
 	coming_soon_description: 'Bu bölüm henüz hazır değil.',
 	login_title: 'Giriş yap',

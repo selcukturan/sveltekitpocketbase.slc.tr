@@ -21,6 +21,7 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **Demo kullanıcısı:** uygulama ayarlarını güncelleyemez ve tüm bildirimleri kaldıramaz; günde 5 silme, 5 bildirim gönderme ve 5 form girişi yapabilir (sayaç tarayıcıda).
 - **Çıkış:** tam sayfa yüklemesiyle; başka bir kullanıcıyla girildiğinde menü ve düğmeler önceki kullanıcının yetkileriyle çizilmez.
 - **Tablo silmeleri:** promise toast; silme sürerken "Siliniyor…", bitince aynı toast başarı ya da hata mesajına döner.
+- **Yeni sürüm bildirimi:** yayından sonra açık sekmede "Yeni sürüm yayınlandı" bildirimi (Yenile düğmesiyle); sonraki sayfa geçişi tam yükleme olur, sekme eski kodla kalmaz.
 - **Menü:** veritabanından gelir; menü ağacı, konum çubuğu ve sayfa araması (Ctrl+K).
 - **Canlı bildirimler:** PocketBase gerçek zamanlı akışı ve SvelteKit `query.live` ile anında bildirim ve okunma durumu.
 - **Uygulama ayarları:** uygulama adı, logo, varsayılan dil ve tema, bakım modu.

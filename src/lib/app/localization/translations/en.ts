@@ -483,6 +483,8 @@ export const en = {
 	skip_to_content: 'Skip to content',
 	language_current: 'Language: English',
 	user_menu_database: 'Local database',
+	new_version_title: 'A new version is available',
+	new_version_description: 'Reload the page to get the latest changes. It also reloads automatically when you go to another page.',
 	coming_soon: 'Coming soon',
 	coming_soon_description: 'This section is not ready yet.',
 	login_title: 'Sign in',

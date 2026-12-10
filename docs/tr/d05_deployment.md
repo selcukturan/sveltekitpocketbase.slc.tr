@@ -99,6 +99,8 @@ Her iki durumda da [hazır hesapların](#hazır-hesaplar-ilk-iş) parolalarını
 - Yeni sürümü çekip imajları yeniden kurun (`git pull` + `docker compose ... up -d --build`, ya da Coolify'da push ile otomatik).
 - PocketBase açılışta yeni migration'ları kendiliğinden uygular. Şema değişiklikleri bu yüzden her zaman migration dosyasıyla gelir; üretim panelinden elle şema değiştirmeyin (sonraki dağıtımla uyuşmaz).
 - Sürüm notları ve yükseltme adımları: [`CHANGELOG.tr.md`](../../CHANGELOG.tr.md).
+- **Açık sekmeler yeni sürüme nasıl geçer:** uygulama tarayıcıda çalıştığı için yayından önce açılmış bir sekme eski kodla kalır. SvelteKit sunucudaki sürümü her remote yanıtında, sekmeye dönülünce ya da odaklanınca ve beş dakikada bir (`vite.config.ts` → `version.pollInterval`) denetler. Yeni sürüm görülünce ([`routes/+layout.svelte`](../../src/routes/+layout.svelte)) "Yeni sürüm yayınlandı" bildirimi çıkar (Yenile düğmesiyle) ve sonraki sayfa geçişi tam yükleme olur. Sayfa kendiliğinden yenilenmez: yarım kalmış bir form kaybolmasın. Eski sekme silinmiş bir sayfa parçasını isterse SvelteKit de sayfayı tam yükler. Dev sunucusunda sürüm denetimi kapalıdır; denemek için `npm run build` + `vite preview`.
+- **Geriye uyumlu değişiklik:** yayından hemen sonra kısa bir süre eski sekmeler yeni sunucuyla konuşur. Remote fonksiyonun parametresini ya da bir kolonu kaldırmak veya yeniden adlandırmak iki sürümde yapılır: önce yenisi eklenir, eski sekmeler geçtikten sonra eskisi kaldırılır.
 
 ## Yedekleme
 

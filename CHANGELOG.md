@@ -21,6 +21,7 @@ Preparation for the first public release (`0.2.0`).
 - **Demo user:** cannot update the application settings or remove all notifications; limited to 5 deletions, 5 sent notifications and 5 form submissions per day (counter kept in the browser).
 - **Logout:** a full page load; after signing in as another user, the menu and buttons are no longer drawn with the previous user's permissions.
 - **Table deletions:** promise toast; "Deleting…" while the deletion runs, then the same toast turns into the success or error message.
+- **New version notice:** after a release, open tabs show "A new version is available" (with a Reload button); the next page change is a full page load, so the tab does not keep running old code.
 - **Menu:** database-driven; menu tree, breadcrumb, and page search (Ctrl+K).
 - **Live notifications:** real-time notifications and read state powered by PocketBase's real-time stream and SvelteKit `query.live`.
 - **Application settings:** app name, logo, default language and theme, maintenance mode.

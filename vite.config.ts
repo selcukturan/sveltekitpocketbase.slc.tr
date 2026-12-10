@@ -12,6 +12,9 @@ export default defineConfig(({ mode }) => ({
 		/* svelteDevtools(), */
 		sveltekit({
 			adapter: adapter(),
+			// Yeni sürüm denetimi: SvelteKit ayrıca her remote yanıtında, sekmeye dönülünce ve odaklanınca bakar; bu yoklama
+			// sekme açık ama boşta kalırsa diye (bkz. routes/+layout.svelte: bildirim ve sonraki geçişte tam yükleme)
+			version: { pollInterval: 5 * 60_000 },
 			experimental: {
 				remoteFunctions: true
 			},
