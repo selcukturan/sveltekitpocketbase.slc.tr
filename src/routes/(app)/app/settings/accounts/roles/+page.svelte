@@ -78,6 +78,7 @@
 	<Page.Header>
 		<h1 class="text-lg font-semibold">{t('acc_roles_title')}</h1>
 		<div class="ml-auto flex gap-2">
+			<Page.Header.Links />
 			{#if allow.create}
 				<input.Button variant="filled" color="accent" label={t('acc_role_create')} onclick={() => open('create')} />
 			{/if}

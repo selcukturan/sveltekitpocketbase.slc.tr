@@ -1,7 +1,7 @@
 import { GITHUB_URL } from '#lib/app/features.js';
 
 // Sayfa başlığındaki "Belge" ve "Kod" bağlantıları (Page.Header.Links). Anahtar sayfanın route id'si (page.route.id).
-// Tabloda olmayan sayfada bağlantı görünmez (ör. ayarlar). Belgeler GitHub'da dil klasörlerinde aynı adla durur
+// Tabloda olmayan sayfada bağlantı görünmez (ör. loglar). Belgeler GitHub'da dil klasörlerinde aynı adla durur
 // (docs/tr, docs/en); başlık bağlantıları dile göre farklıdır (eşleme: docs/ANCHORS.md).
 // Kod bağlantısı sayfanın klasörüdür (route id'den), ayrıca yazılmaz.
 type DocFile = 'README' | 'd00_core' | 'd01_datatable' | 'd02_layout' | 'd03_toast_tooltip';
@@ -12,6 +12,10 @@ const datatable = (tr: string, en: string): PageDoc => ({ file: 'd01_datatable',
 const newCrud: PageDoc = { file: 'd00_core', anchor: { tr: 'yeni-bir-crud-sayfası-eklemek', en: 'adding-a-new-crud-page' } };
 const navTree: PageDoc = { file: 'd02_layout', anchor: { tr: 'menü-ağacı-navtree', en: 'menu-tree-navtree' } };
 const codeOnly: PageDoc = {};
+const layout = (tr: string, en: string): PageDoc => ({ file: 'd02_layout', anchor: { tr, en } });
+const acl = layout('yetki-sistemi', 'permission-system');
+const accounts = layout('kullanıcılar-ve-roller', 'users-and-roles');
+const appSettings = layout('uygulama-ayarları', 'application-settings');
 
 const APP = '/(app)/app';
 const pageDocs: Record<string, PageDoc> = {
@@ -60,7 +64,19 @@ const pageDocs: Record<string, PageDoc> = {
 	[`${APP}/developments/tree/l2/l3/example`]: navTree,
 	[`${APP}/developments/tree/l2/l3/l4`]: navTree,
 	[`${APP}/developments/tree/l2/l3/l4/a`]: navTree,
-	[`${APP}/developments/tree/l2/l3/l4/b`]: navTree
+	[`${APP}/developments/tree/l2/l3/l4/b`]: navTree,
+
+	// Ayarlar
+	[`${APP}/settings`]: acl,
+	[`${APP}/settings/accounts`]: accounts,
+	[`${APP}/settings/accounts/users`]: accounts,
+	[`${APP}/settings/accounts/roles`]: accounts,
+	[`${APP}/settings/acl`]: acl,
+	[`${APP}/settings/acl/permissions`]: layout('yetki-ekranı-3d', 'permissions-screen-3d'),
+	[`${APP}/settings/acl/resources`]: layout('kaynak-ve-işlem-düzenleme-3e', 'resources-and-actions-management-3e'),
+	[`${APP}/settings/acl/actions`]: layout('kaynak-ve-işlem-düzenleme-3e', 'resources-and-actions-management-3e'),
+	[`${APP}/settings/system`]: appSettings,
+	[`${APP}/settings/system/application`]: appSettings
 };
 
 export type PageLinks = { doc?: string; code: string };

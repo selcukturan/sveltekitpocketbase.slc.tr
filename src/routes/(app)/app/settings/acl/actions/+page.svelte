@@ -49,6 +49,7 @@
 	<Page.Header>
 		<h1 class="text-lg font-semibold">{t('acl_actions_title')}</h1>
 		<div class="ml-auto flex gap-2">
+			<Page.Header.Links />
 			{#if allow.create}
 				<input.Button variant="filled" color="accent" label={t('acl_action_create')} onclick={() => drawer.show('create')} />
 			{/if}

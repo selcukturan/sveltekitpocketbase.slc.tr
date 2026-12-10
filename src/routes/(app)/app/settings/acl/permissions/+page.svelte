@@ -112,6 +112,7 @@
 				onValueChange={({ value, initial }) => !initial && changeSubject(value)}
 			/>
 		</div>
+		<div class="ml-auto flex gap-2"><Page.Header.Links /></div>
 	</Page.Header>
 	<Page.Main>
 		<div class="flex h-full min-h-0 flex-col gap-2 p-3">
