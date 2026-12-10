@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { NO_SESSION } from './helpers/session';
 
-// Giriş hataları: hatalı bilgi sunucuda invalid() ile form geneli hata olur (500 ya da hata sayfası değil;
-// guarded.remote.ts → login). Giriş sayfası SSR: JS yüklenmeden gönderilse de form mesajla yeniden çizilir.
+// Giriş klasik form gönderimidir ((auth)/login/+page.server.ts → actions): hatalı bilgi fail() ile formda mesaj olur
+// (500 ya da hata sayfası değil), başarıda /app'e tam sayfa yüklenir. Sayfa SSR: JS olmadan da çalışır.
 test.use({ storageState: NO_SESSION });
 
 test('oturumsuz istek çerez yazmaz (hooks.server.ts yalnızca oturum değişince set-cookie gönderir)', async ({ request }) => {
@@ -35,5 +35,17 @@ test('JS olmadan (hidrasyondan önce) hatalı şifre: hata sayfası değil, form
 	await submitWrongPassword(page);
 	await expect(page.getByRole('alert').filter({ hasText: 'E-posta veya şifre hatalı!' })).toBeVisible();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Merhaba, Hoş Geldiniz');
+	await context.close();
+});
+
+test("JS olmadan doğru bilgilerle giriş: /app'e yönlenir; oturum varken /login uygulamaya atar", async ({ browser }) => {
+	const context = await browser.newContext({ javaScriptEnabled: false, storageState: NO_SESSION });
+	const page = await context.newPage();
+	await page.goto('/login');
+	await page.getByRole('button', { name: 'Giriş' }).click(); // demo bilgileri hazır dolu
+	await expect(page).toHaveURL(/\/app$/);
+	expect((await context.cookies()).some((c) => c.name === 'sess')).toBe(true);
+	await page.goto('/login');
+	await expect(page).toHaveURL(/\/app$/); // (auth)/+layout.server.ts
 	await context.close();
 });

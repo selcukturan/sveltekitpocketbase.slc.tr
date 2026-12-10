@@ -1,10 +1,5 @@
-import { getRequestEvent, query, form, requested } from '$app/server';
-import { invalid, redirect } from '@sveltejs/kit';
-import { mapUnknownToError, throwError } from '#lib/server/error.js';
-import { Collections } from '#lib/types/pocketbase-types.js';
-import { ResultAsync } from 'neverthrow';
-import { ClientResponseError } from 'pocketbase';
-import { loginSchema } from '#lib/app/schemas/login.js';
+import { getRequestEvent, query } from '$app/server';
+import { redirect } from '@sveltejs/kit';
 
 // Client side get user
 export const getUser = query(() => {
@@ -26,27 +21,4 @@ export const checkAuthenticated = query(() => {
 	}
 });
 
-// Çıkış: routes/(auth)/logout/+server.ts (düz form, tam sayfa yüklemesi)
-
-export const login = form(loginSchema, async ({ email, _password }) => {
-	const { locals } = getRequestEvent();
-
-	const loginResult = await ResultAsync.fromPromise(locals.pb.collection(Collections.SysUsers).authWithPassword(email, _password), mapUnknownToError);
-
-	if (loginResult.isErr()) {
-		const err = loginResult.error;
-		// PocketBase hatalı e-posta/şifrede 400 döner: kullanıcı hatasıdır. invalid(): form hata mesajıyla yeniden çizilir;
-		// JS yüklenmeden gönderilse de (giriş sayfası SSR) hata sayfası değil form görünür. Diğerleri (bağlantı vb.) throwError'a.
-		if (err instanceof ClientResponseError && err.status === 400) {
-			invalid('error_user_or_password_incorrect');
-		}
-		throwError(err);
-	}
-
-	locals.user = structuredClone(locals.auth.record);
-
-	await requested(getUser, 1).refreshAll();
-
-	throw redirect(307, '/app');
-	// return { success: true };
-});
+// Giriş ve çıkış remote fonksiyon değil, klasik form (tam sayfa yüklemesi): routes/(auth)/login ve routes/(auth)/logout

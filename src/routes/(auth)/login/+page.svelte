@@ -4,37 +4,31 @@
 	import { LangToggle } from '#lib/components/ui/lang-toggle/index.js';
 	import { config } from '#lib/app/config.js';
 	import { features } from '#lib/app/features.js';
-	import { getToaster } from '#lib/components/ui/toast/index.js';
-	import { login } from '#lib/remotes/guarded.remote.js';
-	import { loginSchema } from '#lib/app/schemas/login.js';
 	import { t } from '#lib/app/localization/index.js';
 	import { resolve } from '$app/paths';
-	import { getUser } from '#lib/remotes/guarded.remote.js';
 	import { Icon } from '#lib/components/icons/index.js';
 
 	// Giriş: geniş ekranda solda marka paneli (öne çıkan üç bölüm, illüstrasyon), sağda form kartı; dar ekranda yalnızca form.
-	const loginPageToaster = getToaster('app-toaster');
-
-	let isLoading = $state('init');
+	// Form klasik gönderimdir (enhance yok, +page.server.ts → actions): başarıda sunucu /app'e yönlendirir ve sayfa baştan
+	// yüklenir; hatada sayfa form.message ile yeniden çizilir. JS yüklenmeden de çalışır.
+	let { form } = $props();
 
 	const highlights = features.filter((f) => ['settings.acl.permissions', 'data_table.demos.basic', 'developments.components.notifications'].includes(f.key));
 
-	// Giriş sayfası SSR: kullanıcı JS yüklenmeden yazmaya başlayabilir. `as()` değeri bir getter ile verir ve hidrasyonda
-	// alanı sunucudaki değere geri çevirir (yazılan kaybolur); `bind:value` hidrasyonda yazılanı korur (Svelte). Bu yüzden
-	// as()'tan yalnızca name ve aria-invalid alınır, değer yerel durumda. Gönderim form elemanının değerlerini okur.
-	// Demo bilgileri hazır gelir; JS'siz hatalı gönderimden sonra sunucu girilen e-postayı geri verir (şifre geri gelmez).
-	const fieldProps = (field: typeof login.fields.email | typeof login.fields._password, type: 'text' | 'password') => {
-		const { value: _value, defaultValue: _defaultValue, ...props } = field.as(type) as Record<string, unknown>;
-		return props;
-	};
-	const emailProps = $derived(fieldProps(login.fields.email, 'text'));
-	const passwordProps = $derived(fieldProps(login.fields._password, 'password'));
-	let email = $state(login.fields.email.value() || 'demo@slc.tr');
-	let password = $state('SLc1234567');
+	// Demo bilgileri hazır gelir; hatalı gönderimden sonra sunucu girilen e-postayı geri verir (şifre geri gelmez).
+	// bind:value: sayfa SSR, kullanıcı JS yüklenmeden yazmaya başlayabilir; hidrasyon yazılanı korur.
+	// svelte-ignore state_referenced_locally (her gönderim sayfayı baştan yükler; form sonradan değişmez)
+	let email = $state(form?.email ?? 'demo@slc.tr');
+	// svelte-ignore state_referenced_locally
+	let password = $state(form ? '' : 'SLc1234567');
+	// Gönderilirken düğme kilitlenir. Geri tuşuyla sayfa tarayıcı belleğinden dönerse (bfcache) kilit kalkar.
+	let submitting = $state(false);
 
 	const inputClass =
 		'border-line-strong bg-input text-fg placeholder:text-fg-subtle hover:border-fg/30 focus-visible:border-accent h-11 w-full rounded-lg border px-3 text-base sm:text-sm';
 </script>
+
+<svelte:window onpageshow={() => (submitting = false)} />
 
 <svelte:head>
 	<title>{`${t('login_page_title')} - ${appName()}`}</title>
@@ -95,65 +89,26 @@
 					<span>{t('login_demo_hint')}</span>
 				</p>
 
-				<form
-					class="mt-5 flex flex-col gap-4"
-					{...login.preflight(loginSchema).enhance(async ({ submit }) => {
-						if (isLoading === 'loading') return;
-						isLoading = 'loading';
-
-						try {
-							if (await submit().updates(getUser)) {
-								// user is logged in, do nothing.
-								isLoading = 'success';
-							} else {
-								// Geçersiz (hatalı e-posta/şifre, invalid()): mesaj formun içinde (aşağıda, role="alert")
-								isLoading = 'fail';
-							}
-						} catch (e) {
-							// Beklenmedik hata (bağlantı, sunucu): sunucu çeviri anahtarı döner
-							const message = (e as { body?: { message?: string } })?.body?.message ?? 'error_unexpected';
-							loginPageToaster.add({
-								type: 'error',
-								title: t('error'),
-								description: t(message, undefined, message)
-							});
-							isLoading = 'error';
-						}
-					})}
-				>
+				<form method="POST" class="mt-5 flex flex-col gap-4" onsubmit={() => (submitting = true)}>
 					<label class="flex flex-col gap-1.5">
 						<span class="text-fg text-sm font-medium select-none">{t('login_page_email_label')}</span>
-						<input {...emailProps} bind:value={email} autocomplete="username" class={inputClass} />
-						{#each login.fields.email.issues() ?? [] as issue, index (index)}
-							<p class="text-danger-text text-xs">{t(issue.message)}</p>
-						{/each}
+						<input name="email" type="email" required bind:value={email} autocomplete="username" class={inputClass} />
 					</label>
 
 					<label class="flex flex-col gap-1.5">
 						<span class="text-fg text-sm font-medium select-none">{t('login_page_password_label')}</span>
-						<input {...passwordProps} type="password" bind:value={password} autocomplete="current-password" class={inputClass} />
-						{#each login.fields._password.issues() ?? [] as issue, index (index)}
-							<p class="text-danger-text text-xs">{t(issue.message)}</p>
-						{/each}
+						<input name="password" type="password" required bind:value={password} autocomplete="current-password" class={inputClass} />
 					</label>
 
-					<!-- Form geneli hata (sunucuda invalid('…'), ör. hatalı e-posta/şifre). JS yüklenmeden gönderilse de görünür (SSR). -->
-					{#each login.fields.issues() ?? [] as issue, index (index)}
+					<!-- Sunucudan dönen hata (doğrulama, hatalı e-posta/şifre): çeviri anahtarı -->
+					{#if form?.message}
 						<p role="alert" class="border-danger-line bg-danger-soft text-danger-text flex items-center gap-2 rounded-lg border p-3 text-sm">
-							<Icon name="circle_x" size={16} />{t(issue.message, undefined, issue.message)}
+							<Icon name="circle_x" size={16} />{t(form.message, undefined, form.message)}
 						</p>
-					{/each}
+					{/if}
 
-					<button type="submit" class="slc-btn-primary mt-2 h-11 w-full" disabled={isLoading === 'loading'}>
-						{#if isLoading === 'loading'}
-							<Icon name="loader" size={18} class="animate-spin" />
-						{:else if isLoading === 'success'}
-							<Icon name="circle_check" size={18} />
-						{:else if isLoading === 'error'}
-							<Icon name="circle_x" size={18} />
-						{:else}
-							<Icon name="user" size={18} />
-						{/if}
+					<button type="submit" class="slc-btn-primary mt-2 h-11 w-full" disabled={submitting}>
+						<Icon name={submitting ? 'loader' : 'user'} size={18} class={submitting ? 'animate-spin' : ''} />
 						{t('login_page_submit_button')}
 					</button>
 				</form>
