@@ -89,7 +89,8 @@
 					<span>{t('login_demo_hint')}</span>
 				</p>
 
-				<form method="POST" class="mt-5 flex flex-col gap-4" onsubmit={() => (submitting = true)}>
+				<!-- action açık: adres çubuğunda başka bir yol kalsa da (ileri/geri, istemci yönlendirmesi) form /login'e gider -->
+				<form method="POST" action={resolve('/(auth)/login')} class="mt-5 flex flex-col gap-4" onsubmit={() => (submitting = true)}>
 					<label class="flex flex-col gap-1.5">
 						<span class="text-fg text-sm font-medium select-none">{t('login_page_email_label')}</span>
 						<input name="email" type="email" required bind:value={email} autocomplete="username" class={inputClass} />

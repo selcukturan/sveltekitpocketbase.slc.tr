@@ -49,3 +49,11 @@ test("JS olmadan doğru bilgilerle giriş: /app'e yönlenir; oturum varken /logi
 	await expect(page).toHaveURL(/\/app$/); // (auth)/+layout.server.ts
 	await context.close();
 });
+
+test('form adresi sabit: adres çubuğunda başka bir yol kalsa da giriş çalışır', async ({ page }) => {
+	await page.goto('/login');
+	await page.waitForLoadState('networkidle');
+	await page.evaluate(() => history.replaceState(history.state, '', '/app/settings')); // ileri/geri sonrası kalan adres gibi
+	await page.getByRole('button', { name: 'Giriş' }).click();
+	await expect(page).toHaveURL(/\/app$/);
+});
