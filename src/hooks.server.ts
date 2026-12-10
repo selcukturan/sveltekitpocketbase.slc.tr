@@ -1,5 +1,6 @@
 import '#lib/server/eventSource.js'; // required for notifications remote and nodejs pocketbase subscribe SSE
 import type { Handle } from '@sveltejs/kit/hooks';
+import { ClientResponseError } from 'pocketbase';
 import { NODE_ENV } from '$app/env/private';
 import { Collections } from '#lib/types/pocketbase-types.js';
 import { createPocketBaseInstance } from '#lib/server/pb.js';
@@ -20,20 +21,30 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Çerezden okunan oturum; istek sonunda değişmediyse set-cookie gönderilmez
 	const sessionAtStart = sessionKey(auth);
 
+	// Route grubu: (site), (auth), (app), (public); bulunamayan adreste undefined
+	const group = event.route.id?.split('/')[1];
+
 	// ⌛🔒 Token kontrolü ve yenileme ################################################################################################
+	// (public) yanıtları herkese açık önbelleklenir, yenilenen token çereze yazılmaz (aşağıda): yenileme atlanır.
+	// Hata: PocketBase token'ı reddettiyse (401/403/404: geçersiz token, silinmiş ya da kapatılmış hesap) oturum silinir.
+	// Geçici hatada (PocketBase kapalı ya da yeniden başlıyor, ağ, 5xx, 429 istek sınırı) çerez korunur, yalnızca bu istek
+	// oturumsuz sayılır: kesinti herkesin oturumunu kapatmaz, doğrulanamayan çerezle de kapıdan geçilmez.
+	let unverified = false;
 	try {
 		if (event.locals.auth.isValid) {
-			if (!shouldSkipAuthRefresh(event)) {
+			if (group !== '(public)' && !shouldSkipAuthRefresh(event)) {
 				await event.locals.pb.collection(Collections.SysUsers).authRefresh();
 			}
 		} else {
 			event.locals.auth.clear();
 		}
-	} catch (_) {
-		event.locals.auth.clear();
+	} catch (err) {
+		const status = err instanceof ClientResponseError ? err.status : 0;
+		if (status === 401 || status === 403 || status === 404) event.locals.auth.clear();
+		else unverified = true;
 	}
 
-	event.locals.user = structuredClone(event.locals.auth.record);
+	event.locals.user = unverified ? null : structuredClone(event.locals.auth.record);
 
 	// 📡 before resolving the request ################################################################################################
 	// 🔼 - istek sunucu tarafından işlenmeden önceki kodlar yukarıdadır.
@@ -48,10 +59,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// 🚪 Sayfa kapısı: oturumsuz uygulama sayfası → giriş, oturumlu giriş sayfası → uygulama ###########################################
 	// (app) ve (auth) ssr=false: yönlendirme yalnızca layout load'da olsaydı sunucu önce boş kabuğu gönderir, yönlendirme
 	// JS yüklenip veri isteği yapılınca olurdu (geri/ileri tuşunda sayfa bir an görünüyordu). Yalnızca sayfa isteği: veri
-	// (__data.json) ve remote istekleri kendi yönlendirmelerini yapar (layout load'lar, checkAuthenticated). (auth)'ta yalnızca
+	// (__data.json) ve remote istekleri kendi yönlendirmelerini yapar (layout load'lar, requireUser / requirePermission). (auth)'ta yalnızca
 	// GET: çıkış (POST /logout) ve giriş formu gönderimi yönlendirilmez. Yanıt aşağıdaki çerez adımından geçer.
 	const isPage = !event.isDataRequest && !event.isRemoteRequest;
-	const group = event.route.id?.split('/')[1];
 	const toLogin = isPage && !event.locals.user && group === '(app)';
 	const toApp = isPage && !!event.locals.user && group === '(auth)' && event.request.method === 'GET';
 	const response =

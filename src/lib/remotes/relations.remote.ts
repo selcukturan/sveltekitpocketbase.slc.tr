@@ -1,6 +1,6 @@
 import { getRequestEvent, query } from '$app/server';
 import { Collections } from '#lib/types/pocketbase-types.js';
-import { checkAuthenticated } from '#lib/remotes/guarded.remote.js';
+import { requireUser } from '#lib/server/acl.js';
 import { ResultAsync } from 'neverthrow';
 import { throwError, mapUnknownToError } from '#lib/server/error.js';
 import * as v from 'valibot';
@@ -30,7 +30,7 @@ export type RelationListParamsType = v.InferOutput<typeof relationListParamsSche
 
 export const getRelationList = query(relationListParamsSchema, async (params) => {
 	// 🔒🔐
-	await checkAuthenticated();
+	requireUser();
 
 	const { locals } = getRequestEvent();
 
@@ -55,7 +55,7 @@ const relationMultipleSelectedListParamsSchema = v.object({
 });
 export const getMultipleRelationSelectedList = query(relationMultipleSelectedListParamsSchema, async (params) => {
 	// 🔒🔐
-	await checkAuthenticated();
+	requireUser();
 
 	const { locals } = getRequestEvent();
 

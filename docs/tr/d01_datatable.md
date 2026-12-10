@@ -548,9 +548,9 @@ const columns: dt.Column<Item>[] = [
 Düzenlenebilir alanlar ve doğrulamaları tablo tanımındadır (`edit`, satır kuralı `editable`); istemci ve sunucu aynı şemayı kullanır (bkz. [Tablo tanımı](#tablo-tanımı-definetable)).
 
 ```ts
-// page.remote.ts — tek komut: tek hücre de bir elemanlı liste olarak gelir
+// page.remote.ts — tek komut: tek hücre de bir elemanlı liste olarak gelir (RESOURCE: sayfanın yetki kaynağı)
 export const updateCells = command(TABLE.cellsEditSchema, async (edits) => {
-	await checkAuthenticated();
+	await requirePermission(RESOURCE, 'update'); // 🔒
 	await assertEditable(edits); // satır kuralı olan alanlarda: kaydı oku, TABLE.canEdit, değilse 403
 	// kayıt bazında birleştir, her kayıt tek istek: update(id, { [field]: value ?? '' })
 	await requested(getList, 1).refreshAll();
@@ -594,9 +594,9 @@ Liste sorgusu sayfalı (`ListResult`, `{ items, … }`) ya da sayfalamasız (diz
 Silmenin sayfaya özgü olmayan kısmı tek yardımcıda: onay sorusu, silme komutu, listeyi tazeleme, silinenleri seçimden çıkarma (`table.helpers.deselect`) ve bildirim. Seçimi tablodan okuduğu için tabloyu (`bind:this`) alır.
 
 ```ts
-// page.remote.ts — tek komut: tek kayıt da bir elemanlı liste olarak gelir
+// page.remote.ts — tek komut: tek kayıt da bir elemanlı liste olarak gelir (RESOURCE: sayfanın yetki kaynağı)
 export const deleteRecords = command(deleteManySchema, async ({ ids }) => {
-	await checkAuthenticated();
+	await requirePermission(RESOURCE, 'delete'); // 🔒
 	// her id için collection.delete(id); hata varsa throwError
 	await requested(getList, 1).refreshAll();
 });

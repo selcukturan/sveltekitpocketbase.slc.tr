@@ -198,7 +198,9 @@ Yolun ilk düğümü raydaki **aktif modüldür**; son düğüm ağaçta `aria-c
 3. **İzin:** Ayarlar → Sistem → **Yetkiler**: Herkes, rol ya da kullanıcı seçip Erişim (ve diğer işlemler) → İzin. Yeni kaynakta varsayılan olarak kimse yetkili değildir (developer / system hariç).
 4. **Başlık:** `menu.<key>` anahtarını `tr.ts` ve `en.ts`'e ekle (en.ts `satisfies` ile tr.ts'teki her anahtarı ister). Eklenmezse kaynağın adı (`label`) gösterilir; `acl-data` testi başlangıç verisindeki kaynaklar için çeviriyi ister.
 5. **Remote fonksiyonlar:** her birinin başında `await requirePermission('<key>', '<işlem>')`.
-6. **Denetle:** `npm run check`, `npm run test:e2e` (kaynağın sayfası, sayfanın kaynağı, çeviri var mı).
+6. **PocketBase kuralları:** yeni koleksiyonun API kuralları (list, view, create, update, delete) migration'da yazılır. Remote fonksiyondaki izin arayüz ve sunucu katmanıdır; PocketBase kuralı son katmandır.
+7. **İlişki alanı varsa:** hedef koleksiyonu `RELATION_COLLECTIONS` listesine ekle ([`remotes/relations.remote.ts`](../../src/lib/remotes/relations.remote.ts)); eklenmezse kayıt seçici o koleksiyonda arama yapamaz.
+8. **Denetle:** `npm run check`, `npm run test:e2e` (kaynağın sayfası, sayfanın kaynağı, çeviri var mı).
 
 Modül için ayrı `+layout.svelte` yazmaya gerek yoktur. Modüle özgü bir şey (ör. ortak veri yükleme) gerekiyorsa yalnızca o iş için `+layout.ts` / `+layout.server.ts` eklenebilir; yerleşimi iskelet çizer.
 
@@ -271,7 +273,7 @@ Ayarlar türüne göre üç yerde tutulur:
 
 - Ad ve logo: üst çubuk, ray, sekme başlığı (`Page.Header.Title`), giriş ve tanıtım sayfası. Logo `/app-logo?v=<updated>` rotasından (PocketBase adresi dışarı açılmaz; SVG için `sandbox` CSP).
 - Dil ve tema: kullanıcının tercihi çerezde (`slc_lang`: `tr`/`en`, `slc_theme`: `light`/`dark`/`system`; [`app/preferences.ts`](../../src/lib/app/preferences.ts)), yoksa uygulama ayarlarındaki varsayılan. `hooks.server.ts` geçerli değeri HTML'e yazar (`app.html`: `%slc.lang%`, `%slc.theme%`, `%slc.themeClass%`, `window.__slc`) ve `page.data.lang` olarak verir; tanıtım sayfası (SSR) tercih edilen dilde ve temada sunucuda çizilir; giriş ve uygulama (`ssr = false`) tarayıcıda çizilir ama `<html>`'deki dil ve tema yine sunucudan gelir. Tam sayfa yenilemede dil sıçraması olmaz. `system` temasını sunucu bilemez, `app.html`'deki betik boyamadan önce çözer. Tercih yalnızca kullanıcı seçince yazılır (dil ve tema düğmeleri; 1 yıl, `SameSite=Lax`, `httpOnly` değil). Varsayılan dil İngilizce (`en`; migration `1757107393_initial_settings.js`, kodda yedek değer de `en`). Sayfaların HTML'i çereze göre değiştiği için herkese açık (CDN) önbelleğe alınmamalı; sayfalar zaten `no-store` ile döner (`hooks.server.ts`, `(public)` hariç). E2E testleri Türkçe arayüzle yazıldığı için test tarayıcıları `slc_lang=tr` çereziyle başlar (`tests/e2e/helpers/session.ts`: `NO_SESSION`, `setPreference`; `auth.setup.ts`).
-- Bakım modu: `(app)/+layout.server.ts`; ayarları güncelleme izni (`settings.system.application` → `update`) olmayan kullanıcı uygulama yerine bakım ekranını görür. Arayüz kapısıdır: remote fonksiyonlar ve PocketBase API'si bakımda da çalışır.
+- Bakım modu: `(app)/+layout.server.ts`; ayarları güncelleme izni (`settings.system.application` → `update`) olmayan kullanıcı uygulama yerine bakım ekranını görür. Remote fonksiyonlar da `requirePermission` ile `503 error_maintenance` döner: sayfa açık kalsa ya da uç doğrudan çağrılsa da işlem yapılamaz. Yalnızca oturum isteyen uçlar (`requireUser`: yetki bilgisi, kayıt seçici) ve PocketBase API'si bakımda da çalışır.
 
 **Testler:** `app-settings.spec.ts` (ad, varsayılan tema, bakım modu, logo; değerleri geri yazar), `settings.spec.ts` (form davranışı).
 
@@ -351,13 +353,13 @@ Neden PocketBase kuralı değil de sunucu kodu: "kişisel `deny` rolü ezer" man
 
 Tarayıcı PocketBase'e doğrudan erişmediği için **asıl kontrol remote fonksiyonlardadır**; menü, 403 görünümü ve düğmeler yalnızca arayüzdür. Ek bir `+layout.server.ts` yoktur.
 
-| Nerede                  | Ne                                                                                                                                                                                                                        |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `server/acl.ts`         | `getAcl()`: işlemler, kaynaklar, izinler ve kullanıcının rolleri **kullanıcının kendi oturumuyla** okunur, `resolvePermissions` ile hesaplanır. İstek başına bir kez (aynı istekteki kontroller tek okuma). Önbellek yok. |
-|                         | `requirePermission(key, action = 'access')`: oturum yoksa girişe yönlendirir (`checkAuthenticated` gibi), izin yoksa `403 error_forbidden`. Korunan remote fonksiyonlarda `checkAuthenticated` yerine kullanılır.         |
-| `remotes/acl.remote.ts` | `getMyAccess()`: `{ resources, access }`. Menü, sayfa koruması ve düğmeler bundan çizilir.                                                                                                                                |
-| `app-layout.svelte`     | Menü `buildAppMenu`; `canAccessPage` false ise sayfanın yerine `Forbidden` çizilir (sayfa bileşeni kurulmaz, remote fonksiyonları çağrılmaz). Kaynağı olmayan sayfa da 403'tür.                                           |
-| Sayfa                   | `can(getMyAccess().current?.access ?? {}, key, 'create')` ile düğmeler gizlenir (ilk yükleme script'te bir kez `await getMyAccess()`). Sorgu önbellekte olduğundan yeni istek yapmaz.                                     |
+| Nerede                  | Ne                                                                                                                                                                                                                                                                                                    |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `server/acl.ts`         | `getAcl()`: işlemler, kaynaklar, izinler ve kullanıcının rolleri **kullanıcının kendi oturumuyla** okunur, `resolvePermissions` ile hesaplanır. İstek başına bir kez (aynı istekteki kontroller tek okuma). Önbellek yok.                                                                             |
+|                         | `requirePermission(key, action = 'access')`: oturum yoksa girişe yönlendirir, bakım modunda `503 error_maintenance`, izin yoksa `403 error_forbidden`. Kaynağa bağlı olmayan, yalnızca oturum isteyen uçlarda (yetki bilgisi `getMyAccess`, kayıt seçici) `requireUser()`: bakım ve yetki denetlemez. |
+| `remotes/acl.remote.ts` | `getMyAccess()`: `{ resources, access }`. Menü, sayfa koruması ve düğmeler bundan çizilir.                                                                                                                                                                                                            |
+| `app-layout.svelte`     | Menü `buildAppMenu`; `canAccessPage` false ise sayfanın yerine `Forbidden` çizilir (sayfa bileşeni kurulmaz, remote fonksiyonları çağrılmaz). Kaynağı olmayan sayfa da 403'tür.                                                                                                                       |
+| Sayfa                   | `can(getMyAccess().current?.access ?? {}, key, 'create')` ile düğmeler gizlenir (ilk yükleme script'te bir kez `await getMyAccess()`). Sorgu önbellekte olduğundan yeni istek yapmaz.                                                                                                                 |
 
 Simple CRUD örneği ([`page.remote.ts`](<../../src/routes/(app)/app/data-table/crud/simple/page.remote.ts>)):
 

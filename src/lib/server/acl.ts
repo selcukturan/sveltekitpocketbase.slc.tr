@@ -63,14 +63,22 @@ export async function isUnderMaintenance(): Promise<boolean> {
 }
 
 /**
- * Remote fonksiyonun başında (checkAuthenticated yerine): oturum yoksa girişe yönlendirir, bakım modunda 503,
+ * Yalnızca oturum isteyen remote fonksiyonun başında (kaynağa bağlı olmayan uçlar: getMyAccess, kayıt seçici): oturum
+ * yoksa girişe yönlendirir (307; istemci girişe gider). Bakım ve yetki denetlemez; bunlar için requirePermission.
+ * Düz sunucu fonksiyonudur, remote değil: kendi başına çağrılabilen bir uç oluşturmaz.
+ */
+export function requireUser(): void {
+	if (!getRequestEvent().locals.user?.id) redirect(307, '/login');
+}
+
+/**
+ * Remote fonksiyonun başında: oturum yoksa girişe yönlendirir (requireUser), bakım modunda 503,
  * izin yoksa 403 fırlatır. `await requirePermission('data_table.crud.simple', 'update')`. İşlem verilmezse erişim (access).
  * Bakım denetimi burada olduğu için sayfa açık kalsa ya da uç doğrudan çağrılsa da işlem yapılamaz
  * (sayfa tarafında `(app)/+layout.server.ts` bakım ekranını gösterir).
  */
 export async function requirePermission(resourceKey: string, action: string = ACCESS): Promise<void> {
-	const { locals } = getRequestEvent();
-	if (!locals.user?.id) redirect(307, '/login');
+	requireUser();
 	if (await isUnderMaintenance()) error(503, 'error_maintenance', { type: 'general', errorId: 'maintenance' });
 	const { access } = await getAcl();
 	if (!can(access, resourceKey, action)) error(403, 'error_forbidden', { type: 'general', errorId: 'forbidden' });

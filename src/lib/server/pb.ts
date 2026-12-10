@@ -15,6 +15,9 @@ export class CustomAuthStore extends BaseAuthStore {
 	}
 }
 
+// IP okunamadı uyarısı sunucu açık kaldığı sürece bir kez yazılır (her istekte log dolmasın)
+let addressWarned = false;
+
 // Fabrika Fonksiyonu (Tüm kurulumu yöneten yer)
 export function createPocketBaseInstance(event: RequestEvent): { pb: TypedPocketBase; auth: CustomAuthStore } {
 	const auth = new CustomAuthStore();
@@ -25,11 +28,17 @@ export function createPocketBaseInstance(event: RequestEvent): { pb: TypedPocket
 
 	// Ziyaretçinin IP'si PocketBase'e tek değer olarak iletilir (istek sınırı IP başına tutulur). IP'yi adapter-node
 	// çözer: ADDRESS_HEADER (ör. CF-Connecting-IP) ya da X-Forwarded-For + XFF_DEPTH; ayar yoksa soket adresi.
-	// İstemcinin yazdığı başlıklar burada okunmaz. Başlık beklenip gelmediyse adapter hata fırlatır; IP gönderilmez.
+	// İstemcinin yazdığı başlıklar burada okunmaz. Başlık beklenip gelmediyse adapter hata fırlatır; IP gönderilmez ve
+	// sunucu loguna bir kez uyarı yazılır (ör. Cloudflare'siz kurulumda ADDRESS_HEADER=CF-Connecting-IP kalmışsa: istek
+	// sınırında bütün kullanıcılar tek IP sayılır; bkz. docs d05 Rate limiting).
 	const userIp = (() => {
 		try {
 			return event.getClientAddress() || null;
-		} catch {
+		} catch (err) {
+			if (!addressWarned) {
+				addressWarned = true;
+				console.warn(`[pb] Ziyaretçi IP'si okunamadı, PocketBase'e IP gönderilmiyor (ADDRESS_HEADER ayarını denetleyin): ${err instanceof Error ? err.message : err}`);
+			}
 			return null;
 		}
 	})();

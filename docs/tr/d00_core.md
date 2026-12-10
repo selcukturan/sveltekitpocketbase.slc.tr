@@ -94,6 +94,8 @@ Her sayfa üç dosyadan oluşur:
 | `(app)`    | Uygulama (`/app/…`)                                                                                                                                                                | Oturum yoksa `/login`'e yönlendirir; yalnızca tarayıcıda çizilir (`ssr = false`)                                    |
 | `(public)` | Arayüzü olmayan açık uçlar (`/app-logo`)                                                                                                                                           | Herkese açık; kendi önbellek başlığını verir                                                                        |
 
+**Oturum** ([`hooks.server.ts`](../../src/hooks.server.ts)): her istekte çerezdeki (`sess`, httpOnly) token PocketBase'de yenilenir (`authRefresh`; arka plan istekleri, [`server/authRefresh.ts`](../../src/lib/server/authRefresh.ts), ve `(public)` hariç). PocketBase token'ı reddederse (401/403/404: geçersiz token, silinmiş ya da kapatılmış hesap) oturum silinir. Geçici hatada (PocketBase kapalı ya da yeniden başlıyor, ağ, 5xx, 429 istek sınırı) çerez korunur, yalnızca o istek oturumsuz sayılır: kesinti oturumları kapatmaz. Kesinti sırasında açılan uygulama sayfası girişe yönlenir; PocketBase dönünce sayfayı yenilemek yeterlidir.
+
 **Sayfa kapısı** ([`hooks.server.ts`](../../src/hooks.server.ts)): sayfa isteği (veri `__data.json` ve remote istekleri değil) sunucuda, çizimden önce yönlendirilir:
 
 | İstek                           | Oturum | Sonuç          |
@@ -101,7 +103,7 @@ Her sayfa üç dosyadan oluşur:
 | `(app)` sayfası                 | yok    | 302 → `/login` |
 | `(auth)` sayfası (yalnızca GET) | var    | 302 → `/app`   |
 
-Yönlendirme yalnızca layout `load`'unda olsaydı (`ssr = false`) sunucu önce boş kabuğu gönderir, yönlendirme JS yüklenip veri isteği yapılınca olurdu; geri/ileri tuşunda sayfa bir an görünürdü. Veri ve remote istekleri kendi yönlendirmelerini yapar (layout `load`'ları, `checkAuthenticated`); istemci içi geçişler onlardan geçer. `(auth)`'ta yalnızca GET: çıkış (`POST /logout`) ve giriş formunun gönderimi yönlendirilmez.
+Yönlendirme yalnızca layout `load`'unda olsaydı (`ssr = false`) sunucu önce boş kabuğu gönderir, yönlendirme JS yüklenip veri isteği yapılınca olurdu; geri/ileri tuşunda sayfa bir an görünürdü. Veri ve remote istekleri kendi yönlendirmelerini yapar (layout `load`'ları, `requireUser` / `requirePermission`); istemci içi geçişler onlardan geçer. `(auth)`'ta yalnızca GET: çıkış (`POST /logout`) ve giriş formunun gönderimi yönlendirilmez.
 
 **`(app)` altına `+server.ts` konmaz:** kapı route kimliği `/(app)` ile başlayan her oturumsuz isteği `/login`'e yönlendirir; bir API uç noktası da bu kurala takılır (oturumsuz istemci JSON yerine 302 alır). `(auth)` altındaki bir GET uç noktası da oturumlu istemciyi `/app`'e yollar. Herkese açık uç noktalar `(public)`'e konur; oturum isteyen işler remote fonksiyonla yapılır.
 
@@ -312,7 +314,10 @@ Sunucuda bu anahtarlar `toPbPayload` ile PocketBase biçimine çevrilir (`_Plus`
 import { getRequestEvent, query, form, command, requested } from '$app/server';
 import { throwError, throwFormError, mapUnknownToError } from '#lib/server/error.js';
 import { toPbPayload } from '#lib/utils/transform-params-helper.js';
+import { requirePermission } from '#lib/server/acl.js';
 import { listParamsSchema, oneParamsSchema, createFormSchema, updateFormSchema, deleteParamsSchema } from './page.shared';
+
+const RESOURCE = 'data_table.crud.simple'; // yetki kaynağının anahtarı (Ayarlar → Yetkiler → Kaynaklar)
 
 export const getList = query(listParamsSchema, async (params) => {
 	/* ... */
@@ -322,7 +327,7 @@ export const getOne = query(oneParamsSchema, async (params) => {
 });
 
 export const createForm = form(createFormSchema, async (params) => {
-	await checkAuthenticated(); // 🔒
+	await requirePermission(RESOURCE, 'create'); // 🔒
 	const { locals } = getRequestEvent();
 
 	const createdResult = await ResultAsync.fromPromise(locals.pb.collection(Collections.DemoCrud).create(toPbPayload(params)), mapUnknownToError);
@@ -345,13 +350,13 @@ export const deleteRecord = command(deleteParamsSchema, async (params) => {
 
 ### Yardımcılar
 
-| Yardımcı                        | Konum                                                                                | Görevi                                                                                                                                                                                          |
-| ------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `toPbPayload(params, omit?)`    | [`utils/transform-params-helper.ts`](../../src/lib/utils/transform-params-helper.ts) | `omit` ile verilen anahtarları çıkarır (örn. `'id'`), `undefined` değerleri atar, `_Plus` / `_Minus` → `+` / `-` çevirir.                                                                       |
-| `throwFormError(err, params)`   | [`server/error.ts`](../../src/lib/server/error.ts)                                   | PocketBase **400** alan hatalarını `invalid()` ile ilgili alana yazar. Diğer hatalarda `throwError` davranışını uygular.                                                                        |
-| `throwError(err)`               | [`server/error.ts`](../../src/lib/server/error.ts)                                   | Hatayı SvelteKit `error()` olarak fırlatır; istemcide toast ile gösterilir.                                                                                                                     |
-| `checkAuthenticated()`          | [`remotes/guarded.remote.ts`](../../src/lib/remotes/guarded.remote.ts)               | Oturum kontrolü 🔒                                                                                                                                                                              |
-| `requirePermission(key, işlem)` | [`server/acl.ts`](../../src/lib/server/acl.ts)                                       | Oturum + yetki kontrolü 🔒: izin yoksa 403. Menüdeki bir sayfanın remote fonksiyonlarında `checkAuthenticated` yerine bu kullanılır (bkz. [d02 Yetki sistemi](./d02_layout.md#uygulanması-3c)). |
+| Yardımcı                        | Konum                                                                                | Görevi                                                                                                                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toPbPayload(params, omit?)`    | [`utils/transform-params-helper.ts`](../../src/lib/utils/transform-params-helper.ts) | `omit` ile verilen anahtarları çıkarır (örn. `'id'`), `undefined` değerleri atar, `_Plus` / `_Minus` → `+` / `-` çevirir.                                                                                   |
+| `throwFormError(err, params)`   | [`server/error.ts`](../../src/lib/server/error.ts)                                   | PocketBase **400** alan hatalarını `invalid()` ile ilgili alana yazar. Diğer hatalarda `throwError` davranışını uygular.                                                                                    |
+| `throwError(err)`               | [`server/error.ts`](../../src/lib/server/error.ts)                                   | Hatayı SvelteKit `error()` olarak fırlatır; istemcide toast ile gösterilir.                                                                                                                                 |
+| `requireUser()`                 | [`server/acl.ts`](../../src/lib/server/acl.ts)                                       | Yalnızca oturum kontrolü 🔒 (bakım ve yetki yok): kaynağa bağlı olmayan uçlar                                                                                                                               |
+| `requirePermission(key, işlem)` | [`server/acl.ts`](../../src/lib/server/acl.ts)                                       | Oturum + yetki kontrolü 🔒: izin yoksa 403. Bakım modunda 503. Menüdeki bir sayfanın remote fonksiyonlarında `requireUser` yerine bu kullanılır (bkz. [d02 Yetki sistemi](./d02_layout.md#uygulanması-3c)). |
 
 `throwFormError` hataları şöyle yönlendirir:
 
@@ -587,7 +592,7 @@ Belirli bir alana ait olmayan hatalar `Form` bileşeninde inputların altında, 
    export const updateFormSchema = v.object({ ...input.Hidden('id'), ...createFormSchema.entries });
    export const deleteParamsSchema = v.object({ ...input.Hidden('id') });
    ```
-3. **`page.remote.ts`** — `getList`, `getOne`, `createForm`, `updateForm`, `deleteRecord`. Her birinde `requirePermission('<kaynak anahtarı>', '<işlem>')` (yalnızca oturum gerekiyorsa `checkAuthenticated()`; bkz. [d02](./d02_layout.md#uygulanması-3c)), PocketBase çağrısında `toPbPayload`, hatada `throwFormError` (form) ya da `throwError` (query/command). İstemciden gelen parametreleri PocketBase'e yaymayın (`...params.options` yok); filtre değerlerini `pb.filter` yer tutucularıyla verin.
+3. **`page.remote.ts`** — `getList`, `getOne`, `createForm`, `updateForm`, `deleteRecord`. Her birinde `requirePermission('<kaynak anahtarı>', '<işlem>')` (yalnızca oturum gerekiyorsa `requireUser()`; bkz. [d02](./d02_layout.md#uygulanması-3c)), PocketBase çağrısında `toPbPayload`, hatada `throwFormError` (form) ya da `throwError` (query/command). İstemciden gelen parametreleri PocketBase'e yaymayın (`...params.options` yok); filtre değerlerini `pb.filter` yer tutucularıyla verin.
 4. **`+page.svelte`**:
    - `recordInputs` snippet'inde her alan için bir `formInput.X` (yalnızca `label`, `field`, `value`).
    - Drawer içinde `createForm.for('create')` ve `updateForm.for(id)`.
