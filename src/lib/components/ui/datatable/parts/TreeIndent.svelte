@@ -3,7 +3,7 @@
 	import type { ClassValue } from 'svelte/elements';
 
 	// Ağaç sırasıyla gelen satırlarda (ör. Ayarlar → Kaynaklar, Yetkiler) hücre içeriğini seviyeye göre içeri alır ve her
-	// seviyeye dikey bir kılavuz çizgisi çizer. Çizgi hücrenin tam yüksekliğindedir: alt alta satırlarda kesintisiz görünür.
+	// seviyeye dikey, kesik bir kılavuz çizgisi çizer. Çizgi hücrenin tam yüksekliğindedir: alt alta satırlarda kesintisiz sürer.
 	// DataCell'in içinde kullanılır (hücre position: relative).
 	type Props = { depth: number; class?: ClassValue; children: Snippet };
 	let { depth, class: classes, children }: Props = $props();
@@ -30,5 +30,7 @@
 		);
 		background-size: 1.25rem 100%;
 		background-repeat: repeat-x;
+		/* Kesik çizgi: 4px dolu, 4px boş. Satır yükseklikleri (40/48/56) 8'in katı: kesikler satırlar arasında kaymaz */
+		mask-image: repeating-linear-gradient(to bottom, #000 0 4px, transparent 4px 8px);
 	}
 </style>
