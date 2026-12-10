@@ -42,9 +42,9 @@ export type UserRow = {
 // Şifre alanları _ ile başlar: SvelteKit form değerleriyle istemciye geri göndermez (sunucuda password'e çevrilir)
 const userFields = {
 	...input.Email('email'),
-	...input.Text('label', { max: 255 }),
-	...input.Text('name', { required: false, max: 255 }),
-	...input.Text('surname', { required: false, max: 255 }),
+	// label formda yok: PocketBase hook'u ad ve soyaddan üretir (pb_hooks/utils.js → applyLabels), search_label da label'dan
+	...input.Text('name', { max: 255 }),
+	...input.Text('surname', { max: 255 }),
 	...input.Relation('role', { collection: Collections.AclRoles, required: false, multiple: true }),
 	...input.Bool('verified')
 };

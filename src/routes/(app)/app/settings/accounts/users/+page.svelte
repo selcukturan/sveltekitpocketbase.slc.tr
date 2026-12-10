@@ -39,7 +39,6 @@
 
 {#snippet userInputs(fields: typeof createUser.fields | typeof updateUser.fields, data: Partial<UserRow>, create: boolean)}
 	<formInput.Email label={t('acc_user_email')} field={fields.email} value={data.email} />
-	<formInput.Text label={t('acc_label')} field={fields.label} value={data.label} />
 	<formInput.Text label={t('acc_user_name')} field={fields.name} value={data.name} />
 	<formInput.Text label={t('acc_user_surname')} field={fields.surname} value={data.surname} />
 	<formInput.Relation label={t('acc_user_role')} field={fields.role} value={data.roleIds ?? []} />

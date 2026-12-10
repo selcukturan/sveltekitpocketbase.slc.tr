@@ -95,13 +95,22 @@ export const getUser = query(oneParamsSchema, async ({ id }) => {
 // ------------------------------------------------------------------------------------------------------------------------------
 // Yazma
 
+// Ad ve soyad kırpılır (label hook'ta bunlardan üretilir); yalnızca boşluksa alan zorunlu hatası
+function trimNames<T extends { name: string; surname: string }>(p: T): T {
+	const name = p.name.trim();
+	const surname = p.surname.trim();
+	if (!name) invalid({ message: 'err_required', path: ['name'] });
+	if (!surname) invalid({ message: 'err_required', path: ['surname'] });
+	return { ...p, name, surname };
+}
+
 export const createUser = form(userCreateSchema, async (p) => {
 	await requirePermission(RESOURCE, 'create'); // 🔒
 	const { allows } = await ceiling();
 	if (!allows(p.role)) invalid({ message: 'acc_level_ceiling', path: ['role'] });
 	if (p._password !== p._passwordConfirm) invalid({ message: 'acc_password_mismatch', path: ['_passwordConfirm'] });
 
-	const { _password, _passwordConfirm, ...data } = p;
+	const { _password, _passwordConfirm, ...data } = trimNames(p);
 	const created = await ResultAsync.fromPromise(
 		pb()
 			.collection(Collections.SysUsers)
@@ -127,7 +136,7 @@ export const updateUser = form(userUpdateSchema, async (p) => {
 	}
 	if (p._password !== p._passwordConfirm) invalid({ message: 'acc_password_mismatch', path: ['_passwordConfirm'] });
 
-	const { id, _password, _passwordConfirm, ...data } = p;
+	const { id, _password, _passwordConfirm, ...data } = trimNames(p);
 	const updated = await ResultAsync.fromPromise(
 		pb()
 			.collection(Collections.SysUsers)

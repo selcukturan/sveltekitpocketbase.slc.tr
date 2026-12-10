@@ -8,6 +8,7 @@ const USERS_URL = '/app/settings/accounts/users';
 const ROLES_URL = '/app/settings/accounts/roles';
 const stamp = Date.now().toString(36);
 const TAG = `zz-acc-${stamp}`;
+const REQUIRED = 'Bu alan gereklidir.';
 const admin = { email: `${TAG}-admin@test.slc`, id: '' };
 const dev = { email: `${TAG}-dev@test.slc`, id: '' };
 
@@ -147,7 +148,10 @@ test('kullanıcı: oluşturulur ve giriş yapar; girişi kapatılınca giremez; 
 	await page.getByRole('button', { name: 'Kullanıcı oluştur' }).click();
 	let form = drawer(page);
 	await form.getByLabel('E-posta', { exact: true }).fill(email);
-	await form.getByLabel('Ad', { exact: true }).fill(`${TAG} Yeni`);
+	// label formda yok: ad ve soyaddan üretilir (PocketBase hook'u; boşluklar kırpılır)
+	await expect(form.getByLabel('Ad', { exact: true })).toHaveCount(0);
+	await form.getByLabel('Adı', { exact: true }).fill(`  ${TAG} `);
+	await form.getByLabel('Soyadı', { exact: true }).fill('   ');
 	await form.getByLabel('Şifre', { exact: true }).fill(PASSWORD);
 	await form.getByLabel('Şifre (tekrar)', { exact: true }).fill('Baska-1234567');
 	// Kendi seviyesinden yüksek rol (developer) seçicide görünür ama verilemez: hata Roller alanının altında
@@ -159,10 +163,15 @@ test('kullanıcı: oluşturulur ve giriş yapar; girişi kapatılınca giremez; 
 	await expect(form.getByText('Şifreler aynı değil.')).toBeVisible();
 	await form.getByLabel('Şifre (tekrar)', { exact: true }).fill(PASSWORD);
 	await form.getByRole('button', { name: 'Oluştur' }).click();
+	await expect(form.getByText(REQUIRED)).toBeVisible(); // yalnızca boşluk olan soyad
+	await form.getByLabel('Soyadı', { exact: true }).fill('Yeni  Kişi');
+	await form.getByLabel('Şifre (tekrar)', { exact: true }).fill(PASSWORD);
+	await form.getByRole('button', { name: 'Oluştur' }).click();
 	await expect(page).not.toHaveURL(/cmd=/);
 
 	const [created] = await list('sys_users', `email = "${email}"`);
-	expect(created).toMatchObject({ label: `${TAG} Yeni`, verified: true, role: [await roleOf('user')] });
+	expect(created).toMatchObject({ name: TAG, surname: 'Yeni  Kişi', label: `${TAG} Yeni Kişi`, verified: true, role: [await roleOf('user')] });
+	expect(created.search_label).toBe(`${TAG} Yeni Kişi`.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ı/g, 'i'));
 	expect((await signIn(email)).ok).toBe(true);
 
 	// Hücre düzenlenmez: Enter satırı açar (drawer). Girişi kapat: giremez

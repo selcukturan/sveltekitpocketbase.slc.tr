@@ -441,6 +441,7 @@ Ayarlar → Yetkiler → **Kaynaklar** ([`resources/`](<../../src/routes/(app)/a
 - Normalizasyon `normalizeStringForTurkishSearch` ile aynıdır: aksanlar silinir, küçük harf, `ı` → `i` (`ÖĞRENCİ IŞIKLARI` → `ogrenci isiklari`). Hook TypeScript içe aktaramadığı için kopyadır; iki kopyanın eşitliği [`search-label.spec.ts`](../../tests/e2e/search-label.spec.ts) ile denetlenir.
 - Aramada terim de aynı fonksiyondan geçer, sonra `search_label ~ {:q}` (ör. kayıt seçici: `relations.remote.ts`).
 - `acl_permissions`'ta `label` ilişkilerden yazılır: "Editör · Basit CRUD · Güncelleme".
+- `sys_users`'ta `label` ad ve soyaddan yazılır ("Ad Soyad", boşluklar kırpılır). Kullanıcı formunda label alanı yok, ad ve soyad zorunlu (yalnızca boşluk olan değeri sunucu reddeder). Veritabanında zorunlu değiller: ikisi de boşsa (ör. eski kayıt, panelden) label olduğu gibi kalır. Kullanıcının etiketi değişince ona ait izin satırlarının label'ı kendiliğinden yenilenmez (izin kaydı düzenlenince yenilenir).
 - Mevcut kayıtlar toplu yeniden hesaplanmadı (`demo_crud`'daki kayıtların `updated` tarihi değişmesin); her yeni kayıt ve düzenleme hook'tan geçer.
 
 ### Testler
