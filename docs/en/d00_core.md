@@ -110,7 +110,7 @@ If redirection lived only in the layout `load` (`ssr = false`), the server would
 **Back/Forward button after login and logout:** on Back/Forward, the browser may restore a page from the back/forward cache (bfcache) or the HTTP cache (back/forward navigation can even serve stale entries) without asking the server, bypassing the gate and layout guards and showing a stale page (e.g., the app after logout, or "Open the app" on the landing page). Three safeguards:
 
 - The gate (above): incoming page requests are redirected on the server based on session state.
-- [`hooks.server.ts`](../../src/hooks.server.ts) adds `cache-control: no-store` to all responses outside `(public)` (the browser does not cache the page and asks the server every time). The header is not set via `setHeaders` in `load`: on `ssr = false` pages, `load` does not run during the document request.
+- [`hooks.server.ts`](../../src/hooks.server.ts) adds `cache-control: no-store` to all responses outside `(public)` (including not-found routes), so the browser does not cache the page and asks the server every time. It leaves remote responses untouched: SvelteKit sets `private, no-store` on them itself. The header is not set via `setHeaders` in `load`: on `ssr = false` pages, `load` does not run during the document request.
 - Any page still restored from cache ([root `+layout.svelte`](../../src/routes/+layout.svelte), `persisted` on `pageshow`) triggers a full reload.
 
 Tests: [`user-menu.spec.ts`](../../tests/e2e/user-menu.spec.ts) (back after logout, back after login, back-forward sequence, landing page). Playwright's browser disables bfcache, so the `pageshow` fallback is tested with a synthetic event.
