@@ -385,6 +385,7 @@ Application settings: `getSettings` → `view`, `updateSettings` → `update` (U
 - **`getMyAccess` is read synchronously:** one `await getMyAccess()` in the script (so the page does not render before permissions are known), then `$derived(getMyAccess().current…)`. Do not write `$derived(await getMyAccess())`: permission-mutating commands refresh `getMyAccess` in the same response; re-running an async derivation on each refresh caused out-of-order updates to drop the table update (permission matrix) arriving in the same response (leaving stale values on screen, especially when row count changed or under load).
 - **`await` order:** code after `await` in a component script runs outside component context (`getContext`, `createToaster`, `afterNavigate` throw). Put `await getMyAccess()` after those calls, at the **end** of the script.
 - **When permissions change:** in an open session, the menu and buttons stay as-is until page reload; server checks always read fresh data on every request.
+- **Logout is a full page reload:** the logout button submits a plain form POST to `/logout` ([`routes/logout/+server.ts`](../../src/routes/logout/+server.ts): clears the session, redirects to login). Because the browser reloads the page from scratch, the previous user's in-memory queries (permissions, notifications…) are cleared. With client-side navigation via a remote form, the access query was not refreshed: signing out of demo and signing in as developer kept buttons rendered for demo until a full reload.
 
 ### Permissions screen (3d)
 

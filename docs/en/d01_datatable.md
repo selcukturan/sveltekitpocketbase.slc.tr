@@ -604,7 +604,8 @@ export const deleteRecords = command(deleteManySchema, async ({ ids }) => {
 ```ts
 // +page.svelte
 let table = $state<ReturnType<typeof dt.DataTable<Item>>>();
-const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteRecords, onSuccess: toaster.success, onError: toaster.error });
+const toaster = createToaster({ name: 'items-toaster' });
+const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteRecords, toaster });
 ```
 
 ```svelte
@@ -619,11 +620,11 @@ const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteR
 </dt.DataTable>
 ```
 
-| Member          | What it does                                                                                                                                          |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `remove(ids)`   | Prompts for confirmation (with id for one record, with count for multiple), deletes if confirmed; calls `onSuccess(title, desc)` or `onError(error)`. |
-| `targetsOf(id)` | Context menu targets: if the row is in the selection, the entire selection; otherwise just that row.                                                  |
-| `onKeyDown`     | Delete key: selected rows, or the active cell's row if none selected. Calls `preventDefault` only when handled.                                       |
+| Member          | What it does                                                                                                                                                                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `remove(ids)`   | Prompts for confirmation (with id for one record, with count for multiple), deletes if confirmed. Notification is a promise toast (`toaster.promise`): shows "Deleting…" while running, then turns the same toast into success or the server's error message. |
+| `targetsOf(id)` | Context menu targets: if the row is in the selection, the entire selection; otherwise just that row.                                                                                                                                                          |
+| `onKeyDown`     | Delete key: selected rows, or the active cell's row if none selected. Calls `preventDefault` only when handled.                                                                                                                                               |
 
 > [!NOTE]
 > Do not spread `{...rowDelete}`: `remove` and `targetsOf` are not DataTable props and would fall through as unknown HTML attributes. Wire `onKeyDown` explicitly. If the page handles other keys too, write a custom `onKeyDown` and call `rowDelete.onKeyDown(e, ctx)` inside it.

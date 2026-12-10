@@ -99,6 +99,8 @@ In either case, change the passwords of the [preset accounts](#preset-accounts-f
 - Pull the new version and rebuild the images (`git pull` + `docker compose ... up -d --build`, or automatically on push in Coolify).
 - PocketBase applies new migrations automatically on startup. Schema changes therefore always ship as migration files; do not edit the schema manually from the production admin panel (it will diverge on the next deployment).
 - Release notes and upgrade steps: [`CHANGELOG.md`](../../CHANGELOG.md).
+- **How open tabs transition to a new version:** because the app runs in the browser, tabs opened before a release stay on the old code. SvelteKit checks the server version on every remote response, when returning to or focusing the tab, and every five minutes (`vite.config.ts` → `version.pollInterval`). When a new version is detected ([`routes/+layout.svelte`](../../src/routes/+layout.svelte)), a "New version available" toast appears (with a Refresh button) and the next navigation performs a full page reload. The page never reloads on its own so an unfinished form is never lost. If an old tab requests a deleted page chunk, SvelteKit also falls back to a full reload. Version polling is disabled in the dev server; test it with `npm run build` + `vite preview`.
+- **Backward-compatible changes:** briefly after a release, old tabs still talk to the new server. Removing or renaming a remote function parameter or a column is done across two releases: add the new one first, then remove the old one once open tabs have moved on.
 
 ## Backups
 
