@@ -1,3 +1,7 @@
+<script lang="ts" module>
+	export const PER_PAGE_OPTIONS = [30, 50, 100, 200, 500, 1000];
+</script>
+
 <script lang="ts">
 	import { t } from '#lib/app/localization/index.js';
 	import { Toggler } from '#lib/components/base/toggler/index.js';
@@ -9,7 +13,7 @@
 		disabled?: boolean; // istek sürerken true
 		onChange?: (perPage: number) => void; // sayfa sayısı değişeceği için çağıran 1. sayfaya dönmeli
 	};
-	let { perPage, options = [30, 50, 100, 200, 500, 1000], disabled = false, onChange }: Props = $props();
+	let { perPage, options = PER_PAGE_OPTIONS, disabled = false, onChange }: Props = $props();
 </script>
 
 <Toggler

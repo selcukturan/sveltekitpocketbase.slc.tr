@@ -391,6 +391,17 @@ test('onLoad: yeni sorgu boş dönerse bilgi verilir', async ({ page }) => {
 	await expect(toast(page, 'Gösterilecek veri yok.')).toBeVisible();
 });
 
+test('sayfa başına seçici yalnızca kayıt sayısı en küçük seçenekten (30) fazlaysa görünür', async ({ page }) => {
+	await openTable(page);
+	const perPage = page.getByRole('button', { name: 'Sayfa başına kayıt sayısı' });
+	await expect(perPage).toBeVisible(); // demo verisi 30'dan fazla
+	const search = page.getByRole('textbox', { name: 'Metin (İsteğe Bağlı)', exact: true });
+	await search.fill(`yok-${Date.now()}`);
+	await search.press('Enter');
+	await expect(perPage).toHaveCount(0);
+	await expect(page.getByText('0–0 / 0')).toBeVisible(); // aralık yazısı kalır
+});
+
 test('onKeyDown ile Delete toplu siler, sağ tık menüsü ve rowClass çalışır', async ({ page, context }) => {
 	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 	await openTable(page);

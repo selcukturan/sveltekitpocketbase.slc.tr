@@ -904,6 +904,7 @@ Tüm renkler değişkenlerden gelir; açık ve koyu temaya kendiliğinden uyar. 
 - **`persist` anahtarı uygulamada tekil olmalıdır.** Aynı anahtarı kullanan iki tablo birbirinin ayarlarını ezer.
 - **`freezeLeft` / `freezeRight` görünür kolonlara göre sayar.** Örneğin seçim kolonu `selection` kapalıyken görünmez; o zaman sayı bir kayar.
 - **İstek sürerken sayfalama ve sıralama kilitlidir.** Hem arayüz devre dışıdır hem `ListState` çağrıyı yok sayar.
+- **Az kayıtta sayfalama denetimleri gizlenir.** Sayfa düğmeleri yalnızca birden çok sayfa varken, sayfa başına seçicisi yalnızca kayıt sayısı en küçük seçenekten (30) fazlayken görünür (aksi halde her seçenek aynı sonucu verir). Aralık yazısı (`1–12 / 12 kayıt`) her zaman kalır.
 - **Toplu işlem sınırı:** Yapıştırma ve toplu silme şemaları bir istekte en fazla 1000 öğe kabul eder.
 - **Kırıcı değişiklik (alpha.171):** `RangeInfo` artık `ranges: CellRange[]` içerir; `KeyContext.range` adı `ranges` oldu.
 - **Kırıcı değişiklik (alpha.208):** `bind:range` kaldırıldı; aralık özeti `onRangeChange(info)` ile okunur.

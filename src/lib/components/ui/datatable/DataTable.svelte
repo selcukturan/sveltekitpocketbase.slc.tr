@@ -3,7 +3,7 @@
 	import { t } from '#lib/app/localization/index.js';
 	import type { Row, HeaderRowType, DataRowType, FooterRowType } from './types.js';
 	import Pagination from './parts/Pagination.svelte';
-	import PerPage from './parts/PerPage.svelte';
+	import PerPage, { PER_PAGE_OPTIONS } from './parts/PerPage.svelte';
 	import ColumnToggler from './parts/ColumnToggler.svelte';
 	import TableSettings from './parts/TableSettings.svelte';
 	import ContextMenu from './parts/ContextMenu.svelte';
@@ -237,7 +237,8 @@
 				{/if}
 			</div>
 			<div class="slc-table-bar-end">
-				{#if context.paginable}
+				<!-- Kayıt sayısı en küçük seçenek kadar ya da azsa her seçenek aynı sonucu verir: seçici gizlenir -->
+				{#if context.paginable && context.totalItems > PER_PAGE_OPTIONS[0]}
 					<PerPage perPage={context.perPage} disabled={context.busy} onChange={(perPage) => context.list.paginate({ page: 1, perPage })} />
 				{/if}
 				<ColumnToggler />
