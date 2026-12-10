@@ -158,6 +158,17 @@ test('gönderen ve etiketi sunucuda oturumdaki kullanıcıdan yazılır (istemci
 		// Süper kullanıcının oluşturduğu bildirim (beforeAll) sistem bildirimi olarak kalır
 		const [system] = await list('sys_notification', `id = "${notificationId}"`);
 		expect(system).toMatchObject({ from: '', from_label: '' });
+
+		// Panelden (süper kullanıcı) gönderen seçilince etiket kayıt hook'unda from'dan yazılır (onRecordCreate)
+		const panel = await api('collections/sys_notification/records', {
+			method: 'POST',
+			body: JSON.stringify({ title: `e2e panel ${stamp}`, message: 'e2e', type: 'notification', to: [allowed.id], from: allowed.id })
+		});
+		ids.push(panel.id);
+		expect(panel.from_label).toBe(`Yeni Ad ${stamp}`);
+		// Güncellemede (okundu) from değişmedikçe etiket yeniden yazılmaz: gönderildiği andaki ad korunur
+		const kept = await api(`collections/sys_notification/records/${first.id}`, { method: 'PATCH', body: JSON.stringify({ read_by: [allowed.id] }) });
+		expect(kept.from_label).toBe(`Bildirim izinli ${stamp}`);
 	} finally {
 		for (const id of ids) await remove('sys_notification', id);
 	}

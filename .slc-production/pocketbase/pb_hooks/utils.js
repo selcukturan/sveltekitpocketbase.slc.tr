@@ -31,6 +31,8 @@ function labelOf(app, collection, id) {
  * Kayıt kaydedilmeden önce: label'dan search_label (label ve search_label alanı olan tüm koleksiyonlar).
  * acl_permissions'ta label ilişkilerden üretilir: "Özne · Kaynak · İşlem" (özne: rol, kullanıcı ya da Herkes).
  * sys_users'ta label ad ve soyaddan üretilir ("Ad Soyad", boşluklar kırpılır); ikisi de boşsa label olduğu gibi kalır.
+ * sys_notification'da from_label gönderenin (from) label'ı; yalnızca yeni kayıtta ya da from değişince yazılır (okundu
+ * işaretlemek gibi güncellemelerde gönderildiği andaki ad korunur). from boşsa (sistem bildirimi) from_label boş.
  */
 function applyLabels(app, record) {
 	if (record.collection().name === 'acl_permissions') {
@@ -42,6 +44,10 @@ function applyLabels(app, record) {
 	if (record.collection().name === 'sys_users') {
 		const fullName = [record.getString('name'), record.getString('surname')].join(' ').replace(/\s+/g, ' ').trim();
 		if (fullName) record.set('label', fullName);
+	}
+	if (record.collection().name === 'sys_notification') {
+		const from = record.getString('from');
+		if (record.isNew() || from !== record.original().getString('from')) record.set('from_label', labelOf(app, 'sys_users', from));
 	}
 	if (hasField(record, 'label') && hasField(record, 'search_label')) {
 		record.set('search_label', normalizeSearch(record.getString('label')));
