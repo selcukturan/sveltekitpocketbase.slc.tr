@@ -17,11 +17,12 @@ function normalizeSearch(value) {
 
 const hasField = (record, name) => !!record.collection().fields.getByName(name);
 
-// İlişkili kaydın label'ı (bulunamazsa boş)
-function labelOf(app, collection, id) {
+// İlişkili kaydın label'ı (bulunamazsa boş); fallback: label boşsa kullanılacak alan (ör. sys_users → email)
+function labelOf(app, collection, id, fallback) {
 	if (!id) return '';
 	try {
-		return app.findRecordById(collection, id).getString('label');
+		const record = app.findRecordById(collection, id);
+		return record.getString('label') || (fallback ? record.getString(fallback) : '');
 	} catch {
 		return '';
 	}
@@ -32,7 +33,8 @@ function labelOf(app, collection, id) {
  * acl_permissions'ta label ilişkilerden üretilir: "Özne · Kaynak · İşlem" (özne: rol, kullanıcı ya da Herkes).
  * sys_users'ta label ad ve soyaddan üretilir ("Ad Soyad", boşluklar kırpılır); ikisi de boşsa label olduğu gibi kalır.
  * sys_notification'da from_label gönderenin (from) label'ı; yalnızca yeni kayıtta ya da from değişince yazılır (okundu
- * işaretlemek gibi güncellemelerde gönderildiği andaki ad korunur). from boşsa (sistem bildirimi) from_label boş.
+ * işaretlemek gibi güncellemelerde gönderildiği andaki ad korunur). Gönderenin label'ı boşsa e-postası (yoksa arayüz
+ * bildirimi "Sistem"den gelmiş gibi gösterirdi). from boşsa (sistem bildirimi) from_label boş.
  */
 function applyLabels(app, record) {
 	if (record.collection().name === 'acl_permissions') {
@@ -47,7 +49,7 @@ function applyLabels(app, record) {
 	}
 	if (record.collection().name === 'sys_notification') {
 		const from = record.getString('from');
-		if (record.isNew() || from !== record.original().getString('from')) record.set('from_label', labelOf(app, 'sys_users', from));
+		if (record.isNew() || from !== record.original().getString('from')) record.set('from_label', labelOf(app, 'sys_users', from, 'email'));
 	}
 	if (hasField(record, 'label') && hasField(record, 'search_label')) {
 		record.set('search_label', normalizeSearch(record.getString('label')));

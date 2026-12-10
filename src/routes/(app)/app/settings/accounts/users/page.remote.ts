@@ -95,12 +95,12 @@ export const getUser = query(oneParamsSchema, async ({ id }) => {
 // ------------------------------------------------------------------------------------------------------------------------------
 // Yazma
 
-// Ad ve soyad kırpılır (label hook'ta bunlardan üretilir); yalnızca boşluksa alan zorunlu hatası
+// Ad ve soyad kırpılır (label hook'ta bunlardan üretilir); yalnızca boşluksa alan zorunlu hatası (ikisi birlikte döner)
 function trimNames<T extends { name: string; surname: string }>(p: T): T {
 	const name = p.name.trim();
 	const surname = p.surname.trim();
-	if (!name) invalid({ message: 'err_required', path: ['name'] });
-	if (!surname) invalid({ message: 'err_required', path: ['surname'] });
+	const issues = [!name && { message: 'err_required', path: ['name'] }, !surname && { message: 'err_required', path: ['surname'] }].filter((i) => !!i);
+	if (issues.length) invalid(...issues);
 	return { ...p, name, surname };
 }
 

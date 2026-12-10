@@ -162,8 +162,10 @@ test('kullanıcı: oluşturulur ve giriş yapar; girişi kapatılınca giremez; 
 	await form.getByRole('button', { name: 'Oluştur' }).click();
 	await expect(form.getByText('Şifreler aynı değil.')).toBeVisible();
 	await form.getByLabel('Şifre (tekrar)', { exact: true }).fill(PASSWORD);
+	await form.getByLabel('Adı', { exact: true }).fill('  ');
 	await form.getByRole('button', { name: 'Oluştur' }).click();
-	await expect(form.getByText(REQUIRED)).toBeVisible(); // yalnızca boşluk olan soyad
+	await expect(form.getByText(REQUIRED)).toHaveCount(2); // yalnızca boşluk olan ad ve soyad: iki hata birlikte
+	await form.getByLabel('Adı', { exact: true }).fill(`  ${TAG} `);
 	await form.getByLabel('Soyadı', { exact: true }).fill('Yeni  Kişi');
 	await form.getByLabel('Şifre (tekrar)', { exact: true }).fill(PASSWORD);
 	await form.getByRole('button', { name: 'Oluştur' }).click();

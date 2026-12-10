@@ -174,6 +174,12 @@ test("gönderen kuralla, etiketi hook'ta: başkası adına gönderilemez; from_l
 		// Güncellemede (okundu) from değişmedikçe etiket yeniden yazılmaz: gönderildiği andaki ad korunur
 		const kept = await api(`collections/sys_notification/records/${first.id}`, { method: 'PATCH', body: JSON.stringify({ read_by: [allowed.id] }) });
 		expect(kept.from_label).toBe(`Bildirim izinli ${stamp}`);
+
+		// Gönderenin adı ve label'ı boşsa etiket e-postası ("Sistem" gibi görünmesin)
+		await api(`collections/sys_users/records/${allowed.id}`, { method: 'PATCH', body: JSON.stringify({ name: '', surname: '', label: '' }) });
+		const noName = await send(`e2e adsız ${stamp}`);
+		ids.push(noName.id);
+		expect(noName.from_label).toBe(allowed.email);
 	} finally {
 		for (const id of ids) await remove('sys_notification', id);
 	}

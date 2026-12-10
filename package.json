@@ -1,7 +1,7 @@
 {
 	"name": "sveltekitpocketbase.tr",
 	"private": true,
-	"version": "0.2.0-alpha.335",
+	"version": "0.2.0-alpha.336",
 	"description": "SvelteKit + PocketBase starter for closed-system admin panels and internal tools: type-safe remote functions, layered validation, DataTable, permissions, live notifications.",
 	"license": "MIT",
 	"author": "Selçuk Turan",

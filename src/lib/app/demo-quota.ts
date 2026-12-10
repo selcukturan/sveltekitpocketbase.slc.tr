@@ -8,7 +8,7 @@ import { isDemoUser } from '#lib/app/acl/access.js';
 // (depolama temizlenince sıfırlanır); demoda kibar bir sınırdır. Demo olmayan kullanıcıda hiçbir şey yapmaz.
 //
 // Kullanım: işlemden önce `await demoQuota.allows(kind)`; false ise işlem yapılmaz, çağıran mesajı gösterir
-// (ör. onError(null, demoQuota.message())). Başarılı işlemden sonra `demoQuota.use(kind)`; başarısız işlem hak harcamaz.
+// (ör. toaster.error(null, demoQuota.message())). Başarılı işlemden sonra `demoQuota.use(kind)`; başarısız işlem hak harcamaz.
 // Bağlı olduğu yerler: createRowDelete (tüm tablo silmeleri), createFormSave({ demoQuota }) (bildirim ve form sayfaları).
 
 export type DemoQuotaKind = 'delete' | 'notify' | 'form';
@@ -46,7 +46,11 @@ export const demoQuota = {
 		if (!(await isDemo())) return;
 		const stored = read();
 		stored.counts[kind] = (stored.counts[kind] ?? 0) + 1;
-		localStorage.setItem(KEY, JSON.stringify(stored));
+		try {
+			localStorage.setItem(KEY, JSON.stringify(stored));
+		} catch {
+			// depolama engelli ya da dolu (gizli pencere vb.): sayaç tutulamaz, işlem etkilenmez
+		}
 	},
 	/** Sınır dolunca gösterilecek mesaj (seçili dilde). */
 	message: () => t('demo_limit_reached', { limit: DEMO_DAILY_LIMIT })

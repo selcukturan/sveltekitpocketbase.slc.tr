@@ -114,6 +114,15 @@ test('promise: yükleniyor, bitince aynı toast başarı ya da hata olur', async
 	await expect(toast(page, 'İşlem başarısız')).toHaveAttribute('data-slc-toast', 'error');
 });
 
+test("promise: yükleniyor toast'u kapatılsa da sonuç yeni toast olarak gelir (hata gözden kaçmaz)", async ({ page }) => {
+	await pageSection(page).getByRole('button', { name: 'Başarısız işlem' }).click();
+	await expect(toasts(page)).toHaveAttribute('data-slc-toast', 'loading');
+	await toasts(page).getByRole('button', { name: 'Kapat' }).click();
+	await expect(toasts(page)).toHaveCount(0);
+	await page.clock.runFor(2_100);
+	await expect(toast(page, 'İşlem başarısız')).toHaveAttribute('data-slc-toast', 'error');
+});
+
 test('üst katman: modal diyalog açıkken toast diyaloğun üstünde ve tıklanabilir; diyalog kapanınca yerine döner', async ({ page }) => {
 	await page.getByRole('region', { name: 'Diyalog açıkken' }).getByRole('button', { name: 'Diyaloğu aç' }).click();
 	const dialog = page.getByRole('dialog');

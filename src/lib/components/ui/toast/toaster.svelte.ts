@@ -105,18 +105,22 @@ class Toaster {
 	/**
 	 * İşlem süresince "yükleniyor" toast'u, bitince aynı toast başarı ya da hata olarak güncellenir. Sözü (promise) aynen
 	 * döndürür: `const data = await toaster.promise(save(), { loading: 'Kaydediliyor', success: 'Kaydedildi', error: 'Hata' })`
+	 * Kullanıcı yükleniyor toast'unu kapattıysa sonuç yeni toast olarak eklenir (hata gözden kaçmasın).
 	 */
 	readonly promise = <T>(promise: Promise<T>, messages: ToastPromiseOptions<T>): Promise<T> => {
 		const asToast = (m: string | Toast): Toast => (typeof m === 'string' ? { title: m } : m);
 		const id = this.add({ ...asToast(messages.loading), type: 'loading', duration: 0 });
+		const settle = (toast: Toast) => {
+			if (!this.update(id, toast)) this.add(toast);
+		};
 		promise.then(
 			(value) => {
 				const m = typeof messages.success === 'function' ? messages.success(value) : messages.success;
-				this.update(id, { type: 'success', closable: true, ...asToast(m) });
+				settle({ type: 'success', closable: true, ...asToast(m) });
 			},
 			(error: unknown) => {
 				const m = typeof messages.error === 'function' ? messages.error(error) : messages.error;
-				this.update(id, { type: 'error', closable: true, ...asToast(m) });
+				settle({ type: 'error', closable: true, ...asToast(m) });
 			}
 		);
 		return promise;
