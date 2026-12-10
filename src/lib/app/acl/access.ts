@@ -41,6 +41,7 @@ export const ACCESS = 'access';
 /** Rol seviyeleri (acl_roles.level; PocketBase kurallarıyla aynı sayılar). */
 export const ADMIN_LEVEL = 300; // admin ve üstü: yönetim ekranlarında yazma
 export const SUPER_LEVEL = 500; // system, developer: her şeye izinli
+export const DEMO_MAX_LEVEL = 100; // demo rolleri 0–99
 
 /**
  * Seviye tavanı (kullanıcı ve rol yönetiminde yetki yükseltmeye karşı). PocketBase kuralıyla aynı anlam
@@ -48,6 +49,9 @@ export const SUPER_LEVEL = 500; // system, developer: her şeye izinli
  * da yüksek olmalı. Birden çok rolü olanda en düşük rolü belirler. Rolü olmayan işlem yapamaz; hedef boşsa geçer.
  */
 export const withinCeiling = (mine: readonly number[], target: readonly number[]) => mine.length > 0 && target.every((t) => mine.every((m) => m >= t));
+
+/** Demo kullanıcısı mı: aktif rolleri arasında demo aralığında (seviye 0–99) olan var mı (günlük sınırlar: app/demo-quota.ts). */
+export const isDemoUser = (roles: readonly AclRole[]) => roles.some((role) => role.status === 'active' && (role.level ?? 0) < DEMO_MAX_LEVEL);
 
 /** Aktif rolleri arasında seviyesi SUPER_LEVEL ve üstü olan var mı (her şeye izinli). */
 export const isSuperRole = (roles: readonly AclRole[]) => roles.some((role) => role.status === 'active' && (role.level ?? 0) >= SUPER_LEVEL);

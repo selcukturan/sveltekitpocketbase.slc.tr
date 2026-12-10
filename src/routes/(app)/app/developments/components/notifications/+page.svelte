@@ -11,6 +11,7 @@
 	// Her gönderimden sonra yeni form örneği: alanlar temizlenir
 	let round = $state(0);
 	const send = formInput.createFormSave<never>({
+		demoQuota: 'notify', // demo kullanıcısı günde 5 kez
 		onSuccess: () => {
 			round++;
 			toaster.success(t('dev_notify_sent_title'), t('dev_notify_sent_desc'));

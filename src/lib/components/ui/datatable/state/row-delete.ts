@@ -1,5 +1,6 @@
 import { t } from '#lib/app/localization/index.js';
 import { confirm } from '#lib/components/ui/confirm/index.js';
+import { demoQuota } from '#lib/app/demo-quota.js';
 
 /**
  * Satır silme: onay sorusu, silme komutu, listeyi tazeleme, silinenleri seçimden çıkarma ve bildirim.
@@ -14,7 +15,8 @@ import { confirm } from '#lib/components/ui/confirm/index.js';
  *   {#snippet actions(row)} <dt.ActionButton onclick={() => rowDelete.remove([row.id])} /> {/snippet}
  *
  * - remove(ids): onay sorulur (tek kayıtta id ile, çokta sayıyla); onaylanırsa silinir ve seçimden çıkarılır
- *   (table.helpers.deselect).
+ *   (table.helpers.deselect). Demo kullanıcısında günlük sınır (app/demo-quota.ts): her silme işlemi bir hak, kaç
+ *   kayıt silindiğinden bağımsız; sınır dolunca onay sorulmaz, onError ile bildirilir.
  * - targetsOf(rowId): sağ tık menüsü için hedefler: satır seçimdeyse tüm seçim, değilse yalnızca o satır.
  * - onKeyDown: Delete tuşu seçili satırları, seçim yoksa aktif hücrenin satırını siler (DataTable onKeyDown).
  */
@@ -39,12 +41,14 @@ type KeyInfo = { cell: { row: { id: string } } | undefined; selected: string[] }
 export function createRowDelete<TQuery>({ list, table, remove: command, onSuccess, onError }: RowDeleteOptions<TQuery>) {
 	const remove = async (ids: string[]) => {
 		if (ids.length === 0) return;
+		if (!(await demoQuota.allows('delete'))) return onError?.(null, demoQuota.message());
 		const one = ids.length === 1;
 		const message = one ? t('delete_confirm_with_id', { id: ids[0] }) : t('delete_confirm_many', { count: ids.length });
 		if (!(await confirm({ message, yes: t('delete'), no: t('cancel'), danger: true }))) return;
 		try {
 			await command({ ids }).updates(...list.updates);
 			table()?.helpers.deselect(ids);
+			void demoQuota.use('delete');
 			onSuccess?.(t('toast_deleted_title'), one ? t('toast_deleted_description', { id: ids[0] }) : t('toast_deleted_many', { count: ids.length }));
 		} catch (error) {
 			void list.refresh?.();

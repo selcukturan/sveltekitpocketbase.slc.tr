@@ -159,6 +159,7 @@ export const tr = {
 	confirm_title: 'Onay',
 	settings_application_name: 'Uygulama adı',
 	// error messages
+	demo_limit_reached: 'Demo kullanıcısı bu işlemi günde en fazla {limit} kez yapabilir. Yarın tekrar deneyin.',
 	error_generic: 'Bir hata oluştu!',
 	error_unauthorized: 'Yetkisiz erişim!',
 	error_forbidden: 'Erişim engellendi!',

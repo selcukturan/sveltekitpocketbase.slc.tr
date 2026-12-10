@@ -163,6 +163,7 @@ export const en = {
 	confirm_title: 'Confirm',
 	settings_application_name: 'Application name',
 	// error messages
+	demo_limit_reached: 'The demo user can do this at most {limit} times a day. Please try again tomorrow.',
 	error_generic: 'An error occurred!',
 	error_unauthorized: 'Unauthorized access!',
 	error_forbidden: 'Access forbidden!',

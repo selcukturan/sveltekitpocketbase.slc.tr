@@ -14,6 +14,7 @@
 	let round = $state(0);
 	let lastId = $state('');
 	const save = formInput.createFormSave<never>({
+		demoQuota: 'form', // demo kullanıcısı günde 5 kez
 		onSuccess: (title, description) => {
 			lastId = createRecord.for(String(round)).result?.id ?? '';
 			round++;
