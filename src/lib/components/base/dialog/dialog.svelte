@@ -6,23 +6,19 @@
 
 	type RelationResolveData = { confirm: boolean };
 	type HideFuncType = (confirm: boolean) => void;
-	type AnimationDirectionType = 'right' | 'left' | 'top' | 'bottom' | 'none';
 
 	type PropsType = Omit<SvelteHTMLElements['dialog'], 'children'> & {
 		children: Snippet;
-		animationDuration?: number;
-		animationMove?: string;
-		animationDirection?: AnimationDirectionType;
 		onOpen?: () => void;
 		onClose?: (confirm: boolean) => void;
 	};
 
-	let { children, animationDuration = 150, animationMove = '20px', animationDirection = 'none', onOpen, onClose, style, ...rest }: PropsType = $props();
+	// Native <dialog> (showModal/close, Esc ve dışarı tıklama). Açılış/kapanış animasyonu henüz yok; kapanış beklemesizdir.
+	let { children, onOpen, onClose, ...rest }: PropsType = $props();
 
 	let dialog: HTMLDialogElement | null = $state(null);
 	let isOpen = $state(false);
 	let resolvePromise: ((data: RelationResolveData) => void) | null = null;
-	let isClosing = $state(false);
 	let closedby = $state<'any' | 'none' | 'closerequest' | null | undefined>('any');
 
 	export const show = (): Promise<RelationResolveData> => {
@@ -36,12 +32,8 @@
 		});
 	};
 
-	const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-	export const hide: HideFuncType = async (confirm) => {
-		if (isClosing) return;
-		isClosing = true;
-		await sleep(animationDuration);
-		isClosing = false;
+	export const hide: HideFuncType = (confirm) => {
+		if (!isOpen) return;
 		dialog?.close();
 		isOpen = false;
 		resolvePromise?.({ confirm });
@@ -74,19 +66,14 @@
 	};
 </script>
 
-<dialog
-	style="--animation-duration: {animationDuration / 1000}s; --animation-move: {animationMove}; {style ?? ''}"
-	{closedby}
-	{@attach dialogEvents}
-	class:slc-dialog={true}
-	class:slc-dialog-right={animationDirection === 'right'}
-	class:slc-dialog-left={animationDirection === 'left'}
-	class:slc-dialog-top={animationDirection === 'top'}
-	bind:this={dialog}
-	class:closing={isClosing}
-	{...rest}
->
+<dialog {closedby} {@attach dialogEvents} bind:this={dialog} {...rest}>
 	{#if isOpen}
 		{@render children?.()}
 	{/if}
 </dialog>
+
+<style>
+	dialog::backdrop {
+		background-color: color-mix(in oklab, var(--bg-backdrop) 50%, transparent);
+	}
+</style>

@@ -94,6 +94,8 @@ Her sayfa üç dosyadan oluşur:
 | `(app)`    | Uygulama (`/app/…`)                                                                                                                                                                | Oturum yoksa `/login`'e yönlendirir; yalnızca tarayıcıda çizilir (`ssr = false`); yanıtlar `no-store` (aşağıda)     |
 | `(public)` | Arayüzü olmayan açık uçlar (`/app-logo`)                                                                                                                                           | Herkese açık                                                                                                        |
 
+**`(app)` altına `+server.ts` konmaz:** `hooks.server.ts` route kimliği `/(app)` ile başlayan her oturumsuz isteği (veri ve remote istekleri hariç) `/login`'e yönlendirir ve `(app)` yanıtlarına `no-store` ekler; bir API uç noktası da bu kurala takılır (oturumsuz istemci JSON yerine 302 alır). Herkese açık uç noktalar `(public)`'e konur; oturum isteyen işler remote fonksiyonla yapılır.
+
 **Çıkıştan sonra geri tuşu:** tarayıcı geri tuşunda sayfayı sunucuya sormadan geri/ileri önbelleğinden (bfcache) getirebilir; o zaman `(app)` layout denetimi çalışmaz ve eski sayfa görünür. Üç önlem:
 
 - [`hooks.server.ts`](../../src/hooks.server.ts) `(app)` yanıtlarına `cache-control: no-store` ekler (tarayıcı sayfayı bu önbelleğe almaz). Başlık load'daki `setHeaders` ile verilmez: `ssr = false` olduğu için sunucu boş bir kabuk döner, layout `load`'u sonradan veri isteğinde çalışır.

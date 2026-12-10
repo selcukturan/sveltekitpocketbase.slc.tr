@@ -6,20 +6,12 @@
 	import { Button } from '#lib/components/ui/inputs/index.js';
 	import type { ConfirmOptions } from './confirm.js';
 
-	let {
-		title,
-		message,
-		yes,
-		no,
-		danger = false,
-		animationDuration = 150 // Animasyon süresini, JS ve CSS'te senkronize tut.
-	}: ConfirmOptions = $props();
+	let { title, message, yes, no, danger = false }: ConfirmOptions = $props();
 
 	const titleId = $props.id();
 
 	let dialog: HTMLDialogElement | null = $state(null);
 	let resolvePromise: ((value: boolean) => void) | null = null;
-	let isClosing = $state(false); // Kapanma animasyonu durumunu tutmak için bir state
 	/**
 	 * KISITLI TARAYICI UYUMLULUĞU:
 	 * closedby="none" | Yalnızca "Kapat" düğmesine basmak gerekir.
@@ -51,18 +43,9 @@
 		});
 	};
 
-	const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-	const hide = async (log: string, value: boolean) => {
-		if (isClosing) return; // Kapatma işlemi zaten başladıysa tekrar çalıştırma.
-
-		// console.log('hide - ' + log);
-
-		isClosing = true; // Artık kapatma işlemi başlayabilir. Kapatma işlemi CSS `.closing` animasyonu başlar.
-
-		await sleep(animationDuration); // CSS animasyonu için bekleniyor. Kod burada duraklar.
-
-		// Bekleme bittikten sonra bu kodlar çalışır. Kapatma işlemi CSS `.closing` animasyonu biter.
-		isClosing = false;
+	// Native <dialog>; açılış/kapanış animasyonu henüz yok, kapanış beklemesizdir. İlk yanıt geçerli (sonrakiler yok sayılır).
+	const hide = (log: string, value: boolean) => {
+		if (!resolvePromise) return;
 		dialog?.close();
 		resolvePromise?.(value);
 		resolvePromise = null;
@@ -133,13 +116,11 @@
 </script>
 
 <dialog
-	style="--confirm-animation-duration: {animationDuration / 1000}s"
 	{closedby}
 	{@attach dialogAttach}
 	class="bg-overlay text-fg border-line m-auto w-11/12 max-w-md overflow-hidden rounded-xl border p-0 shadow-2xl"
 	aria-labelledby={titleId}
 	bind:this={dialog}
-	class:closing={isClosing}
 	{@attach focustrap}
 >
 	<div class="flex gap-4 p-6">
@@ -164,84 +145,8 @@
 </dialog>
 
 <style>
-	dialog {
-		/* Başlangıçta dialog görünmez ve animasyona hazır */
-		opacity: 0;
-	}
-
 	dialog::backdrop {
 		background-color: color-mix(in oklab, var(--bg-backdrop) 50%, transparent);
 		backdrop-filter: blur(2px);
-		/* Başlangıçta backdrop görünmez ve animasyona hazır */
-		opacity: 0;
-	}
-
-	/* Animate In */
-	dialog[open] {
-		animation: dialog-enter-from-bottom var(--confirm-animation-duration) ease-out forwards;
-	}
-	dialog[open]::backdrop {
-		animation: backdrop-fade-in var(--confirm-animation-duration) ease-out forwards;
-	}
-
-	/* Starting style for entry animation */
-	@starting-style {
-		dialog[open] {
-			/* Başlangıçta dialog görünmez ve animasyona hazır */
-			opacity: 0;
-		}
-
-		dialog[open]::backdrop {
-			/* Başlangıçta backdrop görünmez ve animasyona hazır */
-			opacity: 0;
-		}
-	}
-
-	dialog[open].closing {
-		animation: dialog-exit-to-bottom var(--confirm-animation-duration) ease-out forwards;
-	}
-
-	dialog[open].closing::backdrop {
-		animation: backdrop-fade-out var(--confirm-animation-duration) ease-out forwards;
-	}
-
-	@keyframes dialog-enter-from-bottom {
-		from {
-			opacity: 0;
-			transform: translateY(20px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	@keyframes dialog-exit-to-bottom {
-		from {
-			opacity: 1;
-			transform: translateY(0);
-		}
-		to {
-			opacity: 0;
-			transform: translateY(20px);
-		}
-	}
-
-	@keyframes backdrop-fade-in {
-		from {
-			opacity: 0;
-		}
-		to {
-			opacity: 1;
-		}
-	}
-
-	@keyframes backdrop-fade-out {
-		from {
-			opacity: 1;
-		}
-		to {
-			opacity: 0;
-		}
 	}
 </style>

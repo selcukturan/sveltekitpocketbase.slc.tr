@@ -7,7 +7,6 @@ export type ConfirmOptions = {
 	yes?: string;
 	no?: string;
 	danger?: boolean; // geri alınamaz işlemler (silme vb.): onay butonu kırmızı
-	animationDuration?: number;
 };
 
 export const confirm = async (options: ConfirmOptions = {}) => {

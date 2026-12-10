@@ -4,7 +4,7 @@ import { superuserLogin, list, remove } from './helpers/pb-admin';
 
 // Demo kullanıcısına günlük sınır (src/lib/app/demo-quota.ts): silme, bildirim gönderme ve form girişi günde 5 kez.
 // Sayaç tarayıcıda (localStorage 'slc-demo-quota'); başarılı işlem hak harcar, sınır dolunca işlem yapılmaz.
-// Testler demo oturumuyla çalışır (demo + user rolü).
+// Testler demo oturumuyla çalışır (yalnızca demo rolü).
 const KEY = 'slc-demo-quota';
 const LIMIT = 'Demo kullanıcısı bu işlemi günde en fazla 5 kez yapabilir. Yarın tekrar deneyin.';
 

@@ -199,7 +199,7 @@
 
 {@render list()}
 
-<Dialog bind:this={dialog} {animationDuration} {@attach focustrap} {@attach portal} class="bg-overlay m-auto w-11/12 max-w-lg rounded-md shadow-2xl">
+<Dialog bind:this={dialog} {@attach focustrap} {@attach portal} class="bg-overlay m-auto w-11/12 max-w-lg rounded-md shadow-2xl">
 	{#if dialog}
 		<RelationDialogContent hide={dialog.hide} {multiple} {yes} {no} />
 	{/if}

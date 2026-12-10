@@ -28,7 +28,7 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **Menü:** veritabanından gelir; menü ağacı, konum çubuğu ve sayfa araması (Ctrl+K).
 - **Canlı bildirimler:** PocketBase gerçek zamanlı akışı ve SvelteKit `query.live` ile anında bildirim ve okunma durumu.
 - **Uygulama ayarları:** uygulama adı, logo, varsayılan dil ve tema, bakım modu.
-- **Arayüz:** Türkçe ve İngilizce, açık/koyu/sistem teması ve yüksek kontrast, toast ve tooltip, onay penceresi, drawer (kapanışta animasyon beklenmez, hemen kapanır).
+- **Arayüz:** Türkçe ve İngilizce, açık/koyu/sistem teması ve yüksek kontrast, toast ve tooltip, onay penceresi, drawer (native `<dialog>`; kapanışta animasyon beklenmez, hemen kapanır).
 - **Güvenlik yaklaşımı:** tarayıcı PocketBase'e doğrudan bağlanmaz; tüm istekler SvelteKit sunucusundan geçer, her istek için ayrı PocketBase istemcisi kullanılır.
 - **Testler:** Playwright ile uçtan uca testler (`npm run test:e2e`).
 - **Dağıtım:** Docker imajları (`Dockerfile.app`, `Dockerfile.pb`) ve Docker Compose dosyaları.

@@ -153,6 +153,6 @@ test("çıkıştan sonra geri tuşu uygulamayı göstermez: (app) no-store, bfca
 	await page.getByRole('menuitem', { name: 'Çıkış Yap' }).click();
 	await expect(page).toHaveURL(/\/login$/);
 	await page.goBack();
-	await expect(page).toHaveURL(/\/login$/); // oturum yok: (app)/+layout.server.ts girişe yönlendirir
+	await expect(page).toHaveURL(/\/login$/); // oturum yok: hooks.server.ts uygulama sayfasını sunucuda girişe yönlendirir (302)
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Merhaba, Hoş Geldiniz');
 });
