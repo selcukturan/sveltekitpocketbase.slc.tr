@@ -69,3 +69,30 @@ test('üst çubuk: yetkiler gelene kadar yenile, bildirimler ve dil yerinde iske
 	for (const [i, button] of buttons.entries()) expect(Math.abs((await button.boundingBox())!.x - boxes[i].x)).toBeLessThanOrEqual(1);
 	expect(Math.abs((await theme.boundingBox())!.x - themeBefore.x)).toBeLessThanOrEqual(1);
 });
+
+test("kayıt drawer'ı: kaydedilirken gönder düğmesinde dönen halka, düğme pasif; yanıt gelince eski haline döner", async ({ page }) => {
+	await page.goto('/app/data-table/crud/simple');
+	const actions = page.getByRole('grid').locator('[data-slc-table-datacell][data-row="0"][data-col="1"]');
+	await expect(actions).toBeVisible();
+	await actions.getByRole('button', { name: 'Güncelle' }).click();
+	const dialog = page.locator('dialog[open]');
+	const text = dialog.getByLabel('Metin (Gerekli)');
+	await expect(text).toBeVisible({ timeout: 10_000 });
+	await text.fill(`${await text.inputValue()} x`);
+
+	// Kayıt sunucuya ulaşmaz: istek bekletilir, sonra kesilir (veritabanı değişmez)
+	await page.route(/updateForm/, async (route) => {
+		if (route.request().method() !== 'POST') return route.continue();
+		await new Promise((resolve) => setTimeout(resolve, 1500));
+		await route.abort();
+	});
+	const submit = dialog.getByRole('button', { name: 'Güncelle', exact: true });
+	await expect(submit.locator('svg.animate-spin')).toHaveCount(0);
+	await submit.click();
+	await expect(submit).toHaveAttribute('aria-busy', 'true');
+	await expect(submit).toBeDisabled();
+	await expect(submit.locator('svg.animate-spin')).toBeVisible();
+
+	await expect(submit).not.toHaveAttribute('aria-busy');
+	await expect(submit.locator('svg.animate-spin')).toHaveCount(0);
+});

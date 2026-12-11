@@ -215,6 +215,7 @@ export type ButtonProps = Omit<SvelteHTMLElements['button'], 'type'> & {
 	icon?: IconName;
 	iconOnly?: boolean;
 	type?: 'button' | 'submit' | 'reset';
+	loading?: boolean; // işlem sürüyor: başta dönen halka (startIcon yerine), düğme pasif, aria-busy
 	children?: Snippet;
 };
 // ################# END Button.svelte Props ###############################

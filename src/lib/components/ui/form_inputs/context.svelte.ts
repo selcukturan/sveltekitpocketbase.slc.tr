@@ -103,4 +103,8 @@ export function getFormInputsContext<TInput extends RemoteFormInput, TOutput, TS
 	}
 	return instance;
 }
+// Form dışında da kullanılabilen bileşenler için (ör. Button): bağlam yoksa hata yerine undefined
+export function findFormInputsContext<TInput extends RemoteFormInput, TOutput, TSchema extends ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> | undefined>>() {
+	return getContext<FormInputsContext<TInput, TOutput, TSchema> | undefined>(key);
+}
 // ################################## END Export Form Context ##############################################

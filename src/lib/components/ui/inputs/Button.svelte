@@ -13,6 +13,7 @@
 		icon,
 		iconOnly = false,
 		type = 'button',
+		loading = false,
 		class: classes = '',
 		children,
 		...rest
@@ -79,13 +80,19 @@
 	aria-label={iconOnly && label ? label : undefined}
 	{@attach tooltip(iconOnly && label ? label : '')}
 	{...rest}
+	disabled={loading || rest.disabled}
+	aria-busy={loading || undefined}
 >
 	{#if iconOnly}
-		{#if icon}
+		{#if loading}
+			<Icon name="loader" size={iconSize} class="animate-spin" />
+		{:else if icon}
 			<Icon name={icon} size={iconSize} />
 		{/if}
 	{:else}
-		{#if startIcon}
+		{#if loading}
+			<Icon name="loader" size={iconSize} class="animate-spin" />
+		{:else if startIcon}
 			<Icon name={startIcon} size={iconSize} />
 		{/if}
 

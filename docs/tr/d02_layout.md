@@ -247,7 +247,7 @@ Modül için ayrı `+layout.svelte` yazmaya gerek yoktur. Modüle özgü bir şe
 - Etkileşim: `hover:bg-hover`, `active:bg-active`, seçili öğe `bg-selected` (ya da `.slc-nav-current`), odak `outline-focus`.
 - Niyetler (`accent`, `danger`, `success`, `warning`, `info`) aynı kalıpla: dolgu `bg-danger text-danger-fg`, yumuşak `bg-danger-soft text-danger-text`, kenarlık `border-danger-line`. Marka için ek olarak `accent-hover`, `accent-active`, `accent-soft-hover`, `accent-glow`.
 - Ara tonlar için opaklık eki: `bg-danger/20`, `hover:border-fg/30`.
-- `Button` renkleri de niyet adlı: `accent` (varsayılan), `neutral`, `success`, `warning`, `danger`, `info`; `formInput.Button type="submit"` varsayılan dolu.
+- `Button` renkleri de niyet adlı: `accent` (varsayılan), `neutral`, `success`, `warning`, `danger`, `info`; `formInput.Button type="submit"` varsayılan dolu; kaydetme sürerken (`form.pending`) kendiliğinden dönen halka gösterir ve pasifleşir (`loading` ile ezilebilir). Temel `Button`'da `loading`: başta dönen halka (`startIcon` yerine), `disabled`, `aria-busy`.
 
 **Yüksek kontrast:** işletim sisteminde "kontrastı artır" açıksa (`prefers-contrast: more`) s04 sonundaki blok ikincil metni, kenarlıkları ve odak halkasını koyulaştırır; bileşenlerde ek iş gerekmez.
 
