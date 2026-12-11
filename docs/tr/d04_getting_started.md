@@ -116,10 +116,12 @@ Testler geliştirme veritabanında çalışır ve oluşturdukları kayıtları k
 
 ## Sorun giderme
 
-| Belirti                                   | Çözüm                                                                                                                    |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `npm install` "Unsupported engine" hatası | Node.js 24 veya üstünü kurun.                                                                                            |
-| `npm run dev` "Port 5173 is in use"       | Portu kullanan işlemi kapatın ya da `.env.development` içinde `PORT` ve `ORIGIN` değerlerini değiştirin.                 |
-| Giriş sayfasında bağlantı hatası          | PocketBase çalışıyor mu? `docker ps` ile `c_pocketbase_slc` konteynerine bakın; çalışmıyorsa `npm run pb`.               |
-| `npm run pb` "permission denied" (Docker) | Kullanıcınız `docker` grubunda değil: `sudo usermod -aG docker $USER`, ardından oturumu kapatıp açın.                    |
-| Giriş başarısız                           | Veritabanı daha önce farklı hesaplarla kurulmuş olabilir; [veritabanını sıfırlayın](#veritabanı-şeması-ve-migrationlar). |
+| Belirti                                                     | Çözüm                                                                                                                    |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `npm install` "Unsupported engine" hatası                   | Node.js 24 veya üstünü kurun.                                                                                            |
+| `npm run dev` "Port 5173 is in use"                         | Portu kullanan işlemi kapatın ya da `.env.development` içinde `PORT` ve `ORIGIN` değerlerini değiştirin.                 |
+| Giriş sayfasında bağlantı hatası                            | PocketBase çalışıyor mu? `docker ps` ile `c_pocketbase_slc` konteynerine bakın; çalışmıyorsa `npm run pb`.               |
+| `npm run pb` "permission denied" (Docker)                   | Kullanıcınız `docker` grubunda değil: `sudo usermod -aG docker $USER`, ardından oturumu kapatıp açın.                    |
+| Giriş başarısız                                             | Veritabanı daha önce farklı hesaplarla kurulmuş olabilir; [veritabanını sıfırlayın](#veritabanı-şeması-ve-migrationlar). |
+| `npm run pb:typegen` "attempt to write a readonly database" | PocketBase kapalı: veritabanını Docker root kullanıcısıyla oluşturduğu için kapalıyken okunamaz. Önce `npm run pb`.      |
+| `npm run test:e2e` "Executable doesn't exist"               | Playwright güncellenmiş, tarayıcısı eski: `npx playwright install chromium`.                                             |

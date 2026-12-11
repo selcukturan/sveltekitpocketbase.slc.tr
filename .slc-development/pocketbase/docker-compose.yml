@@ -9,7 +9,7 @@ services:
       context: ./docker-config
       dockerfile: Dockerfile
       args:
-        PB_VERSION: ${PB_VERSION:-0.42.3}
+        PB_VERSION: ${PB_VERSION:-0.43.1}
     container_name: c_pocketbase_slc${PB_DEV_SUFFIX:-}
     command: ['/pb/pocketbase', 'serve', '--http=0.0.0.0:${PB_PORT:-8099}']
     restart: unless-stopped

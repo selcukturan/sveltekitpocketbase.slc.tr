@@ -116,10 +116,12 @@ Tests run against the development database and clean up the records they create.
 
 ## Troubleshooting
 
-| Symptom                                   | Solution                                                                                                                       |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `npm install` "Unsupported engine" error  | Install Node.js 24 or higher.                                                                                                  |
-| `npm run dev` "Port 5173 is in use"       | Stop the process using the port, or change `PORT` and `ORIGIN` in `.env.development`.                                          |
-| Connection error on the login page        | Is PocketBase running? Check `c_pocketbase_slc` with `docker ps`; if not running, run `npm run pb`.                            |
-| `npm run pb` "permission denied" (Docker) | Your user is not in the `docker` group: run `sudo usermod -aG docker $USER`, then log out and back in.                         |
-| Login fails                               | The database may have been initialized earlier with different accounts; [reset the database](#database-schema-and-migrations). |
+| Symptom                                                     | Solution                                                                                                                       |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `npm install` "Unsupported engine" error                    | Install Node.js 24 or higher.                                                                                                  |
+| `npm run dev` "Port 5173 is in use"                         | Stop the process using the port, or change `PORT` and `ORIGIN` in `.env.development`.                                          |
+| Connection error on the login page                          | Is PocketBase running? Check `c_pocketbase_slc` with `docker ps`; if not running, run `npm run pb`.                            |
+| `npm run pb` "permission denied" (Docker)                   | Your user is not in the `docker` group: run `sudo usermod -aG docker $USER`, then log out and back in.                         |
+| Login fails                                                 | The database may have been initialized earlier with different accounts; [reset the database](#database-schema-and-migrations). |
+| `npm run pb:typegen` "attempt to write a readonly database" | PocketBase is stopped: Docker creates the database as root, so it cannot be read while stopped. Run `npm run pb` first.        |
+| `npm run test:e2e` "Executable doesn't exist"               | Playwright was updated but its browser is old: `npx playwright install chromium`.                                              |
