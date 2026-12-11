@@ -8,7 +8,9 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 ## [Yayınlanmamış]
 
-İlk herkese açık sürüm (`0.2.0`) için hazırlık.
+## [0.2.0] - 2026-12-11
+
+İlk herkese açık sürüm.
 
 ### Yükseltme notları (`0.2.0-alpha.N` kurulumlarından)
 
@@ -48,3 +50,6 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **CI:** GitHub Actions (`.github/workflows/ci.yml`): her push ve pull request'te check, lint, build; PocketBase Docker'da açılıp uçtan uca testler ve PocketBase tiplerinin şemayla aynı olduğunun kontrolü. README'de durum rozeti; PocketBase indirmesi zaman aşımına uğrarsa 3 deneme. Testler sistem dilinden bağımsız: Chromium Türkçe yerel ayarla başlar (sayı ve tarih alanları).
 - **Güvenlik politikası:** `SECURITY.md` (TR: `SECURITY.tr.md`): desteklenen sürümler, açıkların GitHub üzerinden özel bildirimi, kapsam ve canlı demoda yük testi yapılmaması.
 - **Belgeler:** Türkçe ve İngilizce teknik belgeler (`docs/tr`, `docs/en`), kurulum ve dağıtım rehberleri; uygulama sayfalarında seçili dile göre **Belge** ve sayfanın koduna giden **Kod** bağlantıları.
+
+[Yayınlanmamış]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/releases/tag/v0.2.0

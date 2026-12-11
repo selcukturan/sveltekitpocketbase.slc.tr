@@ -8,7 +8,9 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 ## [Unreleased]
 
-Preparation for the first public release (`0.2.0`).
+## [0.2.0] - 2026-12-11
+
+First public release.
 
 ### Upgrade notes (from `0.2.0-alpha.N` installs)
 
@@ -48,3 +50,6 @@ Not needed for a fresh install.
 - **CI:** GitHub Actions (`.github/workflows/ci.yml`): check, lint and build on every push and pull request; PocketBase started in Docker for the end-to-end tests and a check that the generated PocketBase types match the schema. Status badge in the README; up to 3 attempts if the PocketBase download times out. Tests do not depend on the system language: Chromium starts with a Turkish locale (number and date fields).
 - **Security policy:** `SECURITY.md` (TR: `SECURITY.tr.md`): supported versions, private vulnerability reporting through GitHub, scope, and no load testing on the live demo.
 - **Documentation:** Turkish and English technical docs (`docs/tr`, `docs/en`), getting started and deployment guides; in-app **Docs** links matching the selected language and **Code** links pointing to each page's source.
+
+[Unreleased]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/releases/tag/v0.2.0
