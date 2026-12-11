@@ -35,3 +35,34 @@ test('oturum açıkken tanıtım sayfası "Uygulamaya git" gösterir', async ({ 
 		.click();
 	await expect(page).toHaveURL(/\/app$/);
 });
+
+// Paylaşım önizlemesi: botlar çerezsiz gelir ve JS çalıştırmaz; etiketler sunucunun çizdiği HTML'de, adresler mutlak.
+test.describe('paylaşım önizlemesi (Open Graph, X kartı) ve robots.txt', () => {
+	test.use({ storageState: NO_SESSION });
+
+	const meta = (html: string, attr: 'property' | 'name', key: string) => html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)"`))?.[1];
+
+	test('tanıtım sayfasında tek description, mutlak adresli og etiketleri; görsel seçili dilde ve erişilebilir', async ({ request, baseURL }) => {
+		const html = await (await request.get('/', { headers: { Cookie: 'slc_lang=en' } })).text();
+		expect(html.match(/<meta name="description"/g)).toHaveLength(1);
+		expect(meta(html, 'property', 'og:title')).toContain('SvelteKit + PocketBase starter');
+		expect(meta(html, 'property', 'og:url')).toBe(`${baseURL}/`);
+		expect(meta(html, 'name', 'twitter:card')).toBe('summary_large_image');
+		const image = meta(html, 'property', 'og:image')!;
+		expect(image).toBe(`${baseURL}/images/og/og-en.png`);
+		const res = await request.get(image);
+		expect(res.status()).toBe(200);
+		expect(res.headers()['content-type']).toBe('image/png');
+
+		const tr = await (await request.get('/', { headers: { Cookie: 'slc_lang=tr' } })).text();
+		expect(meta(tr, 'property', 'og:image')).toBe(`${baseURL}/images/og/og-tr.png`);
+		expect(meta(tr, 'property', 'og:locale')).toBe('tr_TR');
+		expect(meta(tr, 'property', 'og:title')).toContain('başlangıç altyapısı');
+	});
+
+	test('robots.txt: tanıtım sayfası açık; uygulama, giriş ve çıkış kapalı', async ({ request }) => {
+		const robots = await (await request.get('/robots.txt')).text();
+		expect(robots).not.toMatch(/^Disallow: \/$/m);
+		for (const path of ['/app', '/login', '/logout']) expect(robots).toMatch(new RegExp(`^Disallow: ${path}$`, 'm'));
+	});
+});

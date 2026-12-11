@@ -496,6 +496,7 @@ export const en = {
 	landing_badge: 'Open source · SvelteKit + PocketBase',
 	landing_title: 'A solid starting point for your next web application',
 	landing_subtitle: 'An application skeleton built on SvelteKit and PocketBase, with permissions, a data table, forms and live notifications out of the box.',
+	landing_share_title: 'SvelteKit + PocketBase starter',
 	landing_try_demo: 'Try the demo',
 	landing_open_app: 'Open the app',
 	landing_features_title: "What's included?",

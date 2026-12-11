@@ -493,6 +493,7 @@ export const tr = {
 	landing_badge: 'Açık kaynak · SvelteKit + PocketBase',
 	landing_title: 'Bir sonraki web uygulamanız için sağlam bir başlangıç',
 	landing_subtitle: 'Yetki yönetimi, veri tablosu, formlar ve canlı bildirimlerle hazır gelen, SvelteKit ve PocketBase tabanlı uygulama iskeleti.',
+	landing_share_title: 'SvelteKit + PocketBase başlangıç altyapısı',
 	landing_try_demo: 'Demoyu dene',
 	landing_open_app: 'Uygulamaya git',
 	landing_features_title: 'Neler hazır geliyor?',

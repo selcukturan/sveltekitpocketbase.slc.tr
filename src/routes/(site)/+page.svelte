@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { appName, appLogo } from '#lib/app/settings.js';
 	import { resolve } from '$app/paths';
-	import { t } from '#lib/app/localization/index.js';
+	import { page } from '$app/state';
+	import { t, getSelectedLang } from '#lib/app/localization/index.js';
 	import { config } from '#lib/app/config.js';
 	import { features, GITHUB_URL } from '#lib/app/features.js';
 	import { Icon } from '#lib/components/icons/index.js';
@@ -13,12 +14,30 @@
 
 	const cta = $derived(data.loggedIn ? { href: resolve('/(app)/app'), label: t('landing_open_app') } : { href: resolve('/(auth)/login'), label: t('landing_try_demo') });
 
+	// Paylaşım önizlemesi (Open Graph, X kartı): sayfa sunucuda çizildiği için botlar etiketleri HTML'de görür. Adresler
+	// mutlak olmalı (page.url.origin: canlıda ORIGIN). Görsel seçili dile göre (static/images/og/og-<dil>.png, 1200×630).
+	const lang = $derived(getSelectedLang());
+	const shareTitle = $derived(`${appName()} · ${t('landing_share_title')}`);
+	const shareImage = $derived(`${page.url.origin}/images/og/og-${lang === 'tr' ? 'tr' : 'en'}.png`);
+
 	const tech = ['SvelteKit', 'Svelte 5', 'PocketBase', 'Tailwind CSS 4', 'TypeScript', 'Valibot', 'Playwright'];
 </script>
 
 <svelte:head>
-	<title>{appName()}</title>
+	<title>{shareTitle}</title>
 	<meta name="description" content={t('landing_subtitle')} />
+	<link rel="canonical" href={`${page.url.origin}/`} />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content={appName()} />
+	<meta property="og:url" content={`${page.url.origin}/`} />
+	<meta property="og:title" content={shareTitle} />
+	<meta property="og:description" content={t('landing_subtitle')} />
+	<meta property="og:image" content={shareImage} />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content={t('landing_share_title')} />
+	<meta property="og:locale" content={lang === 'tr' ? 'tr_TR' : 'en_US'} />
+	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <!-- body overflow: hidden (uygulama iskeleti için); bu sayfa kendi içinde kayar -->

@@ -135,6 +135,7 @@ Tüm veri (kayıtlar, yüklenen dosyalar, ayarlar) `pb_data` klasöründedir. Po
 - [ ] Hazır hesaplar silindi ya da parolaları değiştirildi; kendi süper kullanıcınız var.
 - [ ] Giriş sayfasındaki demo bilgileri kaldırıldı.
 - [ ] `.env.production` içindeki `DEMO_RESET_CRON` satırı silindi.
+- [ ] Paylaşım görseli (`static/images/og/og-tr.png`, `og-en.png`, 1200×630) kendi uygulamanıza göre değiştirildi ([d02 — Uygulama ayarları](./d02_layout.md#uygulama-ayarları)).
 - [ ] Yetkiler (**Ayarlar → Yetkiler → İzinler**) kendi kurallarınıza göre düzenlendi.
 - [ ] PocketBase paneli dışarı kapalı ya da korumalı.
 - [ ] İstek sınırı açıksa **Trusted proxy**'de `cf-connecting-ip` tanımlı (yoksa bütün kullanıcılar tek IP sayılır) ve `.env.production` içindeki `ADDRESS_HEADER` önünüzdeki vekile uygun (Cloudflare değilse `X-Forwarded-For` + `XFF_DEPTH`, vekil yoksa satırı silin).

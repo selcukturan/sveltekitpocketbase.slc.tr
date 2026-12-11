@@ -135,6 +135,7 @@ All data (records, uploaded files, settings) lives in `pb_data`. Use PocketBase'
 - [ ] Preset accounts are deleted or their passwords changed; you have your own superuser.
 - [ ] Demo credentials are removed from the login page.
 - [ ] The `DEMO_RESET_CRON` line in `.env.production` is deleted.
+- [ ] The share image (`static/images/og/og-tr.png`, `og-en.png`, 1200×630) is replaced for your own app ([d02 — Application settings](./d02_layout.md#application-settings)).
 - [ ] Permissions (**Settings → Access Control → Permissions**) are configured to your own rules.
 - [ ] PocketBase admin panel is closed externally or protected.
 - [ ] If rate limiting is enabled, `cf-connecting-ip` is configured under **Trusted proxy** (otherwise all users count as a single IP) and `ADDRESS_HEADER` in `.env.production` matches the proxy in front of your app (if not Cloudflare, use `X-Forwarded-For` + `XFF_DEPTH`; if no proxy, remove the line).
