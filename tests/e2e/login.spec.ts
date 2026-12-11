@@ -41,7 +41,7 @@ test("doğru bilgilerle giriş: /app'e tam sayfa yüklemesiyle gider (önceki ku
 	await page.getByRole('button', { name: 'Giriş' }).click(); // demo bilgileri hazır dolu
 	await expect(page).toHaveURL(/\/app$/);
 	await expect.poll(() => documents.some((u) => u.endsWith('/app'))).toBe(true); // goto değil, location.assign
-	expect((await context.cookies()).some((c) => c.name === 'sess')).toBe(true);
+	expect((await context.cookies()).some((c) => c.name === process.env.SESSION_COOKIE)).toBe(true);
 	await page.goto('/login');
 	await expect(page).toHaveURL(/\/app$/); // (auth)/+layout.server.ts
 });

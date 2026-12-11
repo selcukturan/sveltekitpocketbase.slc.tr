@@ -45,15 +45,16 @@ Uygulama iki Docker konteynerinden oluşur ([`docker-compose-production.yml`](..
 
 Üretim ayarlarının **tek kaynağı** [`.env.production`](../../.env.production) dosyasıdır; compose dosyası onu `env_file` ile okur. Dosya git'te tutulur, bu yüzden **içine sır yazmayın** (bugün içinde sır yoktur: port, adres, saat dilimi).
 
-| Değişken          | Değer (örnek)              | Not                                                                                                  |
-| ----------------- | -------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `ORIGIN`          | `https://slc.web.tr`       | **Kendi alan adınızla değiştirin.** Uygulamanın dışarıdan görünen adresi; yanlışsa formlar çalışmaz. |
-| `PORT`            | `5554`                     | Uygulama portu; `Dockerfile.app` ve compose dosyasıyla aynı olmalı.                                  |
-| `PB_PORT`         | `8097`                     | PocketBase portu; `Dockerfile.pb` ve compose dosyasıyla aynı olmalı.                                 |
-| `PB_BACKEND_URL`  | `http://s_pocketbase:8097` | Uygulamanın PocketBase'e iç ağdan bağlandığı adres.                                                  |
-| `TZ`              | `Europe/Istanbul`          | Saat dilimi.                                                                                         |
-| `BODY_SIZE_LIMIT` | `10485760`                 | İstek gövdesi sınırı (bayt).                                                                         |
-| `ADDRESS_HEADER`  | `CF-Connecting-IP`         | Ziyaretçi IP'sinin okunacağı başlık. Bkz. [Rate limiting](#rate-limiting-istek-sınırı).              |
+| Değişken          | Değer (örnek)              | Not                                                                                                                                                                                   |
+| ----------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ORIGIN`          | `https://slc.web.tr`       | **Kendi alan adınızla değiştirin.** Uygulamanın dışarıdan görünen adresi; yanlışsa formlar çalışmaz.                                                                                  |
+| `PORT`            | `5554`                     | Uygulama portu; `Dockerfile.app` ve compose dosyasıyla aynı olmalı.                                                                                                                   |
+| `PB_PORT`         | `8097`                     | PocketBase portu; `Dockerfile.pb` ve compose dosyasıyla aynı olmalı.                                                                                                                  |
+| `PB_BACKEND_URL`  | `http://s_pocketbase:8097` | Uygulamanın PocketBase'e iç ağdan bağlandığı adres.                                                                                                                                   |
+| `TZ`              | `Europe/Istanbul`          | Saat dilimi.                                                                                                                                                                          |
+| `BODY_SIZE_LIMIT` | `10485760`                 | İstek gövdesi sınırı (bayt).                                                                                                                                                          |
+| `ADDRESS_HEADER`  | `CF-Connecting-IP`         | Ziyaretçi IP'sinin okunacağı başlık. Bkz. [Rate limiting](#rate-limiting-istek-sınırı).                                                                                               |
+| `SESSION_COOKIE`  | `slc_sess` (varsayılan)    | Oturum çerezinin adı. Aynı makinede birden çok uygulama çalışıyorsa her birine farklı ad verin (çerezler portu ayırt etmez). Değiştirilirse kullanıcılar bir kez yeniden giriş yapar. |
 
 Compose dosyasında bilerek hiç `${...}` yer tutucusu yoktur ve portlar sabit yazılıdır. Sebebi: Coolify gibi platformlar her `${DEĞİŞKEN}` için arayüzde boş bir değişken açar; boş değer dosyadakini ezer ve uygulama `Invalid ORIGIN: ''` ya da her POST'ta `413` gibi hatalar verir.
 

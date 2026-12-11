@@ -1,17 +1,17 @@
 import type { TypedPocketBase } from '#lib/types/pocketbase-types.js';
 import { type RequestEvent } from '@sveltejs/kit';
-import { PB_BACKEND_URL } from '$app/env/private';
+import { PB_BACKEND_URL, SESSION_COOKIE } from '$app/env/private';
 import PocketBase, { BaseAuthStore, type SerializeOptions } from 'pocketbase';
 
 // Oturum yalnızca bellekte, istek başına tutulur (her istekte çerezden yüklenir). LocalAuthStore sunucuda kullanılmaz:
 // global localStorage olan ortamlarda (Node'un --localstorage-file seçeneği) oturum istekler arasında paylaşılırdı.
-// Çerez adı 'sess'.
+// Çerez adı SESSION_COOKIE (varsayılan 'slc_sess'; src/env.ts).
 export class CustomAuthStore extends BaseAuthStore {
 	loadFromCookie(cookieHeader: string, key?: string): void {
-		super.loadFromCookie(cookieHeader, key || 'sess');
+		super.loadFromCookie(cookieHeader, key || SESSION_COOKIE);
 	}
 	exportToCookie(options?: SerializeOptions, key?: string): string {
-		return super.exportToCookie(options, key || 'sess');
+		return super.exportToCookie(options, key || SESSION_COOKIE);
 	}
 }
 

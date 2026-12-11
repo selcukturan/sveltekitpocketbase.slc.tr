@@ -1,11 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 import { loadEnv } from 'vite';
 
-// Portlar .env.development'tan (PORT, PB_PORT); test dosyaları process.env üzerinden okur (tests/e2e/helpers/session.ts).
+// Portlar ve oturum çerezinin adı .env.development'tan (PORT, PB_PORT, SESSION_COOKIE); test dosyaları process.env üzerinden okur (tests/e2e/helpers/session.ts).
 // Önceden ortamda verilen değer (ör. PB_PORT=8099 npm run test:e2e) dosyadakinden önce gelir.
 const devEnv = loadEnv('development', process.cwd(), '');
 process.env.PORT ??= devEnv.PORT || '5173';
 process.env.PB_PORT ??= devEnv.PB_PORT || '8099';
+process.env.SESSION_COOKIE ??= devEnv.SESSION_COOKIE || 'slc_sess'; // oturum çerezinin adı (src/env.ts)
 const baseURL = `http://localhost:${process.env.PORT}`;
 const GLOBAL = /app-settings\.spec\.ts/;
 

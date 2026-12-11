@@ -64,5 +64,11 @@ export const variables = defineEnvVars({
 		static: true,
 		description: 'BODY_SIZE_LIMIT gereklidir ve bir tam sayı olmalıdır.',
 		schema: bodySizeLimitSchema
+	},
+	SESSION_COOKIE: {
+		static: true,
+		description:
+			'Oturum çerezinin adı. Aynı makinede (localhost) birden çok uygulama çalışıyorsa her birine farklı ad verin: çerezler portu ayırt etmez, uygulamalar birbirinin oturumunu ezer.',
+		schema: v.optional(v.pipe(v.string(), v.regex(/^[A-Za-z0-9_-]+$/, 'SESSION_COOKIE yalnızca harf, rakam, _ ve - içerebilir.')), 'slc_sess')
 	}
 });
