@@ -1,11 +1,13 @@
 /// <reference path="../pb_data/types.d.ts" />
+// Roller ve seviyeleri (level). Kurallar rol adlarını saymaz, seviyeyi karşılaştırır: "admin ve üstü" = level >= 300.
+// Demo rolleri 0–99 (src/lib/app/acl/access.ts → DEMO_MAX_LEVEL); 500 ve üstü (system, developer) her şeye izinli.
 const recordsToCreate = [
 	{
 		id: '9z4rjbonfkhbocq',
 		type: 'demo',
 		search_label: 'demo 1',
 		label: 'Demo 1',
-		order: 0,
+		level: 0,
 		status: 'active'
 	},
 	{
@@ -13,7 +15,7 @@ const recordsToCreate = [
 		type: 'user',
 		search_label: 'user 1',
 		label: 'User 1',
-		order: 10,
+		level: 100,
 		status: 'active'
 	},
 	{
@@ -21,7 +23,7 @@ const recordsToCreate = [
 		type: 'superuser',
 		search_label: 'super user 1',
 		label: 'Super User 1',
-		order: 20,
+		level: 200,
 		status: 'active'
 	},
 	{
@@ -29,7 +31,7 @@ const recordsToCreate = [
 		type: 'admin',
 		search_label: 'admin 1',
 		label: 'Admin 1',
-		order: 30,
+		level: 300,
 		status: 'active'
 	},
 	{
@@ -37,7 +39,7 @@ const recordsToCreate = [
 		type: 'superadmin',
 		search_label: 'super admin 1',
 		label: 'Super Admin 1',
-		order: 40,
+		level: 400,
 		status: 'active'
 	},
 	{
@@ -45,7 +47,7 @@ const recordsToCreate = [
 		type: 'system',
 		search_label: 'system 1',
 		label: 'System 1',
-		order: 50,
+		level: 500,
 		status: 'active'
 	},
 	{
@@ -53,7 +55,7 @@ const recordsToCreate = [
 		type: 'developer',
 		search_label: 'developer 1',
 		label: 'Developer 1',
-		order: 60,
+		level: 600,
 		status: 'active'
 	}
 ];

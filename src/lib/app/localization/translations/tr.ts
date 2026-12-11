@@ -542,6 +542,7 @@ export const tr = {
 	dev_colors_text_lines: 'Metin ve kenarlık',
 	dev_colors_interaction: 'Etkileşim',
 	dev_notify_desc: 'Kendinize bir bildirim gönderin; üst çubuktaki zile canlı olarak düşer.',
+	dev_notify_demo_desc: 'Demo hesabı tüm ziyaretçilerde ortak olduğu için bildirimin başlığı ve metni rastgele üretilir (lorem ipsum); yalnızca türünü seçin.',
 	dev_notify_title: 'Başlık',
 	dev_notify_message: 'Mesaj',
 	dev_notify_type: 'Tür',

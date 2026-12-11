@@ -39,3 +39,18 @@ export function randomDemoRecord(index: number, relationsSingle: readonly string
 		textarea_optional: maybe(Array.from({ length: int(3, 12) }, () => pick(WORDS)).join(' '), 0.5)
 	};
 }
+
+const LOREM =
+	'lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat'.split(
+		' '
+	);
+const loremSentence = (min: number, max: number) => {
+	const text = Array.from({ length: int(min, max) }, () => pick(LOREM)).join(' ');
+	return text[0].toUpperCase() + text.slice(1);
+};
+
+/** Demo kullanıcısının bildirimi: içeriği ziyaretçi değil sunucu üretir (başlık 2–5 kelime, mesaj 1–6 cümle). */
+export const randomLoremNotification = () => ({
+	title: loremSentence(2, 5),
+	message: Array.from({ length: int(1, 6) }, () => `${loremSentence(4, 14)}.`).join(' ')
+});

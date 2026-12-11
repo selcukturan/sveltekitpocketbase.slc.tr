@@ -40,7 +40,7 @@ const ADMIN_ONLY: Record<string, string[]> = {
 	'settings.acl.actions': ['create', 'update', 'delete'],
 	'settings.accounts.users': ['create', 'update', 'delete'],
 	'settings.accounts.roles': ['create', 'update', 'delete'],
-	'settings.system.application': ['update'], // demo güncellemesin (1796894000_acl_admin_only)
+	'settings.system.application': ['update'], // demo güncellemesin (1757107394_initial_acl → RULES)
 	'app.notifications.remove_all': ['access'], // kimseye verilmez: yalnızca system ve developer (her şeye izinli)
 	'demo.seed': ['access'] // kimseye verilmez: developer/system rolleri her şeye izinli
 };

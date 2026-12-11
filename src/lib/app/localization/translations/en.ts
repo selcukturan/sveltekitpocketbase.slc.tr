@@ -545,6 +545,7 @@ export const en = {
 	dev_colors_text_lines: 'Text and borders',
 	dev_colors_interaction: 'Interaction',
 	dev_notify_desc: 'Send yourself a notification; it arrives live at the bell in the top bar.',
+	dev_notify_demo_desc: 'The demo account is shared by all visitors, so the title and text are generated at random (lorem ipsum); just pick the type.',
 	dev_notify_title: 'Title',
 	dev_notify_message: 'Message',
 	dev_notify_type: 'Type',

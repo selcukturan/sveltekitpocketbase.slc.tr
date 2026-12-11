@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { superuserLogin, list, remove } from './helpers/pb-admin';
+import { superuserLogin, list, remove, createUser, roleOf, loginAs } from './helpers/pb-admin';
 import { toast } from './helpers/toast';
 
-// Geliştirme → Bileşenler: kendine bildirim, sayfa içi form, kayıt görüntüleme etiketleri, bölüm dizini.
+// Geliştirme → Bileşenler: kendine bildirim (demo kullanıcısınınki: demo-quota.spec.ts), sayfa içi form, kayıt görüntüleme etiketleri, bölüm dizini.
 // Testler yalnızca kendi oluşturduklarını siler.
 
 test.beforeAll(superuserLogin);
@@ -18,9 +18,14 @@ test('bileşenler girişi: sayfalar kart olarak; kaldırılan sayfalar yok', asy
 	await expect(page).toHaveURL(/\/app\/developments\/components\/inputs$/);
 });
 
-test('bildirimler: kullanıcı kendine bildirim gönderir, üst çubuktaki panele düşer', async ({ page }) => {
-	const title = `e2e-bildirim-${Date.now()}`;
+test('bildirimler: kullanıcı kendine başlık ve mesajla bildirim gönderir, üst çubuktaki panele düşer', async ({ browser }) => {
+	// Başlık ve mesaj demo kullanıcısına kapalı: demo dışı geçici kullanıcı (user rolü)
+	const stamp = Date.now();
+	const title = `e2e-bildirim-${stamp}`;
+	const email = `notif-user-${stamp}@test.slc`;
+	const userId = await createUser(email, `Bildirim ${stamp}`, await roleOf('user'));
 	try {
+		const page = await loginAs(browser, email);
 		await page.goto('/app/developments/components/notifications');
 		await page.getByLabel('Başlık').fill(title);
 		await page.getByLabel('Mesaj').fill('Satır 1\nSatır 2');
@@ -33,8 +38,10 @@ test('bildirimler: kullanıcı kendine bildirim gönderir, üst çubuktaki panel
 			.getByRole('button', { name: /Bildirimler/ })
 			.click();
 		await expect(page.getByText(title).first()).toBeVisible(); // panelde ve canlı bildirim toast'unda
+		await page.context().close();
 	} finally {
 		for (const item of await list('sys_notification', `title = "${title}"`)) await remove('sys_notification', item.id);
+		await remove('sys_users', userId);
 	}
 });
 

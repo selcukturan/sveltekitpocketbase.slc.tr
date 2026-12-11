@@ -13,25 +13,32 @@ const setCounts = (page: Page, counts: Record<string, number>) =>
 const countOf = (page: Page, kind: string) =>
 	page.evaluate(([key, kind]) => (JSON.parse(localStorage.getItem(key) ?? '{}') as { counts?: Record<string, number> }).counts?.[kind] ?? 0, [KEY, kind] as const);
 
-test('bildirim: başarılı gönderim hak harcar, 5. gönderimden sonra gönderilmez', async ({ page }) => {
-	const title = `e2e-kota-${Date.now()}`;
+// Demo hesabıyla bildirim oluşturan tek test (sayım paralel testlerle karışmasın): içerik alanı yok, başlık ve metni
+// sunucu üretir (lorem ipsum); hak harcanır, sınır dolunca gönderilmez.
+test('bildirim: demo içerik yazamaz, sunucu lorem üretir; başarılı gönderim hak harcar, 5. gönderimden sonra gönderilmez', async ({ page }) => {
 	await superuserLogin();
+	const since = new Date(Date.now() - 1000).toISOString().replace('T', ' ');
+	const [demo] = await list('sys_users', 'email = "demo@slc.tr"');
+	const mine = () => list('sys_notification', `from = "${demo.id}" && created >= "${since}"`);
 	try {
 		await page.goto('/app/developments/components/notifications');
 		await setCounts(page, { notify: 4 });
-		await page.getByLabel('Başlık').fill(title);
-		await page.getByLabel('Mesaj').fill('kota');
+		await expect(page.getByText('lorem ipsum')).toBeVisible(); // açıklama
+		await expect(page.getByLabel('Başlık')).toHaveCount(0);
+		await expect(page.getByLabel('Mesaj')).toHaveCount(0);
 		await page.getByRole('button', { name: 'Gönder' }).click();
 		await expect(toast(page, 'Bildirim gönderildi')).toBeVisible();
 		await expect.poll(() => countOf(page, 'notify')).toBe(5);
+		const [record] = await mine();
+		expect(record).toEqual(expect.objectContaining({ type: 'notification', to: [demo.id] }));
+		expect(String(record.title)).toMatch(/^[A-Z][a-z]+( [a-z]+){1,4}$/); // 2–5 lorem kelimesi
+		expect(String(record.message).length).toBeGreaterThan(10);
 
-		await page.getByLabel('Başlık').fill(title);
-		await page.getByLabel('Mesaj').fill('kota');
 		await page.getByRole('button', { name: 'Gönder' }).click();
 		await expect(toast(page, LIMIT)).toBeVisible();
-		expect(await list('sys_notification', `title = "${title}"`)).toHaveLength(1);
+		expect(await mine()).toHaveLength(1);
 	} finally {
-		for (const item of await list('sys_notification', `title = "${title}"`)) await remove('sys_notification', item.id);
+		for (const item of await mine()) await remove('sys_notification', item.id);
 	}
 });
 

@@ -26,7 +26,7 @@
  * `_initial_` dosyalarına işlenmelidir:
  * - PocketBase ayarları (ör. Batch API açık) pb_data'da durur, snapshot'a girmez: 1757107393_initial_settings.js
  * - Menü, işlemler ve izinler (acl_*): 1757107394_initial_acl.js
- * - Kontrol: temiz kurulumun ayarlarını (/api/settings) ve başlangıç kayıtlarını (rollerin order değerleri dahil)
+ * - Kontrol: temiz kurulumun ayarlarını (/api/settings) ve başlangıç kayıtlarını (rollerin level değerleri dahil)
  *   eski veritabanıyla karşılaştır; `npm run test:e2e` temiz veritabanında geçmeli (test verisini auth.setup ekler).
  *
  */

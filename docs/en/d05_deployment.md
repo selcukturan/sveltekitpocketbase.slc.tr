@@ -39,22 +39,24 @@ Request flow: **User → Cloudflare → Cloudflare Tunnel or a reverse proxy →
 > 1. Sign in to the PocketBase admin panel (`/_/`) with the superuser, create your own superuser under system collections → **`_superusers`**, and delete `demoadmin@slc.tr` (or at least change its password).
 > 2. In the **`sys_users`** collection, delete `demo@slc.tr` or change its password, and create your own users.
 > 3. The login page prefills the demo account credentials (for the live demo). Remove this in your own app: the initial `email` and `password` values and the `login_demo_hint` note in [`src/routes/(auth)/login/+page.svelte`](<../../src/routes/(auth)/login/+page.svelte>).
-> 4. Demo permissions are permissive: **Everyone** is allowed all actions on most resources ([`1757107394_initial_acl.js`](../../.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js)). Configure your own rules under **Settings → Access Control → Permissions** in the app.
+> 4. Delete the `DEMO_RESET_CRON` line in `.env.production`: it resets live demo data every night (only the demo collection `demo_crud` and notifications of users in the demo role).
+> 5. Demo permissions are permissive: **Everyone** is allowed all actions on most resources ([`1757107394_initial_acl.js`](../../.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js)). Configure your own rules under **Settings → Access Control → Permissions** in the app.
 
 ## Environment variables
 
 The **single source of truth** for production settings is [`.env.production`](../../.env.production); the compose file loads it via `env_file`. The file is tracked in git, so **never put secrets in it** (today it contains no secrets: port, URL, timezone).
 
-| Variable          | Value (example)            | Notes                                                                                                                                                                              |
-| ----------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ORIGIN`          | `https://slc.web.tr`       | **Replace with your own domain.** The app's external URL; forms will fail if this is wrong.                                                                                        |
-| `PORT`            | `5554`                     | Application port; must match `Dockerfile.app` and the compose file.                                                                                                                |
-| `PB_PORT`         | `8097`                     | PocketBase port; must match `Dockerfile.pb` and the compose file.                                                                                                                  |
-| `PB_BACKEND_URL`  | `http://s_pocketbase:8097` | Internal network address the app uses to reach PocketBase.                                                                                                                         |
-| `TZ`              | `Europe/Istanbul`          | Timezone.                                                                                                                                                                          |
-| `BODY_SIZE_LIMIT` | `10485760`                 | Request body size limit (bytes).                                                                                                                                                   |
-| `ADDRESS_HEADER`  | `CF-Connecting-IP`         | Header from which the visitor's IP is read. See [Rate limiting](#rate-limiting).                                                                                                   |
-| `SESSION_COOKIE`  | `slc_sess` (default)       | Name of the session cookie. If multiple apps run on the same host, give each a distinct name (cookies do not distinguish ports). Changing it requires users to sign in once again. |
+| Variable          | Value (example)            | Notes                                                                                                                                                                                               |
+| ----------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ORIGIN`          | `https://slc.web.tr`       | **Replace with your own domain.** The app's external URL; forms will fail if this is wrong.                                                                                                         |
+| `PORT`            | `5554`                     | Application port; must match `Dockerfile.app` and the compose file.                                                                                                                                 |
+| `PB_PORT`         | `8097`                     | PocketBase port; must match `Dockerfile.pb` and the compose file.                                                                                                                                   |
+| `PB_BACKEND_URL`  | `http://s_pocketbase:8097` | Internal network address the app uses to reach PocketBase.                                                                                                                                          |
+| `TZ`              | `Europe/Istanbul`          | Timezone.                                                                                                                                                                                           |
+| `BODY_SIZE_LIMIT` | `10485760`                 | Request body size limit (bytes).                                                                                                                                                                    |
+| `ADDRESS_HEADER`  | `CF-Connecting-IP`         | Header from which the visitor's IP is read. See [Rate limiting](#rate-limiting).                                                                                                                    |
+| `SESSION_COOKIE`  | `slc_sess` (default)       | Name of the session cookie. If multiple apps run on the same host, give each a distinct name (cookies do not distinguish ports). Changing it requires users to sign in once again.                  |
+| `DEMO_RESET_CRON` | `0 1 * * *`                | For the live demo only: resets demo data on this schedule (cron format, UTC time) ([d02 — Nightly reset for live demo](./d02_layout.md#initial-seed-data)). **Delete this line in your own setup.** |
 
 The compose file deliberately contains no `${...}` placeholders and hardcodes the ports. Reason: platforms like Coolify auto-create an empty UI variable for every `${VAR}`; an empty value overrides the file and causes errors like `Invalid ORIGIN: ''` or `413` on every POST.
 
@@ -132,6 +134,7 @@ All data (records, uploaded files, settings) lives in `pb_data`. Use PocketBase'
 - [ ] `ORIGIN` in `.env.production` is set to your own domain.
 - [ ] Preset accounts are deleted or their passwords changed; you have your own superuser.
 - [ ] Demo credentials are removed from the login page.
+- [ ] The `DEMO_RESET_CRON` line in `.env.production` is deleted.
 - [ ] Permissions (**Settings → Access Control → Permissions**) are configured to your own rules.
 - [ ] PocketBase admin panel is closed externally or protected.
 - [ ] If rate limiting is enabled, `cf-connecting-ip` is configured under **Trusted proxy** (otherwise all users count as a single IP) and `ADDRESS_HEADER` in `.env.production` matches the proxy in front of your app (if not Cloudflare, use `X-Forwarded-For` + `XFF_DEPTH`; if no proxy, remove the line).

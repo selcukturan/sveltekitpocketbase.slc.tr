@@ -602,8 +602,10 @@ migrate(
 					body: '<p>Hello,</p>\n<p>Click on the button below to confirm your new email address.</p>\n<p>\n  <a class="btn" href="{APP_URL}/_/#/auth/confirm-email-change/{TOKEN}" target="_blank" rel="noopener">Confirm new email</a>\n</p>\n<p><i>If you didn\'t ask to change your email address, you can ignore this email.</i></p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>',
 					subject: 'Confirm your {APP_NAME} new email address'
 				},
-				createRule: '// rol: aktif, superadmin ve üstü roller.\nid = @request.auth.id && \n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 40',
-				deleteRule: '// rol: aktif, superadmin ve üstü roller.\nid = @request.auth.id && \n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 40',
+				createRule:
+					'// rol: aktif, admin ve üstü; verilen roller kendi seviyesini aşamaz.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300 &&\n(@request.body.role:isset = false || @request.body.role:length = 0 || @request.auth.role.level >= @request.body.role.level)',
+				deleteRule:
+					'// rol: aktif, admin ve üstü; hedefin seviyesi kendi seviyesini aşamaz.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300 &&\n(role:length = 0 || @request.auth.role.level >= role.level)',
 				emailChangeToken: {
 					duration: 1800
 				},
@@ -803,8 +805,9 @@ migrate(
 					"CREATE UNIQUE INDEX `idx_email__pb_users_auth_` ON `sys_users` (`email`) WHERE `email` != ''"
 				],
 				listRule:
-					'// rol: aktif; kendisi ya da admin ve üstü roller (yetki ekranı).\n(id = @request.auth.id || @request.auth.role.order ?>= 30) && \n@request.auth.role.status ?= "active"',
-				manageRule: null,
+					'// rol: aktif; kendisi ya da admin ve üstü roller (yetki ekranı).\n(id = @request.auth.id || @request.auth.role.level ?>= 300) && \n@request.auth.role.status ?= "active"',
+				manageRule:
+					'// şifre, e-posta, verified: aktif, admin ve üstü; hedefin seviyesi kendi seviyesini aşamaz.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300 &&\n(role:length = 0 || @request.auth.role.level >= role.level)',
 				mfa: {
 					duration: 1800,
 					enabled: false,
@@ -842,7 +845,8 @@ migrate(
 				},
 				system: false,
 				type: 'auth',
-				updateRule: '// rol: aktif, admin ve üstü roller.\nid = @request.auth.id && \n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
+				updateRule:
+					'// rol: aktif, admin ve üstü; hedefin ve verilen rollerin seviyesi kendi seviyesini aşamaz.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300 &&\n(role:length = 0 || @request.auth.role.level >= role.level) &&\n(@request.body.role:isset = false || @request.body.role:length = 0 || @request.auth.role.level >= @request.body.role.level)',
 				verificationTemplate: {
 					body: '<p>Hello,</p>\n<p>Thank you for joining us at {APP_NAME}.</p>\n<p>Click on the button below to verify your email address.</p>\n<p>\n  <a class="btn" href="{APP_URL}/_/#/auth/confirm-verification/{TOKEN}" target="_blank" rel="noopener">Verify</a>\n</p>\n<p>\n  Thanks,<br/>\n  {APP_NAME} team\n</p>',
 					subject: 'Verify your {APP_NAME} email'
@@ -851,11 +855,13 @@ migrate(
 					duration: 259200
 				},
 				viewRule:
-					'// rol: aktif; kendisi ya da admin ve üstü roller (yetki ekranı).\n(id = @request.auth.id || @request.auth.role.order ?>= 30) && \n@request.auth.role.status ?= "active"'
+					'// rol: aktif; kendisi ya da admin ve üstü roller (yetki ekranı).\n(id = @request.auth.id || @request.auth.role.level ?>= 300) && \n@request.auth.role.status ?= "active"'
 			},
 			{
-				createRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
-				deleteRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
+				createRule:
+					'// rol: aktif, admin ve üstü; yeni rolün seviyesi kendi seviyesini aşamaz.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300 &&\n@request.auth.role.level >= @request.body.level',
+				deleteRule:
+					'// rol: aktif, admin ve üstü; rolün seviyesi kendi seviyesini aşamaz.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300 &&\n@request.auth.role.level >= level',
 				fields: [
 					{
 						autogeneratePattern: '[a-z0-9]{15}',
@@ -932,7 +938,7 @@ migrate(
 						id: 'number4113142680',
 						max: null,
 						min: null,
-						name: 'order',
+						name: 'level',
 						onlyInt: false,
 						presentable: false,
 						required: false,
@@ -963,13 +969,14 @@ migrate(
 				id: 'pbc_1452049888',
 				indexes: [],
 				listRule:
-					'// rol: aktif, demo rolü, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(\n  @request.auth.role.order ?= 0 ||\n  @request.auth.role.order ?>= 30\n)',
+					'// rol: aktif, demo rolü, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(\n  @request.auth.role.level ?= 0 ||\n  @request.auth.role.level ?>= 300\n)',
 				name: 'acl_roles',
 				system: false,
 				type: 'base',
-				updateRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
+				updateRule:
+					'// rol: aktif, admin ve üstü; rolün eski ve yeni seviyesi kendi seviyesini aşamaz.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300 &&\n@request.auth.role.level >= level &&\n(@request.body.level:isset = false || @request.auth.role.level >= @request.body.level)',
 				viewRule:
-					'// rol: aktif, demo rolü, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(\n  @request.auth.role.order ?= 0 ||\n  @request.auth.role.order ?>= 30\n)'
+					'// rol: aktif, demo rolü, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(\n  @request.auth.role.level ?= 0 ||\n  @request.auth.role.level ?>= 300\n)'
 			},
 			{
 				createRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"',
@@ -1246,8 +1253,8 @@ migrate(
 				viewRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"'
 			},
 			{
-				createRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
-				deleteRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
+				createRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
+				deleteRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
 				fields: [
 					{
 						autogeneratePattern: '[a-z0-9]{15}',
@@ -1321,12 +1328,12 @@ migrate(
 				name: 'demo_relation_input_multiple',
 				system: false,
 				type: 'base',
-				updateRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
+				updateRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
 				viewRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"'
 			},
 			{
-				createRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
-				deleteRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
+				createRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
+				deleteRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
 				fields: [
 					{
 						autogeneratePattern: '[a-z0-9]{15}',
@@ -1400,12 +1407,12 @@ migrate(
 				name: 'demo_relation_input_single',
 				system: false,
 				type: 'base',
-				updateRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.order ?>= 30',
+				updateRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
 				viewRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"'
 			},
 			{
 				createRule:
-					'// Kendi adına gönderir; herkese duyuru (to boş). admin ve üstü (order >= 3)\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.body.from = @request.auth.id &&\n@request.body.from_label = @request.auth.label &&\n(@request.body.to:length > 0 || @request.auth.role.order ?>= 30)\n',
+					'// Kendi adına gönderir (from_label hook\'ta from\'dan yazılır); herkese duyuru (to boş): admin ve üstü (level >= 300)\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.body.from = @request.auth.id &&\n(@request.body.to:length > 0 || @request.auth.role.level ?>= 300)\n',
 				deleteRule: null,
 				fields: [
 					{
@@ -1567,8 +1574,8 @@ migrate(
 					'// Aktif rolü olan kullanıcı; kendisine gelen, herkese giden veya kendi gönderdiği bildirimleri görür.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(@request.auth.id ?= to.id || to:length = 0 || from = @request.auth.id)\n\n'
 			},
 			{
-				createRule: null,
-				deleteRule: null,
+				createRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
+				deleteRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
 				fields: [
 					{
 						autogeneratePattern: '[a-z0-9]{15}',
@@ -1695,10 +1702,8 @@ migrate(
 				viewRule: ''
 			},
 			{
-				createRule:
-					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
-				deleteRule:
-					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				createRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
+				deleteRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
 				fields: [
 					{
 						autogeneratePattern: '[a-z0-9]{15}',
@@ -1800,15 +1805,12 @@ migrate(
 				name: 'acl_actions',
 				system: false,
 				type: 'base',
-				updateRule:
-					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				updateRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
 				viewRule: '@request.auth.id != ""'
 			},
 			{
-				createRule:
-					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
-				deleteRule:
-					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				createRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
+				deleteRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
 				fields: [
 					{
 						autogeneratePattern: '[a-z0-9]{15}',
@@ -2012,15 +2014,12 @@ migrate(
 				name: 'acl_resources',
 				system: false,
 				type: 'base',
-				updateRule:
-					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				updateRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
 				viewRule: '@request.auth.id != ""'
 			},
 			{
-				createRule:
-					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
-				deleteRule:
-					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				createRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
+				deleteRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
 				fields: [
 					{
 						autogeneratePattern: '[a-z0-9]{15}',
@@ -2163,14 +2162,13 @@ migrate(
 					'CREATE INDEX `idx_acl_permissions_user` ON `acl_permissions` (`user`)'
 				],
 				listRule:
-					'@request.auth.id != "" && (user = @request.auth.id || (user = "" && (role = "" || role ?= @request.auth.role.id)) || (@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")))',
+					'// rol: aktif; kendi satırları, rolünün satırları ve Herkes satırları; admin ve üstü roller hepsini.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(\n  user = @request.auth.id ||\n  (user = "" && (role = "" || role ?= @request.auth.role.id)) ||\n  @request.auth.role.level ?>= 300\n)',
 				name: 'acl_permissions',
 				system: false,
 				type: 'base',
-				updateRule:
-					'@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")',
+				updateRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
 				viewRule:
-					'@request.auth.id != "" && (user = @request.auth.id || (user = "" && (role = "" || role ?= @request.auth.role.id)) || (@request.auth.id != "" && @collection.acl_roles.id ?= @request.auth.role.id && @collection.acl_roles.status ?= "active" && (@collection.acl_roles.type ?= "admin" || @collection.acl_roles.type ?= "superadmin" || @collection.acl_roles.type ?= "system" || @collection.acl_roles.type ?= "developer")))'
+					'// rol: aktif; kendi satırları, rolünün satırları ve Herkes satırları; admin ve üstü roller hepsini.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(\n  user = @request.auth.id ||\n  (user = "" && (role = "" || role ?= @request.auth.role.id)) ||\n  @request.auth.role.level ?>= 300\n)'
 			}
 		];
 

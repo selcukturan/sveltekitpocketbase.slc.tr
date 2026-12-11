@@ -4,7 +4,9 @@
  * - Menü başlıkları çeviri dosyasından gelir ('menu.' + key); buradaki label yetki ekranı ve arama içindir.
  * - Alt menüsü olan modüllerin ve grupların href'i ve işlemi yoktur: görünürlükleri alttaki sayfalardan gelir.
  * - İzinler: varsayılan olarak Herkes her kaynağın her işlemine izinli (demo). İstisnalar RULES'ta: yazma işlemleri
- *   yönetici rollerine, demo.seed kimseye verilmez (developer/system rolleri her şeye zaten izinli).
+ *   (uygulama ayarları, kullanıcılar, roller, yetki ekranları) yönetici rollerine; demo.seed ve bildirimlerde "tümünü
+ *   kaldır" kimseye verilmez (developer/system rolleri her şeye zaten izinli). Kullanıcılar ve Roller'de Herkes yalnızca
+ *   erişir ve görür; PocketBase kuralı gereği yönetici olmayan kullanıcı yalnızca kendini görür.
  * - search_label ve izin label'ı pb_hooks'ta da üretilir; burada açıkça yazılır (migration sırasında hook'a güvenmemek için).
  */
 const normalize = (value) =>
@@ -95,6 +97,10 @@ const RESOURCES = [
 	['settings.system', 'settings', 'group', 'Sistem', '', '', 20],
 	['settings.system.intro', 'settings.system', 'page', 'Giriş', P, '/app/settings/system', 10],
 	['settings.system.application', 'settings.system', 'page', 'Uygulama', P, '/app/settings/system/application', 20, ['access', 'view', 'update']],
+	['settings.accounts', 'settings', 'group', 'Kullanıcılar ve Roller', '', '', 25],
+	['settings.accounts.intro', 'settings.accounts', 'page', 'Giriş', P, '/app/settings/accounts', 10],
+	['settings.accounts.users', 'settings.accounts', 'page', 'Kullanıcılar', P, '/app/settings/accounts/users', 20, EDIT],
+	['settings.accounts.roles', 'settings.accounts', 'page', 'Roller', P, '/app/settings/accounts/roles', 30, EDIT],
 	['settings.acl', 'settings', 'group', 'Yetkiler', '', '', 30],
 	['settings.acl.intro', 'settings.acl', 'page', 'Giriş', P, '/app/settings/acl', 10],
 	['settings.acl.permissions', 'settings.acl', 'page', 'İzinler', P, '/app/settings/acl/permissions', 20, ['access', 'view', 'update']],
@@ -113,9 +119,13 @@ const RESOURCES = [
 // Herkes tüm işlemlere izinli.
 const ADMIN_ROLES = ['admin', 'superadmin'];
 const RULES = {
+	'settings.system.application': { everyone: ['access', 'view'], admins: ['update'] },
+	'settings.accounts.users': { everyone: ['access', 'view'], admins: ['create', 'update', 'delete'] },
+	'settings.accounts.roles': { everyone: ['access', 'view'], admins: ['create', 'update', 'delete'] },
 	'settings.acl.permissions': { everyone: ['access', 'view'], admins: ['update'] },
 	'settings.acl.resources': { everyone: ['access', 'view'], admins: ['create', 'update', 'delete'] },
 	'settings.acl.actions': { everyone: ['access', 'view'], admins: ['create', 'update', 'delete'] },
+	'app.notifications.remove_all': { everyone: [], admins: [] },
 	'demo.seed': { everyone: [], admins: [] }
 };
 

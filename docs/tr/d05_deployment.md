@@ -39,22 +39,24 @@ Uygulama iki Docker konteynerinden oluşur ([`docker-compose-production.yml`](..
 > 1. PocketBase yönetim panelinde (`/_/`) süper kullanıcıyla giriş yapın, sistem koleksiyonlarındaki **`_superusers`** listesinden kendi süper kullanıcınızı oluşturun ve `demoadmin@slc.tr` hesabını silin (ya da en azından parolasını değiştirin).
 > 2. **sys_users** koleksiyonunda `demo@slc.tr` hesabını silin ya da parolasını değiştirin, kendi kullanıcılarınızı oluşturun.
 > 3. Giriş sayfası demo hesabının bilgilerini hazır doldurur (canlı demo için). Kendi uygulamanızda bunu kaldırın: [`src/routes/(auth)/login/+page.svelte`](<../../src/routes/(auth)/login/+page.svelte>) içindeki `email` ve `password` başlangıç değerleri ile `login_demo_hint` notu.
-> 4. Demo yetkileri geniştir: **Herkes** rolü çoğu kaynakta tüm işlemlere izinlidir ([`1757107394_initial_acl.js`](../../.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js)). Uygulamada **Ayarlar → Yetkiler → İzinler** ekranından kendi kurallarınızı verin.
+> 4. `.env.production` içindeki `DEMO_RESET_CRON` satırını silin: canlı demonun verisini her gece sıfırlar (yalnızca demo koleksiyonu `demo_crud` ve demo rolündeki kullanıcıların bildirimleri).
+> 5. Demo yetkileri geniştir: **Herkes** rolü çoğu kaynakta tüm işlemlere izinlidir ([`1757107394_initial_acl.js`](../../.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js)). Uygulamada **Ayarlar → Yetkiler → İzinler** ekranından kendi kurallarınızı verin.
 
 ## Ortam değişkenleri
 
 Üretim ayarlarının **tek kaynağı** [`.env.production`](../../.env.production) dosyasıdır; compose dosyası onu `env_file` ile okur. Dosya git'te tutulur, bu yüzden **içine sır yazmayın** (bugün içinde sır yoktur: port, adres, saat dilimi).
 
-| Değişken          | Değer (örnek)              | Not                                                                                                                                                                                   |
-| ----------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ORIGIN`          | `https://slc.web.tr`       | **Kendi alan adınızla değiştirin.** Uygulamanın dışarıdan görünen adresi; yanlışsa formlar çalışmaz.                                                                                  |
-| `PORT`            | `5554`                     | Uygulama portu; `Dockerfile.app` ve compose dosyasıyla aynı olmalı.                                                                                                                   |
-| `PB_PORT`         | `8097`                     | PocketBase portu; `Dockerfile.pb` ve compose dosyasıyla aynı olmalı.                                                                                                                  |
-| `PB_BACKEND_URL`  | `http://s_pocketbase:8097` | Uygulamanın PocketBase'e iç ağdan bağlandığı adres.                                                                                                                                   |
-| `TZ`              | `Europe/Istanbul`          | Saat dilimi.                                                                                                                                                                          |
-| `BODY_SIZE_LIMIT` | `10485760`                 | İstek gövdesi sınırı (bayt).                                                                                                                                                          |
-| `ADDRESS_HEADER`  | `CF-Connecting-IP`         | Ziyaretçi IP'sinin okunacağı başlık. Bkz. [Rate limiting](#rate-limiting-istek-sınırı).                                                                                               |
-| `SESSION_COOKIE`  | `slc_sess` (varsayılan)    | Oturum çerezinin adı. Aynı makinede birden çok uygulama çalışıyorsa her birine farklı ad verin (çerezler portu ayırt etmez). Değiştirilirse kullanıcılar bir kez yeniden giriş yapar. |
+| Değişken          | Değer (örnek)              | Not                                                                                                                                                                                                  |
+| ----------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ORIGIN`          | `https://slc.web.tr`       | **Kendi alan adınızla değiştirin.** Uygulamanın dışarıdan görünen adresi; yanlışsa formlar çalışmaz.                                                                                                 |
+| `PORT`            | `5554`                     | Uygulama portu; `Dockerfile.app` ve compose dosyasıyla aynı olmalı.                                                                                                                                  |
+| `PB_PORT`         | `8097`                     | PocketBase portu; `Dockerfile.pb` ve compose dosyasıyla aynı olmalı.                                                                                                                                 |
+| `PB_BACKEND_URL`  | `http://s_pocketbase:8097` | Uygulamanın PocketBase'e iç ağdan bağlandığı adres.                                                                                                                                                  |
+| `TZ`              | `Europe/Istanbul`          | Saat dilimi.                                                                                                                                                                                         |
+| `BODY_SIZE_LIMIT` | `10485760`                 | İstek gövdesi sınırı (bayt).                                                                                                                                                                         |
+| `ADDRESS_HEADER`  | `CF-Connecting-IP`         | Ziyaretçi IP'sinin okunacağı başlık. Bkz. [Rate limiting](#rate-limiting-istek-sınırı).                                                                                                              |
+| `SESSION_COOKIE`  | `slc_sess` (varsayılan)    | Oturum çerezinin adı. Aynı makinede birden çok uygulama çalışıyorsa her birine farklı ad verin (çerezler portu ayırt etmez). Değiştirilirse kullanıcılar bir kez yeniden giriş yapar.                |
+| `DEMO_RESET_CRON` | `0 1 * * *`                | Yalnızca canlı demo için: demo verisini bu zamanlamayla (cron, saat UTC) sıfırlar ([d02 — Canlı demonun gece sıfırlanması](./d02_layout.md#başlangıç-verisi)). **Kendi kurulumunuzda satırı silin.** |
 
 Compose dosyasında bilerek hiç `${...}` yer tutucusu yoktur ve portlar sabit yazılıdır. Sebebi: Coolify gibi platformlar her `${DEĞİŞKEN}` için arayüzde boş bir değişken açar; boş değer dosyadakini ezer ve uygulama `Invalid ORIGIN: ''` ya da her POST'ta `413` gibi hatalar verir.
 
@@ -132,6 +134,7 @@ Tüm veri (kayıtlar, yüklenen dosyalar, ayarlar) `pb_data` klasöründedir. Po
 - [ ] `.env.production` içinde `ORIGIN` kendi alan adınız.
 - [ ] Hazır hesaplar silindi ya da parolaları değiştirildi; kendi süper kullanıcınız var.
 - [ ] Giriş sayfasındaki demo bilgileri kaldırıldı.
+- [ ] `.env.production` içindeki `DEMO_RESET_CRON` satırı silindi.
 - [ ] Yetkiler (**Ayarlar → Yetkiler → İzinler**) kendi kurallarınıza göre düzenlendi.
 - [ ] PocketBase paneli dışarı kapalı ya da korumalı.
 - [ ] İstek sınırı açıksa **Trusted proxy**'de `cf-connecting-ip` tanımlı (yoksa bütün kullanıcılar tek IP sayılır) ve `.env.production` içindeki `ADDRESS_HEADER` önünüzdeki vekile uygun (Cloudflare değilse `X-Forwarded-For` + `XFF_DEPTH`, vekil yoksa satırı silin).
