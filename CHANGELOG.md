@@ -10,6 +10,14 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 Preparation for the first public release (`0.2.0`).
 
+### Upgrade notes (from `0.2.0-alpha.N` installs)
+
+Not needed for a fresh install.
+
+- **Session cookie:** renamed from `sess` to `slc_sess` (configurable with `SESSION_COOKIE`). Users sign in again once.
+- **Migrations:** consolidated into a single snapshot; development migrations were deleted. Nothing to do on an existing database: applied migrations do not run again and missing files cause no error. Keep any migrations of your own.
+- **`.env.production`:** the new `DEMO_RESET_CRON` line is for the live demo; delete it in your own setup (otherwise `demo_crud` and notifications from demo-role users are reset every night).
+
 ### Added
 
 - **Page structure:** every page consists of three files: `page.shared.ts` (schemas), `page.remote.ts` (server, SvelteKit remote functions: `query`, `form`, `command`), and `+page.svelte` (UI).

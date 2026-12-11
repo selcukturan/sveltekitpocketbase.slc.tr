@@ -10,6 +10,14 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 İlk herkese açık sürüm (`0.2.0`) için hazırlık.
 
+### Yükseltme notları (`0.2.0-alpha.N` kurulumlarından)
+
+İlk kurulumda bu adımlar gerekmez.
+
+- **Oturum çerezi:** adı `sess`'ten `slc_sess`'e değişti (`SESSION_COOKIE` ile ayarlanır). Kullanıcılar bir kez yeniden giriş yapar.
+- **Migration'lar:** tek snapshot'ta birleşti; geliştirme migration'ları silindi. Var olan veritabanında bir şey yapmanız gerekmez: uygulanmış migration'lar yeniden çalışmaz, eksik dosyalar hata vermez. Kendi migration'larınız varsa onları koruyun.
+- **`.env.production`:** yeni `DEMO_RESET_CRON` satırı canlı demo içindir; kendi kurulumunuzda silin (yoksa `demo_crud` ve demo rolündeki kullanıcıların bildirimleri her gece sıfırlanır).
+
 ### Eklendi
 
 - **Sayfa yapısı:** her sayfa üç dosyadan oluşur: `page.shared.ts` (şemalar), `page.remote.ts` (sunucu, SvelteKit remote functions: `query`, `form`, `command`) ve `+page.svelte` (arayüz).
