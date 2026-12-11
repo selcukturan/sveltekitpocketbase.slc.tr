@@ -8,6 +8,8 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 ## [Yayınlanmamış]
 
+## [0.2.1] - 2026-12-11
+
 ### Eklendi
 
 - **Güvenlik başlıkları:** içerik güvenlik politikası (CSP; `vite.config.ts`, SvelteKit her istekte nonce üretir, `app.html` tema betiği de alır; kaynaklar yalnızca kendi adresten, başka site çerçeveye alamaz), `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, canlıda HSTS (`hooks.server.ts`). Dış kaynak eklerken CSP'ye ekleme: d05. Test (landing).
@@ -55,5 +57,6 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **Güvenlik politikası:** `SECURITY.md` (TR: `SECURITY.tr.md`): desteklenen sürümler, açıkların GitHub üzerinden özel bildirimi, kapsam ve canlı demoda yük testi yapılmaması.
 - **Belgeler:** Türkçe ve İngilizce teknik belgeler (`docs/tr`, `docs/en`), kurulum ve dağıtım rehberleri; uygulama sayfalarında seçili dile göre **Belge** ve sayfanın koduna giden **Kod** bağlantıları.
 
-[Yayınlanmamış]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.0...HEAD
+[Yayınlanmamış]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/releases/tag/v0.2.0

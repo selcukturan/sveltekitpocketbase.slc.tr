@@ -8,6 +8,8 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-11
+
 ### Added
 
 - **Security headers:** Content Security Policy (CSP; `vite.config.ts`, SvelteKit generates a per-request nonce, also used by the `app.html` theme script; resources only from your own origin, no framing by other sites), `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, HSTS in production (`hooks.server.ts`). Adding external resources to the CSP: d05. Test (landing).
@@ -55,5 +57,6 @@ Not needed for a fresh install.
 - **Security policy:** `SECURITY.md` (TR: `SECURITY.tr.md`): supported versions, private vulnerability reporting through GitHub, scope, and no load testing on the live demo.
 - **Documentation:** Turkish and English technical docs (`docs/tr`, `docs/en`), getting started and deployment guides; in-app **Docs** links matching the selected language and **Code** links pointing to each page's source.
 
-[Unreleased]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/releases/tag/v0.2.0
