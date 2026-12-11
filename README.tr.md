@@ -77,7 +77,7 @@ Tüm belgeler Türkçe ve İngilizce: [Türkçe fihrist](docs/tr/README.md) · [
 | [Toast ve Tooltip](docs/tr/d03_toast_tooltip.md) | Bildirim balonları ve ipuçları: API, erişilebilirlik, konum, tarifler                                             |
 | [Yapılacaklar](docs/tr/todo.md)                  | Ertelenen işler ve açık kararlar                                                                                  |
 
-Sürüm notları: [CHANGELOG.tr.md](CHANGELOG.tr.md).
+Sürüm notları: [CHANGELOG.tr.md](CHANGELOG.tr.md). Güvenlik açığı bildirme: [SECURITY.tr.md](SECURITY.tr.md).
 
 ## Lisans
 

@@ -77,7 +77,7 @@ All documentation is available in Turkish and English: [Türkçe fihrist](docs/t
 | [Toast & Tooltip](docs/en/d03_toast_tooltip.md)     | Notification toasts and tooltips: API, accessibility, positioning, recipes                               |
 | [To-Do](docs/en/todo.md)                            | Deferred work and open decisions                                                                         |
 
-Release notes: [CHANGELOG.md](CHANGELOG.md).
+Release notes: [CHANGELOG.md](CHANGELOG.md). Reporting a security issue: [SECURITY.md](SECURITY.md).
 
 ## License
 
