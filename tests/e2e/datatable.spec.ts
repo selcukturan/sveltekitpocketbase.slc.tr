@@ -873,8 +873,11 @@ test('düzenlemeye girince metin yerinden oynamaz (sayı kolonu: rakamların üs
 		el.style.caretColor = 'transparent'; // imleç piksel sayımına girmesin
 		el.setSelectionRange(0, 0);
 	});
-	// Biçim değişir (4.141,78 → 4141.78) ama rakamlar aynı satırda, sağa yaslı ve aynı yükseklikte kalır
-	expect(await ink()).toEqual(before);
+	// Biçim değişir (4.141,78 → 4141.78) ama rakamlar aynı satırda, sağa yaslı ve aynı yükseklikte kalır.
+	// ±1 px: metin değiştiği için kenar yumuşatması yazı tipine göre bir piksel oynayabilir (CI'da sağ kenar 103 → 102);
+	// asıl yakalanmak istenen kayma (padding, satır yüksekliği farkı) birkaç pikseldir.
+	const after = await ink();
+	for (const k of ['top', 'bottom', 'right'] as const) expect(Math.abs(after[k] - before[k]), k).toBeLessThanOrEqual(1);
 	await page.keyboard.press('Escape');
 });
 

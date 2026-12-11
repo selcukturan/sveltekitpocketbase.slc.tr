@@ -44,7 +44,8 @@ jobs:
       - run: npm ci
       - name: PocketBase (Docker, migration'lar başlangıç verisini kurar)
         run: |
-          npm run pb
+          # İmaj PocketBase'i ganigeorgiev.com'dan indirir; bağlantı ara sıra zaman aşımına uğruyor: 3 deneme
+          for i in 1 2 3; do npm run pb && break; [ $i = 3 ] && exit 1; sleep 15; done
           for i in $(seq 1 60); do
             curl -fsS http://127.0.0.1:8099/api/health && exit 0
             sleep 2
