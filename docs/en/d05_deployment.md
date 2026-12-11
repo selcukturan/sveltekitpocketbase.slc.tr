@@ -45,15 +45,16 @@ Request flow: **User → Cloudflare → Cloudflare Tunnel or a reverse proxy →
 
 The **single source of truth** for production settings is [`.env.production`](../../.env.production); the compose file loads it via `env_file`. The file is tracked in git, so **never put secrets in it** (today it contains no secrets: port, URL, timezone).
 
-| Variable          | Value (example)            | Notes                                                                                       |
-| ----------------- | -------------------------- | ------------------------------------------------------------------------------------------- |
-| `ORIGIN`          | `https://slc.web.tr`       | **Replace with your own domain.** The app's external URL; forms will fail if this is wrong. |
-| `PORT`            | `5554`                     | Application port; must match `Dockerfile.app` and the compose file.                         |
-| `PB_PORT`         | `8097`                     | PocketBase port; must match `Dockerfile.pb` and the compose file.                           |
-| `PB_BACKEND_URL`  | `http://s_pocketbase:8097` | Internal network address the app uses to reach PocketBase.                                  |
-| `TZ`              | `Europe/Istanbul`          | Timezone.                                                                                   |
-| `BODY_SIZE_LIMIT` | `10485760`                 | Request body size limit (bytes).                                                            |
-| `ADDRESS_HEADER`  | `CF-Connecting-IP`         | Header from which the visitor's IP is read. See [Rate limiting](#rate-limiting).            |
+| Variable          | Value (example)            | Notes                                                                                                                                                                              |
+| ----------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ORIGIN`          | `https://slc.web.tr`       | **Replace with your own domain.** The app's external URL; forms will fail if this is wrong.                                                                                        |
+| `PORT`            | `5554`                     | Application port; must match `Dockerfile.app` and the compose file.                                                                                                                |
+| `PB_PORT`         | `8097`                     | PocketBase port; must match `Dockerfile.pb` and the compose file.                                                                                                                  |
+| `PB_BACKEND_URL`  | `http://s_pocketbase:8097` | Internal network address the app uses to reach PocketBase.                                                                                                                         |
+| `TZ`              | `Europe/Istanbul`          | Timezone.                                                                                                                                                                          |
+| `BODY_SIZE_LIMIT` | `10485760`                 | Request body size limit (bytes).                                                                                                                                                   |
+| `ADDRESS_HEADER`  | `CF-Connecting-IP`         | Header from which the visitor's IP is read. See [Rate limiting](#rate-limiting).                                                                                                   |
+| `SESSION_COOKIE`  | `slc_sess` (default)       | Name of the session cookie. If multiple apps run on the same host, give each a distinct name (cookies do not distinguish ports). Changing it requires users to sign in once again. |
 
 The compose file deliberately contains no `${...}` placeholders and hardcodes the ports. Reason: platforms like Coolify auto-create an empty UI variable for every `${VAR}`; an empty value overrides the file and causes errors like `Invalid ORIGIN: ''` or `413` on every POST.
 
