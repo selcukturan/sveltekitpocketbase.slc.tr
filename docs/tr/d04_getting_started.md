@@ -116,7 +116,7 @@ Testler geliştirme veritabanında çalışır ve oluşturdukları kayıtları k
 
 Testler Türkçe yerel ayar varsayar (sayı alanında virgüllü ondalık, tarih alanında gün.ay.yıl). Chromium bunu sistemin dilinden aldığı için `playwright.config.ts` tarayıcıyı `LANG=tr_TR.UTF-8` ile başlatır; sistem dili İngilizce olan makinede (ör. GitHub Actions) de testler aynı davranır.
 
-**GitHub Actions (CI):** `.github/workflows/ci.yml` her push'ta ve pull request'te aynı adımları temiz bir makinede çalıştırır: `npm ci`, `npm run check`, `npm run lint`, `npm run build`; ardından `npm run pb` ile PocketBase'i açar (migration'lar başlangıç verisini kurar), `npm run test:e2e` çalıştırır ve `npm run pb:typegen` çıktısının depodaki `src/lib/types/pocketbase-types.ts` ile aynı olduğunu denetler (şema değişip tipler üretilmediyse hata verir). Başarısız koşuda Playwright çıktıları (ekran görüntüsü, trace) iş akışının artifact'ı olarak indirilebilir. CI dağıtımı durdurmaz: canlıya yayın, push'u alan sunucunun işidir ([Dağıtım](d05_deployment.md)).
+**GitHub Actions (CI):** `.github/workflows/ci.yml` her push'ta ve pull request'te aynı adımları temiz bir makinede çalıştırır: `npm ci`, `npm run check`, `npm run lint`, `npm run build`; ardından `npm run pb` ile PocketBase'i açar (migration'lar başlangıç verisini kurar), `npm run test:e2e` çalıştırır ve `npm run pb:typegen` çıktısının depodaki `src/lib/types/pocketbase-types.ts` ile aynı olduğunu denetler (şema değişip tipler üretilmediyse hata verir). Başarısız koşuda Playwright çıktıları (ekran görüntüsü, trace) iş akışının artifact'ı olarak indirilebilir. CI dağıtımı durdurmaz: canlıya yayın, push'u alan sunucunun işidir ([Dağıtım](./d05_deployment.md)).
 
 ## Sorun giderme
 
@@ -128,4 +128,4 @@ Testler Türkçe yerel ayar varsayar (sayı alanında virgüllü ondalık, tarih
 | `npm run pb` "permission denied" (Docker)                   | Kullanıcınız `docker` grubunda değil: `sudo usermod -aG docker $USER`, ardından oturumu kapatıp açın.                    |
 | Giriş başarısız                                             | Veritabanı daha önce farklı hesaplarla kurulmuş olabilir; [veritabanını sıfırlayın](#veritabanı-şeması-ve-migrationlar). |
 | `npm run pb:typegen` "attempt to write a readonly database" | PocketBase kapalı: veritabanını Docker root kullanıcısıyla oluşturduğu için kapalıyken okunamaz. Önce `npm run pb`.      |
-| `npm run test:e2e` "Executable doesn't exist"               | Playwright güncellenmiş, tarayıcısı eski: `npx playwright install chromium`.                                             |
+| `npm run test:e2e` "Executable doesn't exist"               | Playwright'ın tarayıcısı inmemiş (ilk kurulum) ya da eski (güncellemeden sonra): `npx playwright install chromium`.      |

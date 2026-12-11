@@ -116,7 +116,7 @@ Tests run against the development database and clean up the records they create.
 
 The tests assume a Turkish locale (comma as the decimal separator in number fields, day.month.year in date fields). Chromium takes this from the system language, so `playwright.config.ts` launches the browser with `LANG=tr_TR.UTF-8`; the tests behave the same on a machine whose system language is English (e.g. GitHub Actions).
 
-**GitHub Actions (CI):** `.github/workflows/ci.yml` runs the same steps on a clean machine on every push and pull request: `npm ci`, `npm run check`, `npm run lint`, `npm run build`; then it starts PocketBase with `npm run pb` (migrations install the seed data), runs `npm run test:e2e`, and checks that the `npm run pb:typegen` output matches the committed `src/lib/types/pocketbase-types.ts` (it fails if the schema changed but the types were not regenerated). On a failed run, the Playwright output (screenshots, traces) can be downloaded as a workflow artifact. CI does not block deployment: publishing is up to the server that receives the push ([Deployment](d05_deployment.md)).
+**GitHub Actions (CI):** `.github/workflows/ci.yml` runs the same steps on a clean machine on every push and pull request: `npm ci`, `npm run check`, `npm run lint`, `npm run build`; then it starts PocketBase with `npm run pb` (migrations install the seed data), runs `npm run test:e2e`, and checks that the `npm run pb:typegen` output matches the committed `src/lib/types/pocketbase-types.ts` (it fails if the schema changed but the types were not regenerated). On a failed run, the Playwright output (screenshots, traces) can be downloaded as a workflow artifact. CI does not block deployment: deployment is handled by the server that receives the push ([Deployment](./d05_deployment.md)).
 
 ## Troubleshooting
 
@@ -128,4 +128,4 @@ The tests assume a Turkish locale (comma as the decimal separator in number fiel
 | `npm run pb` "permission denied" (Docker)                   | Your user is not in the `docker` group: run `sudo usermod -aG docker $USER`, then log out and back in.                         |
 | Login fails                                                 | The database may have been initialized earlier with different accounts; [reset the database](#database-schema-and-migrations). |
 | `npm run pb:typegen` "attempt to write a readonly database" | PocketBase is stopped: Docker creates the database as root, so it cannot be read while stopped. Run `npm run pb` first.        |
-| `npm run test:e2e` "Executable doesn't exist"               | Playwright was updated but its browser is old: `npx playwright install chromium`.                                              |
+| `npm run test:e2e` "Executable doesn't exist"               | Playwright's browser is missing (first run) or outdated (after an update): `npx playwright install chromium`.                  |

@@ -6,7 +6,7 @@ Deferred work and open items. Once an item is completed, it is removed from here
 
 - **Demo and deployable starter:** this application serves both as a live demo and as a starter template for direct deployments. Decisions must work for both.
 - **`.env.*` files stay in git:** they contain no secrets (port, URL, timezone); rule: never put secrets in these files.
-- **SSR disabled only in the app (`(app)`)** (alpha.290): landing and login pages are server-rendered.
+- **SSR enabled only on the landing page** (alpha.290, login alpha.335): login (`(auth)`) and the app (`(app)`) render in the browser (`ssr = false`).
 - Audit (2026-12-03) Phases 1–4 completed (alpha.285–289); details in the pre-0.2.0 CHANGELOG (`git show 7348b07:CHANGELOG.md`).
 - **Versioning:** currently `0.2.0-alpha.x`; first stable release must be `0.2.0` (`0.1.0` would go backwards in semver). Releases are published via git tags (`v0.2.0`); add an "Upgrade notes" section to CHANGELOG.
 

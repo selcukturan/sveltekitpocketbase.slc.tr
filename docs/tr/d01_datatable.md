@@ -467,7 +467,6 @@ Başlıklar Tab sırasında değildir (`tabindex=-1`): tablo klavyede tek durakt
 ```
 
 - **Seçimin sahibi tablodur.** `selected` yalnızca başlangıç değeridir; sonradan değişmesi tabloyu etkilemez. Sayfa seçimi `table.helpers` ile okur ve değiştirir (`getSelected`, `setSelected`, `deselect`, `clearSelection`), değişiklikleri `onSelectionChange(ids)` ile izler (kullanıcıdan ya da helper'dan gelsin).
-
 - Seçim **satır `id`'siyle** tutulur; tazeleme, sıralama ve sayfa değişiminde doğru kayıtlar seçili kalır. **Sayfalar arası korunur.**
 - Başlıktaki onay kutusu üç durumludur ve yalnızca **yüklü sayfayı** seçer ya da kaldırır.
 - Hücreye tıklamak satırı **seçmez** (`single` ve `multiple`); yalnızca hücreyi aktif yapar. Satır seçimi seçim kolonundan, Space / Shift+Space / Ctrl+A ile yapılır.

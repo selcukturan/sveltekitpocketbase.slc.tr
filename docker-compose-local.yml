@@ -33,6 +33,8 @@ services:
       context: .
       dockerfile: Dockerfile.pb
     container_name: c_pocketbase_slcapplocal
+    # Dockerfile.pb sabit 8097'de başlatır (canlı); burada .env.local PB_PORT'unda (8098) dinlesin: port eşlemesi ve sağlık kontrolü bu portu kullanır
+    command: ['/pb/pocketbase', 'serve', '--http=0.0.0.0:${PB_PORT}']
     restart: unless-stopped
     volumes:
       - ./.slc-production/pocketbase/pb_data:/pb/pb_data

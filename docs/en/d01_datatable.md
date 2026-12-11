@@ -198,7 +198,7 @@ export const TABLE = defineTable({
 	defaultSort: 'text_required', // from sortable fields; '-field' descending, multi: '-number_optional,text_required'
 	columns: {
 		id: { label: 'dt_id', sortable: true },
-		text_required: { label: 'dt_text_required', sortable: true, filter: true, edit: v.pipe(v.string(), v.trim(), v.nonEmpty('Bu alan zorunludur.')) },
+		text_required: { label: 'dt_text_required', sortable: true, filter: true, edit: v.pipe(v.string(), v.trim(), v.nonEmpty('This field is required.')) },
 		number_optional: { label: 'dt_number_optional', type: 'number', width: '130px', sortable: true, filter: true, edit: true },
 		select_optional_single: { options: Object.values(Options), filter: true, edit: true },
 		bool_optional: { type: 'bool', filter: true, edit: true, editable: (row) => !row.locked }, // row rule

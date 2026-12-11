@@ -18,7 +18,7 @@ Please **do not open a public issue** for security problems. Report privately in
 1. Go to the repository's **Security** tab → **Report a vulnerability** ([direct link](https://github.com/selcukturan/sveltekitpocketbase.slc.tr/security/advisories/new)).
 2. Describe the problem, the affected file or page, and the steps to reproduce it.
 
-You can expect a first answer within a week. Once a fix is released, the report is published as a security advisory, with credit if you want it.
+You can expect an initial response within a week. Once a fix is released, the report is published as a security advisory, with credit if you want it.
 
 ## Scope
 
@@ -27,4 +27,4 @@ You can expect a first answer within a week. Once a fix is released, the report 
 
 ## Live demo
 
-[slc.web.tr](https://slc.web.tr) is a public demo: the demo account is shared on purpose and its data is reset every night. Please do not run load tests, scanners or brute force against it; requests are rate limited. To test something heavy, run the project locally ([Getting Started](docs/en/d04_getting_started.md)).
+[slc.web.tr](https://slc.web.tr) is a public demo: the demo account is shared on purpose and its data is reset every night. Please do not run load tests, scanners or brute-force attacks against it; requests are rate limited. For heavy testing, run the project locally ([Getting Started](docs/en/d04_getting_started.md)).

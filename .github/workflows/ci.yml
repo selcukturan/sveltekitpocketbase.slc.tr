@@ -49,13 +49,12 @@ jobs:
             curl -fsS http://127.0.0.1:8099/api/health && exit 0
             sleep 2
           done
-          docker logs c_pocketbase_slc
           exit 1
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - name: PocketBase tipleri şemayla aynı mı (npm run pb:typegen)
         run: |
-          sudo chmod -R a+rwX .slc-production/pocketbase/pb_data
+          sudo chown -R "$(id -u):$(id -g)" .slc-production/pocketbase/pb_data
           npm run pb:typegen
           git diff --exit-code -- src/lib/types/pocketbase-types.ts
       - name: PocketBase günlüğü

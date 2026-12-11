@@ -553,11 +553,11 @@ Messages are not translated on the server: so that a message already on screen s
 // schema
 v.maxLength(max, errorKeys.maxLength); // 'err_max_length'
 
-// translation (src/lib/app/localization/translations/tr.ts)
-err_max_length: ('Lütfen en fazla {max} karakter girin.',
+// translation (src/lib/app/localization/translations/en.ts)
+err_max_length: ('Please enter at most {max} characters.',
 	// client (useFormField)
 	t(issue.message, metaParams(meta), issue.message));
-// → "Lütfen en fazla 100 karakter girin."
+// → "Please enter at most 100 characters."
 ```
 
 - Placeholders such as `{min}`, `{max}`, `{maxSelect}` are filled from the field's **metadata**.
@@ -623,7 +623,7 @@ Errors that do not belong to a specific field are displayed in a red box below t
   - **`min` / `max`** are given in input format (`'YYYY-MM-DD'`, `'YYYY-MM-DDTHH:mm'`). For `Datetime` they are in the application timezone; comparison is performed on UTC ISO strings.
 - **`Textarea` limit is in bytes.** Turkish characters take 2 bytes; checking by character count produces wrong results.
 - **Use `form.for(key)` for forms that open and close.** Otherwise old values and errors appear on the next open.
-- **Server `form` functions used with `formInput.Form` must return a value on success** (e.g., the saved record: `return result.value`). The form resets to a "clean" state when `form.result` changes (`Form.svelte`, `markClean` effect). If the function returns nothing, `form.result` stays `undefined`: on persistent page forms (e.g., settings), "Reset" / "Update" stay enabled after saving and no warning is cleared. Drawer forms are unaffected because they close after saving.
+- **Server `form` functions used with `formInput.Form` must return a value on success** (e.g., the saved record: `return result.value`). The form resets to a "clean" state when `form.result` changes (`Form.svelte`, `markClean` effect). If the function returns nothing, `form.result` stays `undefined`: on persistent page forms (e.g., settings), "Reset" / "Update" stay enabled after saving, and nothing warns you. Drawer forms are unaffected because they close after saving.
 - **Dialog animation is CSS-only; JS never waits for closing.** `dialog.close()` is called immediately and the result resolves right away. The animation runs in the browser via `transition` + `display`/`overlay` (`allow-discrete`) + `@starting-style` ([`mobile-nav.svelte`](../../src/lib/components/layouts/app/mobile-nav.svelte), [`confirm.svelte`](../../src/lib/components/ui/confirm/confirm.svelte), [`base/dialog`](../../src/lib/components/base/dialog/dialog.svelte)). Only unmounting the content or component is deferred until the closing transition finishes (`afterDialogTransitions`). Never use "wait for animation, then close" (`await sleep(…)`): in drawers, a search triggered during that delay left the table stuck on stale data. Drawers only animate on open; because the page unmounts drawer content on close, a closing animation would slide an empty panel.
 
 ---
