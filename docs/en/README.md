@@ -154,7 +154,7 @@ Cloning and running the project locally: requirements, quick start (`npm install
 
 ## [`d05_deployment.md`](./d05_deployment.md) — Deployment: Server Setup
 
-Deploying to a server: two containers (app and PocketBase), first steps for preset accounts, environment variables, Docker Compose setup, how the live demo is deployed with Coolify and Cloudflare, securing the PocketBase admin panel, updates, backups, pre-launch checklist.
+Deploying to a server: two containers (app and PocketBase), first steps for preset accounts, environment variables, Docker Compose setup, how the live demo is deployed with Coolify and Cloudflare, securing the PocketBase admin panel, security headers (CSP), updates, backups and monitoring, pre-launch checklist.
 
 - [Overview](./d05_deployment.md#overview)
 - [Preset accounts: first steps](./d05_deployment.md#preset-accounts-first-steps)
@@ -163,6 +163,7 @@ Deploying to a server: two containers (app and PocketBase), first steps for pres
 - [How we do it: Coolify and Cloudflare](./d05_deployment.md#how-we-do-it-coolify-and-cloudflare)
 - [PocketBase admin panel](./d05_deployment.md#pocketbase-admin-panel)
 - [Rate limiting](./d05_deployment.md#rate-limiting)
+- [Security headers](./d05_deployment.md#security-headers)
 - [Updates and migrations](./d05_deployment.md#updates-and-migrations)
 - [Backups](./d05_deployment.md#backups)
 - [Pre-launch checklist](./d05_deployment.md#pre-launch-checklist)

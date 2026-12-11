@@ -15,6 +15,25 @@ export default defineConfig(({ mode }) => ({
 			// Yeni sürüm denetimi: SvelteKit ayrıca her remote yanıtında, sekmeye dönülünce ve odaklanınca bakar; bu yoklama
 			// sekme açık ama boşta kalırsa diye (bkz. routes/+layout.svelte: bildirim ve sonraki geçişte tam yükleme)
 			version: { pollInterval: 5 * 60_000 },
+			// İçerik güvenlik politikası (CSP): her şey kendi adresimizden; tarayıcı PocketBase'e hiç bağlanmaz (istekler SvelteKit
+			// sunucusundan geçer). SvelteKit kendi satır içi betiklerine her istekte değişen nonce ekler; app.html'deki tema betiği
+			// %sveltekit.nonce% ile alır. Stil: Svelte geçişleri ve style: yönergeleri satır içi stil yazar ('unsafe-inline').
+			// Geliştirmede Vite'ın sıcak yenilemesi (HMR) WebSocket kullanır (ws:). Diğer başlıklar: hooks.server.ts.
+			csp: {
+				mode: 'auto',
+				directives: {
+					'default-src': ['self'],
+					'script-src': ['self'],
+					'style-src': ['self', 'unsafe-inline'],
+					'img-src': ['self', 'data:', 'blob:'],
+					'font-src': ['self', 'data:'],
+					'connect-src': mode === 'development' ? ['self', 'ws:'] : ['self'],
+					'object-src': ['none'],
+					'base-uri': ['self'],
+					'form-action': ['self'],
+					'frame-ancestors': ['none']
+				}
+			},
 			experimental: {
 				remoteFunctions: true
 			},

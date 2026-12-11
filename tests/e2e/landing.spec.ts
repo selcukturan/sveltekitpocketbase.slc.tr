@@ -66,3 +66,20 @@ test.describe('paylaşım önizlemesi (Open Graph, X kartı) ve robots.txt', () 
 		for (const path of ['/app', '/login', '/logout']) expect(robots).toMatch(new RegExp(`^Disallow: ${path}$`, 'm'));
 	});
 });
+
+test('güvenlik başlıkları: CSP (nonce, frame-ancestors), nosniff, X-Frame-Options, Referrer-Policy; tema betiği nonce taşır', async ({ request }) => {
+	for (const path of ['/', '/login']) {
+		const res = await request.get(path);
+		const h = res.headers();
+		const csp = h['content-security-policy'];
+		expect(csp, path).toMatch(/script-src 'self' 'nonce-[^']+'/);
+		expect(csp, path).toContain("frame-ancestors 'none'");
+		expect(csp, path).toContain("object-src 'none'");
+		expect(h['x-content-type-options'], path).toBe('nosniff');
+		expect(h['x-frame-options'], path).toBe('DENY');
+		expect(h['referrer-policy'], path).toBe('strict-origin-when-cross-origin');
+		// app.html'deki satır içi tema betiği, başlıktaki nonce ile çalışır (yoksa CSP onu engeller)
+		const nonce = csp.match(/'nonce-([^']+)'/)![1];
+		expect(await res.text(), path).toContain(`<script nonce="${nonce}">`);
+	}
+});

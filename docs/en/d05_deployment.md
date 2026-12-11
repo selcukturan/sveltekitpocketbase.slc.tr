@@ -11,6 +11,7 @@
 - [How we do it: Coolify and Cloudflare](#how-we-do-it-coolify-and-cloudflare)
 - [PocketBase admin panel](#pocketbase-admin-panel)
 - [Rate limiting](#rate-limiting)
+- [Security headers](#security-headers)
 - [Updates and migrations](#updates-and-migrations)
 - [Backups](#backups)
 - [Pre-launch checklist](#pre-launch-checklist)
@@ -117,6 +118,15 @@ The header can only be trusted if the app is reachable **exclusively** through t
 
 **PocketBase setup:** enter `CF-Connecting-IP` in **Trusted IP proxy headers**. The **IP priority** option (leftmost vs. rightmost IP) only matters for comma-separated lists like `X-Forwarded-For`; because the app always sends a single IP, it can stay at the default. The **Resolved user IP** box in the same section verifies your configuration: when accessing the panel through Cloudflare, Cloudflare also attaches this header to panel requests, so you should see your own IP there (not a Docker network address). Then check the **Logs** screen to confirm that requests coming from the app (e.g. login) record the visitor's IP.
 
+## Security headers
+
+The app sends security headers on every response; no configuration needed.
+
+- **Content Security Policy (CSP):** [`vite.config.ts`](../../vite.config.ts) → `csp`. Scripts, styles, images, fonts and connections load only from your own origin; the browser never connects to PocketBase, so its address is not needed. SvelteKit adds a per-request nonce to its inline scripts; the theme script in [`app.html`](../../src/app.html) gets it with `nonce="%sveltekit.nonce%"`. Other sites cannot frame the page (`frame-ancestors 'none'`).
+- **Others:** [`hooks.server.ts`](../../src/hooks.server.ts): `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy` (camera, microphone and geolocation disabled), and `Strict-Transport-Security` (one year) in production only.
+- **Adding external resources:** if you add an analytics script, fonts from a CDN, external images or an embedded video, add its origin to the matching line under `csp.directives` (e.g. `'script-src': ['self', 'https://analytics.example.com']`). A blocked resource shows up in the browser console as a "Content Security Policy" error.
+- **Check:** `curl -sI https://your-domain/ | grep -i -E "content-security|strict-transport|x-frame"`. Test: `landing.spec.ts`.
+
 ## Updates and migrations
 
 - Pull the new version and rebuild the images (`git pull` + `docker compose ... up -d --build`, or automatically on push in Coolify).
@@ -127,7 +137,9 @@ The header can only be trusted if the app is reachable **exclusively** through t
 
 ## Backups
 
-All data (records, uploaded files, settings) lives in `pb_data`. Use PocketBase's built-in backup feature: **Settings → Backups** (scheduled backups, optional S3-compatible storage). Take a manual backup before any major update.
+All data (records, uploaded files, settings) lives in `pb_data`. Use PocketBase's built-in backup feature: **Settings → Backups** (scheduled backups, optional S3-compatible storage). Take a manual backup before any major update. Now and then, check that a backup actually works by restoring it on another install.
+
+**Uptime monitoring:** to learn that the site is down before your users do, let a free monitoring service (e.g. UptimeRobot, Better Stack) check the home page every few minutes. The app's own health check uses `/robots.txt`; the login page (`/login`) also talks to PocketBase, so monitoring both is a good idea.
 
 ## Pre-launch checklist
 
@@ -140,3 +152,5 @@ All data (records, uploaded files, settings) lives in `pb_data`. Use PocketBase'
 - [ ] PocketBase admin panel is closed externally or protected.
 - [ ] If rate limiting is enabled, `cf-connecting-ip` is configured under **Trusted proxy** (otherwise all users count as a single IP) and `ADDRESS_HEADER` in `.env.production` matches the proxy in front of your app (if not Cloudflare, use `X-Forwarded-For` + `XFF_DEPTH`; if no proxy, remove the line).
 - [ ] Backups are enabled.
+- [ ] Uptime monitoring is set up.
+- [ ] If you added external resources (analytics, CDN), their origins are in the CSP ([Security headers](#security-headers)).

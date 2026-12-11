@@ -154,7 +154,7 @@ Projeyi klonlayıp yerelde çalıştırma: gereksinimler, hızlı başlangıç (
 
 ## [`d05_deployment.md`](./d05_deployment.md) — Dağıtım: Sunucuya Kurulum
 
-Sunucuda yayına alma: iki konteyner (uygulama ve PocketBase), hazır hesaplar için ilk iş adımları, ortam değişkenleri, Docker Compose ile kurulum, canlı demonun Coolify ve Cloudflare ile yayınlanma biçimi, PocketBase panelinin korunması, güncelleme, yedekleme, yayın öncesi kontrol listesi.
+Sunucuda yayına alma: iki konteyner (uygulama ve PocketBase), hazır hesaplar için ilk iş adımları, ortam değişkenleri, Docker Compose ile kurulum, canlı demonun Coolify ve Cloudflare ile yayınlanma biçimi, PocketBase panelinin korunması, güvenlik başlıkları (CSP), güncelleme, yedekleme ve izleme, yayın öncesi kontrol listesi.
 
 - [Genel bakış](./d05_deployment.md#genel-bakış)
 - [Hazır hesaplar: ilk iş](./d05_deployment.md#hazır-hesaplar-ilk-iş)
@@ -163,6 +163,7 @@ Sunucuda yayına alma: iki konteyner (uygulama ve PocketBase), hazır hesaplar i
 - [Biz böyle yapıyoruz: Coolify ve Cloudflare](./d05_deployment.md#biz-böyle-yapıyoruz-coolify-ve-cloudflare)
 - [PocketBase yönetim paneli](./d05_deployment.md#pocketbase-yönetim-paneli)
 - [Rate limiting: istek sınırı](./d05_deployment.md#rate-limiting-istek-sınırı)
+- [Güvenlik başlıkları](./d05_deployment.md#güvenlik-başlıkları)
 - [Güncelleme ve migration'lar](./d05_deployment.md#güncelleme-ve-migrationlar)
 - [Yedekleme](./d05_deployment.md#yedekleme)
 - [Yayın öncesi kontrol listesi](./d05_deployment.md#yayın-öncesi-kontrol-listesi)

@@ -11,6 +11,7 @@
 - [Biz böyle yapıyoruz: Coolify ve Cloudflare](#biz-böyle-yapıyoruz-coolify-ve-cloudflare)
 - [PocketBase yönetim paneli](#pocketbase-yönetim-paneli)
 - [Rate limiting: istek sınırı](#rate-limiting-istek-sınırı)
+- [Güvenlik başlıkları](#güvenlik-başlıkları)
 - [Güncelleme ve migration'lar](#güncelleme-ve-migrationlar)
 - [Yedekleme](#yedekleme)
 - [Yayın öncesi kontrol listesi](#yayın-öncesi-kontrol-listesi)
@@ -117,6 +118,15 @@ Başlığa ancak uygulamaya **yalnızca** o vekil üzerinden ulaşılabiliyorsa 
 
 **PocketBase ayarı:** **Trusted IP proxy headers** alanına `CF-Connecting-IP` yazın. **IP priority** seçeneği (soldaki ya da sağdaki IP) yalnızca `X-Forwarded-For` gibi virgüllü listelerde önemlidir; uygulama her zaman tek IP gönderdiği için varsayılanda bırakılabilir. Panelin aynı bölümündeki **Resolved user IP** kutusu ayarın doğruluğunu gösterir: panele Cloudflare üzerinden girildiğinde Cloudflare bu başlığı panel isteklerine de koyar, kutuda kendi IP'nizi görmelisiniz (Docker ağı adresi değil). Ardından **Logs** ekranında uygulamadan gelen isteklerin (ör. giriş) ziyaretçi IP'siyle göründüğünü kontrol edin.
 
+## Güvenlik başlıkları
+
+Uygulama her yanıtta tarayıcıya güvenlik başlıkları gönderir; bir ayar gerekmez.
+
+- **İçerik güvenlik politikası (CSP):** [`vite.config.ts`](../../vite.config.ts) → `csp`. Betik, stil, görsel, yazı tipi ve bağlantılar yalnızca kendi adresinizden yüklenir; tarayıcı PocketBase'e hiç bağlanmadığı için onun adresi gerekmez. SvelteKit kendi satır içi betiklerine her istekte değişen bir nonce ekler; [`app.html`](../../src/app.html)'deki tema betiği bunu `nonce="%sveltekit.nonce%"` ile alır. Başka sitelerin sayfayı çerçeveye alması kapalıdır (`frame-ancestors 'none'`).
+- **Diğerleri:** [`hooks.server.ts`](../../src/hooks.server.ts): `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy` (kamera, mikrofon, konum kapalı) ve yalnızca canlıda `Strict-Transport-Security` (bir yıl).
+- **Dış kaynak eklerken:** analitik betiği, CDN'den yazı tipi, harici görsel ya da gömülü video eklerseniz adresini `csp.directives` altında ilgili satıra ekleyin (ör. `'script-src': ['self', 'https://analitik.ornek.com']`). Engellenen kaynak tarayıcı konsolunda "Content Security Policy" hatası olarak görünür.
+- **Kontrol:** `curl -sI https://alan-adiniz/ | grep -i -E "content-security|strict-transport|x-frame"`. Test: `landing.spec.ts`.
+
 ## Güncelleme ve migration'lar
 
 - Yeni sürümü çekip imajları yeniden kurun (`git pull` + `docker compose ... up -d --build`, ya da Coolify'da push ile otomatik).
@@ -127,7 +137,9 @@ Başlığa ancak uygulamaya **yalnızca** o vekil üzerinden ulaşılabiliyorsa 
 
 ## Yedekleme
 
-Tüm veri (kayıtlar, yüklenen dosyalar, ayarlar) `pb_data` klasöründedir. PocketBase'in yerleşik yedekleme özelliğini kullanın: **Settings → Backups** (zamanlanmış yedek, isteğe bağlı S3 uyumlu depolama). Önemli bir güncellemeden önce elle bir yedek alın.
+Tüm veri (kayıtlar, yüklenen dosyalar, ayarlar) `pb_data` klasöründedir. PocketBase'in yerleşik yedekleme özelliğini kullanın: **Settings → Backups** (zamanlanmış yedek, isteğe bağlı S3 uyumlu depolama). Önemli bir güncellemeden önce elle bir yedek alın. Yedeğin işe yaradığını arada bir başka bir kurulumda geri yükleyerek deneyin.
+
+**Erişilebilirlik izleme:** sitenin çöktüğünü kullanıcıdan önce öğrenmek için ücretsiz bir izleme servisi (ör. UptimeRobot, Better Stack) ana sayfayı birkaç dakikada bir yoklasın. Uygulamanın kendi sağlık kontrolü `/robots.txt`'yi kullanır; giriş sayfası (`/login`) PocketBase'e de bağlandığı için ikisini birden izlemek iyi olur.
 
 ## Yayın öncesi kontrol listesi
 
@@ -140,3 +152,5 @@ Tüm veri (kayıtlar, yüklenen dosyalar, ayarlar) `pb_data` klasöründedir. Po
 - [ ] PocketBase paneli dışarı kapalı ya da korumalı.
 - [ ] İstek sınırı açıksa **Trusted proxy**'de `cf-connecting-ip` tanımlı (yoksa bütün kullanıcılar tek IP sayılır) ve `.env.production` içindeki `ADDRESS_HEADER` önünüzdeki vekile uygun (Cloudflare değilse `X-Forwarded-For` + `XFF_DEPTH`, vekil yoksa satırı silin).
 - [ ] Yedekleme açık.
+- [ ] Erişilebilirlik izleme kuruldu.
+- [ ] Dış kaynak (analitik, CDN) eklediyseniz adresi CSP'ye eklendi ([Güvenlik başlıkları](#güvenlik-başlıkları)).

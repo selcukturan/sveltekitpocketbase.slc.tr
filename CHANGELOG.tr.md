@@ -8,6 +8,10 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 ## [Yayınlanmamış]
 
+### Eklendi
+
+- **Güvenlik başlıkları:** içerik güvenlik politikası (CSP; `vite.config.ts`, SvelteKit her istekte nonce üretir, `app.html` tema betiği de alır; kaynaklar yalnızca kendi adresten, başka site çerçeveye alamaz), `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, canlıda HSTS (`hooks.server.ts`). Dış kaynak eklerken CSP'ye ekleme: d05. Test (landing).
+
 ## [0.2.0] - 2026-12-11
 
 İlk herkese açık sürüm.

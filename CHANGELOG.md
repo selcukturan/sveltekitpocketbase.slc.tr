@@ -8,6 +8,10 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 ## [Unreleased]
 
+### Added
+
+- **Security headers:** Content Security Policy (CSP; `vite.config.ts`, SvelteKit generates a per-request nonce, also used by the `app.html` theme script; resources only from your own origin, no framing by other sites), `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, HSTS in production (`hooks.server.ts`). Adding external resources to the CSP: d05. Test (landing).
+
 ## [0.2.0] - 2026-12-11
 
 First public release.

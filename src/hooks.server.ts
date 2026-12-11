@@ -109,6 +109,16 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Yedeği: kök +layout.svelte pageshow.
 	if (!event.isRemoteRequest && !isPublic) response.headers.set('cache-control', 'no-store');
 
+	// 🛡️ Güvenlik başlıkları (CSP vite.config.ts'te, SvelteKit verir) ##################################################################
+	// nosniff: dosya türü tahmin edilmez; Referrer-Policy: başka sitelere yalnızca adresimizin kökü gider; X-Frame-Options: başka
+	// site sayfayı çerçeveye alamaz (eski tarayıcılar için; yenileri CSP frame-ancestors); Permissions-Policy: kamera, mikrofon,
+	// konum kapalı. HSTS yalnızca canlıda (tarayıcı bir yıl boyunca yalnızca https ile bağlanır; http'de tarayıcı yok sayar).
+	response.headers.set('x-content-type-options', 'nosniff');
+	response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+	response.headers.set('x-frame-options', 'DENY');
+	response.headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
+	if (isProduction) response.headers.set('strict-transport-security', 'max-age=31536000');
+
 	// 🏆 ############################################################################################################################
 	return response;
 };
