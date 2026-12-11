@@ -114,6 +114,8 @@ npm run test:e2e                  # starts the dev server automatically if not r
 
 Tests run against the development database and clean up the records they create. To run a single test file: `npx playwright test datatable`.
 
+The tests assume a Turkish locale (comma as the decimal separator in number fields, day.month.year in date fields). Chromium takes this from the system language, so `playwright.config.ts` launches the browser with `LANG=tr_TR.UTF-8`; the tests behave the same on a machine whose system language is English (e.g. GitHub Actions).
+
 **GitHub Actions (CI):** `.github/workflows/ci.yml` runs the same steps on a clean machine on every push and pull request: `npm ci`, `npm run check`, `npm run lint`, `npm run build`; then it starts PocketBase with `npm run pb` (migrations install the seed data), runs `npm run test:e2e`, and checks that the `npm run pb:typegen` output matches the committed `src/lib/types/pocketbase-types.ts` (it fails if the schema changed but the types were not regenerated). On a failed run, the Playwright output (screenshots, traces) can be downloaded as a workflow artifact. CI does not block deployment: publishing is up to the server that receives the push ([Deployment](d05_deployment.md)).
 
 ## Troubleshooting

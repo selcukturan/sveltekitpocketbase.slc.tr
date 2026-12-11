@@ -30,6 +30,9 @@ export default defineConfig({
 	expect: { timeout: 10_000 },
 	use: {
 		baseURL,
+		// Sayı ve tarih alanları (virgüllü ondalık, gün.ay.yıl) tarayıcının dilini sistemden alır; testler Türkçe varsayar.
+		// Sistem dili İngilizce olan makinede (ör. GitHub Actions) de aynı davransın diye Chromium Türkçe başlatılır.
+		launchOptions: { env: { ...process.env, LANG: 'tr_TR.UTF-8', LC_ALL: 'tr_TR.UTF-8', LANGUAGE: 'tr' } },
 		trace: 'retain-on-failure',
 		screenshot: 'only-on-failure'
 	},
