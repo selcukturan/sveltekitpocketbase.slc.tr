@@ -1,7 +1,7 @@
 {
 	"name": "sveltekitpocketbase.tr",
 	"private": true,
-	"version": "0.2.0-alpha.354",
+	"version": "0.2.0-alpha.355",
 	"description": "SvelteKit + PocketBase starter for closed-system admin panels and internal tools: type-safe remote functions, layered validation, DataTable, permissions, live notifications.",
 	"license": "MIT",
 	"author": "Selçuk Turan",
@@ -59,7 +59,7 @@
 		"valibot": "^1.5.0"
 	},
 	"allowScripts": {
-		"better-sqlite3@12.10.0": true
+		"better-sqlite3@12.11.1": true
 	},
 	"imports": {
 		"#lib": "./src/lib/index.js",

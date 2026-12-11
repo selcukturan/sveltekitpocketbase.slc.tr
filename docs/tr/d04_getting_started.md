@@ -114,6 +114,8 @@ npm run test:e2e                  # geliştirme sunucusu kapalıysa kendisi baş
 
 Testler geliştirme veritabanında çalışır ve oluşturdukları kayıtları kendileri siler. Tek bir dosyayı çalıştırmak için: `npx playwright test datatable`.
 
+**GitHub Actions (CI):** `.github/workflows/ci.yml` her push'ta ve pull request'te aynı adımları temiz bir makinede çalıştırır: `npm ci`, `npm run check`, `npm run lint`, `npm run build`; ardından `npm run pb` ile PocketBase'i açar (migration'lar başlangıç verisini kurar), `npm run test:e2e` çalıştırır ve `npm run pb:typegen` çıktısının depodaki `src/lib/types/pocketbase-types.ts` ile aynı olduğunu denetler (şema değişip tipler üretilmediyse hata verir). Başarısız koşuda Playwright çıktıları (ekran görüntüsü, trace) iş akışının artifact'ı olarak indirilebilir. CI dağıtımı durdurmaz: canlıya yayın, push'u alan sunucunun işidir ([Dağıtım](d05_deployment.md)).
+
 ## Sorun giderme
 
 | Belirti                                                     | Çözüm                                                                                                                    |

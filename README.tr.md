@@ -2,6 +2,8 @@
 
 # SvelteKit + PocketBase Başlangıç Altyapısı
 
+[![CI](https://github.com/selcukturan/sveltekitpocketbase.slc.tr/actions/workflows/ci.yml/badge.svg)](https://github.com/selcukturan/sveltekitpocketbase.slc.tr/actions/workflows/ci.yml)
+
 **Bir sonraki web uygulamanız için sağlam bir başlangıç.** Kullanıcı girişi gerektiren yönetim panelleri, iç araçlar ve veri giriş uygulamaları için; yetki yönetimi, veri tablosu, formlar ve canlı bildirimlerle hazır gelen, SvelteKit ve PocketBase tabanlı uygulama iskeleti.
 
 **Canlı demo:** [slc.web.tr](https://slc.web.tr) (giriş sayfasında demo hesabı hazır doldurulmuştur)

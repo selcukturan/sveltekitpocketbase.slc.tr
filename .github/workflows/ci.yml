@@ -1,0 +1,69 @@
+# Her push ve pull request'te: kurulum, tip kontrolü, lint, build, ardından PocketBase'i Docker'da (npm run pb) açıp uçtan uca
+# testler ve PocketBase tiplerinin şemayla aynı olduğunun kontrolü. Canlıya dağıtımı etkilemez (Coolify push'u kendisi alır).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check, lint, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+      - run: npm run build
+
+  e2e:
+    name: E2E (Playwright + PocketBase)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: PocketBase (Docker, migration'lar başlangıç verisini kurar)
+        run: |
+          npm run pb
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8099/api/health && exit 0
+            sleep 2
+          done
+          docker logs c_pocketbase_slc
+          exit 1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: PocketBase tipleri şemayla aynı mı (npm run pb:typegen)
+        run: |
+          sudo chmod -R a+rwX .slc-production/pocketbase/pb_data
+          npm run pb:typegen
+          git diff --exit-code -- src/lib/types/pocketbase-types.ts
+      - name: PocketBase günlüğü
+        if: failure()
+        run: docker logs c_pocketbase_slc
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7

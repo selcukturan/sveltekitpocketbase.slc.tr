@@ -2,6 +2,8 @@
 
 # SvelteKit + PocketBase Starter Kit
 
+[![CI](https://github.com/selcukturan/sveltekitpocketbase.slc.tr/actions/workflows/ci.yml/badge.svg)](https://github.com/selcukturan/sveltekitpocketbase.slc.tr/actions/workflows/ci.yml)
+
 **A solid foundation for your next web application.** An application starter built with SvelteKit and PocketBase for authenticated admin panels, internal tools, and data-entry apps—ready out of the box with role-based permissions, a data table, forms, and live notifications.
 
 **Live demo:** [slc.web.tr](https://slc.web.tr) (the demo account is prefilled on the login page)
