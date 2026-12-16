@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { pageExists, listPages } from './helpers/routes.ts';
+import { pageExists, listPages, matchesPage, hasParam } from './helpers/routes.ts';
 import { INITIAL_KEYS, INITIAL_PAGES } from './helpers/initial-acl.ts';
 import {
 	resolvePermissions,
@@ -128,8 +128,13 @@ test('gerçek veri: (app) altındaki her sayfa bir kaynakla eşleşir (sıkı ko
 	});
 	const pages = listPages('src/routes/(app)');
 	expect(pages.length).toBeGreaterThan(20);
+	// Parametreli sayfanın ('/app/x/[table]') her değeri ayrı bir kaynak olabilir (/app/x/a, /app/x/b): kalıba uyan etkin bir
+	// kaynak yeter. Kendi sabit sayfası olan adres (/app/x/new) sayılmaz: SvelteKit onda parametreli sayfayı açmaz.
+	const hasValueResource = (page: string) =>
+		hasParam(page) && resources.some((r) => r.active && r.href && !pages.includes(String(r.href)) && matchesPage(page, String(r.href)));
 	for (const path of pages) {
-		expect(findPageResource(resources as unknown as AclResource[], path), `${path}: kaynak yok`).toBeTruthy();
+		const found = findPageResource(resources as unknown as AclResource[], path) !== undefined || hasValueResource(path);
+		expect(found, `${path}: kaynak yok`).toBe(true);
 	}
 	// Erişim: bu deponun sayfalarında (ek modüllerin sayfaları demo kullanıcıya kapalı olabilir)
 	expect(INITIAL_PAGES.length).toBeGreaterThan(20);

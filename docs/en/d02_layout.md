@@ -334,7 +334,7 @@ Pure (no Svelte, PocketBase, or browser dependencies); operates on records read 
 
 Added to `tree.ts`: `pruneTree(roots, isVisible)` (a node whose own page is hidden but has visible descendants remains as an unlinked heading) and `firstHref(node)` (rail module link: first visible page; if a user only has "Simple CRUD", the Grapes icon goes straight there).
 
-**Strict protection test:** [`acl-data.spec.ts`](../../tests/e2e/acl-data.spec.ts) verifies that every `+page.svelte` under `src/routes/(app)` matches a database resource. Adding a page without registering its resource fails the test.
+**Strict protection test:** [`acl-data.spec.ts`](../../tests/e2e/acl-data.spec.ts) verifies that every `+page.svelte` under `src/routes/(app)` matches a database resource. For a parameterized page (`/app/x/[table]`), resources for individual values (`/app/x/a`) are enough. Adding a page without registering its resource fails the test.
 
 Why server code instead of PocketBase rules: "personal `deny` overrides role" cannot be expressed reliably in PocketBase's rule syntax (multi-relation conditions cannot bind to the same record). The browser never talks to PocketBase directly (session cookie is `httpOnly`, no PocketBase client in the browser); every request goes through remote functions, so enforcement lives there.
 

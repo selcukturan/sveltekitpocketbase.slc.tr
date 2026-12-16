@@ -11,7 +11,7 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 ### Fixed
 
 - **Form inputs:** required fields that open empty (Number, Select, Relation; also File after a reset) no longer show "This field is required." before the user does anything. The error appears once the field changes or the form is submitted. An empty required Select no longer gets `aria-invalid` and a red border on open. **If you have your own form wrapper:** use `formField.write(value, initial)` instead of `formField.track()` + `field.set()`, and `formField.validate(initial)` instead of `formField.validate()` ([d00](docs/en/d00_core.md#useformfield)). Test (form-inputs).
-- **Tests:** modules, pages, permissions and an application name (`app_name`) added by apps based on this repository no longer break the permission tests. Structural checks still cover every resource; "Everyone → allowed" and demo access are expected only for the resources in the initial migration (`tests/e2e/helpers/initial-acl.ts`). The `pageExists` test helper recognizes parameterized routes (`[id]`).
+- **Tests:** modules, pages, permissions and an application name (`app_name`) added by apps based on this repository no longer break the permission tests. Structural checks still cover every resource; "Everyone → allowed" and demo access are expected only for the resources in the initial migration (`tests/e2e/helpers/initial-acl.ts`). The `pageExists` test helper recognizes parameterized routes (`[id]`). Each value of a parameterized page may be its own resource (`/app/x/a`, `/app/x/b` for `/app/x/[table]`).
 
 ## [0.2.1] - 2026-12-11
 

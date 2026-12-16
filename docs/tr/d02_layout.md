@@ -334,7 +334,7 @@ Saftır (Svelte, PocketBase ve tarayıcı gerektirmez); PocketBase'den okunan ka
 
 `tree.ts`'e eklenenler: `pruneTree(roots, isVisible)` (kendi sayfası görünmeyen ama alt sayfası görünen düğüm bağlantısız başlık olarak kalır) ve `firstHref(node)` (raydaki modül bağlantısı: ilk görünür sayfa; kullanıcıya yalnızca "Basit CRUD" verilirse Grapes ikonu doğrudan oraya gider).
 
-**Sıkı koruma testi:** [`acl-data.spec.ts`](../../tests/e2e/acl-data.spec.ts) `src/routes/(app)` altındaki her `+page.svelte`'nin veritabanındaki bir kaynakla eşleştiğini denetler. Yeni sayfa eklenip kaynağı unutulursa test kırılır.
+**Sıkı koruma testi:** [`acl-data.spec.ts`](../../tests/e2e/acl-data.spec.ts) `src/routes/(app)` altındaki her `+page.svelte`'nin veritabanındaki bir kaynakla eşleştiğini denetler. Parametreli sayfada (`/app/x/[table]`) tek değerlerin kaynakları da (`/app/x/a`) yeterlidir. Yeni sayfa eklenip kaynağı unutulursa test kırılır.
 
 Neden PocketBase kuralı değil de sunucu kodu: "kişisel `deny` rolü ezer" mantığı PocketBase'in kural diliyle güvenilir yazılamaz (çoklu ilişkilerde koşullar aynı kayda bağlanamaz). Tarayıcı PocketBase'e erişmez (oturum çerezi `httpOnly`, istemcide PocketBase yok); her istek remote fonksiyonlardan geçtiği için kontrol orada yapılır.
 
