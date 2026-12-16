@@ -8,6 +8,8 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-16
+
 ### Added
 
 - **Developer tools:** `npm run dev` shows a Vite DevTools button at the bottom left of the page, with Svelte tools inside (components, reactivity, routes). The first time, it asks for the one-time code printed in the terminal. For the button's icons, the CSP allows `api.iconify.design` in development only; nothing is added to the production build. To turn it off: `vite.config.ts` → `devtools` and `svelteDevtools()`.
@@ -66,6 +68,7 @@ Not needed for a fresh install.
 - **Security policy:** `SECURITY.md` (TR: `SECURITY.tr.md`): supported versions, private vulnerability reporting through GitHub, scope, and no load testing on the live demo.
 - **Documentation:** Turkish and English technical docs (`docs/tr`, `docs/en`), getting started and deployment guides; in-app **Docs** links matching the selected language and **Code** links pointing to each page's source.
 
-[Unreleased]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/releases/tag/v0.2.0

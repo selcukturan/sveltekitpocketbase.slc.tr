@@ -8,6 +8,8 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 ## [Yayınlanmamış]
 
+## [0.2.2] - 2026-12-16
+
 ### Eklendi
 
 - **Geliştirici araçları:** `npm run dev`'de sayfanın sol altında Vite DevTools düğmesi, içinde Svelte tools (bileşenler, reaktiflik, rotalar). İlk açılışta terminaldeki tek kullanımlık kod istenir. Düğmenin simgeleri için CSP'de `api.iconify.design` adresine yalnızca geliştirmede izin verilir; canlı derlemeye eklenmez. Kapatmak için: `vite.config.ts` → `devtools` ve `svelteDevtools()`.
@@ -66,6 +68,7 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **Güvenlik politikası:** `SECURITY.md` (TR: `SECURITY.tr.md`): desteklenen sürümler, açıkların GitHub üzerinden özel bildirimi, kapsam ve canlı demoda yük testi yapılmaması.
 - **Belgeler:** Türkçe ve İngilizce teknik belgeler (`docs/tr`, `docs/en`), kurulum ve dağıtım rehberleri; uygulama sayfalarında seçili dile göre **Belge** ve sayfanın koduna giden **Kod** bağlantıları.
 
-[Yayınlanmamış]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.1...HEAD
+[Yayınlanmamış]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/releases/tag/v0.2.0
