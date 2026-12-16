@@ -8,6 +8,10 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 ## [Unreleased]
 
+### Added
+
+- **Developer tools:** `npm run dev` shows a Vite DevTools button at the bottom left of the page, with Svelte tools inside (components, reactivity, routes). The first time, it asks for the one-time code printed in the terminal. For the button's icons, the CSP allows `api.iconify.design` in development only; nothing is added to the production build. To turn it off: `vite.config.ts` → `devtools` and `svelteDevtools()`.
+
 ### Fixed
 
 - **Form inputs:** required fields that open empty (Number, Select, Relation; also File after a reset) no longer show "This field is required." before the user does anything. The error appears once the field changes or the form is submitted. An empty required Select no longer gets `aria-invalid` and a red border on open. **If you have your own form wrapper:** use `formField.write(value, initial)` instead of `formField.track()` + `field.set()`, and `formField.validate(initial)` instead of `formField.validate()` ([d00](docs/en/d00_core.md#useformfield)). Test (form-inputs).

@@ -1,15 +1,16 @@
 import tailwindcss from '@tailwindcss/vite';
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
-// import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
+import { svelteDevtools } from '@sveltejs/vite-devtools-svelte';
 import { defineConfig, loadEnv } from 'vite';
 import { pocketbaseTypegenPlugin } from './.slc-development/my-vite-plugin/index.ts';
 
 export default defineConfig(({ mode }) => ({
-	/* devtools: { apply: 'serve' }, */
+	// Geliştirici araçları (Vite DevTools ve içinde Svelte tools): yalnızca npm run dev'de, sayfanın sol altındaki düğme
+	devtools: { apply: 'serve' },
 	plugins: [
 		tailwindcss(),
-		/* svelteDevtools(), */
+		svelteDevtools(),
 		sveltekit({
 			adapter: adapter(),
 			// Yeni sürüm denetimi: SvelteKit ayrıca her remote yanıtında, sekmeye dönülünce ve odaklanınca bakar; bu yoklama
@@ -18,7 +19,8 @@ export default defineConfig(({ mode }) => ({
 			// İçerik güvenlik politikası (CSP): her şey kendi adresimizden; tarayıcı PocketBase'e hiç bağlanmaz (istekler SvelteKit
 			// sunucusundan geçer). SvelteKit kendi satır içi betiklerine her istekte değişen nonce ekler; app.html'deki tema betiği
 			// %sveltekit.nonce% ile alır. Stil: Svelte geçişleri ve style: yönergeleri satır içi stil yazar ('unsafe-inline').
-			// Geliştirmede Vite'ın sıcak yenilemesi (HMR) WebSocket kullanır (ws:). Diğer başlıklar: hooks.server.ts.
+			// Yalnızca geliştirmede: Vite'ın sıcak yenilemesi (HMR) WebSocket kullanır (ws:), Vite DevTools düğmesinin simgeleri
+			// api.iconify.design'dan gelir. Diğer başlıklar: hooks.server.ts.
 			csp: {
 				mode: 'auto',
 				directives: {
@@ -27,7 +29,7 @@ export default defineConfig(({ mode }) => ({
 					'style-src': ['self', 'unsafe-inline'],
 					'img-src': ['self', 'data:', 'blob:'],
 					'font-src': ['self', 'data:'],
-					'connect-src': mode === 'development' ? ['self', 'ws:'] : ['self'],
+					'connect-src': mode === 'development' ? ['self', 'ws:', 'https://api.iconify.design'] : ['self'],
 					'object-src': ['none'],
 					'base-uri': ['self'],
 					'form-action': ['self'],
