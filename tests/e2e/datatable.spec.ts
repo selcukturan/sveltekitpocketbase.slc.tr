@@ -11,6 +11,11 @@ const grid = (page: Page) => page.getByRole('grid');
 const cell = (page: Page, row: number, col: number) => grid(page).locator(`[data-slc-table-datacell][data-row="${row}"][data-col="${col}"]`);
 const activeCell = (page: Page) => grid(page).locator('[data-slc-table-datacell][data-active]');
 
+// Kolonu dolu olan ilk satır. Temiz kurulumda kayıtlar rastgele üretilir (src/lib/app/demo-data.ts) ve isteğe bağlı alanlar
+// boş olabilir: değere dayanan testler belirli bir satıra güvenmez.
+const filledRow = async (page: Page, col: number) =>
+	Number(await grid(page).locator(`[data-slc-table-datacell][data-col="${col}"]`).filter({ hasText: /\d/ }).first().getAttribute('data-row'));
+
 async function openTable(page: Page) {
 	await page.goto(URL);
 	await expect(cell(page, 0, 2)).toBeVisible();
@@ -888,7 +893,7 @@ test('tarih hücresinde yazmaya başlamak ilk karakteri kaybetmez (21 → gün 2
 		[8, 'date'],
 		[9, 'datetime-local']
 	] as const) {
-		await cell(page, 0, col).click();
+		await cell(page, await filledRow(page, col), col).click();
 		await page.keyboard.type('21');
 		await expect(editor).toBeFocused();
 		await expect(editor).toHaveAttribute('type', type);
@@ -902,7 +907,7 @@ test('tarih hücresinde yazmaya başlamak ilk karakteri kaybetmez (21 → gün 2
 test('geçersiz tarih boş kaydedilmez: eksik/geçersiz tarih alanı hata verir, 31.02 yapıştırılamaz', async ({ page, context }) => {
 	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 	await openTable(page);
-	const date = cell(page, 0, 8);
+	const date = cell(page, await filledRow(page, 8), 8);
 	const before = await date.textContent();
 	const editor = grid(page).locator('.slc-table-editor');
 

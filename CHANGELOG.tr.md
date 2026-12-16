@@ -18,6 +18,7 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 - **Form girdileri:** boş açılan zorunlu alanlar (Number, Select, Relation; sıfırlamadan sonra File da) kullanıcı bir şey yapmadan "Bu alan gereklidir." göstermez. Hata, alan değişince ya da form gönderilince çıkar. Boş zorunlu Select açılışta `aria-invalid` ve kırmızı kenarlık almaz. **Kendi form sarmalayıcınız varsa:** `formField.track()` + `field.set()` yerine `formField.write(value, initial)`, `formField.validate()` yerine `formField.validate(initial)` kullanın ([d00](docs/tr/d00_core.md#useformfield)). Test (form-inputs).
 - **Testler:** bu depoyu temel alan uygulamaların eklediği modüller, sayfalar, izinler ve uygulama adı (`app_name`) yetki testlerini bozmaz. Yapı denetimleri bütün kaynaklarda sürer; "Herkes → izinli" ve demo erişimi yalnızca başlangıç migration'ındaki kaynaklarda aranır (`tests/e2e/helpers/initial-acl.ts`). Test yardımcısı `pageExists` parametreli rotaları (`[id]`) tanır. Parametreli sayfanın her değeri ayrı bir kaynak olabilir (`/app/x/[table]` için `/app/x/a`, `/app/x/b`).
+- **Testler:** tarih hücresi testleri, ilk satırın rastgele üretilen tarihi boş olunca temiz kurulumda (ör. CI) kalmaz; tarihi dolu ilk satır kullanılır (datatable).
 
 ## [0.2.1] - 2026-12-11
 
