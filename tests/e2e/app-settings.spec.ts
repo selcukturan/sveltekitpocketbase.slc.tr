@@ -4,6 +4,7 @@ import { test, expect } from './helpers/admin-test';
 import { superuserLogin, api, createUser, remove, roleOf, loginAs } from './helpers/pb-admin';
 import { toast } from './helpers/toast';
 import { NO_SESSION } from './helpers/session';
+import { tr } from '../../src/lib/app/localization/translations/tr';
 
 // Uygulama ayarları (sys_settings; src/lib/server/settings.ts) uygulamaya yansır: ad üst çubukta, varsayılan tema
 // tercihi olmayan tarayıcıda, bakım modu yetkisi olmayan kullanıcıda. Ayarlar arayüzden değiştirilir (sunucudaki
@@ -61,7 +62,7 @@ test('ad üst çubukta ve sekme başlığında görünür; boşsa varsayılan ad
 		await expect(page.getByRole('banner')).toContainText(name);
 		await expect(page).toHaveTitle(new RegExp(`${name}$`));
 		await saveSettings(page, (p) => p.getByLabel('Uygulama adı').fill(''));
-		await expect(page.getByRole('banner')).toContainText('SLC Web Uygulamaları');
+		await expect(page.getByRole('banner')).toContainText(tr.app_name);
 	} finally {
 		// Başlangıçta ad boşsa zaten boş kaydedildi: değişmeyen formda "Güncelle" tıklanmaz, geri yazmaya gerek yok
 		await page.goto(URL);

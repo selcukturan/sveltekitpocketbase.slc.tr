@@ -3,6 +3,10 @@ import { superuserLogin, list, remove, roleOf, createUser, loginAs } from './hel
 
 // Kaynak (menü) ve işlem düzenleme ekranı (Ayarlar → Sistem → Kaynaklar). Geçici bir yönetici (Admin rolü) ile yazılır;
 // testin oluşturduğu kaynak ve işlemlerin anahtarı zz_e2e_ ile başlar ve test sonunda silinir.
+// Satırlar sanal kaydırmayla çizilir: ekrana sığmayan satır DOM'da yoktur. Kaynak eklenince de (ör. bu depoyu temel alan
+// uygulamaların modülleri) aranan satırlar çizilsin diye pencere yüksek tutulur; loginAs ile açılan sayfalara da uygulanır.
+test.use({ viewport: { width: 1280, height: 2600 } });
+
 const URL = '/app/settings/acl/resources';
 const ACTIONS_URL = '/app/settings/acl/actions';
 const stamp = Date.now().toString(36);

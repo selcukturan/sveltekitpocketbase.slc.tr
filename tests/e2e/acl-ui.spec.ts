@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import * as devalue from 'devalue';
 import { PB } from './helpers/pb-admin';
+import { tr } from '../../src/lib/app/localization/translations/tr';
 
 // Yetkinin arayüze yansıması: menü veritabanından, erişilemeyen sayfada 403 görünümü, izne göre düğmeler.
 // Demo kullanıcı yetki satırı yazamadığı için (yalnızca yöneticiler) getMyAccess yanıtı tarayıcıda değiştirilir:
@@ -186,7 +187,7 @@ test('bölüm girişi: başlık ve sekme menüden; bölümdeki sayfalar izne gö
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ayarlar');
 	// Uygulama adı ayarlardan (herkese açık okunur); boşsa çeviri dosyasındaki ad
 	const settings = await (await fetch(`${PB}/api/collections/sys_settings/records/appsettings0001`)).json();
-	await expect(page).toHaveTitle(`Ayarlar - ${settings.application_name || 'SLC Web Uygulamaları'}`);
+	await expect(page).toHaveTitle(`Ayarlar - ${settings.application_name || tr.app_name}`);
 	const main = page.getByRole('main');
 	for (const name of ['Uygulama', 'İzinler', 'Kaynaklar', 'İşlemler']) await expect(main.getByRole('link', { name, exact: true })).toBeVisible();
 

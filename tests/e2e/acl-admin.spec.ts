@@ -7,6 +7,10 @@ import { superuserLogin, list, remove, roleOf, createUser, loginAs } from './hel
 // hücreyi eski hâline döndürür ve yine de bir şey kalırsa temizler.
 const URL = '/app/settings/acl/permissions';
 
+// Satırlar sanal kaydırmayla çizilir: ekrana sığmayan satır DOM'da yoktur. Kaynak eklenince de (ör. bu depoyu temel alan
+// uygulamaların modülleri) aranan satırlar çizilsin diye pencere yüksek tutulur; loginAs ile açılan sayfalara da uygulanır.
+test.use({ viewport: { width: 1280, height: 2600 } });
+
 const stamp = Date.now();
 const admin = { email: `acl-admin-${stamp}@test.slc`, id: '' };
 const target = { email: `acl-target-${stamp}@test.slc`, id: '', label: `Hedef ${stamp}` };
