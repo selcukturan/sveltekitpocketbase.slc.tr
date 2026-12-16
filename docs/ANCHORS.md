@@ -28,6 +28,7 @@ Uygulamanın bağlandığı tüm Türkçe slug'lar korunmuştur (hiçbiri deği�
 | `d00_core.md`            | `gönderim-akışı-createformsave`                             | `submission-flow-createformsave`                                        |
 | `d00_core.md`            | `form-sarmalayıcıları-form_inputs`                          | `form-wrappers-form_inputs`                                             |
 | `d00_core.md`            | `useformfield`                                              | `useformfield`                                                          |
+| `d00_core.md`            | `başlangıç-değeri-kullanıcı-değişikliği-değildir`           | `the-initial-value-is-not-a-user-change`                                |
 | `d00_core.md`            | `öncelik-prop--metadata`                                    | `priority-prop--metadata`                                               |
 | `d00_core.md`            | `onvaluechange-ayrı-alınır`                                 | `onvaluechange-is-destructured-separately`                              |
 | `d00_core.md`            | `multiple-olan-sarmalayıcılar-select-relation-file`         | `wrappers-with-multiple-select-relation-file`                           |

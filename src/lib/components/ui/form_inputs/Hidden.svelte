@@ -14,9 +14,7 @@
 	const formField = useFormField(() => ({ name: attributes.name }));
 
 	const onValueChange = (args: HiddenValueChangeArgs) => {
-		formField.track(args.value, args.initial);
-
-		field.set(String(args.value));
+		formField.write(String(args.value), args.initial);
 		userOnValueChange?.(args);
 	};
 </script>

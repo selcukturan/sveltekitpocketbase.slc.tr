@@ -144,7 +144,7 @@ sequenceDiagram
     participant DB as PocketBase
 
     U->>C: Alanı değiştirir
-    C->>C: useFormField → field.set() + validate({ preflightOnly })
+    C->>C: useFormField → write() + validate({ preflightOnly })
     Note over C: Hata varsa input'un altında anında görünür
     U->>C: Kaydet
     C->>C: preflight(schema) — geçersizse istek gönderilmez
@@ -495,8 +495,8 @@ formField.meta; // InputMeta
 formField.required; // meta.required
 formField.label; // verilen label ya da alan adı
 formField.issues; // çevrilmiş hatalar (+ gölge alan hataları)
-formField.track(value, initial); // form context'ine yazar (isChanged hesabı)
-formField.validate(); // preflight doğrulaması
+formField.write(value, initial); // değeri forma ve form context'ine yazar (isChanged hesabı)
+formField.validate(initial); // preflight doğrulaması (ilk değerde atlanır)
 ```
 
 Basit bir sarmalayıcı (Text):
@@ -509,10 +509,9 @@ Basit bir sarmalayıcı (Text):
 	const formField = useFormField(() => ({ name: attributes.name, issues: field.issues(), label: componentLabel }));
 
 	const onValueChange = (args: TextValueChangeArgs) => {
-		formField.track(args.value, args.initial);
-		field.set(args.value);
+		formField.write(args.value, args.initial);
 		userOnValueChange?.(args);
-		formField.validate();
+		formField.validate(args.initial);
 	};
 </script>
 
@@ -521,13 +520,17 @@ Basit bir sarmalayıcı (Text):
 </Field>
 ```
 
+### Başlangıç değeri kullanıcı değişikliği değildir
+
+Boş bir zorunlu alanın hatası, kullanıcı o alanı değiştirince ya da formu gönderince görünür; form açılınca veya sıfırlanınca görünmez. SvelteKit, form bağlıyken `field.set()` ile yazılan her alanı kullanıcı değiştirmiş sayar. Bu yüzden sarmalayıcılar `field.set()` çağırmaz, `formField.write(value, initial)` kullanır: ilk değer formun kökünden (`form.fields.set({...})`) yazılır ve alan işaretlenmez. `formField.validate(initial)` de ilk değerde bir şey yapmaz; yalnızca form daha önce gönderildiyse ya da alanda hata varsa doğrular (yeniden kurulan alanda eski hata kalmasın).
+
 ### Öncelik: prop > metadata
 
 Metadata'dan gelen öznitelikler (`maxlength`, `min`, `options`, `collection`, `accept` …) `{...restProps}` spread'inden **önce** verilir. Böylece sayfada açıkça verilen prop şemadakini ezer.
 
 ### `onValueChange` ayrı alınır
 
-Kullanıcının verdiği `onValueChange`, `restProps`'tan ayrılarak `userOnValueChange` adıyla alınır. Aksi halde spread sarmalayıcının kendi handler'ını ezer ve alan formla bağını kaybeder (`field.set` çalışmaz).
+Kullanıcının verdiği `onValueChange`, `restProps`'tan ayrılarak `userOnValueChange` adıyla alınır. Aksi halde spread sarmalayıcının kendi handler'ını ezer ve alan formla bağını kaybeder (`formField.write` çalışmaz).
 
 ### `multiple` olan sarmalayıcılar (Select, Relation, File)
 

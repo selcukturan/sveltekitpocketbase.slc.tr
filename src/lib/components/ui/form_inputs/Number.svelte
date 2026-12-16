@@ -37,8 +37,7 @@
 		const el = typeof document !== 'undefined' ? (document.getElementById(id) as HTMLInputElement | null) : null;
 		badInput = el?.validity.badInput ?? false;
 		const value = badInput ? NaN : numberValue;
-		formField.track(value, initial);
-		field.set(value);
+		formField.write(value, initial);
 	};
 
 	// Yazarken geçersiz metin hemen hata göstermez: '123.' ya da '-' bir sonraki tuşla geçerli olabilir. Hata alandan
@@ -47,7 +46,7 @@
 		numberValue = args.value;
 		sync(args.initial);
 		userOnValueChange?.(args);
-		if (!badInput) formField.validate();
+		if (!badInput) formField.validate(args.initial);
 	};
 	// Değer değişmeden geçerlilik değişebilir ('1-2' → tümü silinir: değer 0 → 0)
 	const onInput = () => {

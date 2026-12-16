@@ -8,6 +8,10 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 ## [Yayınlanmamış]
 
+### Düzeltildi
+
+- **Form girdileri:** boş açılan zorunlu alanlar (Number, Select, Relation; sıfırlamadan sonra File da) kullanıcı bir şey yapmadan "Bu alan gereklidir." göstermez. Hata, alan değişince ya da form gönderilince çıkar. Boş zorunlu Select açılışta `aria-invalid` ve kırmızı kenarlık almaz. **Kendi form sarmalayıcınız varsa:** `formField.track()` + `field.set()` yerine `formField.write(value, initial)`, `formField.validate()` yerine `formField.validate(initial)` kullanın ([d00](docs/tr/d00_core.md#useformfield)). Test (form-inputs).
+
 ## [0.2.1] - 2026-12-11
 
 ### Eklendi

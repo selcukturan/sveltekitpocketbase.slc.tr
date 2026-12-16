@@ -111,6 +111,101 @@ test('doğrulama: zorunlu alan, e-posta ve url biçimi; hatalı form gönderilme
 	await expect(form.getByLabel('Bağlantı (URL)')).not.toHaveAttribute('aria-invalid', 'true');
 });
 
+// Boş açılan zorunlu alanlar: hata yalnızca kullanıcı o alanı değiştirince ya da gönderince görünür. Demo şemasında tek
+// zorunlu alan Metin olduğundan diğerleri tarayıcıya giden şemada zorunlu yapılır (sunucu şeması değişmez; kayıt oluşmaz).
+test('zorunlu ve boş alanlar: açılışta, başka alana yazınca ve sıfırlayınca hata yok; gönderince hepsinde var', async ({ page }) => {
+	let patched = false;
+	await page.route(/\/crud\/simple\/page\.shared\.ts/, async (route) => {
+		const response = await route.fetch();
+		const body = await response.text();
+		patched = body.includes('required: false');
+		await route.fulfill({ response, body: body.replaceAll('required: false', 'required: true') });
+	});
+	const REQUIRED = LABELS.filter((label) => label !== 'Onay');
+	const form = await openCreate(page);
+	expect(patched).toBe(true);
+
+	const required = form.getByText('Bu alan gereklidir.');
+	const invalid = form.locator('[aria-invalid="true"]');
+	const errorOf = (label: string) =>
+		form
+			.locator('div:has(> label)')
+			.filter({ has: page.getByText(label, { exact: true }) })
+			.getByText('Bu alan gereklidir.', { exact: true });
+	const expectClean = async () => {
+		await page.waitForTimeout(300); // doğrulama eşzamansız: geç çıkan hata da yakalansın
+		await expect(required).toHaveCount(0);
+		await expect(invalid).toHaveCount(0);
+	};
+	// E-posta hatasının çıkması doğrulamanın bittiğini gösterir; yalnızca o alan hatalı olmalı
+	const typeElsewhere = async () => {
+		await form.getByLabel('E-posta').fill('gecersiz');
+		await expect(form.getByLabel('E-posta')).toHaveAttribute('aria-invalid', 'true');
+		await expect(required).toHaveCount(0);
+		await expect(invalid).toHaveCount(1);
+	};
+	const reset = () => form.getByRole('button', { name: 'Sıfırla' }).click();
+
+	await expectClean();
+	await typeElsewhere();
+
+	// Kullanıcının değiştirdiği alan: hata hemen çıkar, düzelince kalkar; dokunulmayanlar sessiz
+	const number = form.getByLabel('Sayı');
+	const select = form.getByRole('combobox', { name: 'Seçim (Tekli)' });
+	await number.fill('5');
+	await number.fill('');
+	await expect(errorOf('Sayı')).toBeVisible();
+	await expect(required).toHaveCount(1);
+	await number.fill('5');
+	await expect(errorOf('Sayı')).toHaveCount(0);
+	await select.click();
+	await page.getByRole('option').first().click();
+
+	// Sıfırla: dolu Sayı ve Seçim boşa döner, bu bir kullanıcı değişikliği sayılmaz
+	await reset();
+	await expect(number).toHaveJSProperty('valueAsNumber', 0);
+	await expectClean();
+	await expect(form.getByRole('button', { name: 'Sıfırla' })).toBeDisabled();
+	await typeElsewhere();
+	await reset();
+	await expectClean();
+
+	// Gönder: bütün zorunlu alanlar hatalı; Seçim'in aria-invalid'i de mesajla birlikte
+	await form.getByRole('button', { name: 'Oluştur' }).click();
+	for (const label of REQUIRED) await expect(errorOf(label), label).toBeVisible();
+	await expect(select).toHaveAttribute('aria-invalid', 'true');
+	await select.click();
+	await page.getByRole('option').first().click();
+	await expect(errorOf('Seçim (Tekli)')).toHaveCount(0);
+	await expect(select).not.toHaveAttribute('aria-invalid', 'true');
+	await expect(required).toHaveCount(REQUIRED.length - 1);
+
+	// Gönderimden sonra sıfırla, kapat ve yeniden aç
+	await reset();
+	await expectClean();
+	await form.getByRole('button', { name: 'Kapat' }).first().click();
+	await expect(page).not.toHaveURL(/cmd=create/);
+	await page.getByRole('button', { name: 'Oluştur' }).first().click();
+	await expect(form.getByLabel('Metin (Gerekli)')).toBeVisible();
+	await expectClean();
+});
+
+// İstemci ön kontrolü atlatılır (tarayıcıdaki şemada Metin isteğe bağlı): hatayı sunucu döndürür, kayıt oluşmaz
+test('sunucudan dönen hata ilgili alanın altında görünür', async ({ page }) => {
+	await page.route(/\/crud\/simple\/page\.shared\.ts/, async (route) => {
+		const response = await route.fetch();
+		const body = (await response.text()).replace(/input\.Text\(["']text_required["']\)/, 'input.Text("text_required", { required: false })');
+		await route.fulfill({ response, body });
+	});
+	const form = await openCreate(page);
+	const sent = page.waitForResponse((r) => r.request().method() === 'POST' && /\/remote\/[^?]*createForm/.test(r.url()));
+	await form.getByRole('button', { name: 'Oluştur' }).click();
+	await sent;
+	await expect(form.getByLabel('Metin (Gerekli)')).toHaveAttribute('aria-invalid', 'true');
+	await expect(form.getByRole('status').filter({ hasText: 'Bu alan gereklidir.' })).toHaveCount(1);
+	await expect(page).toHaveURL(/cmd=create/);
+});
+
 test('tüm alanlar kaydedilir ve güncelleme formunda geri okunur; sıfırla ve değişiklik takibi', async ({ page }) => {
 	const stamp = `seed-e2e-${Date.now().toString(36)}`;
 	const form = await openCreate(page);

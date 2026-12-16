@@ -26,10 +26,9 @@
 
 	// ######### BEGIN: handle value change ###################
 	const onValueChange = (args: DatetimeValueChangeArgs) => {
-		formField.track(args.value, args.initial);
-		field.set(args.value);
+		formField.write(args.value, args.initial);
 		userOnValueChange?.(args);
-		formField.validate();
+		formField.validate(args.initial);
 	};
 	// ######### END: handle value change #####################
 </script>

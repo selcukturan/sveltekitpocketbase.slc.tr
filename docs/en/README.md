@@ -26,6 +26,7 @@ Describes the three-file CRUD page architecture (`page.shared.ts`, `page.remote.
   - [Submission flow (`createFormSave`)](./d00_core.md#submission-flow-createformsave)
 - [Form wrappers (form_inputs)](./d00_core.md#form-wrappers-form_inputs)
   - [`useFormField`](./d00_core.md#useformfield)
+  - [The initial value is not a user change](./d00_core.md#the-initial-value-is-not-a-user-change)
   - [Priority: prop > metadata](./d00_core.md#priority-prop--metadata)
   - [`onValueChange` is destructured separately](./d00_core.md#onvaluechange-is-destructured-separately)
   - [Wrappers with `multiple` (Select, Relation, File)](./d00_core.md#wrappers-with-multiple-select-relation-file)

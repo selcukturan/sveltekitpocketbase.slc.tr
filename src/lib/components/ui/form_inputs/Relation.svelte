@@ -38,15 +38,10 @@
 
 	// ######### BEGIN: handle value change ###################
 	const onValueChange = (args: RelationValueChangeArgs<Tmultiple>) => {
-		formField.track(args.value, args.initial);
-		if (multiple) {
-			(field as RemoteFormField<string[]>).set(args.value as string[]);
-		} else {
-			(field as RemoteFormField<string>).set(args.value as string);
-		}
+		formField.write(args.value, args.initial);
 		userOnValueChange?.(args);
 
-		formField.validate();
+		formField.validate(args.initial);
 	};
 	// ######### END: handle value change #####################
 </script>

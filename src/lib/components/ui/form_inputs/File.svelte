@@ -54,16 +54,11 @@
 
 	// ######### BEGIN: handle value change ###################
 	const onValueChange = (args: FileValueChangeArgs<Tmultiple>) => {
-		formField.track(args.value, args.initial);
+		formField.write(args.value, args.initial);
 		deletedFileNames = Array.isArray(args.deletedFileNames) ? args.deletedFileNames : args.deletedFileNames ? [args.deletedFileNames] : [];
-		if (multiple) {
-			(field as RemoteFormField<string[]>).set(args.value as string[]);
-		} else {
-			(field as RemoteFormField<string>).set(args.value as string);
-		}
 		userOnValueChange?.(args);
 
-		formField.validate();
+		formField.validate(args.initial);
 	};
 	// ######### END: handle value change #####################
 </script>

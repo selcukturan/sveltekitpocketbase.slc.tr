@@ -38,7 +38,7 @@ class FormInputsContext<TInput extends RemoteFormInput, TOutput, TSchema extends
 	// ############### END PROPS ###############
 
 	// ############### BEGIN STATES ###############
-	// Sarmalayıcılar `useFormField().track()` ile ilk değerlerini (initial) ve her değişiklikte güncel değerlerini yazar.
+	// Sarmalayıcılar `useFormField().write()` ile ilk değerlerini (initial) ve her değişiklikte güncel değerlerini yazar.
 	readonly initialData = new SvelteMap<string, unknown>();
 	readonly currentData = new SvelteMap<string, unknown>();
 

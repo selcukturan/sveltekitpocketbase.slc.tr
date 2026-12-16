@@ -31,19 +31,15 @@
 			return (field as RemoteFormField<string>).as('select');
 		}
 	});
+	let attrAriaInvalid = $derived(attributes['aria-invalid'] === 'true');
 	// ######### END: Remote Form `field` attributes ###########
 
 	// ######### BEGIN: handle value change ###################
 	const onValueChange = (args: SelectValueChangeArgs<Tmultiple>) => {
-		formField.track(args.value, args.initial);
-		if (multiple) {
-			(field as RemoteFormField<string[]>).set(args.value as string[]);
-		} else {
-			(field as RemoteFormField<string>).set(args.value as string);
-		}
+		formField.write(args.value, args.initial);
 		userOnValueChange?.(args);
 
-		formField.validate();
+		formField.validate(args.initial);
 	};
 	// ######### END: handle value change #####################
 
@@ -57,6 +53,7 @@
 		bind:this={slct}
 		multiple={multiple as Tmultiple}
 		{options}
+		aria-invalid={attrAriaInvalid}
 		{onValueChange}
 		{...restProps}
 		required={formField.required}

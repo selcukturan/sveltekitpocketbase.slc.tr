@@ -25,6 +25,7 @@
 		readonly = false,
 		deSelectText,
 		'aria-label': ariaLabel,
+		'aria-invalid': ariaInvalid,
 		onValueChange
 	}: SelectPropsType<Tmultiple> = $props();
 
@@ -87,6 +88,9 @@
 	});
 
 	let isValid = $derived.by(() => {
+		// Form alanında geçerliliği formun doğrulaması belirler (boş zorunlu alan açılışta hatalı görünmesin).
+		if (ariaInvalid !== undefined) return !ariaInvalid;
+
 		// Zorunlu değilse her zaman geçerlidir.
 		if (!required) return true;
 

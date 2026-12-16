@@ -51,6 +51,7 @@ type SelectBasePropsType = {
 	inform?: boolean;
 	deSelectText?: string;
 	'aria-label'?: string; // görünür etiket yoksa erişilebilir ad (verilmezse seçili değer okunur)
+	'aria-invalid'?: boolean; // dışarıdan doğrulama (form); verilmezse zorunlu ve boş seçim hatalı sayılır
 };
 
 export type SelectValueTypeChoice<T extends boolean> = T extends true ? string[] : string;

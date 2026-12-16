@@ -1,3 +1,4 @@
+import { untrack } from 'svelte';
 import type { RemoteFormIssue } from '$app/server';
 import { t, type TranslationParams } from '#lib/app/localization/index.js';
 import type { InputMeta } from '#lib/app/schemas/inputs/meta.js';
@@ -40,9 +41,10 @@ function metaParams(meta: InputMeta): TranslationParams {
 export function useFormField(source: () => FormFieldSource) {
 	const context = getFormInputsContext();
 
-	// Gölge alanlar şema tipinde ayrı anahtar olduğundan genel erişim için tip gevşetilir
-	const shadowField = (shadowKey: string) =>
-		(context.props.form.fields as unknown as Record<string, { allIssues(): RemoteFormIssue[] | undefined } | undefined>)[shadowKey];
+	// Alanlara şema anahtarıyla (gölge alanlar dahil) genel erişim için tip gevşetilir
+	type AnyField = { allIssues(): RemoteFormIssue[] | undefined; set(value: unknown): void };
+	const fieldOf = (fieldKey: string) => (context.props.form.fields as unknown as Record<string, AnyField | undefined>)[fieldKey];
+	const allFields = () => context.props.form.fields as unknown as { value(): Record<string, unknown>; set(values: Record<string, unknown>): void };
 
 	const name = $derived(source().name ?? '');
 	const key = $derived(fieldKeyFromName(name));
@@ -55,7 +57,7 @@ export function useFormField(source: () => FormFieldSource) {
 	});
 	const issues = $derived.by(() => {
 		const params = metaParams(meta);
-		const shadowIssues = (source().shadowSuffixes ?? []).flatMap((suffix) => shadowField(key + suffix)?.allIssues() ?? []);
+		const shadowIssues = (source().shadowSuffixes ?? []).flatMap((suffix) => fieldOf(key + suffix)?.allIssues() ?? []);
 		return [...(source().issues ?? []), ...shadowIssues].map((issue) => ({ ...issue, message: t(issue.message, params, issue.message) }));
 	});
 
@@ -78,13 +80,23 @@ export function useFormField(source: () => FormFieldSource) {
 		get issues() {
 			return issues;
 		},
-		// Form context'ine ilk/güncel değeri yazar (isChanged hesabı için)
-		track(value: unknown, initial: boolean) {
+		// Değeri forma ve context'e (isChanged hesabı) yazar.
+		// İlk değer (initial: açılış, sıfırlama, yeniden kurulum) formun kökünden yazılır: SvelteKit, form bağlıyken
+		// `field.set()` ile yazılan alanı kullanıcı değiştirmiş sayar ve zorunlu boş alanın hatasını hemen gösterir.
+		write(value: unknown, initial: boolean) {
 			if (!key) return;
-			if (initial) context.initialData.set(key, value);
+			if (initial) {
+				context.initialData.set(key, value);
+				untrack(() => allFields().set({ ...allFields().value(), [key]: value }));
+			} else {
+				fieldOf(key)?.set(value);
+			}
 			context.currentData.set(key, value);
 		},
-		validate() {
+		// İlk değerde doğrulanmaz; form gönderilmişse ya da alanda hata varsa doğrulanır (yeniden kurulan alanda eski
+		// değerin hatası kalmasın)
+		validate(initial = false) {
+			if (initial && !untrack(() => context.props.form.submitted || issues.length > 0)) return;
 			context.props.form.validate({ preflightOnly: true, all: false });
 		}
 	};

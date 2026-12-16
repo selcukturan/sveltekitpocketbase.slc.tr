@@ -144,7 +144,7 @@ sequenceDiagram
     participant DB as PocketBase
 
     U->>C: Changes field
-    C->>C: useFormField → field.set() + validate({ preflightOnly })
+    C->>C: useFormField → write() + validate({ preflightOnly })
     Note over C: If invalid, error appears immediately under the input
     U->>C: Save
     C->>C: preflight(schema) — if invalid, no request is sent
@@ -495,8 +495,8 @@ formField.meta; // InputMeta
 formField.required; // meta.required
 formField.label; // given label or field name
 formField.issues; // translated errors (+ shadow field errors)
-formField.track(value, initial); // writes to form context (for isChanged tracking)
-formField.validate(); // preflight validation
+formField.write(value, initial); // writes the value to the form and the form context (for isChanged tracking)
+formField.validate(initial); // preflight validation (skipped for the initial value)
 ```
 
 A simple wrapper (Text):
@@ -509,10 +509,9 @@ A simple wrapper (Text):
 	const formField = useFormField(() => ({ name: attributes.name, issues: field.issues(), label: componentLabel }));
 
 	const onValueChange = (args: TextValueChangeArgs) => {
-		formField.track(args.value, args.initial);
-		field.set(args.value);
+		formField.write(args.value, args.initial);
 		userOnValueChange?.(args);
-		formField.validate();
+		formField.validate(args.initial);
 	};
 </script>
 
@@ -521,13 +520,17 @@ A simple wrapper (Text):
 </Field>
 ```
 
+### The initial value is not a user change
+
+The error of an empty required field appears once the user changes that field or submits the form, not when the form opens or is reset. While the form is mounted, SvelteKit treats every field written with `field.set()` as changed by the user. Wrappers therefore do not call `field.set()`; they use `formField.write(value, initial)`, which writes the initial value through the form root (`form.fields.set({...})`) and leaves the field unmarked. `formField.validate(initial)` likewise does nothing for an initial value; it validates only if the form has already been submitted or the field has an error (so a re-created field does not keep a stale one).
+
 ### Priority: prop > metadata
 
 Attributes derived from metadata (`maxlength`, `min`, `options`, `collection`, `accept` …) are passed **before** `{...restProps}`. This allows an explicit prop on the page to override the schema metadata.
 
 ### `onValueChange` is destructured separately
 
-The user-provided `onValueChange` is destructured out of `restProps` as `userOnValueChange`. Otherwise the spread would overwrite the wrapper's own handler and disconnect the field from the form (`field.set` would stop running).
+The user-provided `onValueChange` is destructured out of `restProps` as `userOnValueChange`. Otherwise the spread would overwrite the wrapper's own handler and disconnect the field from the form (`formField.write` would stop running).
 
 ### Wrappers with `multiple` (Select, Relation, File)
 
