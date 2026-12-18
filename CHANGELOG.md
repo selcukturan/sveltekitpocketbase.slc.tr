@@ -19,6 +19,10 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 - **`Head` component** (`#lib/components/templates`): replaced by `TabTitle`. It sets the tab title ("Page - App"); without a title it uses the menu name (the menu, breadcrumb, page title, tab and Excel file name share one name). `Page.Header.Title` now uses it; the seven pages that draw their own title use `<TabTitle title={…} />` instead of `<Head><title>…</title></Head>`. The Simple CRUD tab reads "Simple CRUD - <app name>" (menu name in the active language) instead of "create-read-update-delete - SLC Web Applications". **Upgrade:** `<Head title="…" />` → `<TabTitle title="…" />`, `<Head><title>{x} - {appName()}</title></Head>` → `<TabTitle title={x} />`. Docs: d02 Tab title.
 
+### Fixed
+
+- **Tooltip and toast: error when a menu closes with Esc.** When a menu closed with Esc returned focus to its button, the tooltip could not open (`InvalidStateError`) and any toast on screen disappeared. The tooltip now opens after the browser's popover operation has finished, and the toast container retries if it cannot open at that moment. Test (tooltip).
+
 ## [0.2.2] - 2026-12-16
 
 ### Added

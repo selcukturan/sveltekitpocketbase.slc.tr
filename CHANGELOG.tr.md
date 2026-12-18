@@ -19,6 +19,10 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 - **`Head` bileşeni** (`#lib/components/templates`): yerine `TabTitle`. Sekme başlığını ("Sayfa - Uygulama") koyar; başlık verilmezse menüdeki adı kullanır (menü, konum çubuğu, sayfa başlığı, sekme ve Excel dosyasının adı aynı ad). `Page.Header.Title` artık onu kullanır; başlığını kendisi çizen yedi sayfa `<Head><title>…</title></Head>` yerine `<TabTitle title={…} />` kullanır. Basit CRUD'un sekmesi "create-read-update-delete - SLC Web Applications" yerine "Basit CRUD - <uygulama adı>". **Yükseltme:** `<Head title="…" />` → `<TabTitle title="…" />`, `<Head><title>{x} - {appName()}</title></Head>` → `<TabTitle title={x} />`. Belge: d02 Sekme başlığı.
 
+### Düzeltildi
+
+- **İpucu ve bildirim: menü Esc ile kapanınca hata.** Esc ile kapanan menü odağı düğmesine geri verirken ipucu açılamıyor (`InvalidStateError`), ekrandaki bildirim de kayboluyordu. İpucu artık tarayıcının popover işlemi bittikten sonra açılır; bildirim kabı o anda açılamazsa yeniden dener. Test (tooltip).
+
 ## [0.2.2] - 2026-12-16
 
 ### Eklendi

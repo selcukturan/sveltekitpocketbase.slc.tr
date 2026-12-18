@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { toast } from './helpers/toast';
 
 // tooltip attachment: belge düzeyinde tek dinleyici seti (olay delegasyonu) ile mouseenter/leave davranışı
 const URL = '/app/data-table/crud/simple';
@@ -168,4 +169,29 @@ test('tablo hücresi: kesilmiş metinde ipucu, kesilmemişte yok; kaydırınca k
 
 	await page.mouse.wheel(0, 200);
 	await expect(tip).toBeHidden();
+});
+
+// Esc ile kapanan popover odağı düğmeye geri verirken tarayıcı başka popover açtırmaz (InvalidStateError): ipucu yine de
+// açılır; o sırada DOM değişse de (toast kabı yeniden açılır) ekrandaki toast kaybolmaz.
+test('Esc ile kapanan menü: ipucu düğmede açılır, ekrandaki toast kalır, hata yok', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	await page.goto('/app');
+	const trigger = page.getByRole('banner').getByRole('button', { name: 'Kullanıcı menüsü' });
+	const menu = page.getByRole('menu');
+	await trigger.click();
+	await page.getByRole('menuitem', { name: 'Profilim' }).click();
+	const message = toast(page, 'Bu bölüm henüz hazır değil.');
+	await expect(message).toBeVisible();
+
+	await trigger.focus();
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('menuitem').first()).toBeFocused();
+	await page.evaluate(() => document.addEventListener('focusin', () => document.body.append(document.createElement('i')), { once: true }));
+	await page.keyboard.press('Escape');
+	await expect(menu).toBeHidden();
+	await expect(trigger).toBeFocused();
+	await expect(page.locator('#slc-tooltip')).toBeVisible();
+	await expect(message).toBeVisible();
+	expect(errors).toEqual([]);
 });

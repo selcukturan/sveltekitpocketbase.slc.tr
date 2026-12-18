@@ -170,12 +170,19 @@ function listen() {
 		},
 		options
 	);
-	// Klavye: yalnızca görünür odakta (fareyle tıklayınca açılmaz), gecikmesiz
+	// Klavye: yalnızca görünür odakta (fareyle tıklayınca açılmaz), gecikmesiz. Gösterim sonraki göreve bırakılır: Esc ile
+	// kapanan popover odağı düğmesine geri verirken bu olay tarayıcının popover işlemi içinde gelir ve o anda
+	// showPopover() hata verir (InvalidStateError).
 	document.addEventListener(
 		'focusin',
 		(e) => {
 			const node = e.target instanceof HTMLElement && registry.has(e.target) ? e.target : undefined;
-			if (node?.matches(':focus-visible')) show(node, registry.get(node)!.data);
+			if (!node?.matches(':focus-visible')) return;
+			clearTimeout(showTimer);
+			showTimer = setTimeout(() => {
+				const entry = registry.get(node);
+				if (entry && document.activeElement === node) show(node, entry.data);
+			});
 		},
 		options
 	);

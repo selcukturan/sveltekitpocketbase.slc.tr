@@ -47,11 +47,18 @@ function watch(listener: () => void) {
  * animasyonunu keserdi).
  */
 export function createTopLayer(getPopover: () => HTMLElement | undefined) {
+	let retry: ReturnType<typeof setTimeout> | undefined;
 	const raise = () => {
+		clearTimeout(retry);
 		const popover = getPopover();
 		if (!popover?.isConnected) return;
 		if (popover.matches(':popover-open')) popover.hidePopover();
-		popover.showPopover();
+		try {
+			popover.showPopover();
+		} catch {
+			// Tarayıcı o sırada başka bir popover'ı açıp kapatıyor (InvalidStateError): kap kapalı, toast'lar görünmez kalmasın
+			retry = setTimeout(raise);
+		}
 	};
 
 	const attach: Attachment<HTMLElement> = (wrapper) => {
@@ -70,6 +77,7 @@ export function createTopLayer(getPopover: () => HTMLElement | undefined) {
 
 		return () => {
 			stop();
+			clearTimeout(retry);
 			placeholder.remove();
 		};
 	};
