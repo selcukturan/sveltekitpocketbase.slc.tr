@@ -8,6 +8,10 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 ## [Yayınlanmamış]
 
+### Eklendi
+
+- **Drawer Form test sayfası** (Geliştirme → Bileşenler → Drawer Form): bütün form girdileri (Text, Email, Url, Password, Number, Textarea, Date, Datetime, Bool, Select tekli/çoklu, Relation tekli/çoklu, File tekli/çoklu) drawer'da, sekiz açılış senaryosuyla ve iki şemayla (hepsi isteğe bağlı, hepsi gerekli): boş/dolu açılış; açılıştan sonra veri nesnesinin değişmesi, boşalması; alanların tek tek değişmesi, boşalması. Drawer'ın üstündeki durum satırı görünen hata sayısını ve değişiklik durumunu beklenenle karşılaştırır; elle değiştirme düğmeleri de var. Form doğrulanır ama hiçbir yere yazılmaz; ilişki seçenekleri demo koleksiyonlarından okunur. Menü kaynağı yeni migration'da (`1797587716_dev_drawer_form.js`; var olan kurulumlar PocketBase yeniden başlayınca alır). Test (drawer-form).
+
 ## [0.2.2] - 2026-12-16
 
 ### Eklendi

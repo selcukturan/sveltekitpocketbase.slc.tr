@@ -10,8 +10,8 @@ test.beforeAll(superuserLogin);
 test('bileşenler girişi: sayfalar kart olarak; kaldırılan sayfalar yok', async ({ page }) => {
 	await page.goto('/app/developments/components');
 	const main = page.getByRole('main');
-	for (const name of ['İkonlar', 'Renkler', 'Girdiler', 'Form', 'Bildirimler', 'Drawer', 'Sayfalama']) {
-		await expect(main.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
+	for (const name of ['İkonlar', 'Renkler', 'Girdiler', 'Form', 'Bildirimler', 'Drawer', 'Drawer Form', 'Sayfalama']) {
+		await expect(main.getByRole('link', { name: new RegExp(`^${name}(?! Form)`) })).toBeVisible(); // "Drawer", "Drawer Form" ile karışmasın
 	}
 	await expect(main.getByRole('link', { name: /Remote Functions|Ağaç/ })).toHaveCount(0);
 	await main.getByRole('link', { name: /^Girdiler/ }).click();

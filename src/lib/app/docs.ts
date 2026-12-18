@@ -53,6 +53,7 @@ const pageDocs: Record<string, PageDoc> = {
 	[`${APP}/developments/components/notifications`]: codeOnly,
 	[`${APP}/developments/components/confirmation`]: codeOnly,
 	[`${APP}/developments/components/drawer`]: codeOnly,
+	[`${APP}/developments/components/drawer-form`]: codeOnly,
 	[`${APP}/developments/components/icons`]: codeOnly,
 	[`${APP}/developments/components/pagination`]: codeOnly,
 	[`${APP}/developments/components/toggler`]: codeOnly,

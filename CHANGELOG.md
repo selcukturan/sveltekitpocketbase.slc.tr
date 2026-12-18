@@ -8,6 +8,10 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 ## [Unreleased]
 
+### Added
+
+- **Drawer Form test page** (Development → Components → Drawer Form): every form input (Text, Email, Url, Password, Number, Textarea, Date, Datetime, Bool, Select single/multiple, Relation single/multiple, File single/multiple) in a drawer, with eight opening scenarios and two schemas (all optional, all required): opens empty/filled; after opening the data object changes or is cleared; the fields change or are cleared one by one. A status line at the top of the drawer compares the visible error count and the changed state with the expected ones; there are also buttons to change the data by hand. The form is validated but nothing is written anywhere; relation options are read from the demo collections. The menu resource is in a new migration (`1797587716_dev_drawer_form.js`; existing installs get it when PocketBase restarts). Test (drawer-form).
+
 ## [0.2.2] - 2026-12-16
 
 ### Added
