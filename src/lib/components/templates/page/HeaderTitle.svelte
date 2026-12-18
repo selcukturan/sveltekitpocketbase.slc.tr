@@ -2,8 +2,7 @@
 	import { appName } from '#lib/app/settings.js';
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
-	import { resourceTrail } from '#lib/app/acl/access.js';
-	import { menuTitle } from '#lib/app/menu/menu.js';
+	import { pageTitle } from '#lib/app/menu/menu.js';
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';
 	import HeaderLinks from './HeaderLinks.svelte';
 
@@ -20,12 +19,8 @@
 	let { title, description, children }: Props = $props();
 
 	const resources = $derived(getMyAccess().current?.resources ?? []);
-	const fromMenu = $derived.by(() => {
-		// Bölümün "Giriş" sayfasında (anahtarı .intro ile biter) bölümün adı: "Giriş" yerine "Ayarlar"
-		const trail = resourceTrail(resources, page.url.pathname);
-		const r = trail.at(-1)?.key.endsWith('.intro') && trail.length > 1 ? trail.at(-2) : trail.at(-1);
-		return r ? menuTitle({ id: r.key, title: r.label }) : '';
-	});
+	// Bölümün "Giriş" sayfasında bölümün adı: "Giriş" yerine "Ayarlar" (bkz. pageTitle)
+	const fromMenu = $derived(pageTitle(resources, page.url.pathname));
 	const text = $derived(title ?? fromMenu);
 </script>
 

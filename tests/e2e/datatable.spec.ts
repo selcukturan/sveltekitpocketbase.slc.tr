@@ -583,7 +583,7 @@ const nextFrames = (page: Page, n = 3) =>
 
 async function openPerPage(page: Page, perPage: number) {
 	await openTable(page);
-	await page.getByRole('button', { name: /sayfa/i }).last().click();
+	await page.getByRole('button', { name: 'Sayfa başına kayıt sayısı', exact: true }).click(); // "Bu sayfadaki … Excel'e aktar" da /sayfa/ içerir
 	await page.getByRole('menuitemradio', { name: String(perPage) }).click();
 	await expect.poll(() => grid(page).evaluate((el) => Number(el.getAttribute('aria-rowcount')))).toBeGreaterThan(100);
 }

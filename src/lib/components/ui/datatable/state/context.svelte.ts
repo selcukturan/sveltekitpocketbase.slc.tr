@@ -7,10 +7,16 @@ import { parseSort, nextSort } from '../utils/sort.js';
 
 import { getContext, setContext, untrack, type Snippet } from 'svelte';
 import { t } from '#lib/app/localization/index.js';
+import { config } from '#lib/app/config.js';
+import { pageTitle } from '#lib/app/menu/menu.js';
+import { getMyAccess } from '#lib/remotes/acl.remote.js';
 import type { Attachment } from 'svelte/attachments';
 import { on } from 'svelte/events';
 
 export type Borders = 'none' | 'horizontal' | 'vertical' | 'both';
+export type NoticeTone = 'info' | 'warning' | 'error';
+// exportable prop'u: false düğmeyi kaldırır; nesne verilirse dosya ve sayfa adı (bkz. #exportXlsx)
+export type ExportOptions = { fileName?: string; sheetName?: string };
 export type Density = 'compact' | 'normal' | 'relaxed';
 
 // Veri satırı yüksekliği (px). Değerler makaledeki öneriden: sık 40, normal 48, rahat 56.
@@ -26,6 +32,25 @@ type UiState<TData> = {
 };
 
 const STORAGE_PREFIX = 'slc-dt:';
+
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+// Dosya ve sayfa adının kaynağı: sayfanın menüdeki adı (Page.Header.Title, menü ve konum çubuğuyla aynı; seçili dilde).
+// Menüde kaydı olmayan sayfada ''. Okuma: önbellekteki yetki sorgusu (uygulama kabuğu yükler; yeni istek atılmaz).
+const currentPageTitle = () => pageTitle(getMyAccess().current?.resources ?? [], location.pathname);
+
+// Blob → geçici adres → <a download>. Adres hemen bırakılmaz: bazı tarayıcılar indirmeyi tıklamadan sonra başlatır
+const download = (bytes: Uint8Array<ArrayBuffer>, fileName: string) => {
+	const url = URL.createObjectURL(new Blob([bytes], { type: XLSX_MIME }));
+	const a = document.createElement('a');
+	a.href = url;
+	a.download = fileName;
+	a.hidden = true;
+	document.body.append(a);
+	a.click();
+	a.remove();
+	setTimeout(() => URL.revokeObjectURL(url), 10_000);
+};
 
 let tableUid = 0; // hücre id'leri için (aria-activedescendant): sayfada birden çok tablo olabilir
 
@@ -117,6 +142,9 @@ export interface MainProps<TData extends Row> {
 	contextMenu?: Snippet<[row: TData]>;
 	statusbar?: Snippet;
 	settings?: boolean; // alt bardaki tablo ayarları popup'ı (varsayılan: true)
+	// Alt bardaki "Excel'e aktar" düğmesi (varsayılan: true). Yüklü satırlar (sayfalı listede yalnızca açık sayfa) ve görünür
+	// kolonlar tarayıcıda .xlsx olarak indirilir. Nesne: { fileName?: 'urunler.xlsx', sheetName?: 'Ürünler' }
+	exportable?: boolean | ExportOptions;
 	// UI State & Styling
 	borders?: Borders; // hücre çizgileri (varsayılan: 'horizontal'); kullanıcı ayarlar popup'ından değiştirebilir
 	density?: Density; // satır yoğunluğu (varsayılan: 'compact'); kullanıcı ayarlar popup'ından değiştirebilir
@@ -215,6 +243,7 @@ class TableContext<TData extends Row> {
 	readonly contextMenu = $derived(this.#props.contextMenu);
 	readonly statusbar = $derived(this.#props.statusbar);
 	readonly settings = $derived(this.#props.settings ?? true);
+	readonly exportable = $derived(this.#props.exportable ?? true);
 	// UI State & Styling
 	readonly borders = $derived(this.#ui.borders ?? this.#props.borders ?? 'horizontal');
 	// Kullanıcı props'tan farklı bir ayar yaptı mı ("Varsayılana dön" butonu için)
@@ -667,14 +696,17 @@ class TableContext<TData extends Row> {
 	// Seçim ve işlem kolonları atlanır. Değerler ham hâliyle (tarih PocketBase biçiminde, liste virgülle).
 	// Çoklu seçim (Excel gibi): alanlar aynı kolonlardaysa satırlar alt alta, aynı satırlardaysa kolonlar yan yana
 	// birleştirilir; ikisi de değilse yalnızca son alan kopyalanır (partial).
-	// "Kopyalandı" bildirimi: tablonun sağ üstünde birkaç saniye görünür (DataTable çizer). id: art arda kopyada yeniden canlansın
-	copyNotice = $state<{ id: number; text: string; warning: boolean }>();
-	#copyNoticeTimer: ReturnType<typeof setTimeout> | undefined;
-	#showCopyNotice = (count: number, partial: boolean) => {
-		clearTimeout(this.#copyNoticeTimer);
-		this.copyNotice = { id: (this.copyNotice?.id ?? 0) + 1, text: t(partial ? 'dt_copied_partial' : 'dt_copied', { count }), warning: partial };
-		this.#copyNoticeTimer = setTimeout(() => (this.copyNotice = undefined), partial ? 5000 : 2500);
+	// Tablonun kendi bildirimi ("Kopyalandı", dışa aktarma hatası): sağ üstte birkaç saniye görünür (DataTable çizer).
+	// Sayfanın toaster'ına bağlı değildir, her sayfada çalışır. id: art arda bildirimde yeniden canlansın
+	notice = $state<{ id: number; title: string; text: string; tone: NoticeTone }>();
+	#noticeTimer: ReturnType<typeof setTimeout> | undefined;
+	readonly showNotice = (title: string, text: string, tone: NoticeTone = 'info', ms = 2500) => {
+		clearTimeout(this.#noticeTimer);
+		this.notice = { id: (this.notice?.id ?? 0) + 1, title, text, tone };
+		this.#noticeTimer = setTimeout(() => (this.notice = undefined), ms);
 	};
+	#showCopyNotice = (count: number, partial: boolean) =>
+		this.showNotice(t('dt_copied_title'), t(partial ? 'dt_copied_partial' : 'dt_copied', { count }), partial ? 'warning' : 'info', partial ? 5000 : 2500);
 
 	readonly copyRange = (): boolean => {
 		const active = this.cursor.active;
@@ -1129,6 +1161,46 @@ class TableContext<TData extends Row> {
 
 	// ################################## END Sorting Helpers ################################################################################################################
 
+	// ################################## BEGIN Export ##################################################################################################################
+
+	// Dosya hazırlanırken düğme kilitli: çift tıklama ikinci dosyayı indirmez
+	exporting = $state(false);
+	readonly canExport = $derived(this.dataLength > 0 && !this.busy && !this.exporting);
+	// Sayfalı listede yalnızca açık sayfa tarayıcıdadır: toplam kayıt yüklü satırdan fazlaysa yalnızca bu sayfa aktarılır
+	readonly exportPartial = $derived(this.paginable && this.totalItems > this.dataLength);
+
+	// Yüklü satırlar (ekrandaki sırayla; DOM'dan değil, sanal kaydırmada çizilmeyenler de) ve görünür kolonlar → .xlsx.
+	// Yazıcı ilk çağrıda yüklenir (sayfa paketine girmez). Hata tablonun bildirimiyle gösterilir.
+	readonly #exportXlsx = async () => {
+		if (this.exporting || this.busy || this.dataLength === 0) return;
+		this.exporting = true;
+		// Bekleme sırasında veri tazelenebilir: o anki satırlar ve kolonlar alınır
+		const items = this.items;
+		const columns = this.visibleColumns.map((col) => col.data);
+		const options = typeof this.exportable === 'object' ? this.exportable : {};
+		const title = currentPageTitle();
+		try {
+			const [{ writeXlsx }, { toSheet, exportFileName }] = await Promise.all([import('#lib/utils/xlsx-write.js'), import('../utils/export.js')]);
+			const sheet = toSheet(columns, items, {
+				sheetName: options.sheetName || title || t('dt_export_sheet'),
+				label: (col) => {
+					const label = col.label ?? String(col.field);
+					return t(label, undefined, label);
+				},
+				timeZone: config.timezone
+			});
+			const bytes = await writeXlsx(sheet);
+			download(bytes, exportFileName({ fileName: options.fileName, source: title || this.#props.persist || '', now: new Date(), timeZone: config.timezone }));
+		} catch (error) {
+			console.error(error);
+			this.showNotice(t('dt_export_error_title'), t('dt_export_error'), 'error', 6000);
+		} finally {
+			this.exporting = false;
+		}
+	};
+
+	// ################################## END Export ##################################################################################################################
+
 	// ################################## BEGIN Helpers ##################################################################################################################
 
 	readonly helpers = {
@@ -1160,6 +1232,8 @@ class TableContext<TData extends Row> {
 		setSelected: (ids: TData['id'][]) => this.selection.set(ids),
 		deselect: (ids: TData['id'][]) => this.selection.deselect(ids),
 		clearSelection: () => this.selection.clear(),
+		// Yüklü satırları ve görünür kolonları .xlsx olarak indirir (alt bardaki düğmeyle aynı; exportable'dan bağımsız)
+		exportXlsx: () => this.#exportXlsx(),
 		// Kullanıcı ayarlarını siler; tablo props'taki hâline döner
 		resetLayout: () => {
 			this.#ui = { columns: {} };

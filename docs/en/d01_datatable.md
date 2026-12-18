@@ -33,6 +33,7 @@ A virtual-scrolling (row-recycling) data table for displaying, editing, and sele
 - [Row selection](#row-selection)
 - [Cell range and multi-selection](#cell-range-and-multi-selection)
 - [Copy and paste](#copy-and-paste)
+- [Export to Excel (XLSX)](#export-to-excel-xlsx)
 - [Cell editing](#cell-editing)
 - [Row deletion (`createRowDelete`)](#row-deletion-createrowdelete)
 - [Sorting](#sorting)
@@ -122,23 +123,25 @@ datatable/
   parts/   internal parts (bottom bar, editor, action button)
 ```
 
-| File                                                | Responsibility                                                                                                                                                                                  |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DataTable.svelte`                                  | Root component: sets up context, renders the grid, bottom bar, and skeleton; owns row selection (initial `selected`, mutations via `table.helpers`).                                            |
-| `HeaderCell` / `DataCell` / `FooterCell` (+ `…Row`) | Cell components; usable inside your own row snippets.                                                                                                                                           |
-| `Value.svelte`                                      | Formats values by column type (locale-aware date/number, bool ✓, comma-joined list…).                                                                                                           |
-| `state/context.svelte.ts`                           | `TableContext`: props, data reconciliation, virtual scrolling, column layout, freeze, event listeners, copy, summary.                                                                           |
-| `state/navigation.svelte.ts`                        | `GridCursor`: active cell, range(s), keyboard navigation, scroll-into-view.                                                                                                                     |
-| `state/selection.svelte.ts`                         | `RowSelection`: row selection (by `id`).                                                                                                                                                        |
-| `state/editing.svelte.ts`                           | `CellEditor`: cell editing, validation, paste, "saving" state.                                                                                                                                  |
-| `state/list-state.svelte.ts`                        | `ListState` / `createList`: filter, pagination, sorting, and query.                                                                                                                             |
-| `utils/sort.ts`                                     | Sort string utilities: `parseSort`, `formatSort`, `nextSort`, `isValidSort` (pure; also used on the server).                                                                                    |
-| `utils/footer.ts`                                   | Footer shortcuts: `parseAggregate`, `aggregate`, `formatAggregate`.                                                                                                                             |
-| `utils/format.ts`                                   | Intl formatter cache: `numberFormat`, `dateFormat` (instantiated once per options + locale).                                                                                                    |
-| `utils/filter.ts`                                   | `defineFilters`: validation schema, safe PocketBase filter, and FilterBar fields from a filter definition.                                                                                      |
-| `utils/table.ts`                                    | `defineTable`: columns and permissions in one definition; list/edit schemas, filters, `canEdit`, `columnsFor<Item>()`.                                                                          |
-| `parts/CellInput.svelte`                            | Cell editor (text, number, date, select).                                                                                                                                                       |
-| `parts/`                                            | Bottom bar parts (pagination, per-page, columns, settings), action button, context menu (`ContextMenu`, `MenuItem`), filter bar (`FilterBar`), tree indentation and guide lines (`TreeIndent`). |
+| File                                                | Responsibility                                                                                                                                                                                                |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DataTable.svelte`                                  | Root component: sets up context, renders the grid, bottom bar, and skeleton; owns row selection (initial `selected`, mutations via `table.helpers`).                                                          |
+| `HeaderCell` / `DataCell` / `FooterCell` (+ `…Row`) | Cell components; usable inside your own row snippets.                                                                                                                                                         |
+| `Value.svelte`                                      | Formats values by column type (locale-aware date/number, bool ✓, comma-joined list…).                                                                                                                         |
+| `state/context.svelte.ts`                           | `TableContext`: props, data reconciliation, virtual scrolling, column layout, freeze, event listeners, copy, summary.                                                                                         |
+| `state/navigation.svelte.ts`                        | `GridCursor`: active cell, range(s), keyboard navigation, scroll-into-view.                                                                                                                                   |
+| `state/selection.svelte.ts`                         | `RowSelection`: row selection (by `id`).                                                                                                                                                                      |
+| `state/editing.svelte.ts`                           | `CellEditor`: cell editing, validation, paste, "saving" state.                                                                                                                                                |
+| `state/list-state.svelte.ts`                        | `ListState` / `createList`: filter, pagination, sorting, and query.                                                                                                                                           |
+| `utils/sort.ts`                                     | Sort string utilities: `parseSort`, `formatSort`, `nextSort`, `isValidSort` (pure; also used on the server).                                                                                                  |
+| `utils/footer.ts`                                   | Footer shortcuts: `parseAggregate`, `aggregate`, `formatAggregate`.                                                                                                                                           |
+| `utils/format.ts`                                   | Intl formatter cache: `numberFormat`, `dateFormat` (instantiated once per options + locale).                                                                                                                  |
+| `utils/filter.ts`                                   | `defineFilters`: validation schema, safe PocketBase filter, and FilterBar fields from a filter definition.                                                                                                    |
+| `utils/table.ts`                                    | `defineTable`: columns and permissions in one definition; list/edit schemas, filters, `canEdit`, `columnsFor<Item>()`.                                                                                        |
+| `utils/value.ts`                                    | Cell type rule: `inferType`, `kindOf`, `isEmpty` (shared by the table cell and Excel export).                                                                                                                 |
+| `utils/export.ts`                                   | Rows → XLSX cells (`toSheet`, `toCell`), file name (`exportFileName`). Writer: `src/lib/utils/xlsx-write.ts`.                                                                                                 |
+| `parts/CellInput.svelte`                            | Cell editor (text, number, date, select).                                                                                                                                                                     |
+| `parts/`                                            | Bottom bar parts (pagination, per-page, columns, Excel export, settings), action button, context menu (`ContextMenu`, `MenuItem`), filter bar (`FilterBar`), tree indentation and guide lines (`TreeIndent`). |
 
 Design principles:
 
@@ -314,10 +317,11 @@ type Column<TData> = {
 	width?: Width; // '120px' | 'minmax(50px,1fr)' | 'minmax(1fr,2fr)'
 	editable?: boolean | ((row: TData) => boolean);
 	options?: readonly (string | { value: string; label: string })[]; // dropdown when editing
+	exportValue?: (row: TData) => unknown; // value written when exporting to Excel (default: the field value)
 };
 ```
 
-**When `type` is omitted**, it is inferred from the value (`Value.svelte`): boolean → bool, number → number, array → list, object → json, `YYYY-MM-DD` → date, PocketBase datetime → datetime. Specify `type` for certainty; for example, a string like `'5'` is treated as `text`.
+**When `type` is omitted**, it is inferred from the value (`utils/value.ts`; the table cell and Excel export use the same rule): boolean → bool, number → number, array → list, object → json, `YYYY-MM-DD` → date, PocketBase datetime → datetime. Specify `type` for certainty; for example, a string like `'5'` is treated as `text`.
 
 **Default width** (when `width` is omitted, `dt.DEFAULT_COLUMN_WIDTHS`): fixed px (`minmax` prior to alpha.295). Columns do not stretch with screen width; if the table is narrower than its container, empty space appears on the right.
 
@@ -350,23 +354,24 @@ type Column<TData> = {
 
 ## Props
 
-| Prop                                                    | Type                                                                                            | Default              | Description                                                                                           |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------- |
-| `list`                                                  | `ListSource`                                                                                    | **required**         | Result of `createList`: supplies query, sorting, and pagination.                                      |
-| `columns`                                               | `Column[]`                                                                                      | **required**         |                                                                                                       |
-| `footers`                                               | `Footer[]`                                                                                      | `[]`                 | Footer rows (see [Footer](#footer)).                                                                  |
-| `selection`                                             | `'none' \| 'single' \| 'multiple'`                                                              | `'none'`             | Row selection mode.                                                                                   |
-| `selected`                                              | `id[]`                                                                                          | `[]`                 | **Initial** selection (read once on mount). Subsequent changes: `table.helpers`, `onSelectionChange`. |
-| `freezeLeft` / `freezeRight`                            | `number`                                                                                        | `0`                  | Number of frozen columns from left / right (based on visible columns).                                |
-| `borders`                                               | `'none' \| 'horizontal' \| 'vertical' \| 'both'`                                                | `'horizontal'`       | Cell gridlines.                                                                                       |
-| `density`                                               | `'compact' \| 'normal' \| 'relaxed'`                                                            | `'compact'`          | Row height 40 / 48 / 56 px (`dt.DENSITY_ROW_HEIGHTS`).                                                |
-| `persist`                                               | `string`                                                                                        | —                    | Persists user settings in `localStorage` under this key. **Must be unique across the app.**           |
-| `headerRowHeight` / `dataRowHeight` / `footerRowHeight` | `number`                                                                                        | 44 / by density / 40 | `dataRowHeight` overrides density; if the user picks a density, that takes precedence.                |
-| `settings`                                              | `boolean`                                                                                       | `true`               | Table settings button in the bottom bar.                                                              |
-| `rowClass`                                              | `(row) => string \| undefined`                                                                  | —                    | Adds CSS class(es) to all cells in a row.                                                             |
-| `validateCell`                                          | `(e) => string \| undefined`                                                                    | —                    | Pre-save validation during cell editing.                                                              |
-| `tableClass` / `containerClass` / `mainClass`           | `string`                                                                                        | —                    | Extra CSS classes.                                                                                    |
-| Snippets                                                | `toolbar`, `statusbar`, `actions(row)`, `contextMenu(row)`, `headerRow`, `dataRow`, `footerRow` | —                    | See [Full render control](#full-render-control-snippets).                                             |
+| Prop                                                    | Type                                                                                            | Default              | Description                                                                                                                      |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `list`                                                  | `ListSource`                                                                                    | **required**         | Result of `createList`: supplies query, sorting, and pagination.                                                                 |
+| `columns`                                               | `Column[]`                                                                                      | **required**         |                                                                                                                                  |
+| `footers`                                               | `Footer[]`                                                                                      | `[]`                 | Footer rows (see [Footer](#footer)).                                                                                             |
+| `selection`                                             | `'none' \| 'single' \| 'multiple'`                                                              | `'none'`             | Row selection mode.                                                                                                              |
+| `selected`                                              | `id[]`                                                                                          | `[]`                 | **Initial** selection (read once on mount). Subsequent changes: `table.helpers`, `onSelectionChange`.                            |
+| `freezeLeft` / `freezeRight`                            | `number`                                                                                        | `0`                  | Number of frozen columns from left / right (based on visible columns).                                                           |
+| `borders`                                               | `'none' \| 'horizontal' \| 'vertical' \| 'both'`                                                | `'horizontal'`       | Cell gridlines.                                                                                                                  |
+| `density`                                               | `'compact' \| 'normal' \| 'relaxed'`                                                            | `'compact'`          | Row height 40 / 48 / 56 px (`dt.DENSITY_ROW_HEIGHTS`).                                                                           |
+| `persist`                                               | `string`                                                                                        | —                    | Persists user settings in `localStorage` under this key. **Must be unique across the app.**                                      |
+| `headerRowHeight` / `dataRowHeight` / `footerRowHeight` | `number`                                                                                        | 44 / by density / 40 | `dataRowHeight` overrides density; if the user picks a density, that takes precedence.                                           |
+| `settings`                                              | `boolean`                                                                                       | `true`               | Table settings button in the bottom bar.                                                                                         |
+| `exportable`                                            | `boolean \| { fileName?: string; sheetName?: string }`                                          | `true`               | Export to Excel button in the bottom bar; an object sets the file and sheet name (see [Export to Excel](#export-to-excel-xlsx)). |
+| `rowClass`                                              | `(row) => string \| undefined`                                                                  | —                    | Adds CSS class(es) to all cells in a row.                                                                                        |
+| `validateCell`                                          | `(e) => string \| undefined`                                                                    | —                    | Pre-save validation during cell editing.                                                                                         |
+| `tableClass` / `containerClass` / `mainClass`           | `string`                                                                                        | —                    | Extra CSS classes.                                                                                                               |
+| Snippets                                                | `toolbar`, `statusbar`, `actions(row)`, `contextMenu(row)`, `headerRow`, `dataRow`, `footerRow` | —                    | See [Full render control](#full-render-control-snippets).                                                                        |
 
 ---
 
@@ -513,6 +518,56 @@ Headers are not in the Tab order (`tabindex=-1`): the table is a single keyboard
 - **Skipped cells:** Non-editable cells are silently skipped. Invalid values are not saved and are counted in `invalid`.
 - **Bool:** Accepts `evet / hayır / true / false / 1 / 0 / ✓`.
 - **Saving:** Sent in a single request via `onCellsEdit` (see [Cell editing](#cell-editing)).
+
+---
+
+## Export to Excel (XLSX)
+
+The bottom bar has an **Export to Excel** button between the columns and settings buttons (on by default). The file is built entirely in the browser: no request goes to the server and there is no dependency. The writer (`src/lib/utils/xlsx-write.ts`) is loaded on the first click and is not part of the page bundle.
+
+```svelte
+<dt.DataTable {list} {columns} />
+<!-- button shown -->
+<dt.DataTable {list} {columns} exportable={false} />
+<!-- no button -->
+<dt.DataTable {list} {columns} exportable={{ fileName: 'products.xlsx', sheetName: 'Products' }} />
+<button onclick={() => table?.helpers.exportXlsx()}>Export to Excel</button>
+<!-- the page's own button -->
+```
+
+**What is exported**
+
+- **Rows:** every row loaded in the table, in on-screen order (including the ones virtual scrolling has not drawn; nothing is read from the DOM). The footer is not exported; row selection does not affect the result.
+- **Paginated list:** only the open page is in the browser and only that page is exported; no requests are made for other pages. When the total exceeds the loaded rows, the button's tooltip says so ("Export the 30 records on this page to Excel"). If you need every record, increase the page size.
+- **Columns:** visible columns, in on-screen order. Hidden columns, `actions` and `select` types and virtual columns starting with `_` are not exported.
+- **Header:** the same text as in the table (`t(label)`); bold, frozen, with an auto filter.
+
+**Cell types** follow the table's rule (the column's `type`, otherwise inferred from the value; `utils/value.ts`):
+
+| Type     | Excel cell                                                                                            |
+| -------- | ----------------------------------------------------------------------------------------------------- |
+| number   | Number (text if not finite)                                                                           |
+| bool     | TRUE / FALSE                                                                                          |
+| date     | Real date; the calendar day is read in UTC, so it never shifts                                        |
+| datetime | Real date-time; wall-clock time in `config.timezone` (as in the table, not the computer's timezone)   |
+| list     | Text joined with `, `                                                                                 |
+| json     | `JSON.stringify` text                                                                                 |
+| text     | Text. Text starting with `=`, `+`, `-`, `@` does not become a formula, `007` does not become a number |
+| empty    | Empty cell                                                                                            |
+
+- `options` labels are not written: the table shows the raw value too.
+- Excel limits: text longer than 32,767 characters is truncated; dates before 1900-03-01 and after 9999 are written as text. Control characters that are invalid in XML are dropped.
+- **Column drawn with a snippet:** the raw field value is written by default. To write what the screen shows, give the column `exportValue` (also allowed in `columnsFor`'s `override`):
+
+```ts
+{ field: 'customer', label: 'Customer', exportValue: (row) => row.expand?.customer?.name }
+```
+
+**File and sheet name:** by default from the page's menu name (the same as the page title and breadcrumb, in the selected language) and today's date (`config.timezone`): "Basit CRUD" → `basit-crud-2026-12-18.xlsx`, sheet "Basit CRUD". On a page with no menu entry, the `persist` key; failing that, `tablo`. If `fileName` is given, it is used as is after invalid characters are removed.
+
+**States:** the button is disabled when there are no rows, while the list is loading and while the file is being prepared (a double click does not download two files). On error, the table's own notice ("Export failed") appears at the top right.
+
+**Timing:** 10,000 rows × 15 columns take about 0.3 s on the dev server (table to cells ~85 ms, XML and ZIP ~180 ms); the main thread is blocked for at most ~125 ms; the file is ~790 KB.
 
 ---
 
@@ -847,18 +902,19 @@ Rules and details:
 <button onclick={() => table?.helpers.copy()}>Copy</button>
 ```
 
-| `table.helpers`                                    |                                                                                                    |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `copy()`                                           | Copies the selection to the clipboard (e.g. from a context menu)                                   |
-| `focus()`                                          | Moves focus to the table (active cell); if none, activates the first cell of the first visible row |
-| `setFreeze('freezeLeft' \| 'freezeRight', n)`      | Frozen column count                                                                                |
-| `setColumnProp(index, 'width' \| 'hidden', value)` | User column setting                                                                                |
-| `setDensity(d)`, `setBorders(b)`                   | Appearance                                                                                         |
-| `resetLayout()`                                    | Clears user settings                                                                               |
-| `getSelected()`                                    | Selected row IDs (across pages)                                                                    |
-| `setSelected(ids)`                                 | Replaces selection (`single`: at most one row)                                                     |
-| `deselect(ids)`                                    | Removes given rows from selection                                                                  |
-| `clearSelection()`                                 | Clears selection                                                                                   |
+| `table.helpers`                                    |                                                                                                                                |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `copy()`                                           | Copies the selection to the clipboard (e.g. from a context menu)                                                               |
+| `focus()`                                          | Moves focus to the table (active cell); if none, activates the first cell of the first visible row                             |
+| `exportXlsx()`                                     | Downloads the loaded rows and visible columns as `.xlsx` (same as the bottom-bar button; also works with `exportable={false}`) |
+| `setFreeze('freezeLeft' \| 'freezeRight', n)`      | Frozen column count                                                                                                            |
+| `setColumnProp(index, 'width' \| 'hidden', value)` | User column setting                                                                                                            |
+| `setDensity(d)`, `setBorders(b)`                   | Appearance                                                                                                                     |
+| `resetLayout()`                                    | Clears user settings                                                                                                           |
+| `getSelected()`                                    | Selected row IDs (across pages)                                                                                                |
+| `setSelected(ids)`                                 | Replaces selection (`single`: at most one row)                                                                                 |
+| `deselect(ids)`                                    | Removes given rows from selection                                                                                              |
+| `clearSelection()`                                 | Clears selection                                                                                                               |
 
 `table.states.loading` and `table.states.headerRowHeight` are readable.
 
@@ -997,10 +1053,11 @@ npm run test:e2e
 - Do not use `networkidle`: the notification SSE connection stays open permanently.
 - **Test data:** Table tests rely on a large list (pagination, scrolling, Ctrl+End). If `demo_crud` has fewer than 1,000 records, `auth.setup.ts` seeds 10,000 random records (Batch API; same generator as the in-app "Add 10,000 records" button: `src/lib/app/demo-data.ts`). On a fresh setup, the first run takes a few extra seconds.
 - `datatable-demos.spec.ts`: opens every demo page, verifies the table renders, checks that the doc link points to the right section, checks the event log, default px widths, and that "Add 10,000 records" is visible only to developers.
-- As of this date, DataTable has 24 e2e tests:
+- As of this date, DataTable has 31 e2e tests:
   - `datatable.spec.ts` (21): navigation, selection, range, multi-selection, copy/paste, editing and validation, focus preservation, events, footer, multi-sort, context menu (mouse and keyboard), row recycling (no nodes created while scrolling, content accurate), narrow column / narrow viewport layout.
   - `filter.spec.ts` (1): text, number range, and boolean filters combined; Clear.
   - `table-def.spec.ts` (2): column from definition is sortable, page-added column is not; column hidden via `override` can be shown from the menu.
+  - `datatable-export.spec.ts` (7): button placement and `exportable={false}`; the downloaded file's ZIP is opened and its cells checked: all loaded rows and their order, hidden/actions/select columns, cell types (date and date-time with a different browser timezone), special texts, disabled on an empty list, tooltip on a paginated list.
 - Sort tests are independent of `defaultSort`: clicking a column sets it as the sole sort in the desired direction (`sortOnly`).
 - `npm run check` also verifies compile-time guarantees in `utils/table.typetest.ts` (field missing from `Item`, `override` cannot grant permissions, invalid `defaultSort`…).
 
@@ -1034,14 +1091,15 @@ In the app under **Data Table → Demos**, each feature is demonstrated on its o
 
 ## Limits and deliberate choices
 
-| Topic                                               | Status | Reason / alternative                                                                        |
-| --------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------- |
-| Reordering columns by drag-and-drop                 | No     | Order metadata can be added to `#ui` when needed.                                           |
-| Persisting user settings in PocketBase              | No     | `persist` (`localStorage`) for now. If added, not `bind:`: initial prop + `onLayoutChange`. |
-| Inline editing of list / JSON columns               | No     | Use the drawer form.                                                                        |
-| Clearing a cell with Delete                         | No     | Start empty with Backspace, then Enter. Delete is left to the page via `onKeyDown`.         |
-| Post-copy marching ants (Excel's dashed border)     | No     | The table shows its own "Copied" notice.                                                    |
-| Deselecting a cell via Ctrl+click                   | No     | Deliberate: matches classic Excel behavior; deselecting would require splitting ranges.     |
-| Variable row height / expandable rows               | No     | Virtual scrolling assumes fixed row height.                                                 |
-| OR logic, relation, and list (multi-select) filters | No     | Filters combine with AND; types: text, number, date, datetime, bool, select.                |
-| Spaces in `defaultSort` (`'-a, b'`)                 | No     | Compile-time validation expects no spaces: `'-a,b'`.                                        |
+| Topic                                               | Status | Reason / alternative                                                                                                               |
+| --------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Reordering columns by drag-and-drop                 | No     | Order metadata can be added to `#ui` when needed.                                                                                  |
+| Persisting user settings in PocketBase              | No     | `persist` (`localStorage`) for now. If added, not `bind:`: initial prop + `onLayoutChange`.                                        |
+| Inline editing of list / JSON columns               | No     | Use the drawer form.                                                                                                               |
+| Clearing a cell with Delete                         | No     | Start empty with Backspace, then Enter. Delete is left to the page via `onKeyDown`.                                                |
+| Post-copy marching ants (Excel's dashed border)     | No     | The table shows its own "Copied" notice.                                                                                           |
+| Exporting every record of a paginated list          | No     | Only the page in the browser is exported (no requests); the page size can be increased. If needed, a file generated on the server. |
+| Deselecting a cell via Ctrl+click                   | No     | Deliberate: matches classic Excel behavior; deselecting would require splitting ranges.                                            |
+| Variable row height / expandable rows               | No     | Virtual scrolling assumes fixed row height.                                                                                        |
+| OR logic, relation, and list (multi-select) filters | No     | Filters combine with AND; types: text, number, date, datetime, bool, select.                                                       |
+| Spaces in `defaultSort` (`'-a, b'`)                 | No     | Compile-time validation expects no spaces: `'-a,b'`.                                                                               |

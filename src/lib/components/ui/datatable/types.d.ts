@@ -35,6 +35,9 @@ export type Column<TData> = {
 	// Kendi dataRow snippet'inde <DataCell editable={...}> bunu o hücre için geçersiz kılar.
 	editable?: boolean | ((row: TData) => boolean);
 	options?: readonly (string | { value: string; label: string })[];
+	// Excel'e aktarmada yazılacak değer (varsayılan: satırdaki alan değeri). Hücresi kendi snippet'iyle çizilen kolon
+	// ekrandakini yazdırmak için kullanır, örn. ilişkinin adı: exportValue: (row) => row.expand?.customer?.name
+	exportValue?: (row: TData) => unknown;
 };
 
 export type VisibleColumn<TData> = {

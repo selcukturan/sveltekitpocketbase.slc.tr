@@ -33,6 +33,7 @@ PocketBase listelerini SvelteKit remote functions ile gösteren, düzenleyen ve 
 - [Satır seçimi](#satır-seçimi)
 - [Hücre aralığı ve çoklu seçim](#hücre-aralığı-ve-çoklu-seçim)
 - [Kopyalama ve yapıştırma](#kopyalama-ve-yapıştırma)
+- [Excel'e aktarma (XLSX)](#excele-aktarma-xlsx)
 - [Hücre düzenleme](#hücre-düzenleme)
 - [Satır silme (`createRowDelete`)](#satır-silme-createrowdelete)
 - [Sıralama](#sıralama)
@@ -122,23 +123,25 @@ datatable/
   parts/   iç parçalar (alt bar, düzenleyici, işlem butonu)
 ```
 
-| Dosya                                               | Görevi                                                                                                                                                                                                     |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DataTable.svelte`                                  | Kök bileşen: context'i kurar, grid'i, alt barı ve iskeleti çizer; satır seçimini tutar (başlangıç `selected`, değişiklik `table.helpers`).                                                                 |
-| `HeaderCell` / `DataCell` / `FooterCell` (+ `…Row`) | Hücre bileşenleri; kendi satır snippet'inizde kullanılabilir.                                                                                                                                              |
-| `Value.svelte`                                      | Değeri kolon tipine göre gösterir (tarih/sayı dile göre, bool ✓, liste virgülle…).                                                                                                                         |
-| `state/context.svelte.ts`                           | `TableContext`: props, veri uzlaştırma, sanal kaydırma, kolon yerleşimi, freeze, olay dinleyicileri, kopyalama, özet.                                                                                      |
-| `state/navigation.svelte.ts`                        | `GridCursor`: aktif hücre, aralık(lar), klavye gezinmesi, görünür alana kaydırma.                                                                                                                          |
-| `state/selection.svelte.ts`                         | `RowSelection`: satır seçimi (`id` ile).                                                                                                                                                                   |
-| `state/editing.svelte.ts`                           | `CellEditor`: hücre düzenleme, doğrulama, yapıştırma, "kaydediliyor" durumu.                                                                                                                               |
-| `state/list-state.svelte.ts`                        | `ListState` / `createList`: filtre, sayfalama, sıralama ve sorgu.                                                                                                                                          |
-| `utils/sort.ts`                                     | Sıralama metni: `parseSort`, `formatSort`, `nextSort`, `isValidSort` (saf; sunucuda da kullanılır).                                                                                                        |
-| `utils/footer.ts`                                   | Footer kısayolları: `parseAggregate`, `aggregate`, `formatAggregate`.                                                                                                                                      |
-| `utils/format.ts`                                   | Intl biçimlendirici önbelleği: `numberFormat`, `dateFormat` (her seçenek + dil için bir kez kurulur).                                                                                                      |
-| `utils/filter.ts`                                   | `defineFilters`: filtre tanımından doğrulama şeması, güvenli PocketBase filtresi ve FilterBar alanları.                                                                                                    |
-| `utils/table.ts`                                    | `defineTable`: kolonlar ve izinler tek tanımda; liste/düzenleme şemaları, filtreler, `canEdit`, `columnsFor<Item>()`.                                                                                      |
-| `parts/CellInput.svelte`                            | Hücre düzenleyicisi (metin, sayı, tarih, liste).                                                                                                                                                           |
-| `parts/`                                            | Alt bar parçaları (sayfalama, sayfa başına, kolonlar, ayarlar), işlem butonu, sağ tık menüsü (`ContextMenu`, `MenuItem`), filtre çubuğu (`FilterBar`), ağaç girintisi ve kılavuz çizgileri (`TreeIndent`). |
+| Dosya                                               | Görevi                                                                                                                                                                                                                    |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DataTable.svelte`                                  | Kök bileşen: context'i kurar, grid'i, alt barı ve iskeleti çizer; satır seçimini tutar (başlangıç `selected`, değişiklik `table.helpers`).                                                                                |
+| `HeaderCell` / `DataCell` / `FooterCell` (+ `…Row`) | Hücre bileşenleri; kendi satır snippet'inizde kullanılabilir.                                                                                                                                                             |
+| `Value.svelte`                                      | Değeri kolon tipine göre gösterir (tarih/sayı dile göre, bool ✓, liste virgülle…).                                                                                                                                        |
+| `state/context.svelte.ts`                           | `TableContext`: props, veri uzlaştırma, sanal kaydırma, kolon yerleşimi, freeze, olay dinleyicileri, kopyalama, özet.                                                                                                     |
+| `state/navigation.svelte.ts`                        | `GridCursor`: aktif hücre, aralık(lar), klavye gezinmesi, görünür alana kaydırma.                                                                                                                                         |
+| `state/selection.svelte.ts`                         | `RowSelection`: satır seçimi (`id` ile).                                                                                                                                                                                  |
+| `state/editing.svelte.ts`                           | `CellEditor`: hücre düzenleme, doğrulama, yapıştırma, "kaydediliyor" durumu.                                                                                                                                              |
+| `state/list-state.svelte.ts`                        | `ListState` / `createList`: filtre, sayfalama, sıralama ve sorgu.                                                                                                                                                         |
+| `utils/sort.ts`                                     | Sıralama metni: `parseSort`, `formatSort`, `nextSort`, `isValidSort` (saf; sunucuda da kullanılır).                                                                                                                       |
+| `utils/footer.ts`                                   | Footer kısayolları: `parseAggregate`, `aggregate`, `formatAggregate`.                                                                                                                                                     |
+| `utils/format.ts`                                   | Intl biçimlendirici önbelleği: `numberFormat`, `dateFormat` (her seçenek + dil için bir kez kurulur).                                                                                                                     |
+| `utils/filter.ts`                                   | `defineFilters`: filtre tanımından doğrulama şeması, güvenli PocketBase filtresi ve FilterBar alanları.                                                                                                                   |
+| `utils/table.ts`                                    | `defineTable`: kolonlar ve izinler tek tanımda; liste/düzenleme şemaları, filtreler, `canEdit`, `columnsFor<Item>()`.                                                                                                     |
+| `utils/value.ts`                                    | Hücre tipi kuralı: `inferType`, `kindOf`, `isEmpty` (tablo hücresi ve Excel'e aktarma ortak).                                                                                                                             |
+| `utils/export.ts`                                   | Satırlar → XLSX hücreleri (`toSheet`, `toCell`), dosya adı (`exportFileName`). Yazıcı: `src/lib/utils/xlsx-write.ts`.                                                                                                     |
+| `parts/CellInput.svelte`                            | Hücre düzenleyicisi (metin, sayı, tarih, liste).                                                                                                                                                                          |
+| `parts/`                                            | Alt bar parçaları (sayfalama, sayfa başına, kolonlar, Excel'e aktar, ayarlar), işlem butonu, sağ tık menüsü (`ContextMenu`, `MenuItem`), filtre çubuğu (`FilterBar`), ağaç girintisi ve kılavuz çizgileri (`TreeIndent`). |
 
 Tasarım ilkeleri:
 
@@ -314,10 +317,11 @@ type Column<TData> = {
 	width?: Width; // '120px' | 'minmax(50px,1fr)' | 'minmax(1fr,2fr)'
 	editable?: boolean | ((row: TData) => boolean);
 	options?: readonly (string | { value: string; label: string })[]; // düzenlemede açılır liste
+	exportValue?: (row: TData) => unknown; // Excel'e aktarmada yazılacak değer (varsayılan: alan değeri)
 };
 ```
 
-**Tip verilmezse** değerden tahmin edilir (`Value.svelte`): boolean → bool, number → number, dizi → list, nesne → json, `YYYY-MM-DD` → date, PocketBase tarih-saati → datetime. Kesin sonuç için `type` verin; örneğin `'5'` gibi bir metin `text` sayılır.
+**Tip verilmezse** değerden tahmin edilir (`utils/value.ts`; tablo hücresi ve Excel'e aktarma aynı kuralı kullanır): boolean → bool, number → number, dizi → list, nesne → json, `YYYY-MM-DD` → date, PocketBase tarih-saati → datetime. Kesin sonuç için `type` verin; örneğin `'5'` gibi bir metin `text` sayılır.
 
 **Varsayılan genişlik** (`width` verilmezse, `dt.DEFAULT_COLUMN_WIDTHS`): sabit px (alpha.295'ten önce `minmax`). Kolon ekran genişliğine göre değişmez; tablo dar kalırsa sağda boş alan olur.
 
@@ -350,23 +354,24 @@ type Column<TData> = {
 
 ## Props
 
-| Prop                                                    | Tip                                                                                             | Varsayılan               | Açıklama                                                                                          |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------- |
-| `list`                                                  | `ListSource`                                                                                    | **zorunlu**              | `createList` sonucu: sorgu, sıralama ve sayfalama buradan gelir.                                  |
-| `columns`                                               | `Column[]`                                                                                      | **zorunlu**              |                                                                                                   |
-| `footers`                                               | `Footer[]`                                                                                      | `[]`                     | Footer satırları (bkz. [Footer](#footer)).                                                        |
-| `selection`                                             | `'none' \| 'single' \| 'multiple'`                                                              | `'none'`                 | Satır seçimi.                                                                                     |
-| `selected`                                              | `id[]`                                                                                          | `[]`                     | **Başlangıç** seçimi (yalnızca kurulurken okunur). Sonrası: `table.helpers`, `onSelectionChange`. |
-| `freezeLeft` / `freezeRight`                            | `number`                                                                                        | `0`                      | Soldan / sağdan sabit kolon sayısı (görünür kolonlara göre).                                      |
-| `borders`                                               | `'none' \| 'horizontal' \| 'vertical' \| 'both'`                                                | `'horizontal'`           | Hücre çizgileri.                                                                                  |
-| `density`                                               | `'compact' \| 'normal' \| 'relaxed'`                                                            | `'compact'`              | Satır yüksekliği 40 / 48 / 56 px (`dt.DENSITY_ROW_HEIGHTS`).                                      |
-| `persist`                                               | `string`                                                                                        | —                        | Kullanıcı ayarlarını bu anahtarla `localStorage`'da saklar. **Uygulamada tekil olmalı.**          |
-| `headerRowHeight` / `dataRowHeight` / `footerRowHeight` | `number`                                                                                        | 44 / yoğunluğa göre / 40 | `dataRowHeight` yoğunluğun yerine geçer; kullanıcı yoğunluk seçerse o geçerli olur.               |
-| `settings`                                              | `boolean`                                                                                       | `true`                   | Alt bardaki tablo ayarları düğmesi.                                                               |
-| `rowClass`                                              | `(row) => string \| undefined`                                                                  | —                        | Satırın tüm hücrelerine class ekler.                                                              |
-| `validateCell`                                          | `(e) => string \| undefined`                                                                    | —                        | Düzenlemede kayıttan önce doğrulama.                                                              |
-| `tableClass` / `containerClass` / `mainClass`           | `string`                                                                                        | —                        | Ek class'lar.                                                                                     |
-| Snippet'ler                                             | `toolbar`, `statusbar`, `actions(row)`, `contextMenu(row)`, `headerRow`, `dataRow`, `footerRow` | —                        | Bkz. [Render'ın tam kontrolü](#renderın-tam-kontrolü-snippetler).                                 |
+| Prop                                                    | Tip                                                                                             | Varsayılan               | Açıklama                                                                                                       |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `list`                                                  | `ListSource`                                                                                    | **zorunlu**              | `createList` sonucu: sorgu, sıralama ve sayfalama buradan gelir.                                               |
+| `columns`                                               | `Column[]`                                                                                      | **zorunlu**              |                                                                                                                |
+| `footers`                                               | `Footer[]`                                                                                      | `[]`                     | Footer satırları (bkz. [Footer](#footer)).                                                                     |
+| `selection`                                             | `'none' \| 'single' \| 'multiple'`                                                              | `'none'`                 | Satır seçimi.                                                                                                  |
+| `selected`                                              | `id[]`                                                                                          | `[]`                     | **Başlangıç** seçimi (yalnızca kurulurken okunur). Sonrası: `table.helpers`, `onSelectionChange`.              |
+| `freezeLeft` / `freezeRight`                            | `number`                                                                                        | `0`                      | Soldan / sağdan sabit kolon sayısı (görünür kolonlara göre).                                                   |
+| `borders`                                               | `'none' \| 'horizontal' \| 'vertical' \| 'both'`                                                | `'horizontal'`           | Hücre çizgileri.                                                                                               |
+| `density`                                               | `'compact' \| 'normal' \| 'relaxed'`                                                            | `'compact'`              | Satır yüksekliği 40 / 48 / 56 px (`dt.DENSITY_ROW_HEIGHTS`).                                                   |
+| `persist`                                               | `string`                                                                                        | —                        | Kullanıcı ayarlarını bu anahtarla `localStorage`'da saklar. **Uygulamada tekil olmalı.**                       |
+| `headerRowHeight` / `dataRowHeight` / `footerRowHeight` | `number`                                                                                        | 44 / yoğunluğa göre / 40 | `dataRowHeight` yoğunluğun yerine geçer; kullanıcı yoğunluk seçerse o geçerli olur.                            |
+| `settings`                                              | `boolean`                                                                                       | `true`                   | Alt bardaki tablo ayarları düğmesi.                                                                            |
+| `exportable`                                            | `boolean \| { fileName?: string; sheetName?: string }`                                          | `true`                   | Alt bardaki Excel'e aktar düğmesi; nesneyle dosya ve sayfa adı (bkz. [Excel'e aktarma](#excele-aktarma-xlsx)). |
+| `rowClass`                                              | `(row) => string \| undefined`                                                                  | —                        | Satırın tüm hücrelerine class ekler.                                                                           |
+| `validateCell`                                          | `(e) => string \| undefined`                                                                    | —                        | Düzenlemede kayıttan önce doğrulama.                                                                           |
+| `tableClass` / `containerClass` / `mainClass`           | `string`                                                                                        | —                        | Ek class'lar.                                                                                                  |
+| Snippet'ler                                             | `toolbar`, `statusbar`, `actions(row)`, `contextMenu(row)`, `headerRow`, `dataRow`, `footerRow` | —                        | Bkz. [Render'ın tam kontrolü](#renderın-tam-kontrolü-snippetler).                                              |
 
 ---
 
@@ -513,6 +518,56 @@ Başlıklar Tab sırasında değildir (`tabindex=-1`): tablo klavyede tek durakt
 - **Atlananlar:** Düzenlenemeyen hücreler sessizce atlanır. Geçersiz değerler kaydedilmez ve `invalid` olarak sayılır.
 - **Bool:** `evet / hayır / true / false / 1 / 0 / ✓` kabul edilir.
 - **Kayıt:** `onCellsEdit` ile tek istekte yapılır (bkz. [Hücre düzenleme](#hücre-düzenleme)).
+
+---
+
+## Excel'e aktarma (XLSX)
+
+Alt çubukta, kolonlar ile ayarlar düğmesinin arasında **Excel'e aktar** düğmesi vardır (varsayılan açık). Dosya tamamen tarayıcıda üretilir: sunucuya istek atılmaz, bağımlılık yoktur. Yazıcı (`src/lib/utils/xlsx-write.ts`) ilk tıklamada yüklenir, sayfa paketine girmez.
+
+```svelte
+<dt.DataTable {list} {columns} />
+<!-- düğme var -->
+<dt.DataTable {list} {columns} exportable={false} />
+<!-- düğme yok -->
+<dt.DataTable {list} {columns} exportable={{ fileName: 'urunler.xlsx', sheetName: 'Ürünler' }} />
+<button onclick={() => table?.helpers.exportXlsx()}>Excel'e aktar</button>
+<!-- sayfanın kendi düğmesi -->
+```
+
+**Ne aktarılır**
+
+- **Satırlar:** tabloda yüklü satırların hepsi, ekrandaki sırayla (sanal kaydırmada çizilmeyenler de; DOM'dan okunmaz). Footer aktarılmaz; satır seçimi sonucu etkilemez.
+- **Sayfalı liste:** yalnızca açık sayfa tarayıcıdadır ve yalnızca o aktarılır; diğer sayfalar için istek atılmaz. Toplam kayıt yüklü satırdan fazlaysa düğmenin ipucu bunu söyler ("Bu sayfadaki 30 kaydı Excel'e aktar"). Bütün kayıtlar gerekiyorsa sayfa başına kayıt sayısını büyütün.
+- **Kolonlar:** görünür kolonlar, ekrandaki sırayla. Gizlenen kolonlar, `actions` ve `select` tipleri ve `_` ile başlayan sanal kolonlar aktarılmaz.
+- **Başlık:** tablodaki metin (`t(label)`); kalın, dondurulmuş, otomatik filtreli.
+
+**Hücre tipleri** tablodaki kuralla aynıdır (kolonun `type`'ı, yoksa değerden tahmin; `utils/value.ts`):
+
+| Tip      | Excel hücresi                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------ |
+| number   | Sayı (sonlu değilse metin)                                                                       |
+| bool     | DOĞRU / YANLIŞ                                                                                   |
+| date     | Gerçek tarih; takvim günü UTC'den okunur, gün kaymaz                                             |
+| datetime | Gerçek tarih-saat; `config.timezone`'daki duvar saati (tablodaki gibi, bilgisayarın saati değil) |
+| list     | `, ` ile birleştirilmiş metin                                                                    |
+| json     | `JSON.stringify` metni                                                                           |
+| text     | Metin. `=`, `+`, `-`, `@` ile başlayan metin formüle, `007` sayıya dönüşmez                      |
+| boş      | Boş hücre                                                                                        |
+
+- `options` etiketi yazılmaz: tablo da ham değeri gösterir.
+- Excel sınırları: 32.767 karakteri aşan metin kısaltılır; 1900-03-01 öncesi ve 9999 sonrası tarihler metin olarak yazılır. XML'de geçersiz kontrol karakterleri atılır.
+- **Snippet ile çizilen kolon:** varsayılan olarak ham alan değeri yazılır. Ekrandakini yazdırmak için kolona `exportValue` verin (`columnsFor`'un `override`'ında da olur):
+
+```ts
+{ field: 'customer', label: 'Müşteri', exportValue: (row) => row.expand?.customer?.name }
+```
+
+**Dosya ve sayfa adı:** varsayılan olarak sayfanın menüdeki adından (sayfa başlığı ve konum çubuğuyla aynı, seçili dilde) ve bugünün tarihinden (`config.timezone`): "Basit CRUD" → `basit-crud-2026-12-18.xlsx`, sayfa adı "Basit CRUD". Menüde kaydı olmayan sayfada `persist` anahtarı, o da yoksa `tablo`. `fileName` verilirse geçersiz karakterleri temizlenip olduğu gibi kullanılır.
+
+**Durumlar:** satır yokken, liste yüklenirken ve dosya hazırlanırken düğme devre dışıdır (çift tıklama iki dosya indirmez). Hata olursa tablonun kendi bildirimi ("Dışa aktarılamadı") sağ üstte görünür.
+
+**Süre:** 10.000 satır × 15 kolon geliştirme sunucusunda yaklaşık 0,3 sn (tablodan hücrelere ~85 ms, XML ve ZIP ~180 ms); ana iş parçacığı en fazla ~125 ms bloklanır, dosya ~790 KB.
 
 ---
 
@@ -847,18 +902,19 @@ Kurallar ve ayrıntılar:
 <button onclick={() => table?.helpers.copy()}>Kopyala</button>
 ```
 
-| `table.helpers`                                    |                                                                                                       |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `copy()`                                           | Seçimi panoya kopyalar (sağ tık menüsü gibi yerlerden)                                                |
-| `focus()`                                          | Odağı tabloya, yani aktif hücreye verir; aktif hücre yoksa görünen ilk satırın ilk hücresi aktif olur |
-| `setFreeze('freezeLeft' \| 'freezeRight', n)`      | Sabit kolon sayısı                                                                                    |
-| `setColumnProp(index, 'width' \| 'hidden', value)` | Kolonun kullanıcı ayarı                                                                               |
-| `setDensity(d)`, `setBorders(b)`                   | Görünüm                                                                                               |
-| `resetLayout()`                                    | Kullanıcı ayarlarını siler                                                                            |
-| `getSelected()`                                    | Seçili satır id'leri (sayfalar arası)                                                                 |
-| `setSelected(ids)`                                 | Seçimi değiştirir (`single`: en fazla bir satır)                                                      |
-| `deselect(ids)`                                    | Verilen satırları seçimden çıkarır                                                                    |
-| `clearSelection()`                                 | Seçimi temizler                                                                                       |
+| `table.helpers`                                    |                                                                                                                               |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `copy()`                                           | Seçimi panoya kopyalar (sağ tık menüsü gibi yerlerden)                                                                        |
+| `focus()`                                          | Odağı tabloya, yani aktif hücreye verir; aktif hücre yoksa görünen ilk satırın ilk hücresi aktif olur                         |
+| `exportXlsx()`                                     | Yüklü satırları ve görünür kolonları `.xlsx` olarak indirir (alt bardaki düğmeyle aynı; `exportable={false}` iken de çalışır) |
+| `setFreeze('freezeLeft' \| 'freezeRight', n)`      | Sabit kolon sayısı                                                                                                            |
+| `setColumnProp(index, 'width' \| 'hidden', value)` | Kolonun kullanıcı ayarı                                                                                                       |
+| `setDensity(d)`, `setBorders(b)`                   | Görünüm                                                                                                                       |
+| `resetLayout()`                                    | Kullanıcı ayarlarını siler                                                                                                    |
+| `getSelected()`                                    | Seçili satır id'leri (sayfalar arası)                                                                                         |
+| `setSelected(ids)`                                 | Seçimi değiştirir (`single`: en fazla bir satır)                                                                              |
+| `deselect(ids)`                                    | Verilen satırları seçimden çıkarır                                                                                            |
+| `clearSelection()`                                 | Seçimi temizler                                                                                                               |
 
 `table.states.loading` ve `table.states.headerRowHeight` okunabilir.
 
@@ -997,10 +1053,11 @@ npm run test:e2e
 - `networkidle` kullanmayın: bildirim SSE bağlantısı hep açıktır.
 - **Test verisi:** tablo testleri büyük bir listeye dayanır (sayfalama, kaydırma, Ctrl+End). `auth.setup.ts` `demo_crud`'da 1000'den az kayıt varsa 10.000 rastgele kayıt ekler (Batch API; uygulamadaki "10.000 kayıt ekle" ile aynı üreteç: `src/lib/app/demo-data.ts`). Temiz kurulumda ilk koşu birkaç saniye uzar.
 - `datatable-demos.spec.ts`: her demo sayfası açılır, tablo çizilir, belge bağlantısı doğru bölüme gider; olay günlüğü; varsayılan px genişlik; "10.000 kayıt ekle" düğmesi yalnızca developer'a görünür.
-- Bu tarihte DataTable için 24 e2e testi vardır:
+- Bu tarihte DataTable için 31 e2e testi vardır:
   - `datatable.spec.ts` (21): gezinme, seçim, aralık, çoklu seçim, kopyala/yapıştır, düzenleme ve doğrulama, odak koruma, olaylar, footer, çoklu sıralama, sağ tık menüsü (fare ve klavye), satır geri dönüşümü (kaydırmada düğüm oluşmaz, içerik doğru), dar kolon / dar ekran görünümü.
   - `filter.spec.ts` (1): metin, sayı aralığı ve evet/hayır filtreleri birlikte; Temizle.
   - `table-def.spec.ts` (2): tanımdan gelen kolon sıralanır, sayfanın eklediği kolon sıralanmaz; `override` ile gizlenen kolon menüden açılır.
+  - `datatable-export.spec.ts` (7): düğmenin yeri ve `exportable={false}`, indirilen dosyanın ZIP'i açılıp hücreleri denetlenir: yüklü satırların hepsi ve sırası, gizli/işlem/seçim kolonları, hücre tipleri (tarayıcı saat dilimi farklıyken tarih ve tarih-saat), özel metinler, boş listede devre dışı, sayfalı listede ipucu.
 - Sıralama testleri varsayılan sıralamadan (`defaultSort`) bağımsızdır: kolon düz tıklamayla tek başına istenen yöne getirilir (`sortOnly`).
 - `npm run check`, `utils/table.typetest.ts`'teki derleme zamanı güvencelerini de denetler (alan `Item`'da yok, `override` izin veremez, `defaultSort` geçersiz …).
 
@@ -1034,14 +1091,15 @@ Uygulamada **Veri Tablosu → Demolar** altında her özellik ayrı bir sayfada 
 
 ## Sınırlar ve bilinçli tercihler
 
-| Konu                                                     | Durum | Neden / alternatif                                                                                 |
-| -------------------------------------------------------- | ----- | -------------------------------------------------------------------------------------------------- |
-| Kolon sırasını sürükleyerek değiştirme                   | Yok   | İhtiyaç doğunca `#ui`'ye sıra bilgisi eklenebilir.                                                 |
-| Ayarları PocketBase'de kullanıcı bazında saklamak        | Yok   | Şimdilik `persist` (`localStorage`). Eklenirse `bind:` değil: başlangıç prop'u + `onLayoutChange`. |
-| Liste / JSON kolonlarını hücrede düzenleme               | Yok   | Drawer formu.                                                                                      |
-| Delete ile hücre temizleme                               | Yok   | Backspace ile boş başlat, Enter. Delete `onKeyDown` ile sayfaya bırakıldı.                         |
-| Kopyalama sonrası görsel işaret (Excel'deki kesik çizgi) | Yok   | Tablonun kendi "Kopyalandı" bildirimi.                                                             |
-| Seçili hücreye Ctrl+tıklamayla seçimden çıkarma          | Yok   | Bilinçli: Excel'in eski davranışı; çıkarmak aralığı bölmeyi gerektirir.                            |
-| Değişken satır yüksekliği / açılır satır                 | Yok   | Sanal kaydırma sabit satır yüksekliği varsayar.                                                    |
-| Filtrelerde VEYA, ilişki ve liste (çoklu seçim) alanları | Yok   | Filtreler VE ile birleşir; türler: text, number, date, datetime, bool, select.                     |
-| `defaultSort`'ta boşluk (`'-a, b'`)                      | Yok   | Derleme zamanı denetimi boşluksuz biçimi bekler: `'-a,b'`.                                         |
+| Konu                                                     | Durum | Neden / alternatif                                                                                                                 |
+| -------------------------------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Kolon sırasını sürükleyerek değiştirme                   | Yok   | İhtiyaç doğunca `#ui`'ye sıra bilgisi eklenebilir.                                                                                 |
+| Ayarları PocketBase'de kullanıcı bazında saklamak        | Yok   | Şimdilik `persist` (`localStorage`). Eklenirse `bind:` değil: başlangıç prop'u + `onLayoutChange`.                                 |
+| Liste / JSON kolonlarını hücrede düzenleme               | Yok   | Drawer formu.                                                                                                                      |
+| Delete ile hücre temizleme                               | Yok   | Backspace ile boş başlat, Enter. Delete `onKeyDown` ile sayfaya bırakıldı.                                                         |
+| Kopyalama sonrası görsel işaret (Excel'deki kesik çizgi) | Yok   | Tablonun kendi "Kopyalandı" bildirimi.                                                                                             |
+| Sayfalı listede bütün kayıtları dışa aktarma             | Yok   | Yalnızca tarayıcıdaki sayfa aktarılır (istek atılmaz); sayfa başına kayıt sayısı büyütülebilir. Gerekirse sunucuda üretilen dosya. |
+| Seçili hücreye Ctrl+tıklamayla seçimden çıkarma          | Yok   | Bilinçli: Excel'in eski davranışı; çıkarmak aralığı bölmeyi gerektirir.                                                            |
+| Değişken satır yüksekliği / açılır satır                 | Yok   | Sanal kaydırma sabit satır yüksekliği varsayar.                                                                                    |
+| Filtrelerde VEYA, ilişki ve liste (çoklu seçim) alanları | Yok   | Filtreler VE ile birleşir; türler: text, number, date, datetime, bool, select.                                                     |
+| `defaultSort`'ta boşluk (`'-a, b'`)                      | Yok   | Derleme zamanı denetimi boşluksuz biçimi bekler: `'-a,b'`.                                                                         |

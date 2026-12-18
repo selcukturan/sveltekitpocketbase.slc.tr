@@ -4,6 +4,7 @@ export const icons = {
 	square_code: 'square-code',
 	grape: 'grape',
 	settings: 'settings',
+	download: 'download',
 	file: 'file',
 	file_symlink: 'file-symlink',
 	user: 'user',

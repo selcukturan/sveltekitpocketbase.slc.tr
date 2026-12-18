@@ -52,6 +52,12 @@
 		<path d="M22 21v-2a4 4 0 0 0-3-3.87" />
 		<path d="M16 3.13a4 4 0 0 1 0 7.75" />
 	</symbol>
+	<!-- lucide: download -->
+	<symbol id={icons.download} viewBox="0 0 24 24">
+		<path d="M12 15V3" />
+		<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+		<path d="m7 10 5 5 5-5" />
+	</symbol>
 	<symbol id={icons.chevron_left} viewBox="0 0 24 24">
 		<path d="m15 18-6-6 6-6" />
 	</symbol>

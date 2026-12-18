@@ -1,44 +1,15 @@
-<script lang="ts" module>
-	import type { ColumnType } from './types.js';
-
-	// PocketBase tarih biçimi: '2026-11-17 10:20:30.123Z' (boşluklu) ya da ISO 'T'
-	const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/;
-	const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-	/**
-	 * Tip verilmediyse değerden tahmin eder.
-	 * Not: Çalışma anında yalnızca JS değeri görülür. Boş metin, ID ya da '5' gibi metinler 'text' sayılır;
-	 * kesin sonuç için kolona `type` verin.
-	 */
-	export function inferType(value: unknown): Exclude<ColumnType, 'actions' | 'select'> {
-		if (typeof value === 'boolean') return 'bool';
-		if (typeof value === 'number') return 'number';
-		if (Array.isArray(value)) return 'list';
-		if (value !== null && typeof value === 'object') return 'json';
-		if (typeof value === 'string') {
-			if (DATE_RE.test(value)) return 'date';
-			if (DATETIME_RE.test(value)) return 'datetime';
-		}
-		return 'text';
-	}
-
-	const isEmpty = (value: unknown) => value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
-
-	// PocketBase '2026-11-17 10:20:30.123Z' → Date (Safari boşluklu biçimi okuyamaz)
-	const toDate = (value: unknown) => {
-		const d = new Date(String(value).replace(' ', 'T'));
-		return Number.isNaN(d.getTime()) ? undefined : d;
-	};
-</script>
-
 <script lang="ts">
 	import { getSelectedLang } from '#lib/app/localization/index.js';
 	import { numberFormat, dateFormat, DATETIME } from './utils/format.js';
+	import { kindOf, isEmpty } from './utils/value.js';
+	import { parsePbDate } from '#lib/utils/timezone.js';
+	import type { ColumnType } from './types.js';
 
 	// wrap: false → tablo hücresi (tek satır, taşan kısım …); true → detay görünümü (satır kaydırır, liste etiket olur)
 	let { value, type, wrap = false }: { value: unknown; type?: ColumnType; wrap?: boolean } = $props();
 
-	const kind = $derived(type && type !== 'actions' && type !== 'select' ? type : inferType(value));
+	// Tip kuralı ve tarih ayrıştırma dışa aktarmayla ortak (utils/value.ts, utils/timezone.ts)
+	const kind = $derived(kindOf(type, value));
 	const locale = $derived(getSelectedLang());
 
 	const text = $derived.by(() => {
@@ -47,11 +18,11 @@
 			case 'number':
 				return typeof value === 'number' ? numberFormat(locale).format(value) : String(value);
 			case 'date': {
-				const d = toDate(value);
+				const d = parsePbDate(value);
 				return d ? dateFormat(locale).format(d) : String(value);
 			}
 			case 'datetime': {
-				const d = toDate(value);
+				const d = parsePbDate(value);
 				return d ? dateFormat(locale, DATETIME).format(d) : String(value);
 			}
 			case 'list':

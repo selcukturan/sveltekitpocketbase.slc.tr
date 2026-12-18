@@ -85,7 +85,7 @@ export type TableDef<C extends Record<string, TableColumnDef>, S extends string 
 };
 
 // Sayfanın ezebileceği sunum alanları; editable yalnızca daraltır (false ya da tanımdaki kuralla VE'lenen ek kural)
-type Presentation = 'label' | 'type' | 'width' | 'align' | 'alignHeader' | 'alignFooter' | 'hidden' | 'resizeable';
+type Presentation = 'label' | 'type' | 'width' | 'align' | 'alignHeader' | 'alignFooter' | 'hidden' | 'resizeable' | 'exportValue';
 export type ColumnOverride<TData> = Partial<Pick<Column<TData>, Presentation>> & { editable?: false | ((row: TData) => boolean) };
 // Sayfanın eklediği kolon (sanal: '_select', '_actions' ya da hesaplanan): sıralanmaz, filtrelenmez, düzenlenmez
 export type ExtraColumn<TData> = Omit<Column<TData>, 'sortable' | 'editable' | 'options'>;

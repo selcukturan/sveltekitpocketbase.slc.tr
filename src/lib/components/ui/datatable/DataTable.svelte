@@ -6,6 +6,7 @@
 	import PerPage, { PER_PAGE_OPTIONS } from './parts/PerPage.svelte';
 	import ColumnToggler from './parts/ColumnToggler.svelte';
 	import TableSettings from './parts/TableSettings.svelte';
+	import ExportButton from './parts/ExportButton.svelte';
 	import ContextMenu from './parts/ContextMenu.svelte';
 	import { createTableContext, type MainProps, type RangeInfo } from './state/context.svelte.js';
 	import { getSelectedLang } from '#lib/app/localization/index.js';
@@ -123,12 +124,13 @@
 <div class:slc-table-main={true} class={context.mainClass} data-borders={context.borders} style:width="100%" style:height="100%">
 	{@render context.toolbar?.()}
 	<div class:slc-table-container={true} class={context.containerClass}>
-		<!-- Kopyalandı bildirimi: sağ üstten aşağı kayarak gelir, birkaç saniye sonra gider (context.copyNotice) -->
-		{#if context.copyNotice}
-			{#key context.copyNotice.id}
-				<div class="slc-table-notice" data-warning={context.copyNotice.warning || undefined} role="status" transition:fly={{ y: -12, duration: 180 }}>
-					<strong>{t('dt_copied_title')}</strong>
-					<span>{context.copyNotice.text}</span>
+		<!-- Tablo bildirimi (Kopyalandı, dışa aktarma hatası): sağ üstten aşağı kayarak gelir, birkaç saniye sonra gider (context.notice) -->
+		{#if context.notice}
+			{@const notice = context.notice}
+			{#key notice.id}
+				<div class="slc-table-notice" data-tone={notice.tone} role={notice.tone === 'error' ? 'alert' : 'status'} transition:fly={{ y: -12, duration: 180 }}>
+					<strong>{notice.title}</strong>
+					<span>{notice.text}</span>
 				</div>
 			{/key}
 		{/if}
@@ -196,9 +198,12 @@
 			<div class="slc-table-bar-start"><span class="slc-table-skeleton" style:width="7.5rem" style:height="1rem"></span></div>
 			<div class="slc-table-bar-center"><span class="slc-table-skeleton" style:width="16rem"></span></div>
 			<div class="slc-table-bar-end">
-				<!-- sayfa başına, kolonlar, ayarlar -->
+				<!-- sayfa başına, kolonlar, dışa aktarma (açıksa; düğme 2rem), ayarlar -->
 				<span class="slc-table-skeleton" style:width="6.5rem"></span>
 				<span class="slc-table-skeleton" style:width="7.25rem"></span>
+				{#if context.exportable}
+					<span class="slc-table-skeleton" style:width="2rem" data-skeleton="export"></span>
+				{/if}
 				<span class="slc-table-skeleton" style:width="2.25rem"></span>
 			</div>
 		</div>
@@ -242,6 +247,9 @@
 					<PerPage perPage={context.perPage} disabled={context.busy} onChange={(perPage) => context.list.paginate({ page: 1, perPage })} />
 				{/if}
 				<ColumnToggler />
+				{#if context.exportable}
+					<ExportButton />
+				{/if}
 				{#if context.settings}
 					<TableSettings />
 				{/if}
@@ -339,8 +347,11 @@
 		font-size: 0.8125rem;
 		pointer-events: none;
 	}
-	.slc-table-notice[data-warning] {
+	.slc-table-notice[data-tone='warning'] {
 		border-left-color: var(--warning);
+	}
+	.slc-table-notice[data-tone='error'] {
+		border-left-color: var(--danger);
 	}
 	/******************************************************/
 	.slc-table {

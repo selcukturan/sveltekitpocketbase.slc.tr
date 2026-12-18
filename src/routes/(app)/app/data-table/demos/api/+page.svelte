@@ -35,6 +35,8 @@
 	{#snippet tools()}
 		<button type="button" class="slc-btn-outline h-9 px-3" onclick={() => table?.helpers.copy()}>{t('dt_copy')}</button>
 		<button type="button" class="slc-btn-outline h-9 px-3" onclick={() => table?.helpers.focus()}>{t('dt_demo_focus')}</button>
+		<!-- Yerleşik düğme kapalı (exportable={false}); aynı işi sayfanın düğmesi yapar -->
+		<button type="button" class="slc-btn-outline h-9 px-3" onclick={() => table?.helpers.exportXlsx()}>{t('dt_export')}</button>
 		<button type="button" class="slc-btn-outline h-9 px-3" onclick={selectFirst}>{t('dt_demo_select_first')}</button>
 		<button type="button" class="slc-btn-outline h-9 px-3" onclick={() => table?.helpers.clearSelection()}>{t('dt_clear_selection')}</button>
 		<button type="button" class="slc-btn-outline h-9 px-3" onclick={toggleFreeze}>{t('dt_demo_freeze_left', { count: freezeLeft })}</button>
@@ -42,7 +44,7 @@
 		<button type="button" class="slc-btn-outline h-9 px-3" onclick={cycleBorders}>{t('dt_demo_borders', { value: t(`dt_borders_${BORDERS[borders]}`) })}</button>
 		<button type="button" class="slc-btn-ghost h-9 px-3" onclick={reset}>{t('dt_reset_layout')}</button>
 	{/snippet}
-	<dt.DataTable bind:this={table} {list} {columns} selection="multiple" persist="dt-demo-api" onSelectionChange={(ids) => (selected = ids.length)} />
+	<dt.DataTable bind:this={table} {list} {columns} selection="multiple" persist="dt-demo-api" exportable={false} onSelectionChange={(ids) => (selected = ids.length)} />
 	{#snippet info()}
 		<span>{t('dt_selected', { count: selected })}</span>
 		<span class="ml-auto">{t('dt_demo_loading', { value: String(table?.states.loading ?? false) })}</span>
