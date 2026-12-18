@@ -1,14 +1,16 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// Geliştirme → Bileşenler → Drawer Form: senaryo matrisi açılır, drawer'daki durum satırı kendi değerlendirmesini gösterir.
-// Burada yalnızca açılışta değişmeyen senaryolar denetlenir (boş ve dolu açılış, iki şemayla): kullanıcı dokunmadan hata ve
-// değişiklik yok. Açılıştan sonra değişen veri senaryoları sayfada elle izlenir. Form hiçbir yere yazmaz.
+// Geliştirme → Bileşenler → Drawer Form: senaryo matrisi açılır, drawer'daki durum satırı görüleni beklenenle karşılaştırır.
+// Kayıt forma record olarak verilir (Form: kaydın yeniden gelmesi): "veri" senaryolarında hata ve değişiklik beklenmez;
+// "değer" senaryolarında değişiklik beklenir, gerekli şemada boşalan alanlar hata gösterir. Form hiçbir yere yazmaz.
 const URL = '/app/developments/components/drawer-form';
 
 async function open(page: Page, scenario: string, mode: string) {
 	await page.locator(`button[data-scenario="${scenario}"][data-mode="${mode}"]`).click();
 	await expect(page).toHaveURL(new RegExp(`cmd=${scenario}&id=${mode}`));
 	await expect(page.getByTestId('dform-status')).toBeVisible();
+	// Açılış animasyonu bitsin: kayarken tıklanan düğme imlecin altından kaçar (pointerdown ile click ayrı yerlere düşer)
+	await page.locator('dialog[open]').evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
 }
 
 test('her senaryo iki şemayla açılır; bütün girdiler drawer içinde', async ({ page }) => {
@@ -23,15 +25,17 @@ test('her senaryo iki şemayla açılır; bütün girdiler drawer içinde', asyn
 	for (const name of [/^Seçim \(Tekli\)/, /^Seçim \(Çoklu\)/]) await expect(drawer.getByRole('combobox', { name }), String(name)).toBeVisible();
 });
 
+const SCENARIOS = ['empty', 'filled', 'load', 'replace', 'replace_empty', 'assign_fill', 'assign', 'assign_empty'];
 for (const mode of ['optional', 'required']) {
-	for (const scenario of ['empty', 'filled']) {
-		test(`${scenario} açılış (${mode}): hata ve değişiklik yok`, async ({ page }) => {
-			await page.goto(URL);
-			await open(page, scenario, mode);
-			await page.waitForTimeout(300); // doğrulama eşzamansız: geç çıkan hata da yakalansın
+	for (const scenario of SCENARIOS) {
+		test(`${scenario} (${mode}): hata sayısı ve değişiklik durumu beklendiği gibi`, async ({ page }) => {
+			await page.goto(`${URL}#cmd=${scenario}&id=${mode}`); // hash drawer'ı açar
+			await expect(page.getByTestId('dform-status')).toBeVisible();
+			// Değişen veri 1 sn sonra gelir; doğrulama eşzamansız, geç çıkan hata da yakalansın
+			await expect(page.getByTestId('dform-phase')).not.toContainText('sonra değişecek', { timeout: 5000 });
+			await page.waitForTimeout(400);
 			await expect(page.getByTestId('dform-issues')).toHaveAttribute('data-ok', 'true');
 			await expect(page.getByTestId('dform-changed')).toHaveAttribute('data-ok', 'true');
-			await expect(page.locator('dialog[open] [aria-invalid="true"]')).toHaveCount(0);
 		});
 	}
 }
