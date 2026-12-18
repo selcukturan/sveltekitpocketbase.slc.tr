@@ -524,6 +524,23 @@ Basit bir sarmalayıcı (Text):
 
 Boş bir zorunlu alanın hatası, kullanıcı o alanı değiştirince ya da formu gönderince görünür; form açılınca veya sıfırlanınca görünmez. SvelteKit, form bağlıyken `field.set()` ile yazılan her alanı kullanıcı değiştirmiş sayar. Bu yüzden sarmalayıcılar `field.set()` çağırmaz, `formField.write(value, initial)` kullanır: ilk değer formun kökünden (`form.fields.set({...})`) yazılır ve alan işaretlenmez. `formField.validate(initial)` de ilk değerde bir şey yapmaz; yalnızca form daha önce gönderildiyse ya da alanda hata varsa doğrular (yeniden kurulan alanda eski hata kalmasın).
 
+### Kaydın yeniden gelmesi (`record`)
+
+Form açıkken girdilerin `value`'su dışarıdan değişirse girdi bunu bir düzenleme sayar: "değişiklik var" olur, boşalan zorunlu alan hata gösterir. Kod bir alanı bilerek değiştiriyorsa (`data.x = …`) bu doğrudur. Kayıt sunucudan yeniden okunduysa doğru değildir. Bu durum için Form'a kaydı `record` prop'uyla verin ve girdiler değeri snippet'in `record` argümanından okusun:
+
+```svelte
+<Form {schema} {form} record={item} onStaleRecord={(stale) => (outdated = stale)} {...form.preflight(schema).enhance(save)}>
+	{#snippet inputs({ record } = {})}
+		<formInput.Text field={form.fields.text} value={record?.text} />
+	{/snippet}
+</Form>
+```
+
+- `record` **başka bir nesne** olunca (kayıt yeniden okundu) girdiler yeniden kurulur ve yeni değerler ilk değer sayılır: hata ve "değişiklik var" çıkmaz.
+- Kullanıcının kaydedilmemiş değişikliği varsa yazdığı silinmez. Yeni kayıt, değişiklik kalmayınca (Sıfırla, geri alma, kayıt) uygulanır; o zamana kadar `onStaleRecord(true)` bildirilir (örn. "Kayıt başka yerde değişti" uyarısı).
+- Aynı nesnenin alanını kodla değiştirmek (`record.x = …`) düzenlemedir: değişiklik sayılır.
+- Senaryolar: Geliştirme → Bileşenler → Drawer Form.
+
 ### Öncelik: prop > metadata
 
 Metadata'dan gelen öznitelikler (`maxlength`, `min`, `options`, `collection`, `accept` …) `{...restProps}` spread'inden **önce** verilir. Böylece sayfada açıkça verilen prop şemadakini ezer.

@@ -6,33 +6,43 @@ import { SvelteMap } from 'svelte/reactivity';
 import * as v from 'valibot';
 import type { ObjectSchema, ObjectEntries, ErrorMessage, ObjectIssue } from 'valibot';
 
-type SnippetArgs = { isChanged?: boolean };
+// record: formun gösterdiği kayıt (bkz. MainProps.record)
+type SnippetArgs<TRecord = unknown> = { isChanged?: boolean; record?: TRecord };
 
-export type MainProps<TInput extends RemoteFormInput, TOutput, TSchema extends ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> | undefined>> = Omit<
-	SvelteHTMLElements['form'],
-	'class'
-> & {
+export type MainProps<
+	TInput extends RemoteFormInput,
+	TOutput,
+	TSchema extends ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> | undefined>,
+	TRecord = unknown
+> = Omit<SvelteHTMLElements['form'], 'class'> & {
 	form: Omit<RemoteForm<TInput, TOutput>, 'for'>; // `form.for(key)` ile oluşturulan örnekler de kabul edilir
 	schema: TSchema;
-	inputs?: Snippet<[args?: SnippetArgs]>;
-	children?: Snippet<[args?: SnippetArgs]>;
-	buttons?: Snippet<[args?: SnippetArgs]>;
+	inputs?: Snippet<[args?: SnippetArgs<TRecord>]>;
+	children?: Snippet<[args?: SnippetArgs<TRecord>]>;
+	buttons?: Snippet<[args?: SnippetArgs<TRecord>]>;
 	formClass?: SvelteHTMLElements['form']['class'];
 	buttonsClass?: SvelteHTMLElements['div']['class']; // buton alanının hizalaması (varsayılan: 'justify-between')
 	onIsChange?: (isChanged: boolean) => void;
 	confirmLeave?: boolean; // değişiklik varken sayfadan ayrılırken uyar (varsayılan: true)
+	// Formun kaydı (ör. getOne sonucu). Girdiler değerlerini snippet'in `record` argümanından okur. Kayıt başka bir nesneyle
+	// değişince (yeniden okundu) girdiler yeniden kurulur ve yeni değerler ilk değer sayılır: hata ve "değişiklik var"
+	// çıkmaz. Kullanıcının kaydedilmemiş değişikliği varsa yazdığı silinmez; yeni kayıt, değişiklik kalmayınca (Sıfırla,
+	// geri alma, kayıt) uygulanır ve o zamana kadar onStaleRecord(true) bildirilir. Alanı kodla değiştirmek (record.x = …)
+	// ise düzenlemedir: değişiklik sayılır.
+	record?: TRecord;
+	onStaleRecord?: (stale: boolean) => void;
 };
 
-class FormInputsContext<TInput extends RemoteFormInput, TOutput, TSchema extends ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> | undefined>> {
+class FormInputsContext<TInput extends RemoteFormInput, TOutput, TSchema extends ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> | undefined>, TRecord = unknown> {
 	// ############### BEGIN PROPS ###############
-	props!: MainProps<TInput, TOutput, TSchema>;
+	props!: MainProps<TInput, TOutput, TSchema, TRecord>;
 
 	readonly formAttributes = $derived.by(() => {
-		const { form, schema, inputs, children, buttons, formClass, buttonsClass, onIsChange, confirmLeave, ...attributes } = this.props;
+		const { form, schema, inputs, children, buttons, formClass, buttonsClass, onIsChange, confirmLeave, record, onStaleRecord, ...attributes } = this.props;
 		return attributes;
 	});
 
-	constructor(initialProps: MainProps<TInput, TOutput, TSchema>) {
+	constructor(initialProps: MainProps<TInput, TOutput, TSchema, TRecord>) {
 		this.props = initialProps;
 	}
 	// ############### END PROPS ###############
@@ -88,10 +98,13 @@ class FormInputsContext<TInput extends RemoteFormInput, TOutput, TSchema extends
 // ################################## BEGIN Export Form Context ##############################################
 const key = Symbol('SLC-FORM-INPUTS-CONTEXT');
 
-export function createFormInputsContext<TInput extends RemoteFormInput, TOutput, TSchema extends ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> | undefined>>(
-	props: MainProps<TInput, TOutput, TSchema>
-) {
-	const instance = new FormInputsContext<TInput, TOutput, TSchema>(props);
+export function createFormInputsContext<
+	TInput extends RemoteFormInput,
+	TOutput,
+	TSchema extends ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> | undefined>,
+	TRecord = unknown
+>(props: MainProps<TInput, TOutput, TSchema, TRecord>) {
+	const instance = new FormInputsContext<TInput, TOutput, TSchema, TRecord>(props);
 	setContext(key, instance);
 	return instance;
 }

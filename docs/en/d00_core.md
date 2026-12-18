@@ -524,6 +524,23 @@ A simple wrapper (Text):
 
 The error of an empty required field appears once the user changes that field or submits the form, not when the form opens or is reset. While the form is mounted, SvelteKit treats every field written with `field.set()` as changed by the user. Wrappers therefore do not call `field.set()`; they use `formField.write(value, initial)`, which writes the initial value through the form root (`form.fields.set({...})`) and leaves the field unmarked. `formField.validate(initial)` likewise does nothing for an initial value; it validates only if the form has already been submitted or the field has an error (so a re-created field does not keep a stale one).
 
+### Record refresh (`record`)
+
+If an input's `value` changes from outside while the form is open, the input treats it as an edit: the form becomes "changed" and a required field that was cleared shows an error. That is right when code deliberately changes a field (`data.x = …`). It is wrong when the record was read again from the server. For that case, give the Form the record through the `record` prop and let the inputs read their values from the snippet's `record` argument:
+
+```svelte
+<Form {schema} {form} record={item} onStaleRecord={(stale) => (outdated = stale)} {...form.preflight(schema).enhance(save)}>
+	{#snippet inputs({ record } = {})}
+		<formInput.Text field={form.fields.text} value={record?.text} />
+	{/snippet}
+</Form>
+```
+
+- When `record` becomes **a different object** (the record was read again), the inputs are rebuilt and the new values count as initial values: no errors and no "changed" state.
+- If the user has unsaved changes, what they typed is not erased. The new record is applied once no changes remain (Reset, undo, save); until then `onStaleRecord(true)` is reported (e.g. for a "This record changed elsewhere" notice).
+- Changing a field of the same object in code (`record.x = …`) is an edit: it counts as a change.
+- Scenarios: Development → Components → Drawer Form.
+
 ### Priority: prop > metadata
 
 Attributes derived from metadata (`maxlength`, `min`, `options`, `collection`, `accept` …) are passed **before** `{...restProps}`. This allows an explicit prop on the page to override the schema metadata.

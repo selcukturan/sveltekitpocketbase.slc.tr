@@ -1,4 +1,7 @@
-<script lang="ts" generics="TInput extends RemoteFormInput, TOutput, TSchema extends ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> | undefined>">
+<script
+	lang="ts"
+	generics="TInput extends RemoteFormInput, TOutput, TSchema extends ObjectSchema<ObjectEntries, ErrorMessage<ObjectIssue> | undefined>, TRecord = unknown"
+>
 	import type { RemoteFormInput } from '$app/server';
 	import { createFormInputsContext, type MainProps } from '#lib/components/ui/form_inputs/context.svelte.js';
 	import type { ObjectSchema, ObjectEntries, ErrorMessage, ObjectIssue } from 'valibot';
@@ -9,10 +12,10 @@
 	import { on } from 'svelte/events';
 	import type { Attachment } from 'svelte/attachments';
 
-	let props: MainProps<TInput, TOutput, TSchema> = $props();
+	let props: MainProps<TInput, TOutput, TSchema, TRecord> = $props();
 
 	// svelte-ignore state_referenced_locally
-	const context = createFormInputsContext<TInput, TOutput, TSchema>(props); // init
+	const context = createFormInputsContext<TInput, TOutput, TSchema, TRecord>(props); // init
 
 	// Belirli bir alana ait olmayan hatalar (örn: sunucuda `invalid('...')` ya da formda karşılığı olmayan PocketBase alanı)
 	const formIssues = $derived((context.props.form.fields.issues() ?? []).map((issue) => t(issue.message, undefined, issue.message)));
@@ -65,12 +68,36 @@
 		if (context.props.form.result !== undefined) untrack(() => context.markClean());
 	});
 	// ######### END: formu sıfırla ###################################
+
+	// ######### BEGIN: kayıt (record) #########
+	// Girdilerin gördüğü kayıt (snippet'lere `record` olarak verilir). props.record başka bir nesne olunca (kayıt yeniden
+	// okundu) ve formda değişiklik yoksa uygulanır: girdiler {#key} ile yeniden kurulur, her biri yeni değerini ilk değer
+	// olarak yazar (hata ve "değişiklik var" çıkmaz; bkz. useFormField.write). Değişiklik varsa kullanıcının yazdığı
+	// silinmez: yeni kayıt değişiklik kalmayınca (Sıfırla, geri alma, kayıt) uygulanır, o zamana kadar onStaleRecord(true).
+	// svelte-ignore state_referenced_locally
+	let shown = $state.raw(props.record);
+	let lastStale = false;
+	$effect(() => {
+		const next = context.props.record;
+		const changed = context.isChanged;
+		untrack(() => {
+			if (next !== shown && !changed) {
+				shown = next;
+				context.initialData.clear();
+				context.currentData.clear();
+				resetKey++;
+			}
+			const stale = next !== shown;
+			if (stale !== lastStale) context.props.onStaleRecord?.((lastStale = stale));
+		});
+	});
+	// ######### END: kayıt (record) ###################################
 </script>
 
 <form class="flex flex-1 flex-col overflow-hidden {context.props.formClass || ''}" {...context.formAttributes} {@attach context.watchIsChanged} {@attach resetAttach}>
 	<div class="flex-1 overflow-x-hidden overflow-y-auto px-6 pb-6">
 		{#key resetKey}
-			{@render context.props.inputs?.({ isChanged: context.isChanged })}
+			{@render context.props.inputs?.({ isChanged: context.isChanged, record: shown })}
 		{/key}
 
 		{#if formIssues.length > 0}
@@ -82,7 +109,7 @@
 		{/if}
 	</div>
 	<div class="border-line flex border-t p-4 {context.props.buttonsClass ?? 'justify-between'}">
-		{@render context.props.buttons?.({ isChanged: context.isChanged })}
+		{@render context.props.buttons?.({ isChanged: context.isChanged, record: shown })}
 	</div>
-	{@render context.props.children?.({ isChanged: context.isChanged })}
+	{@render context.props.children?.({ isChanged: context.isChanged, record: shown })}
 </form>
