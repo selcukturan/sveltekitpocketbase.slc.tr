@@ -38,9 +38,20 @@ export const isEmpty = (value: unknown) => value === null || value === undefined
  */
 export function optionLabel(options: Column<unknown>['options'], value: unknown): unknown {
 	if (!options?.length || isEmpty(value)) return value;
-	const one = (item: unknown) => {
-		const found = options.find((option) => typeof option !== 'string' && option.value === item);
-		return found && typeof found !== 'string' ? found.label : item;
-	};
+	const labels = labelsOf(options);
+	if (!labels) return value; // yalnızca düz metin seçenekler: hücre başına arama yapılmaz
+	const one = (item: unknown) => labels.get(item as string) ?? item;
 	return Array.isArray(value) ? value.map(one) : one(value);
+}
+
+// Seçenek listesi başına bir kez: değer → etiket (etiketli seçenek yoksa null). options readonly'dir; liste değişince
+// (ör. $derived yeniden hesaplanınca) yeni dizi gelir ve yeniden kurulur.
+const labelCache = new WeakMap<NonNullable<Column<unknown>['options']>, Map<string, string> | null>();
+function labelsOf(options: NonNullable<Column<unknown>['options']>) {
+	let labels = labelCache.get(options);
+	if (labels === undefined) {
+		const pairs = options.flatMap((option) => (typeof option === 'string' ? [] : [[option.value, option.label] as const]));
+		labelCache.set(options, (labels = pairs.length ? new Map(pairs) : null));
+	}
+	return labels;
 }
