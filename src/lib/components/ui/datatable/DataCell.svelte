@@ -72,7 +72,7 @@
 			<input class="slc-table-check" type={context.selection.mode === 'single' ? 'radio' : 'checkbox'} checked={isSelected} tabindex="-1" aria-hidden="true" />
 		{/if}
 	{:else}
-		<Value value={dc.value} type={dc.col.data.type} />
+		<Value value={dc.value} type={dc.col.data.type} options={dc.col.data.options} />
 	{/if}
 </div>
 

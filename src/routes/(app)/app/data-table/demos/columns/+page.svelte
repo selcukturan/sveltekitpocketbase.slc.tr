@@ -9,6 +9,16 @@
 	// Kolon tipleri ve sabit genişlikler. width verilmezse tipin varsayılanı (px, dt.DEFAULT_COLUMN_WIDTHS) kullanılır.
 	// Hizalama verilmezse: number/date/datetime sağda, bool ortada, diğerleri solda. Tanımda sıralanabilir olmayan
 	// alanlarda sortable: false (sunucu yalnızca tanımdaki sortable alanları kabul eder).
+	const OS = [
+		{ value: 'linux', label: 'Linux' },
+		{ value: 'mac', label: 'macOS' },
+		{ value: 'windows', label: 'Windows' }
+	];
+	const LANGS = [
+		{ value: 'html', label: 'HTML' },
+		{ value: 'css', label: 'CSS' },
+		{ value: 'javascript', label: 'JavaScript' }
+	];
 	type Item = Awaited<ReturnType<typeof getList>>['items'][number];
 	const columns: dt.Column<Item>[] = [
 		{ field: 'id', label: 'dt_id', width: '140px', resizeable: false }, // genişletilemez
@@ -17,8 +27,9 @@
 		{ field: 'bool_optional', label: 'dt_bool_optional', type: 'bool' }, // ✓, ortada
 		{ field: 'date_optional', label: 'dt_date_optional', type: 'date' }, // takvim günü
 		{ field: 'datetime_optional', label: 'dt_datetime_optional', type: 'datetime' }, // uygulama saat diliminde
-		{ field: 'select_optional_single', label: 'dt_select_optional_single', align: 'center' }, // tip yok: değerden tahmin
-		{ field: 'select_optional_multiple', label: 'dt_select_optional_multiple', type: 'list' }, // virgülle
+		// options { value, label }: hücrede, kayıt görünümünde ve Excel'de değer yerine etiket (tip yok: değerden tahmin)
+		{ field: 'select_optional_single', label: 'dt_select_optional_single', align: 'center', options: OS },
+		{ field: 'select_optional_multiple', label: 'dt_select_optional_multiple', type: 'list', options: LANGS }, // virgülle
 		{ field: 'relation_optional_multiple', label: 'dt_relation_optional_multiple', type: 'list', sortable: false },
 		{ field: 'email_optional', label: 'dt_email_optional', width: '220px', sortable: false },
 		{ field: 'url_optional', label: 'dt_url_optional', width: '220px', sortable: false },

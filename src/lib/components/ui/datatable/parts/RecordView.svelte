@@ -1,10 +1,10 @@
 <script lang="ts" module>
-	import type { ColumnType } from '../types.js';
+	import type { Column, ColumnType } from '../types.js';
 
 	// PocketBase'in kayda eklediği teknik alanlar ve arama için türetilen alan: görüntülemede gösterilmez
 	const SYSTEM_FIELDS = ['collectionId', 'collectionName', 'expand', 'search_label'];
 
-	export type RecordViewColumns = Record<string, { label?: string; type?: ColumnType } | undefined>;
+	export type RecordViewColumns = Record<string, { label?: string; type?: ColumnType; options?: Column<unknown>['options'] } | undefined>;
 </script>
 
 <script lang="ts">
@@ -28,7 +28,13 @@
 		const keys = [...Object.keys(columns).filter((key) => key in record), ...Object.keys(record).filter((key) => !(key in columns))];
 		return keys
 			.filter((key) => !skip.has(key))
-			.map((key) => ({ key, label: t(columns[key]?.label ?? `dt_${key}`, undefined, key), type: columns[key]?.type, value: record[key] }));
+			.map((key) => ({
+				key,
+				label: t(columns[key]?.label ?? `dt_${key}`, undefined, key),
+				type: columns[key]?.type,
+				options: columns[key]?.options,
+				value: record[key]
+			}));
 	});
 </script>
 
@@ -37,6 +43,6 @@
 <dl class="grid grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)] content-start gap-x-6 gap-y-3 overflow-x-hidden overflow-y-auto p-6 text-sm {classes}" {...attributes}>
 	{#each rows as row (row.key)}
 		<dt class="text-fg-muted font-medium wrap-break-word">{row.label}</dt>
-		<dd class="min-w-0"><Value value={row.value} type={row.type} wrap /></dd>
+		<dd class="min-w-0"><Value value={row.value} type={row.type} options={row.options} wrap /></dd>
 	{/each}
 </dl>

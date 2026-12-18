@@ -316,7 +316,7 @@ type Column<TData> = {
 	alignFooter?: Align;
 	width?: Width; // '120px' | 'minmax(50px,1fr)' | 'minmax(1fr,2fr)'
 	editable?: boolean | ((row: TData) => boolean);
-	options?: readonly (string | { value: string; label: string })[]; // düzenlemede açılır liste
+	options?: readonly (string | { value: string; label: string })[]; // düzenlemede açılır liste; { value, label } ise hücre, kayıt görünümü ve Excel etiketi gösterir
 	exportValue?: (row: TData) => unknown; // Excel'e aktarmada yazılacak değer (varsayılan: alan değeri)
 };
 ```
@@ -555,7 +555,7 @@ Alt çubukta, kolonlar ile ayarlar düğmesinin arasında **Excel'e aktar** dü�
 | text     | Metin. `=`, `+`, `-`, `@` ile başlayan metin formüle, `007` sayıya dönüşmez                      |
 | boş      | Boş hücre                                                                                        |
 
-- `options` etiketi yazılmaz: tablo da ham değeri gösterir.
+- `options` `{ value, label }` biçimindeyse değer yerine etiketi yazılır (tablodaki gibi; çoklu seçimde her eleman). Etiket `utils/value.ts`'teki `optionLabel` ile bulunur; `exportValue` verilmiş kolonda onun döndürdüğü yazılır.
 - Excel sınırları: 32.767 karakteri aşan metin kısaltılır; 1900-03-01 öncesi ve 9999 sonrası tarihler metin olarak yazılır. XML'de geçersiz kontrol karakterleri atılır.
 - **Snippet ile çizilen kolon:** varsayılan olarak ham alan değeri yazılır. Ekrandakini yazdırmak için kolona `exportValue` verin (`columnsFor`'un `override`'ında da olur):
 
@@ -1057,7 +1057,7 @@ npm run test:e2e
   - `datatable.spec.ts` (21): gezinme, seçim, aralık, çoklu seçim, kopyala/yapıştır, düzenleme ve doğrulama, odak koruma, olaylar, footer, çoklu sıralama, sağ tık menüsü (fare ve klavye), satır geri dönüşümü (kaydırmada düğüm oluşmaz, içerik doğru), dar kolon / dar ekran görünümü.
   - `filter.spec.ts` (1): metin, sayı aralığı ve evet/hayır filtreleri birlikte; Temizle.
   - `table-def.spec.ts` (2): tanımdan gelen kolon sıralanır, sayfanın eklediği kolon sıralanmaz; `override` ile gizlenen kolon menüden açılır.
-  - `datatable-export.spec.ts` (7): düğmenin yeri ve `exportable={false}`, indirilen dosyanın ZIP'i açılıp hücreleri denetlenir: yüklü satırların hepsi ve sırası, gizli/işlem/seçim kolonları, hücre tipleri (tarayıcı saat dilimi farklıyken tarih ve tarih-saat), özel metinler, boş listede devre dışı, sayfalı listede ipucu.
+  - `datatable-export.spec.ts` (8): düğmenin yeri ve `exportable={false}`, indirilen dosyanın ZIP'i açılıp hücreleri denetlenir: yüklü satırların hepsi ve sırası, gizli/işlem/seçim kolonları, hücre tipleri (tarayıcı saat dilimi farklıyken tarih ve tarih-saat), özel metinler, seçenek etiketi (hücre ve dosya), boş listede devre dışı, sayfalı listede ipucu.
 - Sıralama testleri varsayılan sıralamadan (`defaultSort`) bağımsızdır: kolon düz tıklamayla tek başına istenen yöne getirilir (`sortOnly`).
 - `npm run check`, `utils/table.typetest.ts`'teki derleme zamanı güvencelerini de denetler (alan `Item`'da yok, `override` izin veremez, `defaultSort` geçersiz …).
 

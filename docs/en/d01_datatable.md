@@ -316,7 +316,7 @@ type Column<TData> = {
 	alignFooter?: Align;
 	width?: Width; // '120px' | 'minmax(50px,1fr)' | 'minmax(1fr,2fr)'
 	editable?: boolean | ((row: TData) => boolean);
-	options?: readonly (string | { value: string; label: string })[]; // dropdown when editing
+	options?: readonly (string | { value: string; label: string })[]; // dropdown when editing; with { value, label } the cell, record view and Excel show the label
 	exportValue?: (row: TData) => unknown; // value written when exporting to Excel (default: the field value)
 };
 ```
@@ -555,7 +555,7 @@ The bottom bar has an **Export to Excel** button between the columns and setting
 | text     | Text. Text starting with `=`, `+`, `-`, `@` does not become a formula, `007` does not become a number |
 | empty    | Empty cell                                                                                            |
 
-- `options` labels are not written: the table shows the raw value too.
+- If `options` are `{ value, label }`, the label is written instead of the value (as in the table; each element of a multiple selection). The label is looked up with `optionLabel` in `utils/value.ts`; a column with `exportValue` writes what it returns.
 - Excel limits: text longer than 32,767 characters is truncated; dates before 1900-03-01 and after 9999 are written as text. Control characters that are invalid in XML are dropped.
 - **Column drawn with a snippet:** the raw field value is written by default. To write what the screen shows, give the column `exportValue` (also allowed in `columnsFor`'s `override`):
 
@@ -1057,7 +1057,7 @@ npm run test:e2e
   - `datatable.spec.ts` (21): navigation, selection, range, multi-selection, copy/paste, editing and validation, focus preservation, events, footer, multi-sort, context menu (mouse and keyboard), row recycling (no nodes created while scrolling, content accurate), narrow column / narrow viewport layout.
   - `filter.spec.ts` (1): text, number range, and boolean filters combined; Clear.
   - `table-def.spec.ts` (2): column from definition is sortable, page-added column is not; column hidden via `override` can be shown from the menu.
-  - `datatable-export.spec.ts` (7): button placement and `exportable={false}`; the downloaded file's ZIP is opened and its cells checked: all loaded rows and their order, hidden/actions/select columns, cell types (date and date-time with a different browser timezone), special texts, disabled on an empty list, tooltip on a paginated list.
+  - `datatable-export.spec.ts` (8): button placement and `exportable={false}`; the downloaded file's ZIP is opened and its cells checked: all loaded rows and their order, hidden/actions/select columns, cell types (date and date-time with a different browser timezone), special texts, option labels (cell and file), disabled on an empty list, tooltip on a paginated list.
 - Sort tests are independent of `defaultSort`: clicking a column sets it as the sole sort in the desired direction (`sortOnly`).
 - `npm run check` also verifies compile-time guarantees in `utils/table.typetest.ts` (field missing from `Item`, `override` cannot grant permissions, invalid `defaultSort`…).
 

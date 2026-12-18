@@ -146,6 +146,28 @@ test('metinler metin kalır: formül, baştaki sıfır, Türkçe, XML karakterle
 	expect(file.files['xl/worksheets/sheet1.xml']).not.toContain('<f>'); // formül hücresi yok
 });
 
+test('seçenek etiketi: { value, label } verilen kolonda hücre ve dosya etiketi gösterir (Kolonlar demosu)', async ({ page }) => {
+	await page.goto('/app/data-table/demos/columns');
+	await expect(grid(page).locator('[data-slc-table-datacell]').first()).toBeVisible();
+	await expect(exportButton(page)).toBeEnabled();
+	const OS = ['Linux', 'macOS', 'Windows'];
+	const LANGS = ['HTML', 'CSS', 'JavaScript'];
+	// Tabloda: tekli seçim kolonu (7.) yalnızca etiket ya da boş
+	const shown = await grid(page).locator('[data-slc-table-datacell][data-col="6"]').allTextContents();
+	expect(shown.length).toBeGreaterThan(0);
+	for (const text of shown) expect([...OS, '—']).toContain(text.trim());
+
+	const { rows } = await exportFile(page);
+	const header = rows[0].map((cell) => cell.value);
+	const single = colOf(rows[0][header.indexOf('Seçim (Tekli)')].ref);
+	const multiple = colOf(rows[0][header.indexOf('Seçim (Çoklu)')].ref);
+	const values = (col: string) => rows.slice(1).flatMap((row) => row.filter((cell) => colOf(cell.ref) === col).map((cell) => String(cell.value)));
+	expect(values(single).length).toBeGreaterThan(0);
+	for (const value of values(single)) expect(OS).toContain(value);
+	expect(values(multiple).length).toBeGreaterThan(0);
+	for (const value of values(multiple)) for (const item of value.split(', ')) expect(LANGS).toContain(item);
+});
+
 test('boş listede düğme devre dışı', async ({ page }) => {
 	await openTable(page);
 	await search(page, `yok-${Date.now()}`, 0);

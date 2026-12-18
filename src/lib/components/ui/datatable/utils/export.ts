@@ -1,6 +1,6 @@
 import type { Column, Row } from '../types.js';
 import type { XlsxCell, XlsxSheet } from '#lib/utils/xlsx-write.js';
-import { kindOf, isEmpty } from './value.js';
+import { kindOf, isEmpty, optionLabel } from './value.js';
 import { offsetMs, parsePbDate, utcToWall } from '#lib/utils/timezone.js';
 
 // Tablo → XLSX sayfası. Saf: DOM ve Svelte yok (yazıcı ayrı modülde, bkz. utils/xlsx-write.ts).
@@ -46,7 +46,10 @@ export function toSheet<TData extends Row>(
 	return {
 		sheetName,
 		header: cols.map(label),
-		rows: items.map((row) => cols.map((col) => toCell(col.exportValue ? col.exportValue(row) : row[col.field as keyof TData], col.type, timeZone)))
+		// exportValue yazılacak değeri kendisi verir; alan değeri seçenekliyse etiketi yazılır (tablodaki gibi)
+		rows: items.map((row) =>
+			cols.map((col) => toCell(col.exportValue ? col.exportValue(row) : optionLabel(col.options, row[col.field as keyof TData]), col.type, timeZone))
+		)
 	};
 }
 

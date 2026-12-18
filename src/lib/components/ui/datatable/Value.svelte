@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { getSelectedLang } from '#lib/app/localization/index.js';
 	import { numberFormat, dateFormat, DATETIME } from './utils/format.js';
-	import { kindOf, isEmpty } from './utils/value.js';
+	import { kindOf, isEmpty, optionLabel } from './utils/value.js';
 	import { parsePbDate } from '#lib/utils/timezone.js';
-	import type { ColumnType } from './types.js';
+	import type { Column, ColumnType } from './types.js';
 
 	// wrap: false → tablo hücresi (tek satır, taşan kısım …); true → detay görünümü (satır kaydırır, liste etiket olur)
-	let { value, type, wrap = false }: { value: unknown; type?: ColumnType; wrap?: boolean } = $props();
+	// options: kolonun seçenekleri; { value, label } verilmişse değer yerine etiketi gösterilir (optionLabel)
+	let { value: raw, type, wrap = false, options }: { value: unknown; type?: ColumnType; wrap?: boolean; options?: Column<unknown>['options'] } = $props();
+	const value = $derived(optionLabel(options, raw));
 
 	// Tip kuralı ve tarih ayrıştırma dışa aktarmayla ortak (utils/value.ts, utils/timezone.ts)
 	const kind = $derived(kindOf(type, value));

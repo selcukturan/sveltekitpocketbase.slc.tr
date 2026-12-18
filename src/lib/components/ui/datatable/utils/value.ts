@@ -30,3 +30,17 @@ export const kindOf = (type: Column<unknown>['type'], value: unknown): ValueKind
 
 /** Boş değer: null, undefined, '' ya da boş dizi (tabloda '—') */
 export const isEmpty = (value: unknown) => value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
+
+/**
+ * Seçenekli kolonda değerin etiketi: options'ta { value, label } varsa label, yoksa değerin kendisi. Dizi (çoklu seçim)
+ * elemanları tek tek çevrilir. Tablo hücresi, kayıt görünümü ve dışa aktarma aynı etiketi gösterir (düzenleyicinin
+ * açılır listesi gibi).
+ */
+export function optionLabel(options: Column<unknown>['options'], value: unknown): unknown {
+	if (!options?.length || isEmpty(value)) return value;
+	const one = (item: unknown) => {
+		const found = options.find((option) => typeof option !== 'string' && option.value === item);
+		return found && typeof found !== 'string' ? found.label : item;
+	};
+	return Array.isArray(value) ? value.map(one) : one(value);
+}
