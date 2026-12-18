@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { appName } from '#lib/app/settings.js';
 	import { t } from '#lib/app/localization/index.js';
-	import { Page, Head, DrawerFormContent } from '#lib/components/templates/index.js';
+	import { Page, TabTitle, DrawerFormContent } from '#lib/components/templates/index.js';
 	import * as input from '#lib/components/ui/inputs/index.js';
 	import * as formInput from '#lib/components/ui/form_inputs/index.js';
 	import * as dt from '#lib/components/ui/datatable/index.js';
@@ -83,9 +82,7 @@
 	</formInput.ButtonGroup>
 {/snippet}
 
-<Head>
-	<title>{t('acl_resources_title')} - {appName()}</title>
-</Head>
+<TabTitle title={t('acl_resources_title')} />
 
 <Toasts toasterName="resources-toaster" />
 

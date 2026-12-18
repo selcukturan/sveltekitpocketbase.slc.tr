@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from '#lib/app/localization/index.js';
-	import { Page, Head, DrawerFormContent } from '#lib/components/templates/index.js';
+	import { Page, TabTitle, DrawerFormContent } from '#lib/components/templates/index.js';
 	import * as input from '#lib/components/ui/inputs/index.js';
 	import * as formInput from '#lib/components/ui/form_inputs/index.js';
 	import * as dt from '#lib/components/ui/datatable/index.js';
@@ -65,7 +65,7 @@
 	<input.Button icon="close" iconOnly label={t('close')} class="rounded-full!" variant="ghost" color="neutral" onclick={drawer.close} />
 {/snippet}
 
-<Head title="create-read-update-delete" />
+<TabTitle />
 
 <Toasts toasterName="page-toaster" />
 

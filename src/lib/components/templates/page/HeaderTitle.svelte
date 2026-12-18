@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { appName } from '#lib/app/settings.js';
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { pageTitle } from '#lib/app/menu/menu.js';
 	import { getMyAccess } from '#lib/remotes/acl.remote.js';
 	import HeaderLinks from './HeaderLinks.svelte';
+	import TabTitle from './TabTitle.svelte';
 
 	// Sayfa başlığı (Page.Header içinde): başlık verilmezse menüden gelir (sayfanın kaynağı, seçili dilde; bölümün
 	// "Giriş" sayfasında bölümün adı), böylece
-	// menü, konum çubuğu ve başlık hep aynı adı gösterir. Sekme başlığını (<title>) da ayarlar: sayfada ayrıca <Head> gerekmez.
+	// menü, konum çubuğu ve başlık hep aynı adı gösterir. Sekme başlığını (<title>) da TabTitle ile ayarlar: sayfada ayrıca gerekmez.
 	// Sağda sayfanın Belge ve Kod bağlantıları (HeaderLinks, app/docs.ts), ardından children: sayfanın eylemleri.
 	type Props = {
 		title?: string;
@@ -24,10 +24,7 @@
 	const text = $derived(title ?? fromMenu);
 </script>
 
-<svelte:head>
-	<title>{text ? `${text} - ${appName()}` : appName()}</title>
-	<meta name="description" content={description ?? appName()} />
-</svelte:head>
+<TabTitle title={text} {description} />
 
 <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">
 	<div class="min-w-0">

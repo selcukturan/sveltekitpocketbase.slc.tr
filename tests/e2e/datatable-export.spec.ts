@@ -80,6 +80,7 @@ test('yüklü satırların hepsi (çizilenler değil) ekrandaki sırayla; dosya 
 	const file = await exportFile(page);
 	expect(file.fileName).toMatch(/^basit-crud-\d{4}-\d{2}-\d{2}\.xlsx$/);
 	expect(file.sheetName).toBe('Basit CRUD');
+	await expect(page).toHaveTitle(/^Basit CRUD - /); // sekme de aynı addan (TabTitle)
 	expect(file.rows.length - 1).toBe(loaded);
 	for (const [row, id] of ids) expect(byColumn(file.rows[row + 1]).A?.value, `satır ${row}`).toBe(id);
 	// Başlık: kalın stil, tablodaki metinle aynı; dondurulmuş ve filtreli

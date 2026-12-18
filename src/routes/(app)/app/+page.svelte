@@ -1,11 +1,10 @@
 <script lang="ts">
-	import { appName } from '#lib/app/settings.js';
 	/* eslint-disable svelte/no-navigation-without-resolve -- kart href'leri menü verisinden (acl_resources) gelen uygulama içi tam yollar */
 	import { onMount } from 'svelte';
 	import { t, getSelectedLang } from '#lib/app/localization/index.js';
 	import type { BaseTranslationKeys } from '#lib/app/localization/translations/index.js';
 	import { config } from '#lib/app/config.js';
-	import { Page, Head } from '#lib/components/templates/index.js';
+	import { Page, TabTitle } from '#lib/components/templates/index.js';
 	import { Icon } from '#lib/components/icons/index.js';
 	import { features, GITHUB_URL } from '#lib/app/features.js';
 	import { can } from '#lib/app/acl/access.js';
@@ -53,10 +52,7 @@
 	] as const;
 </script>
 
-<Head>
-	<title>{`${t('menu.home')} - ${appName()}`}</title>
-	<meta name="description" content={appName()} />
-</Head>
+<TabTitle title={t('menu.home')} />
 
 <Page>
 	<Page.Main>

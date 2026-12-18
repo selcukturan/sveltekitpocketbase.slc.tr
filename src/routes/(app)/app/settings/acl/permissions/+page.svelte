@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { tooltip } from '#lib/attachments/index.js';
-	import { appName } from '#lib/app/settings.js';
 	import { t } from '#lib/app/localization/index.js';
-	import { Page, Head } from '#lib/components/templates/index.js';
+	import { Page, TabTitle } from '#lib/components/templates/index.js';
 	import * as input from '#lib/components/ui/inputs/index.js';
 	import * as dt from '#lib/components/ui/datatable/index.js';
 	import { Toasts, createToaster } from '#lib/components/ui/toast/index.js';
@@ -94,9 +93,7 @@
 	const hint = $derived(subject.kind === 'user' ? t('acl_user_hint') : subject.kind === 'role' ? t('acl_role_hint') : t('acl_everyone_hint'));
 </script>
 
-<Head>
-	<title>{t('acl_title')} - {appName()}</title>
-</Head>
+<TabTitle title={t('acl_title')} />
 
 <Toasts toasterName="permissions-toaster" />
 
