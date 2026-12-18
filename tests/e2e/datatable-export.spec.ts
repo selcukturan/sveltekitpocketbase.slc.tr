@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { superuserLogin, api, remove } from './helpers/pb-admin';
 import { readDownload, serialToText, colOf, type XlsxCellRead } from './helpers/xlsx';
 import { expectTooltip } from './helpers/tooltip';
+import { cleanSheetName } from '../../src/lib/utils/xlsx-write';
 
 // DataTable → Excel'e aktar: dosya gerçekten indirilir, ZIP açılır, sayfadaki hücreler denetlenir (helpers/xlsx.ts).
 // Değere dayanan testler kendi kayıtlarını PocketBase'e yazar ('seed-e2e-…') ve sonunda siler.
@@ -183,4 +184,13 @@ test('sayfalı listede ipucu yalnızca bu sayfanın aktarılacağını söyler',
 	await expectTooltip(page, exportButton(page), "Bu sayfadaki 30 kaydı Excel'e aktar");
 	const file = await exportFile(page);
 	expect(file.rows.length - 1).toBe(30);
+});
+
+test('sayfa adı: yasak karakterler atılır, en fazla 31 karakter, kesmeden sonra da kesme işaretiyle bitmez', () => {
+	expect(cleanSheetName("' 'A/B: [1]'")).toBe('AB 1');
+	expect(cleanSheetName("''")).toBe('Sheet1');
+	expect(cleanSheetName('x'.repeat(40))).toBe('x'.repeat(31));
+	expect(cleanSheetName(`${'x'.repeat(30)}'nda`)).toBe('x'.repeat(30));
+	expect(cleanSheetName(`${'x'.repeat(29)} 'nda`)).toBe('x'.repeat(29));
+	expect(cleanSheetName("Ali'nin Listesi")).toBe("Ali'nin Listesi");
 });

@@ -55,9 +55,9 @@
 		on(node, 'reset', async () => {
 			await tick(); // SvelteKit'in reset işleyicisi (bir tick bekler) önce çalışsın
 			await tick();
-			context.initialData.clear();
-			context.currentData.clear();
-			resetKey++;
+			// Bekleyen yeni kayıt da burada, tek kurulumda uygulanır: aşağıdaki $effect'e bırakılırsa girdiler aynı güncellemede
+			// ikinci kez kurulur ve Svelte hata verir (each.js reconcile), yeni kayıt hiç uygulanmaz.
+			rebuild();
 		});
 
 	// Başarılı gönderimden sonra (form.result değişir) güncel değerler yeni ilk değer kabul edilir.
@@ -77,16 +77,18 @@
 	// svelte-ignore state_referenced_locally
 	let shown = $state.raw(props.record);
 	let lastStale = false;
+	// Girdileri güncel kayıtla yeniden kurar
+	function rebuild() {
+		shown = context.props.record;
+		context.initialData.clear();
+		context.currentData.clear();
+		resetKey++;
+	}
 	$effect(() => {
 		const next = context.props.record;
 		const changed = context.isChanged;
 		untrack(() => {
-			if (next !== shown && !changed) {
-				shown = next;
-				context.initialData.clear();
-				context.currentData.clear();
-				resetKey++;
-			}
+			if (next !== shown && !changed) rebuild();
 			const stale = next !== shown;
 			if (stale !== lastStale) context.props.onStaleRecord?.((lastStale = stale));
 		});

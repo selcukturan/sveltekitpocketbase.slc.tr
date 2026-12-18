@@ -54,3 +54,35 @@ test('gerekli şema: boş gönderince hata çıkar ve drawer açık kalır; iste
 	await expect(page.getByTestId('dform-status')).toHaveCount(0);
 	await expect(page).not.toHaveURL(/cmd=/);
 });
+
+test('bekleyen kayıt: yazılan silinmez; Sıfırla yeni kaydı uygular ve girdileri bir kez yeniden kurar', async ({ page }) => {
+	await page.goto(URL);
+	await open(page, 'filled', 'optional');
+	const drawer = page.locator('dialog[open]');
+	const text = drawer.getByLabel('Metin', { exact: true });
+	const before = await text.inputValue();
+	await text.fill('yazılan');
+	await drawer.getByRole('button', { name: 'Veri B', exact: true }).click();
+	await expect(page.getByTestId('dform-phase')).toContainText('Bekleyen kayıt var');
+	await expect(text).toHaveValue('yazılan');
+
+	// Yeniden kurulma sayısı: forma eklenen metin girdileri
+	const name = await text.getAttribute('name');
+	await drawer.locator('form').evaluate((form, name) => {
+		const w = window as unknown as { rebuilds: number };
+		w.rebuilds = 0;
+		new MutationObserver((list) => {
+			for (const node of list.flatMap((m) => [...m.addedNodes])) {
+				if (!(node instanceof Element)) continue;
+				if ([node, ...node.querySelectorAll('input')].some((el) => el.getAttribute('name') === name)) w.rebuilds++;
+			}
+		}).observe(form, { childList: true, subtree: true });
+	}, name);
+	await drawer.getByRole('button', { name: 'Sıfırla' }).click();
+	await expect(page.getByTestId('dform-phase')).not.toContainText('Bekleyen kayıt var');
+	await expect(text).not.toHaveValue('yazılan');
+	await expect(text).not.toHaveValue(before);
+	await expect(page.getByTestId('dform-changed')).toContainText('Hayır');
+	await page.waitForTimeout(300);
+	expect(await page.evaluate(() => (window as unknown as { rebuilds: number }).rebuilds)).toBe(1);
+});

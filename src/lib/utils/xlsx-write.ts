@@ -47,10 +47,9 @@ export function cleanSheetName(name: string, fallback = DEFAULT_SHEET): string {
 	const cleaned = name
 		// eslint-disable-next-line no-control-regex
 		.replace(/[\\/?*:[\]\u0000-\u001f\u007f]/g, '')
-		.trim()
-		.replace(/^'+|'+$/g, '')
+		.replace(/^[\s']+/, '')
 		.slice(0, 31)
-		.trim();
+		.replace(/[\s']+$/, ''); // kesmeden sonra: 31. karakter de kesme işareti olabilir
 	return cleaned || fallback;
 }
 
