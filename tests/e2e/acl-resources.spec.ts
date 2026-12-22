@@ -5,6 +5,7 @@ import { superuserLogin, api, list, remove, roleOf, createUser, loginAs } from '
 // testin oluşturduğu kaynak ve işlemlerin anahtarı zz_e2e_ ile başlar ve test sonunda silinir.
 // Satırlar sanal kaydırmayla çizilir: ekrana sığmayan satır DOM'da yoktur. Kaynak eklenince de (ör. bu depoyu temel alan
 // uygulamaların modülleri) aranan satırlar çizilsin diye pencere yüksek tutulur; loginAs ile açılan sayfalara da uygulanır.
+// Listenin sonlarındaki satır için bu yetmez: showRow tabloyu satıra kadar kaydırır.
 test.use({ viewport: { width: 1280, height: 2600 } });
 
 const URL = '/app/settings/acl/resources';
@@ -28,6 +29,21 @@ test.afterAll(async () => {
 const resources = (page: Page) => page.getByTestId('acl-resources');
 const actionsTable = (page: Page) => page.getByTestId('acl-actions');
 const rowOf = (table: Locator, text: string) => table.getByRole('row').filter({ has: table.page().getByRole('gridcell', { name: text, exact: true }) });
+/** Satırı çizilene kadar tabloyu kaydırır: liste pencereden uzunsa satır DOM'da olmayabilir (sanal kaydırma) */
+async function showRow(table: Locator, text: string) {
+	const row = rowOf(table, text);
+	const grid = table.getByRole('grid');
+	await expect(grid.getByRole('gridcell').first()).toBeVisible();
+	await expect(async () => {
+		if ((await row.count()) === 0)
+			await grid.evaluate((el) => {
+				const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+				el.scrollTop = atEnd ? 0 : el.scrollTop + el.clientHeight / 2;
+			});
+		await expect(row).toBeVisible({ timeout: 100 });
+	}).toPass({ intervals: [50], timeout: 15_000 });
+	return row;
+}
 const drawer = (page: Page) => page.locator('dialog[open]');
 async function pick(page: Page, form: Locator, label: string, option: string) {
 	await form.getByRole('combobox', { name: label }).click();
@@ -178,9 +194,8 @@ test('Kaynaklar sayfasının kendi kaydı: silinemez, pasif yapılamaz, adresi v
 	const [before] = await list('acl_resources', `key = "${PROTECTED}"`);
 	const page = await loginAs(browser, admin.email);
 	await page.goto(URL);
-	const row = rowOf(resources(page), PROTECTED);
+	const row = await showRow(resources(page), PROTECTED); // başlıklar tablo çizilince okunur
 	const message = page.getByText('Kaynaklar sayfasının kendi kaydı silinemez');
-	await expect(row).toBeVisible(); // başlıklar tablo çizilince okunur
 	const headers = (await resources(page).getByRole('columnheader').allTextContents()).map((h) => h.trim());
 	const rejected = async (act: () => Promise<void>) => {
 		const response = page.waitForResponse((r) => r.request().method() === 'POST' && /updateResource|deleteResources/.test(r.url()));
