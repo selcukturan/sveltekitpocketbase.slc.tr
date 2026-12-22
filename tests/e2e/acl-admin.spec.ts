@@ -1,5 +1,5 @@
 import { test, expect, type Page, type Request } from '@playwright/test';
-import { superuserLogin, list, remove, roleOf, createUser, loginAs } from './helpers/pb-admin.ts';
+import { superuserLogin, api, list, remove, roleOf, createUser, loginAs, PB, PASSWORD } from './helpers/pb-admin.ts';
 
 // İzin ekranı (Ayarlar → Yetkiler → İzinler) ve izinlerin gerçekten uygulanması.
 // Geliştirme superuser'ı (migration 1757071369) ile iki geçici kullanıcı oluşturulur: yönetici (Admin rolü) ve hedef
@@ -194,4 +194,61 @@ test('rol satırında engel yok (seçenek de yapıştırma da); erişim yoksa sa
 
 	await targetPage.context().close();
 	await page.context().close();
+});
+
+test('ara seviyeli role (150) verilen izin hedef kullanıcıda işler; kullanıcı yalnızca kendi rolünü okur; 1–99 arası rol demo sayılır', async ({ browser }) => {
+	const create = async (collection: string, data: Record<string, unknown>) =>
+		(await api(`collections/${collection}/records`, { method: 'POST', body: JSON.stringify(data) })) as { id: string };
+	const role = (type: string, level: number) =>
+		create('acl_roles', { type, level, status: 'active', label: `Rol ${level} ${stamp}`, search_label: `rol ${level} ${stamp}` });
+	const denied = 'Yetkileri değiştirme izniniz yok';
+	const made: [string, string][] = []; // silinecekler, oluşturulma sırasıyla
+
+	try {
+		const middle = await role('user', 150);
+		made.push(['acl_roles', middle.id]);
+		const demo = await role('demo', 50);
+		made.push(['acl_roles', demo.id]);
+		const email = `acl-middle-${stamp}@test.slc`;
+		made.push(['sys_users', await createUser(email, `Ara ${stamp}`, middle.id)]);
+		const demoEmail = `acl-demo50-${stamp}@test.slc`;
+		made.push(['sys_users', await createUser(demoEmail, `Demo50 ${stamp}`, demo.id)]);
+
+		const page = await loginAs(browser, email);
+		await page.goto(URL);
+		await expect(page.getByText(denied)).toBeVisible(); // güncelleme Herkes'e verilmemiştir
+
+		const [resource] = await list('acl_resources', 'key = "settings.acl.permissions"');
+		const permission = await create('acl_permissions', {
+			resource: resource.id,
+			action: ids['update'],
+			role: middle.id,
+			effect: 'allow',
+			label: `Ara ${stamp}`,
+			search_label: `ara ${stamp}`
+		});
+		made.push(['acl_permissions', permission.id]);
+		await page.reload();
+		await expect(page.getByTestId('acl-matrix')).toBeVisible();
+		await expect(page.getByText(denied)).toHaveCount(0);
+		await page.context().close();
+
+		// PocketBase kuralı: kendi rolü okunur, diğerleri okunmaz
+		const login = await fetch(`${PB}/api/collections/sys_users/auth-with-password`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ identity: email, password: PASSWORD })
+		});
+		const { token } = (await login.json()) as { token: string };
+		const roles = (await (await fetch(`${PB}/api/collections/acl_roles/records`, { headers: { Authorization: token } })).json()) as { items: { id: string }[] };
+		expect(roles.items.map((r) => r.id)).toEqual([middle.id]);
+
+		// Seviyesi 0 olmayan demo rolü de demo sayılır (bildirim gönderme kapalı)
+		const demoPage = await loginAs(browser, demoEmail);
+		await demoPage.goto('/app/developments/components/notifications');
+		await expect(demoPage.getByText('Demo hesabı tüm ziyaretçilerde ortak')).toBeVisible();
+		await demoPage.context().close();
+	} finally {
+		for (const [collection, id] of made.reverse()) await remove(collection, id);
+	}
 });

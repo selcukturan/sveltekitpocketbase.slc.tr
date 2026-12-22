@@ -21,6 +21,8 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 ### Düzeltildi
 
+- **Yetki: seviyesi 1–299 olan rollere verilen izinler uygulanmıyordu.** İzin ekranı "izinli" gösteriyor ama kullanıcı 403 alıyordu: `acl_roles` okuma kuralı bu kullanıcılara kendi rollerini de vermiyordu. Aynı nedenle seviyesi 1–99 olan demo rolleri demo sayılmıyordu (bildirim gönderme açık, günlük sınır yok). Kural artık her aktif kullanıcıya kendi rollerini de okutur. **Yükseltme:** yeni migration `1797897600_acl_roles_own_role.js`, PocketBase yeniden başlayınca uygulanır. Bu rollere daha önce verilmiş izinler o anda işlemeye başlar: İzinler ekranında rol satırlarını gözden geçirin. `acl_roles` list/view kuralını elle değiştirdiyseniz migration üzerine yazar; koşullarınızı yeniden ekleyin. Test (acl-admin).
+- **Veri tablosu: düzenlerken liste tazelenirse değer yanlış kayda yazılabiliyordu.** Düzenleyici satırın sırasını tutuyordu; önceki kaydın yanıtı satırları yeniden sıralayınca yazılan değer o sıraya gelen başka kayda gidiyordu. Artık kaydın id'sini tutar: satır taşınınca düzenleyici, yazılan metin ve imleç onunla gider; kayıt listeden çıktıysa düzenleme iptal olur. Test (datatable).
 - **İpucu ve bildirim: menü Esc ile kapanınca hata.** Esc ile kapanan menü odağı düğmesine geri verirken ipucu açılamıyor (`InvalidStateError`), ekrandaki bildirim de kayboluyordu. İpucu artık tarayıcının popover işlemi bittikten sonra açılır; bildirim kabı o anda açılamazsa yeniden dener. Test (tooltip).
 
 ## [0.2.2] - 2026-12-16

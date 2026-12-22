@@ -1,7 +1,7 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import { toast } from './helpers/toast';
 import { expectTooltip } from './helpers/tooltip';
-import { superuserLogin, list, remove } from './helpers/pb-admin';
+import { superuserLogin, api, list, remove } from './helpers/pb-admin';
 import { setPreference } from './helpers/session';
 
 // Simple CRUD sayfasındaki DataTable: hücre gezinmesi, seçim ve odak.
@@ -937,4 +937,79 @@ test('geçersiz tarih boş kaydedilmez: eksik/geçersiz tarih alanı hata verir,
 	}
 	await page.waitForTimeout(300);
 	expect(requests).toBe(0);
+});
+
+test('düzenlerken liste tazelenip satırlar yer değiştirirse değer aynı kayda yazılır; kayıt silindiyse düzenleme iptal olur', async ({ page }) => {
+	await superuserLogin();
+	const stamp = `seed-e2e-${Date.now().toString(36)}`;
+	const ids: Record<string, string> = {};
+	const numbers = async () =>
+		Object.fromEntries((await list('demo_crud', `text_required ~ "${stamp}"`)).map((r) => [String(r.text_required).slice(-1), r.number_optional]));
+
+	// Kayıt isteği (ve yanıtındaki tazeleme) release() çağrılana kadar bekletilir: kullanıcı o sırada sonraki hücreyi düzenler
+	let release = () => {};
+	const hold = () => {
+		const gate = new Promise<void>((resolve) => (release = resolve));
+		return page.route(/\/updateCells/, async (route) => {
+			await gate;
+			await route.continue();
+		});
+	};
+
+	try {
+		for (const [name, number_optional] of [
+			['A', 30],
+			['B', 20],
+			['C', 10]
+		] as const) {
+			const record = await api('collections/demo_crud/records', { method: 'POST', body: JSON.stringify({ text_required: `${stamp}-${name}`, number_optional }) });
+			ids[name] = record.id;
+		}
+		await openTable(page);
+		const search = page.getByRole('textbox', { name: 'Metin (Gerekli)', exact: true });
+		await search.fill(stamp);
+		await search.press('Enter');
+		await expect(grid(page).locator('[role="row"][aria-selected]')).toHaveCount(3);
+		const order = () => Promise.all([0, 1, 2].map(async (row) => (await cell(page, row, 3).textContent())?.trim().slice(-1)));
+		const editor = grid(page).locator('.slc-table-editor');
+		await expect.poll(order).toEqual(['A', 'B', 'C']); // varsayılan sıralama: sayı azalan
+
+		// A 30 → 5; yanıt gelmeden B düzenlenir. Tazelemede sıra B, C, A olur: düzenleyici B'yi izler
+		await hold();
+		await cell(page, 0, 5).click();
+		await page.keyboard.type('5');
+		await page.keyboard.press('Enter');
+		await expect(activeCell(page)).toHaveAttribute('data-row', '1');
+		await page.keyboard.type('95');
+		await page.keyboard.press('ArrowLeft'); // imleç 9 ile 5 arasında: satır taşınınca yeri korunmalı
+		release();
+		await expect.poll(order).toEqual(['B', 'C', 'A']);
+		await expect(cell(page, 0, 5).locator('.slc-table-editor')).toBeFocused();
+		await page.keyboard.type('0');
+		await expect(editor).toHaveValue('905');
+		await page.unroute(/\/updateCells/);
+		await page.keyboard.press('Enter');
+		await expect(editor).toHaveCount(0);
+		await expect(activeCell(page)).toHaveAttribute('data-row', '1');
+		await expect.poll(numbers).toEqual({ A: 5, B: 905, C: 10 });
+		await expect(grid(page).locator('[data-saving]')).toHaveCount(0);
+
+		// B kaydedilirken C düzenleniyor ve C silinmiş: düzenleyici kapanır, yazılan değer yerine gelen kayda (A) gitmez
+		await hold();
+		await cell(page, 0, 5).click();
+		await page.keyboard.type('800');
+		await page.keyboard.press('Enter');
+		await page.keyboard.type('77');
+		await expect(cell(page, 1, 5).locator('.slc-table-editor')).toHaveValue('77');
+		await remove('demo_crud', ids.C);
+		delete ids.C;
+		release();
+		await expect(grid(page).locator('[role="row"][aria-selected]')).toHaveCount(2);
+		await expect(editor).toHaveCount(0);
+		await expect(grid(page)).toBeFocused();
+		await expect.poll(numbers).toEqual({ A: 5, B: 800 });
+	} finally {
+		release();
+		for (const id of Object.values(ids)) await remove('demo_crud', id);
+	}
 });

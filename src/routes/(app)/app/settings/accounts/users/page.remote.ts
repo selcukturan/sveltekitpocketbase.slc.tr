@@ -73,7 +73,7 @@ function throwUserFormError(err: unknown, data: Record<string, unknown>): never 
 const refresh = () => requested(getUsers, 1).refreshAll();
 
 // ------------------------------------------------------------------------------------------------------------------------------
-// Okuma (sayfalamalı). Rol adları expand ile (rolleri görme izni olmayan yalnızca boş liste görür)
+// Okuma (sayfalamalı). Rol adları expand ile (seviyesi 1–299 olan kullanıcı yalnızca kendi rollerini okur)
 
 export const getUsers = query(USERS.listParamsSchema, async (params) => {
 	await requirePermission(RESOURCE, 'view'); // 🔒

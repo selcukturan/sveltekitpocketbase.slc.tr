@@ -640,6 +640,7 @@ Liste sorgusu sayfalı (`ListResult`, `{ items, … }`) ya da sayfalamasız (diz
 - Kayıt sürerken hücre "kaydediliyor" görünür (soluk, italik).
 - Yeni değeri hemen göstermek SvelteKit'in işidir (`withOverride`); tablo kendi bekleyen değerini tutmaz.
 - Veri tazelenince seçili aralık korunur.
+- Düzenlerken veri tazelenip satırlar yer değiştirirse düzenleyici kaydını izler (yazılan metin ve imleç korunur); değer hep düzenlemeye başlanan kayda yazılır. Kayıt listeden çıktıysa düzenleme iptal olur.
 
 ---
 
@@ -1054,7 +1055,7 @@ npm run test:e2e
 - **Test verisi:** tablo testleri büyük bir listeye dayanır (sayfalama, kaydırma, Ctrl+End). `auth.setup.ts` `demo_crud`'da 1000'den az kayıt varsa 10.000 rastgele kayıt ekler (Batch API; uygulamadaki "10.000 kayıt ekle" ile aynı üreteç: `src/lib/app/demo-data.ts`). Temiz kurulumda ilk koşu birkaç saniye uzar.
 - `datatable-demos.spec.ts`: her demo sayfası açılır, tablo çizilir, belge bağlantısı doğru bölüme gider; olay günlüğü; varsayılan px genişlik; "10.000 kayıt ekle" düğmesi yalnızca developer'a görünür.
 - Bu tarihte DataTable için 31 e2e testi vardır:
-  - `datatable.spec.ts` (21): gezinme, seçim, aralık, çoklu seçim, kopyala/yapıştır, düzenleme ve doğrulama, odak koruma, olaylar, footer, çoklu sıralama, sağ tık menüsü (fare ve klavye), satır geri dönüşümü (kaydırmada düğüm oluşmaz, içerik doğru), dar kolon / dar ekran görünümü.
+  - `datatable.spec.ts` (29): gezinme, seçim, aralık, çoklu seçim, kopyala/yapıştır, düzenleme ve doğrulama, odak koruma, olaylar, footer, çoklu sıralama, sağ tık menüsü (fare ve klavye), satır geri dönüşümü (kaydırmada düğüm oluşmaz, içerik doğru), dar kolon / dar ekran görünümü.
   - `filter.spec.ts` (1): metin, sayı aralığı ve evet/hayır filtreleri birlikte; Temizle.
   - `table-def.spec.ts` (2): tanımdan gelen kolon sıralanır, sayfanın eklediği kolon sıralanmaz; `override` ile gizlenen kolon menüden açılır.
   - `datatable-export.spec.ts` (8): düğmenin yeri ve `exportable={false}`, indirilen dosyanın ZIP'i açılıp hücreleri denetlenir: yüklü satırların hepsi ve sırası, gizli/işlem/seçim kolonları, hücre tipleri (tarayıcı saat dilimi farklıyken tarih ve tarih-saat), özel metinler, seçenek etiketi (hücre ve dosya), boş listede devre dışı, sayfalı listede ipucu.

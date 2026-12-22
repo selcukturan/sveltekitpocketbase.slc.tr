@@ -389,11 +389,13 @@ class TableContext<TData extends Row> {
 				}
 				queueMicrotask(() => {
 					if (isNewQuery) this.editor.cancel();
+					else this.editor.refreshed(); // kayıt listeden çıktıysa düzenleme iptal olur, yer değiştirdiyse düzenleyici onu izler
 					if (!active) return;
 					const index = isNewQuery ? 0 : this.items.findIndex((row) => row.id === activeId);
 					// Tazelemede aktif kayıt yerinde kaldıysa dokunulmaz: hücre aralığı (örn. yapıştırılan alan) korunur
 					if (index === active.row && index < this.items.length) return;
-					this.cursor.set({ row: index >= 0 ? index : active.row, col: active.col });
+					// Düzenlenen satır taşındıysa görünür alana kaydırılır: kullanıcı görmediği hücreye yazmasın
+					this.cursor.set({ row: index >= 0 ? index : active.row, col: active.col }, { scroll: activeId !== undefined && this.editor.editing?.id === activeId });
 				});
 				if (current && typeof current === 'object' && 'items' in current) {
 					this.paginable = true;

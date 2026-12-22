@@ -31,7 +31,7 @@
 	const inRange = $derived(context.cursor.inRange(dr.rowOriginalIndex, dc.colVisibleIndex));
 	// Düzenleme: düzenlenen hücre düzenleyiciyi çizer. Yeni değer (optimistik) sorgunun kendisinden gelir (withOverride);
 	// istek sürerken hücre "kaydediliyor" olarak işaretlenir.
-	const isEditing = $derived(context.editor.isEditing(dr.rowOriginalIndex, dc.colVisibleIndex));
+	const isEditing = $derived(context.editor.isEditing(dr.row.id, dc.colVisibleIndex));
 	const isSaving = $derived(context.editor.isSaving(dr.row.id, dc.col.data.field as string));
 </script>
 
@@ -63,7 +63,12 @@
 	style:z-index={layout?.sticky ? 1 : undefined}
 >
 	{#if isEditing}
-		<CellInput id={context.cellId({ row: dr.rowOriginalIndex, col: dc.colVisibleIndex })} options={dc.col.data.options} align={context.alignOf(dc.col.data)} />
+		<CellInput
+			row={dr.rowOriginalIndex}
+			id={context.cellId({ row: dr.rowOriginalIndex, col: dc.colVisibleIndex })}
+			options={dc.col.data.options}
+			align={context.alignOf(dc.col.data)}
+		/>
 	{:else if children}
 		{@render children()}
 	{:else if dc.col.data.type === 'select'}

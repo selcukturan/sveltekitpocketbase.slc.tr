@@ -640,6 +640,7 @@ The list query may be paginated (`ListResult`, `{ items, … }`) or unpaginated 
 - While saving, the cell appears in a "saving" state (dimmed, italic).
 - Showing the new value immediately is SvelteKit's job (`withOverride`); the table does not keep its own pending value.
 - Selected range is preserved when data refreshes.
+- If data refreshes while editing and rows change places, the editor follows its record (typed text and caret are kept); the value is always written to the record where editing started. If the record is no longer in the list, editing is cancelled.
 
 ---
 
@@ -1054,7 +1055,7 @@ npm run test:e2e
 - **Test data:** Table tests rely on a large list (pagination, scrolling, Ctrl+End). If `demo_crud` has fewer than 1,000 records, `auth.setup.ts` seeds 10,000 random records (Batch API; same generator as the in-app "Add 10,000 records" button: `src/lib/app/demo-data.ts`). On a fresh setup, the first run takes a few extra seconds.
 - `datatable-demos.spec.ts`: opens every demo page, verifies the table renders, checks that the doc link points to the right section, checks the event log, default px widths, and that "Add 10,000 records" is visible only to developers.
 - As of this date, DataTable has 31 e2e tests:
-  - `datatable.spec.ts` (21): navigation, selection, range, multi-selection, copy/paste, editing and validation, focus preservation, events, footer, multi-sort, context menu (mouse and keyboard), row recycling (no nodes created while scrolling, content accurate), narrow column / narrow viewport layout.
+  - `datatable.spec.ts` (29): navigation, selection, range, multi-selection, copy/paste, editing and validation, focus preservation, events, footer, multi-sort, context menu (mouse and keyboard), row recycling (no nodes created while scrolling, content accurate), narrow column / narrow viewport layout.
   - `filter.spec.ts` (1): text, number range, and boolean filters combined; Clear.
   - `table-def.spec.ts` (2): column from definition is sortable, page-added column is not; column hidden via `override` can be shown from the menu.
   - `datatable-export.spec.ts` (8): button placement and `exportable={false}`; the downloaded file's ZIP is opened and its cells checked: all loaded rows and their order, hidden/actions/select columns, cell types (date and date-time with a different browser timezone), special texts, option labels (cell and file), disabled on an empty list, tooltip on a paginated list.

@@ -21,6 +21,8 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 ### Fixed
 
+- **Permissions: permissions granted to roles with level 1–299 were not applied.** The permissions screen showed "allowed" but the user got a 403: the `acl_roles` read rule did not let these users read even their own roles. For the same reason, demo roles with level 1–99 were not treated as demo (sending notifications was open, no daily limit). The rule now lets every active user read their own roles as well. **Upgrade:** the new migration `1797897600_acl_roles_own_role.js` is applied when PocketBase restarts. Permissions already granted to these roles take effect at that moment: review the role rows on the Permissions screen. If you changed the `acl_roles` list/view rule by hand, the migration overwrites it; add your conditions again. Test (acl-admin).
+- **Data table: a value could be written to the wrong record if the list refreshed while editing.** The editor kept the row's position; when the response to the previous save reordered the rows, the typed value went to whichever record had moved into that position. It now keeps the record's id: when the row moves, the editor, the typed text and the caret move with it; if the record is no longer in the list, editing is cancelled. Test (datatable).
 - **Tooltip and toast: error when a menu closes with Esc.** When a menu closed with Esc returned focus to its button, the tooltip could not open (`InvalidStateError`) and any toast on screen disappeared. The tooltip now opens after the browser's popover operation has finished, and the toast container retries if it cannot open at that moment. Test (tooltip).
 
 ## [0.2.2] - 2026-12-16

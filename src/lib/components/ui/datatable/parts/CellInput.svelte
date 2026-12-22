@@ -9,7 +9,8 @@
 	// Hücre düzenleyicisi (DataCell, düzenlenen hücrede bunu çizer). Durum context.editor'da (bkz. editing.svelte.ts).
 	// align: kolonun hizası (sayı/tarih sağda): düzenlerken metin yerinden oynamasın
 	// id: hücrenin id'si (hata mesajının bağlanacağı çapa adı ve aria-describedby için)
-	let { id, options, align = 'left' }: { id: string; options?: Column<TData>['options']; align?: Align } = $props();
+	// row: hücrenin satır sırası (satır taşınınca eskiyen input'u ayırt etmek için)
+	let { id, row, options, align = 'left' }: { id: string; row: number; options?: Column<TData>['options']; align?: Align } = $props();
 
 	const context = getTableContext<TData>();
 	const editor = context.editor;
@@ -32,7 +33,9 @@
 	const control: Attachment<HTMLInputElement | HTMLSelectElement> = (node) => {
 		node.focus({ preventScroll: true });
 		if (node instanceof HTMLInputElement && node.type === 'text') {
-			if (editing?.selectAll) node.select();
+			const caret = editor.takeCaret(); // tazelemede satır taşındı: kaldığı yerden
+			if (caret) node.setSelectionRange(...caret);
+			else if (editing?.selectAll) node.select();
 			else node.setSelectionRange(node.value.length, node.value.length);
 		}
 
@@ -56,9 +59,11 @@
 			}
 		});
 		const offBlur = on(node, 'blur', () => {
-			if (editor.editing) editor.commit(undefined, false);
+			// Satırı taşındığı için DOM'dan kalkan input da blur gönderir: düzenleme bitmedi, yeni yerinde sürer
+			if (editor.isAt(row)) editor.commit(undefined, false);
 		});
 		return () => {
+			if (node instanceof HTMLInputElement && node.type === 'text') editor.keepCaret(node.selectionStart ?? 0, node.selectionEnd ?? 0);
 			offKey();
 			offBlur();
 		};

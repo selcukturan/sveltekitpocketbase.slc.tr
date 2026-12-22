@@ -19,6 +19,8 @@ import type { Attachment } from 'svelte/attachments';
  *   (yerinde) kaydeder; Esc iptal eder. Her durumda odak grid'e (aktif hücreye) döner.
  * - Doğrulama (forms'taki preflight gibi): `validateCell` mesaj döndürürse kaydedilmez, düzenleyici açık kalır ve
  *   mesaj hücrenin altında gösterilir.
+ * - Düzenlenen satır sırasıyla değil kaydın id'siyle tutulur: düzenlerken liste tazelenip satırlar yer değiştirirse düzenleyici
+ *   kaydını izler, değer hep o kayda yazılır. Kayıt listeden çıktıysa düzenleme iptal olur (bkz. refreshed).
  * - Optimistik görünüm tablonun değil SvelteKit'in işidir: sayfa onCellEdit'te `query.withOverride` (bkz.
  *   ListState.updatesWith) ile yeni değeri hemen gösterir; istek hata verirse override kendiliğinden geri alınır.
  *   Tablo yalnızca istek sürerken hücreyi "kaydediliyor" olarak işaretler.
@@ -169,11 +171,20 @@ const parseBool = (text: string): { ok: true; value: boolean } | { ok: false } =
 };
 
 // badInput: tarayıcının tarih alanı geçersiz tarihte (31.02) value'yu '' yapar; boş (sil) ile karışmasın diye ayrıca tutulur
-type Editing = { row: number; col: number; kind: EditorKind; draft: string; initial: string; selectAll: boolean; badInput?: boolean; error?: string };
+type Editing<TData extends Row> = {
+	id: TData['id'];
+	col: number;
+	kind: EditorKind;
+	draft: string;
+	initial: string;
+	selectAll: boolean;
+	badInput?: boolean;
+	error?: string;
+};
 
 export class CellEditor<TData extends Row> {
 	readonly #host: EditorHost<TData>;
-	#editing = $state<Editing | undefined>(undefined);
+	#editing = $state<Editing<TData> | undefined>(undefined);
 	// Kaydedilen hücreler (`${id}\u0000${field}` → süren istek sayısı): yalnızca görünüm için ("kaydediliyor")
 	readonly #saving = new SvelteMap<string, number>();
 	// DataCell'den gelen hücre bazında düzenlenebilirlik (kayıt id + alan → boolean); kolondaki editable'ı geçersiz kılar.
@@ -188,7 +199,27 @@ export class CellEditor<TData extends Row> {
 		return this.#editing;
 	}
 
-	readonly isEditing = (row: number, col: number) => this.#editing?.row === row && this.#editing.col === col;
+	readonly isEditing = (id: TData['id'], col: number) => this.#editing?.id === id && this.#editing.col === col;
+
+	/** Düzenlenen kayıt şu an bu sırada mı (değilse o sıradaki input eskidir: satırı taşındı ya da listeden çıktı) */
+	readonly isAt = (row: number) => this.#editing !== undefined && this.#host.items()[row]?.id === this.#editing.id;
+
+	// Input'un imleci: satır taşınınca input yeni satırda yeniden kurulur, imleç ve seçim kaldığı yerden sürer
+	#caret: [number, number] | undefined;
+	readonly keepCaret = (start: number, end: number) => {
+		if (this.#editing) this.#caret = [start, end];
+	};
+	readonly takeCaret = () => {
+		const caret = this.#caret;
+		this.#caret = undefined;
+		return caret;
+	};
+
+	/** Liste tazelendi: düzenlenen kayıt artık listede yoksa düzenleme iptal olur (değer başka kayda yazılmaz). */
+	readonly refreshed = () => {
+		const editing = this.#editing;
+		if (editing && !this.#host.items().some((row) => row.id === editing.id)) this.cancel();
+	};
 
 	/**
 	 * DataCell'e bağlanır: o hücrenin düzenlenebilirliğini bildirir, hücre DOM'dan kalkınca kayıt silinir.
@@ -242,7 +273,8 @@ export class CellEditor<TData extends Row> {
 		const initial = toDraft(kind, current);
 		// Tarih ve liste yazılan karakteri kabul etmez: yalnızca açılır
 		const draft = typed !== undefined && (kind === 'text' || kind === 'number') ? typed : initial;
-		this.#editing = { row: pos.row, col: pos.col, kind, draft, initial, selectAll: typed === undefined };
+		this.#caret = undefined;
+		this.#editing = { id: row.id, col: pos.col, kind, draft, initial, selectAll: typed === undefined };
 		return true;
 	};
 
@@ -259,9 +291,10 @@ export class CellEditor<TData extends Row> {
 	readonly commit = (move?: { dr: number; dc: number }, refocus = true): boolean => {
 		const editing = this.#editing;
 		if (!editing) return true;
-		const row = this.#host.items()[editing.row];
+		const index = this.#host.items().findIndex((item) => item.id === editing.id);
+		const row = index >= 0 ? this.#host.items()[index] : undefined; // kayıt listeden çıktıysa kaydedilmez
 		const field = this.#host.column(editing.col)?.field;
-		if (editing.badInput) {
+		if (row && editing.badInput) {
 			editing.error = t('dt_invalid_value'); // 31.02 boş (null) olarak kaydedilmez; düzenleyici açık kalır
 			return false;
 		}
@@ -281,7 +314,7 @@ export class CellEditor<TData extends Row> {
 		}
 		this.#editing = undefined;
 		if (refocus) this.#host.focusGrid();
-		if (move) this.#host.move({ row: editing.row + move.dr, col: editing.col + move.dc });
+		if (move && row) this.#host.move({ row: index + move.dr, col: editing.col + move.dc });
 		return true;
 	};
 
