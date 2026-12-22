@@ -41,7 +41,8 @@ function applyLabels(app, record) {
 		const subject = labelOf(app, 'acl_roles', record.getString('role')) || labelOf(app, 'sys_users', record.getString('user')) || 'Herkes';
 		const resource = labelOf(app, 'acl_resources', record.getString('resource'));
 		const action = labelOf(app, 'acl_actions', record.getString('action'));
-		record.set('label', [subject, resource, action].join(' · '));
+		// Alan sınırı 200 karakter; rol, kullanıcı ve kaynak adları birlikte aşabilir (aşınca izin satırı kaydedilemezdi)
+		record.set('label', Array.from([subject, resource, action].join(' · ')).slice(0, 200).join(''));
 	}
 	if (record.collection().name === 'sys_users') {
 		const fullName = [record.getString('name'), record.getString('surname')].join(' ').replace(/\s+/g, ' ').trim();
@@ -56,10 +57,35 @@ function applyLabels(app, record) {
 	}
 }
 
+/**
+ * Kaynak güncellenirken: actions listesinden çıkarılan işlemlerin izin satırları da silinir (işlem geri eklenince eski
+ * izinler kendiliğinden canlanmasın). İkisi tek işlemde (transaction): biri olmazsa diğeri de olmaz.
+ */
+function saveResource(e) {
+	const actions = e.record.getStringSlice('actions');
+	const removed = e.record
+		.original()
+		.getStringSlice('actions')
+		.filter((id) => !actions.includes(id));
+	if (removed.length === 0) return e.next();
+
+	const app = e.app;
+	app.runInTransaction((tx) => {
+		e.app = tx;
+		e.next();
+		for (const action of removed) {
+			const rows = tx.findRecordsByFilter('acl_permissions', 'resource = {:resource} && action = {:action}', '', 0, 0, { resource: e.record.id, action });
+			for (const row of rows) tx.delete(row);
+		}
+	});
+	e.app = app;
+}
+
 module.exports = {
 	hello: (name) => {
 		console.log('Hello ' + name);
 	},
 	normalizeSearch,
-	applyLabels
+	applyLabels,
+	saveResource
 };

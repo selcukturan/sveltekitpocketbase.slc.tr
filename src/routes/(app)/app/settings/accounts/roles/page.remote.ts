@@ -2,7 +2,7 @@ import { query, form, command, requested } from '$app/server';
 import { error, invalid } from '@sveltejs/kit';
 import { ResultAsync } from 'neverthrow';
 import { Collections } from '#lib/types/pocketbase-types.js';
-import { requirePermission, getAcl } from '#lib/server/acl.js';
+import { requirePermission, getAcl, invalidateAcl } from '#lib/server/acl.js';
 import { throwError, throwFormError, mapUnknownToError } from '#lib/server/error.js';
 import { pb, read, sendInBatches } from '#lib/server/pb-helpers.js';
 import { withinCeiling } from '#lib/app/acl/access.js';
@@ -23,6 +23,7 @@ const fail = (message: string): never => error(400, message, { type: 'general', 
 
 async function refresh() {
 	await requested(getRoles, 1).refreshAll();
+	invalidateAcl();
 	void getMyAccess().refresh(); // kendi rolünün adı ya da seviyesi değişmiş olabilir
 }
 

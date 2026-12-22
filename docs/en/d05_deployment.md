@@ -59,6 +59,8 @@ The **single source of truth** for production settings is [`.env.production`](..
 | `SESSION_COOKIE`  | `slc_sess` (default)       | Name of the session cookie. If multiple apps run on the same host, give each a distinct name (cookies do not distinguish ports). Changing it requires users to sign in once again.                  |
 | `DEMO_RESET_CRON` | `0 1 * * *`                | For the live demo only: resets demo data on this schedule (cron format, UTC time) ([d02 — Nightly reset for live demo](./d02_layout.md#initial-seed-data)). **Delete this line in your own setup.** |
 
+`PB_BACKEND_URL` and `SESSION_COOKIE` are read at runtime: they must be passed to the container as environment variables (`env_file` does this), and changing them does not require rebuilding the image. Without `PB_BACKEND_URL` the app does not start.
+
 The compose file deliberately contains no `${...}` placeholders and hardcodes the ports. Reason: platforms like Coolify auto-create an empty UI variable for every `${VAR}`; an empty value overrides the file and causes errors like `Invalid ORIGIN: ''` or `413` on every POST.
 
 ## Deploying with Docker Compose

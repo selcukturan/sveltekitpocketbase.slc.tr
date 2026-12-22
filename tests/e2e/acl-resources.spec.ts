@@ -1,5 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { superuserLogin, list, remove, roleOf, createUser, loginAs } from './helpers/pb-admin.ts';
+import { superuserLogin, api, list, remove, roleOf, createUser, loginAs } from './helpers/pb-admin.ts';
 
 // Kaynak (menü) ve işlem düzenleme ekranı (Ayarlar → Sistem → Kaynaklar). Geçici bir yönetici (Admin rolü) ile yazılır;
 // testin oluşturduğu kaynak ve işlemlerin anahtarı zz_e2e_ ile başlar ve test sonunda silinir.
@@ -91,7 +91,13 @@ test('kaynak oluşturma: kurallar alanın altında (sayfa adresi yoksa), geçerl
 	await page.keyboard.press('Enter');
 	await page.keyboard.press('Control+a');
 	await page.keyboard.type('E2E özellik 2');
+	const saved = page.waitForResponse((r) => r.request().method() === 'POST' && /updateResourceCells/.test(r.url()));
 	await page.keyboard.press('Enter');
+	// Yanıt tabloyu (getResources) ve kullanıcının menüsünü (getMyAccess) yeni adla taşır; eski ad kalırsa menü eski kalmıştır
+	const body = await (await saved).text();
+	expect(body).toContain('getMyAccess');
+	expect(body).toContain('E2E özellik 2');
+	expect(body).not.toMatch(/E2E özellik(?! 2)/);
 	await expect.poll(async () => (await list('acl_resources', `key = "${KEY}"`))[0].label).toBe('E2E özellik 2');
 
 	// Sil (onaylı)
@@ -100,6 +106,28 @@ test('kaynak oluşturma: kurallar alanın altında (sayfa adresi yoksa), geçerl
 	await expect(rowOf(resources(page), KEY)).toHaveCount(0);
 	expect(await list('acl_resources', `key = "${KEY}"`)).toEqual([]);
 	await page.context().close();
+});
+
+test('kaynaktan çıkarılan işlemin izinleri de silinir, geri eklenince canlanmaz; uzun adlı rolün izni kaydedilir', async () => {
+	const [access] = await list('acl_actions', 'key = "access"');
+	const [view] = await list('acl_actions', 'key = "view"');
+	const post = (collection: string, data: object) => api(`collections/${collection}/records`, { method: 'POST', body: JSON.stringify(data) });
+	const role = await post('acl_roles', { type: 'user', level: 101, status: 'active', label: `E2E ${stamp} `.padEnd(250, 'x') });
+	try {
+		const resource = await post('acl_resources', { key: `${KEY}.izin`, label: 'E2E izin', kind: 'feature', sort: 9999, active: true, actions: [access.id, view.id] });
+		for (const action of [access.id, view.id]) {
+			const row = await post('acl_permissions', { resource: resource.id, action, role: role.id, effect: 'allow' });
+			expect(row.label).toHaveLength(200); // alan sınırı: uzun etiket kırpılır
+		}
+		const setActions = (actions: string[]) => api(`collections/acl_resources/records/${resource.id}`, { method: 'PATCH', body: JSON.stringify({ actions }) });
+		const granted = async () => (await list('acl_permissions', `resource = "${resource.id}"`)).map((p) => p.action);
+		await setActions([access.id]);
+		expect(await granted()).toEqual([access.id]);
+		await setActions([access.id, view.id]);
+		expect(await granted()).toEqual([access.id]);
+	} finally {
+		await remove('acl_roles', role.id);
+	}
 });
 
 test('alt kaynağı olan silinemez; hücrede kural ihlali (gruba adres) reddedilir', async ({ browser }) => {

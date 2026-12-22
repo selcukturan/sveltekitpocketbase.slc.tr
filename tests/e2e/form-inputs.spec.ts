@@ -87,6 +87,27 @@ test('her alanın erişilebilir adı etiketinden gelir; ilk açılışta hata g�
 	await expect(form.getByRole('button', { name: 'Sıfırla' })).toBeDisabled();
 });
 
+test('şema: çözülemeyen tarih ve http(s) olmayan adres hatadır (sessizce boşalmaz, geçmez)', async ({ page }) => {
+	await page.goto(URL);
+	// Şema geliştirme sunucusundan yüklenir ('#lib' yolları Playwright'ta çözülmez); sonuç: ilk hata mesajı ya da çıktı
+	const check = (schema: 'date' | 'datetime' | 'url', value: string) =>
+		page.evaluate(
+			async ([file, schema, value]) => {
+				const result = (await import(/* @vite-ignore */ file))[schema]['~standard'].validate(value);
+				return (result.issues?.[0].message ?? result.value) as string;
+			},
+			['/src/lib/app/schemas/base.ts', schema, value]
+		);
+	for (const bad of ['2025-02-31', 'abc']) expect(await check('date', bad), bad).toBe('err_invalid_date');
+	for (const bad of ['2025-02-31T10:00', 'abc']) expect(await check('datetime', bad), bad).toBe('err_invalid_datetime');
+	expect(await check('date', '')).toBe('');
+	expect(await check('datetime', '')).toBe('');
+	expect(await check('date', '2025-02-28')).toBe('2025-02-28 00:00:00.000Z');
+
+	for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'ftp://a.co/b', 'abc']) expect(await check('url', bad), bad).toBe('err_invalid_url');
+	for (const good of ['', 'https://a.co/b?c=1', 'http://localhost:5173', 'HTTPS://A.CO']) expect(await check('url', good)).toBe(good);
+});
+
 test('doğrulama: zorunlu alan, e-posta ve url biçimi; hatalı form gönderilmez', async ({ page }) => {
 	const form = await openCreate(page);
 	await form.getByRole('button', { name: 'Oluştur' }).click();

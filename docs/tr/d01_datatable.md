@@ -201,7 +201,7 @@ export const TABLE = defineTable({
 	defaultSort: 'text_required', // sortable alanlardan; '-alan' azalan, çoklu: '-number_optional,text_required'
 	columns: {
 		id: { label: 'dt_id', sortable: true },
-		text_required: { label: 'dt_text_required', sortable: true, filter: true, edit: v.pipe(v.string(), v.trim(), v.nonEmpty('Bu alan zorunludur.')) },
+		text_required: { label: 'dt_text_required', sortable: true, filter: true, edit: v.pipe(v.string(), v.trim(), v.nonEmpty('err_required')) },
 		number_optional: { label: 'dt_number_optional', type: 'number', width: '130px', sortable: true, filter: true, edit: true },
 		select_optional_single: { options: Object.values(Options), filter: true, edit: true },
 		bool_optional: { type: 'bool', filter: true, edit: true, editable: (row) => !row.locked }, // satır kuralı
@@ -622,11 +622,11 @@ const cellEdit = dt.createCellEdit({ list, table: TABLE, save: updateCells, onEr
 
 `dt.createCellEdit` DataTable'a üç özellik verir:
 
-| Özellik        | Ne yapar                                                                                                                        |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `validateCell` | Kayıttan önce `TABLE.cellEditSchema` ile doğrular; mesaj dönerse düzenleyici açık kalır, mesaj hücrenin altında görünür.        |
-| `onCellEdit`   | Tek hücreyi `save([düzenleme])` ile kaydeder; yeni değer `list.updatesWith` ile hemen görünür, hata olursa SvelteKit geri alır. |
-| `onCellsEdit`  | Yapıştırma: tek istek. Geçersiz hücre sayısı `onError(null, 'N hücre yapıştırılamadı')` ile bildirilir.                         |
+| Özellik        | Ne yapar                                                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `validateCell` | Kayıttan önce `TABLE.cellEditSchema` ile doğrular; mesaj dönerse düzenleyici açık kalır, mesaj hücrenin altında görünür (çeviri anahtarıysa çevrilir). |
+| `onCellEdit`   | Tek hücreyi `save([düzenleme])` ile kaydeder; yeni değer `list.updatesWith` ile hemen görünür, hata olursa SvelteKit geri alır.                        |
+| `onCellsEdit`  | Yapıştırma: tek istek. Geçersiz hücre sayısı `onError(null, 'N hücre yapıştırılamadı')` ile bildirilir.                                                |
 
 Kayıt hatası `onError(error)` ile bildirilir (`toaster.error` bu imzaya uyar).
 

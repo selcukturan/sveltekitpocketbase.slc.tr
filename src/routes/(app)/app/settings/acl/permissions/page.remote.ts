@@ -1,7 +1,7 @@
 import { query, command, requested } from '$app/server';
 import { error } from '@sveltejs/kit';
 import { Collections } from '#lib/types/pocketbase-types.js';
-import { requirePermission, getAcl } from '#lib/server/acl.js';
+import { requirePermission, getAcl, invalidateAcl } from '#lib/server/acl.js';
 import { throwError } from '#lib/server/error.js';
 import { pb, read, sendInBatches } from '#lib/server/pb-helpers.js';
 import { resolvePermissions, can, withinCeiling, type AclAction, type AclPermission, type AclResource, type AclRole } from '#lib/app/acl/access.js';
@@ -138,6 +138,7 @@ export const setPermissions = command(setPermissionsSchema, async ({ subject: va
 	if (failure) throwError(failure);
 
 	await requested(getPermissionMatrix, 1).refreshAll();
+	invalidateAcl();
 	void getMyAccess().refresh();
 	return { saved: edits.length };
 });

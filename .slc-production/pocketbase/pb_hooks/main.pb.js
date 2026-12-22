@@ -24,6 +24,11 @@ onRecordUpdate((e) => {
 	e.next();
 });
 
+// Kaynaktan çıkarılan işlemin izin satırları da silinir (utils.saveResource)
+onRecordUpdate((e) => {
+	require(`${__hooks}/utils.js`).saveResource(e);
+}, 'acl_resources');
+
 // Canlı demo: demo verisini periyodik sıfırlar (utils yerine demo_reset.js). Yalnızca DEMO_RESET_CRON tanımlıysa
 // (.env.production; cron biçimi, saat UTC). Geliştirmede ve kendi kurulumunuzda tanımlı değilse hiçbir şey yapmaz.
 if ($os.getenv('DEMO_RESET_CRON')) {

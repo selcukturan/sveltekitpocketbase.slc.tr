@@ -224,6 +224,8 @@ Her builder PocketBase'deki bir alan tipine karşılık gelir. Varsayılan olara
 
 \* `decimals` PocketBase'de yoktur; en fazla ondalık basamak sayısını sınırlar ve UI'daki `step` değerini belirler (`decimals: 2` → `0.01`).
 
+**Date, Datetime, Url:** çözülemeyen tarih (`2025-02-31`) hatadır, boş sayılmaz. Url yalnızca `http://` ve `https://` adreslerini kabul eder (`javascript:`, `data:`, `ftp:` reddedilir).
+
 **Number'da geçersiz metin:** Tarayıcı `type="number"` alanında geçersiz ya da yarım metin için (`123.`, `-`, `1-2`) değeri boş verir. Sarmalayıcı bunu sessizce 0 göndermez: gizli input `NaN` gönderir, şema "geçerli bir sayı girin" der. Yazarken bu hata gösterilmez (bir sonraki tuşla metin geçerli olabilir); alandan çıkınca ya da gönderimde gösterilir, metin düzelince hemen kalkar. Ondalık ayracını tarayıcı yönetir (nokta da virgül de kabul edilir).
 
 Tüm builder'lar ayrıca `message` seçeneği alır. Bu, "zorunlu" hatasının mesajını değiştirir.

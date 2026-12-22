@@ -201,7 +201,7 @@ export const TABLE = defineTable({
 	defaultSort: 'text_required', // from sortable fields; '-field' descending, multi: '-number_optional,text_required'
 	columns: {
 		id: { label: 'dt_id', sortable: true },
-		text_required: { label: 'dt_text_required', sortable: true, filter: true, edit: v.pipe(v.string(), v.trim(), v.nonEmpty('This field is required.')) },
+		text_required: { label: 'dt_text_required', sortable: true, filter: true, edit: v.pipe(v.string(), v.trim(), v.nonEmpty('err_required')) },
 		number_optional: { label: 'dt_number_optional', type: 'number', width: '130px', sortable: true, filter: true, edit: true },
 		select_optional_single: { options: Object.values(Options), filter: true, edit: true },
 		bool_optional: { type: 'bool', filter: true, edit: true, editable: (row) => !row.locked }, // row rule
@@ -622,11 +622,11 @@ const cellEdit = dt.createCellEdit({ list, table: TABLE, save: updateCells, onEr
 
 `dt.createCellEdit` supplies three props to DataTable:
 
-| Prop           | What it does                                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `validateCell` | Validates with `TABLE.cellEditSchema` before saving; if a message is returned, the editor stays open and displays it under the cell. |
-| `onCellEdit`   | Saves a single cell via `save([edit])`; displays the new value immediately with `list.updatesWith`, and SvelteKit reverts on error.  |
-| `onCellsEdit`  | Paste: single request. Invalid cell count is reported via `onError(null, 'N cells could not be pasted')`.                            |
+| Prop           | What it does                                                                                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `validateCell` | Validates with `TABLE.cellEditSchema` before saving; if a message is returned, the editor stays open and displays it under the cell (translated if it is a translation key). |
+| `onCellEdit`   | Saves a single cell via `save([edit])`; displays the new value immediately with `list.updatesWith`, and SvelteKit reverts on error.                                          |
+| `onCellsEdit`  | Paste: single request. Invalid cell count is reported via `onError(null, 'N cells could not be pasted')`.                                                                    |
 
 Save errors are reported via `onError(error)` (`toaster.error` matches this signature).
 

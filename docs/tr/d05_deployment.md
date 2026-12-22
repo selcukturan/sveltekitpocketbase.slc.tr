@@ -59,6 +59,8 @@ Uygulama iki Docker konteynerinden oluşur ([`docker-compose-production.yml`](..
 | `SESSION_COOKIE`  | `slc_sess` (varsayılan)    | Oturum çerezinin adı. Aynı makinede birden çok uygulama çalışıyorsa her birine farklı ad verin (çerezler portu ayırt etmez). Değiştirilirse kullanıcılar bir kez yeniden giriş yapar.                |
 | `DEMO_RESET_CRON` | `0 1 * * *`                | Yalnızca canlı demo için: demo verisini bu zamanlamayla (cron, saat UTC) sıfırlar ([d02 — Canlı demonun gece sıfırlanması](./d02_layout.md#başlangıç-verisi)). **Kendi kurulumunuzda satırı silin.** |
 
+`PB_BACKEND_URL` ve `SESSION_COOKIE` çalışma anında okunur: konteynere ortam değişkeni olarak verilmeli (`env_file` bunu yapar), değiştirmek için imajı yeniden derlemek gerekmez. `PB_BACKEND_URL` verilmezse uygulama açılmaz.
+
 Compose dosyasında bilerek hiç `${...}` yer tutucusu yoktur ve portlar sabit yazılıdır. Sebebi: Coolify gibi platformlar her `${DEĞİŞKEN}` için arayüzde boş bir değişken açar; boş değer dosyadakini ezer ve uygulama `Invalid ORIGIN: ''` ya da her POST'ta `413` gibi hatalar verir.
 
 ## Docker Compose ile kurulum

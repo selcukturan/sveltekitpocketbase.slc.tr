@@ -224,6 +224,8 @@ Each builder corresponds to a PocketBase field type. By default `required: true`
 
 \* `decimals` does not exist in PocketBase; it limits the maximum number of decimal places and sets the UI `step` value (`decimals: 2` → `0.01`).
 
+**Date, Datetime, Url:** a date that cannot be parsed (`2025-02-31`) is an error, not an empty value. Url accepts only `http://` and `https://` addresses (`javascript:`, `data:`, `ftp:` are rejected).
+
 **Invalid text in Number:** For invalid or incomplete text (`123.`, `-`, `1-2`) in a `type="number"` input, the browser reports an empty value. The wrapper does not silently submit 0: a hidden input sends `NaN`, and the schema reports "please enter a valid number". This error is not shown while typing (the next keystroke may make the text valid); it is shown on blur or submit, and clears immediately once the text becomes valid. The decimal separator is handled by the browser (both dot and comma are accepted).
 
 All builders also accept a `message` option, which overrides the "required" error message.

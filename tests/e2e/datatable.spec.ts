@@ -290,9 +290,11 @@ test('hücre düzenleme: yazma/F2/Enter/Esc, sayı, liste, tarih, bool ve doğru
 	await page.keyboard.press('Enter');
 	await expect(editor).toBeVisible();
 	await expect(editor).toHaveAttribute('aria-invalid', 'true');
-	await expect(page.getByRole('alert').filter({ hasText: 'Bu alan zorunludur.' })).toBeVisible();
+	await expect(page.getByRole('alert').filter({ hasText: 'Bu alan gereklidir.' })).toBeVisible();
 	await page.keyboard.type('b'); // yazınca mesaj kalkar
-	await expect(page.getByRole('alert').filter({ hasText: 'Bu alan zorunludur.' })).toHaveCount(0);
+	await expect(page.getByRole('alert').filter({ hasText: 'Bu alan gereklidir.' })).toHaveCount(0);
+	await page.keyboard.press('Enter'); // formdaki en az 3 karakter kuralı; {min} çeviride dolar
+	await expect(page.getByRole('alert').filter({ hasText: 'Lütfen en az 3 karakter girin.' })).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(editor).toHaveCount(0);
 	await expect(cell(page, 0, 3)).toHaveText('aaa yeni');

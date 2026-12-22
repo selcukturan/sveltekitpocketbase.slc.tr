@@ -1,4 +1,6 @@
 import * as v from 'valibot';
+import * as base from '#lib/app/schemas/base.js';
+import { errorKeys } from '#lib/app/schemas/inputs/meta.js';
 import * as input from '#lib/app/schemas/inputs/index.js';
 import { Collections } from '#lib/types/pocketbase-types.js';
 import { DemoCrudSelectOptionalMultipleOptions, DemoCrudSelectOptionalSingleOptions } from '#lib/types/pocketbase-types.js';
@@ -43,12 +45,12 @@ export const TABLE = defineTable({
 		id: { label: 'dt_id', sortable: true },
 		text_required: {
 			label: 'dt_text_required',
-
 			sortable: true,
 			filter: true,
-			edit: v.pipe(v.string(), v.trim(), v.nonEmpty('Bu alan zorunludur.'), v.minLength(3, 'Lütfen en az 3 karakter girin.'))
+			// Formdaki kuralların aynısı (createFormSchema)
+			edit: v.pipe(base.text, v.trim(), v.nonEmpty(errorKeys.required), v.minLength(3, errorKeys.minLength), v.maxLength(255, errorKeys.maxLength))
 		},
-		text_optional: { label: 'dt_text_optional', sortable: true, filter: true, edit: true },
+		text_optional: { label: 'dt_text_optional', sortable: true, filter: true, edit: v.pipe(base.text, v.trim(), v.maxLength(255, errorKeys.maxLength)) },
 		number_optional: { label: 'dt_number_optional', type: 'number', sortable: true, filter: true, edit: true },
 		select_optional_single: { label: 'dt_select_optional_single', options: singleOptions, sortable: true, filter: true, edit: true },
 		select_optional_multiple: { label: 'dt_select_optional_multiple', type: 'list', sortable: true },

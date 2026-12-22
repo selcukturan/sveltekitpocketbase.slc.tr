@@ -14,6 +14,7 @@ import type { CellEditEvent } from './editing.svelte.js';
  * <dt.DataTable {list} {columns} {...cellEdit} />
  *
  * - validateCell: kaydetmeden önce aynı şemayla doğrular (TABLE.cellEditSchema); mesaj dönerse düzenleyici açık kalır.
+ *   Şemadaki mesaj çeviri anahtarı olabilir (errorKeys).
  * - onCellEdit / onCellsEdit: kaydeder. Yeni değer sunucu yanıtı beklenmeden gösterilir (list.updatesWith); sunucu listeyi
  *   tazeleyince gerçek veri gelir, hata olursa SvelteKit bu geçici değeri geri alır.
  * - Yapıştırmada geçersiz hücreler tabloda elenir; sayısı onError(null, mesaj) ile bildirilir.
@@ -67,7 +68,10 @@ export function createCellEdit<TResult extends ListResultOf>({ list, table, save
 	return {
 		validateCell: (e: CellEditEvent<TData>) => {
 			const result = v.safeParse(table.cellEditSchema, toEdit(e));
-			return result.success ? undefined : result.issues[0].message;
+			if (result.success) return undefined;
+			// Mesaj çeviri anahtarı olabilir (err_min_length → {min}); sınır değeri valibot'un requirement'ından. Anahtar değilse olduğu gibi
+			const { message, requirement } = result.issues[0];
+			return t(message, typeof requirement === 'number' ? { min: requirement, max: requirement } : undefined, message);
 		},
 		onCellEdit: (e: CellEditEvent<TData>) => commit([e]),
 		onCellsEdit: async (events: CellEditEvent<TData>[], { invalid }: { invalid: number }) => {

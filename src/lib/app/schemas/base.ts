@@ -40,7 +40,8 @@ export const email = v.union([
 ]); // Uzunluk sınırı builder'da (inputs/email.ts) verilir
 export const url = v.union([
 	v.literal(''), // Boş string ise kabul et
-	v.pipe(v.string(), v.url(errorKeys.invalidUrl)) // Değilse url formatı ara
+	// Değilse url formatı ara; yalnızca http ve https (v.url javascript: ve data: adreslerini de geçerli sayar)
+	v.pipe(v.string(), v.url(errorKeys.invalidUrl), v.regex(/^https?:\/\//i, errorKeys.invalidUrl))
 ]); // Uzunluk sınırı builder'da (inputs/url.ts) verilir
 // ########################### END STRING ###########################
 
@@ -58,8 +59,10 @@ export const bool = v.boolean(errorKeys.invalidBool);
 // ########################### END BOOLEAN ###########################
 
 // ########################### BEGIN DATE ###########################
+// Çözülemeyen değer (31 Şubat, 'abc') hatadır: parse '' döndürür, denetlenmezse alan sessizce boşalırdı
 export const date = v.pipe(
 	v.string(),
+	v.check((input) => input === '' || parseDateInputToIso(input) !== '', errorKeys.invalidDate),
 	v.transform((input) => parseDateInputToIso(input)),
 	v.custom((input) => {
 		if (input === '') return true;
@@ -71,6 +74,7 @@ export const date = v.pipe(
 // ########################### BEGIN DATETIME ###########################
 export const datetime = v.pipe(
 	v.string(),
+	v.check((input) => input === '' || parseDatetimeInputToIso(input) !== '', errorKeys.invalidDatetime),
 	v.transform((input) => parseDatetimeInputToIso(input)),
 	v.custom((input) => {
 		if (input === '') return true;

@@ -2,7 +2,7 @@ import { query, form, command, requested } from '$app/server';
 import { error, invalid } from '@sveltejs/kit';
 import { ResultAsync } from 'neverthrow';
 import { Collections } from '#lib/types/pocketbase-types.js';
-import { requirePermission } from '#lib/server/acl.js';
+import { requirePermission, invalidateAcl } from '#lib/server/acl.js';
 import { pageExists } from '#lib/server/routes.js';
 import { throwError, throwFormError, mapUnknownToError } from '#lib/server/error.js';
 import { pb, read, sendInBatches } from '#lib/server/pb-helpers.js';
@@ -46,6 +46,7 @@ async function context() {
 // Yazmalardan sonra: istemcinin istediği tablolar ve kullanıcının menüsü (kaynaklar menüdür) aynı yanıtta tazelenir
 async function refresh() {
 	await requested(getResources, 1).refreshAll();
+	invalidateAcl();
 	void getMyAccess().refresh();
 }
 

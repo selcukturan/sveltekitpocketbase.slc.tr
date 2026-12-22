@@ -52,6 +52,14 @@ export function getAcl(): Promise<Acl> {
 	return acl;
 }
 
+/**
+ * Yetki verisi (kaynak, izin, rol) yazıldıktan sonra, getMyAccess().refresh()'ten önce: aynı istekteki getAcl() yeniden
+ * okur. Çağrılmazsa yazmadan önce (requirePermission) okunan eski menü ve izinler istemciye geri gider.
+ */
+export function invalidateAcl(): void {
+	cache.delete(getRequestEvent().locals);
+}
+
 // Bakım modunu kapatabilenler (ayarları güncelleme izni) uygulamayı kullanmaya devam eder.
 const MAINTENANCE_RESOURCE = 'settings.system.application';
 
