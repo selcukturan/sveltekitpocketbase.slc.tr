@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 // yok). Bu depoyu temel alan uygulamalar kendi kaynaklarını ayrı migration'la ya da ekrandan ekler; onların izinleri
 // farklı olabilir, bu yüzden "Herkes → izinli" beklentisi yalnızca buradakilere uygulanır (acl-data.spec.ts).
 // Bu depoya yeni bir migration'la kaynak eklenirse o migration'ın listesi de buraya eklenmeli.
-const MIGRATIONS = ['.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js', '.slc-production/pocketbase/pb_migrations/1797587716_dev_drawer_form.js'];
+const MIGRATIONS = ['.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js'];
 
 // [key, parentKey, kind, label, icon, href, sort, actions?]
 type Row = [key: string, parent: string | null, kind: string, label: string, icon: string, href: string, sort: number, actions?: string[]];

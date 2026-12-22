@@ -11,6 +11,7 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 ### Değişti
 
 - **Svelte'in kullanımdan kaldırdığı yazımlar temizlendi** (`npm run check`: 86 uyarı → 0). `{@const x = …}` → `{const x = $derived(…)}`, `class:ad={koşul}` → `class={[…, koşul && 'ad']}`, giriş formunda `use:enhance` → `{@attach fromAction(enhance, …)}`. Davranış ve görünüm aynı.
+- **Migration'lar kurulum dosyalarında toplandı.** 0.2.3'ün dört ek migration'ı (`1797…`) `_initial_` dosyalarına işlendi ve silindi; temiz kurulumun sonucu 0.2.3 ile aynı. **Yükseltme:** 0.2.3'ü çalıştırmış kurulumlarda yapılacak bir şey yok. **0.2.2 ya da daha eskisinden geliyorsanız önce 0.2.3'e geçip PocketBase'i bir kez başlatın, sonra bu sürüme geçin:** doğrudan geçilirse 0.2.3'ün yetki kuralı düzeltmeleri, bildirim ve dosya sınırları ve Drawer Form menüsü veritabanına hiç uygulanmaz (`_initial_` dosyaları var olan veritabanında yeniden çalışmaz).
 
 ## [0.2.3] - 2026-12-22
 

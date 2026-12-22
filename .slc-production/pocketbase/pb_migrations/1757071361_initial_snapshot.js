@@ -28,6 +28,8 @@
  * - Menü, işlemler ve izinler (acl_*): 1757107394_initial_acl.js
  * - Kontrol: temiz kurulumun ayarlarını (/api/settings) ve başlangıç kayıtlarını (rollerin level değerleri dahil)
  *   eski veritabanıyla karşılaştır; `npm run test:e2e` temiz veritabanında geçmeli (test verisini auth.setup ekler).
+ * - Yalnızca yayımlanmış migration'ları topla ve CHANGELOG'a yaz: `_initial_` dosyaları var olan veritabanında yeniden
+ *   çalışmaz; daha eski sürümden gelen kurulum önce o migration'ları içeren son sürümü çalıştırmalı.
  *
  */
 migrate(

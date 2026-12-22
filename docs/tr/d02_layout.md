@@ -342,7 +342,7 @@ Neden PocketBase kuralı değil de sunucu kodu: "kişisel `deny` rolü ezer" man
 
 ### Başlangıç verisi
 
-[`1757107394_initial_acl.js`](../../.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js) (0.2.0 öncesi tüm migration'lar kurulum dosyalarına toplandı; şema `1757071360_initial_snapshot.js`'te):
+[`1757107394_initial_acl.js`](../../.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js) (0.2.3'e kadarki tüm migration'lar kurulum dosyalarına toplandı; şema `1757071360_initial_snapshot.js`'te):
 
 - **İşlemler:** 7 işlem (erişim, listeleme, görüntüleme, oluşturma, güncelleme, silme, dışa aktarma).
 - **Kaynaklar:** menü ağacı (alt menüsü olan modüllerin ve grupların `href`'i ve işlemi yok: raydaki bağlantı kullanıcının görebildiği ilk sayfaya gider) ve uygulama özellikleri (`app.language`, `app.notifications`, `app.notifications.remove_all`, `app.refresh`, `demo.seed`). Sayfa ve özelliklerde varsayılan işlem erişim; CRUD sayfasında yedi işlemin hepsi, uygulama ayarlarında ve İzinler'de erişim/görüntüleme/güncelleme, Kaynaklar ve İşlemler'de erişim/görüntüleme/oluşturma/güncelleme/silme.

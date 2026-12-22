@@ -11,6 +11,7 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 ### Changed
 
 - **Syntax deprecated by Svelte removed** (`npm run check`: 86 warnings → 0). `{@const x = …}` → `{const x = $derived(…)}`, `class:name={condition}` → `class={[…, condition && 'name']}`, and `use:enhance` → `{@attach fromAction(enhance, …)}` in the login form. Behavior and appearance are unchanged.
+- **Migrations consolidated into the setup files.** The four additional migrations of 0.2.3 (`1797…`) were folded into the `_initial_` files and deleted; a clean install ends up the same as with 0.2.3. **Upgrade:** installs that have already run 0.2.3 need to do nothing. **If you are on 0.2.2 or older, update to 0.2.3 first and start PocketBase once, then move to this version:** if you skip that step, the permission rule fixes, the notification and file limits and the Drawer Form menu entry of 0.2.3 are never applied to your database (`_initial_` files do not run again on an existing database).
 
 ## [0.2.3] - 2026-12-22
 

@@ -969,14 +969,14 @@ migrate(
 				id: 'pbc_1452049888',
 				indexes: [],
 				listRule:
-					'// rol: aktif, demo rolü, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(\n  @request.auth.role.level ?= 0 ||\n  @request.auth.role.level ?>= 300\n)',
+					'// rol: aktif; kendi rolleri; demo rolü (0), admin ve üstü roller hepsini.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(\n  id ?= @request.auth.role.id ||\n  @request.auth.role.level ?= 0 ||\n  @request.auth.role.level ?>= 300\n)',
 				name: 'acl_roles',
 				system: false,
 				type: 'base',
 				updateRule:
 					'// rol: aktif, admin ve üstü; rolün eski ve yeni seviyesi kendi seviyesini aşamaz.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300 &&\n@request.auth.role.level >= level &&\n(@request.body.level:isset = false || @request.auth.role.level >= @request.body.level)',
 				viewRule:
-					'// rol: aktif, demo rolü, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(\n  @request.auth.role.level ?= 0 ||\n  @request.auth.role.level ?>= 300\n)'
+					'// rol: aktif; kendi rolleri; demo rolü (0), admin ve üstü roller hepsini.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(\n  id ?= @request.auth.role.id ||\n  @request.auth.role.level ?= 0 ||\n  @request.auth.role.level ?>= 300\n)'
 			},
 			{
 				createRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"',
@@ -1002,8 +1002,8 @@ migrate(
 						hidden: false,
 						id: 'file836289296',
 						maxSelect: 10,
-						maxSize: 0,
-						mimeTypes: [],
+						maxSize: 1048576,
+						mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'],
 						name: 'file_optional_multiple',
 						presentable: false,
 						protected: false,
@@ -1017,8 +1017,8 @@ migrate(
 						hidden: false,
 						id: 'file1983793240',
 						maxSelect: 0,
-						maxSize: 0,
-						mimeTypes: [],
+						maxSize: 1048576,
+						mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'],
 						name: 'file_optional_single',
 						presentable: false,
 						protected: false,
@@ -1518,7 +1518,7 @@ migrate(
 						help: '',
 						hidden: false,
 						id: 'relation3074823948',
-						maxSelect: 100,
+						maxSelect: 100000,
 						minSelect: 0,
 						name: 'read_by',
 						presentable: false,
@@ -1532,7 +1532,7 @@ migrate(
 						help: '',
 						hidden: false,
 						id: 'relation3490478822',
-						maxSelect: 10,
+						maxSelect: 100000,
 						minSelect: 0,
 						name: 'remove_by',
 						presentable: false,
@@ -1698,7 +1698,7 @@ migrate(
 				name: 'sys_settings',
 				system: false,
 				type: 'base',
-				updateRule: '// rol: aktif, tüm roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active"',
+				updateRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
 				viewRule: ''
 			},
 			{
@@ -2018,8 +2018,10 @@ migrate(
 				viewRule: '@request.auth.id != ""'
 			},
 			{
-				createRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
-				deleteRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
+				createRule:
+					'// rol: aktif, admin ve üstü; satırın rolünün ya da kullanıcısının seviyesi kendi seviyesini aşamaz.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300 &&\n(role = "" || @request.auth.role.level >= role.level) &&\n(user = "" || user.role:length = 0 || @request.auth.role.level >= user.role.level)',
+				deleteRule:
+					'// rol: aktif, admin ve üstü; satırın rolünün ya da kullanıcısının seviyesi kendi seviyesini aşamaz.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300 &&\n(role = "" || @request.auth.role.level >= role.level) &&\n(user = "" || user.role:length = 0 || @request.auth.role.level >= user.role.level)',
 				fields: [
 					{
 						autogeneratePattern: '[a-z0-9]{15}',
@@ -2166,7 +2168,8 @@ migrate(
 				name: 'acl_permissions',
 				system: false,
 				type: 'base',
-				updateRule: '// rol: aktif, admin ve üstü roller.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300',
+				updateRule:
+					'// rol: aktif, admin ve üstü; satırın rolünün ya da kullanıcısının seviyesi kendi seviyesini aşamaz.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n@request.auth.role.level ?>= 300 &&\n(role = "" || @request.auth.role.level >= role.level) &&\n(user = "" || user.role:length = 0 || @request.auth.role.level >= user.role.level) &&\n@request.body.role:changed = false &&\n@request.body.user:changed = false',
 				viewRule:
 					'// rol: aktif; kendi satırları, rolünün satırları ve Herkes satırları; admin ve üstü roller hepsini.\n@request.auth.id != "" &&\n@request.auth.role.status ?= "active" &&\n(\n  user = @request.auth.id ||\n  (user = "" && (role = "" || role ?= @request.auth.role.id)) ||\n  @request.auth.role.level ?>= 300\n)'
 			}

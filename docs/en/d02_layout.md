@@ -342,7 +342,7 @@ Why server code instead of PocketBase rules: "personal `deny` overrides role" ca
 
 ### Initial seed data
 
-[`1757107394_initial_acl.js`](../../.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js) (all migrations prior to 0.2.0 were consolidated into initial setup files; schema is in `1757071360_initial_snapshot.js`):
+[`1757107394_initial_acl.js`](../../.slc-production/pocketbase/pb_migrations/1757107394_initial_acl.js) (all migrations up to and including 0.2.3 were consolidated into initial setup files; schema is in `1757071360_initial_snapshot.js`):
 
 - **Actions:** 7 actions (access, list, view, create, update, delete, export).
 - **Resources:** menu tree (modules with submenus and groups have no `href` or actions: the rail link navigates to the first page the user can see) and app features (`app.language`, `app.notifications`, `app.notifications.remove_all`, `app.refresh`, `demo.seed`). Default action on pages and features is `access`; CRUD page has all seven actions; application settings and Permissions have access/view/update; Resources and Actions have access/view/create/update/delete.

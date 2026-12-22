@@ -3,7 +3,7 @@
 
 /**
  * Demo formlarının dosya sınırları (dosya başına). Demo hesabı herkese açık: HTML, SVG gibi betik taşıyabilen türler yok.
- * demo_crud alanları PocketBase'de de aynı (migration 1797955200_demo_file_limits.js); birini değiştirirseniz ikisini de değiştirin.
+ * demo_crud alanları PocketBase'de de aynı (1757071360_initial_snapshot.js); birini değiştirirseniz ikisini de değiştirin.
  */
 export const DEMO_FILE = { maxSize: 1024 * 1024, mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'] };
 

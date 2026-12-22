@@ -74,6 +74,7 @@ const RESOURCES = [
 	['developments.components.toast', 'developments.components', 'page', 'Toast', P, `${DEV}/components/toast`, 70],
 	['developments.components.confirmation', 'developments.components', 'page', 'Onay Penceresi', P, `${DEV}/components/confirmation`, 80],
 	['developments.components.drawer', 'developments.components', 'page', 'Drawer', P, `${DEV}/components/drawer`, 90],
+	['developments.components.drawer_form', 'developments.components', 'page', 'Drawer Form', P, `${DEV}/components/drawer-form`, 95],
 	['developments.components.toggler', 'developments.components', 'page', 'Toggler', P, `${DEV}/components/toggler`, 100],
 	['developments.components.tooltip', 'developments.components', 'page', 'İpucu', P, `${DEV}/components/tooltip`, 110],
 	['developments.components.pagination', 'developments.components', 'page', 'Sayfalama', P, `${DEV}/components/pagination`, 120],
