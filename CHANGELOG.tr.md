@@ -8,6 +8,8 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 ## [Yayınlanmamış]
 
+## [0.2.4] - 2026-12-22
+
 ### Değişti
 
 - **Svelte'in kullanımdan kaldırdığı yazımlar temizlendi** (`npm run check`: 86 uyarı → 0). `{@const x = …}` → `{const x = $derived(…)}`, `class:ad={koşul}` → `class={[…, koşul && 'ad']}`, giriş formunda `use:enhance` → `{@attach fromAction(enhance, …)}`. Davranış ve görünüm aynı.
@@ -130,7 +132,8 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **Güvenlik politikası:** `SECURITY.md` (TR: `SECURITY.tr.md`): desteklenen sürümler, açıkların GitHub üzerinden özel bildirimi, kapsam ve canlı demoda yük testi yapılmaması.
 - **Belgeler:** Türkçe ve İngilizce teknik belgeler (`docs/tr`, `docs/en`), kurulum ve dağıtım rehberleri; uygulama sayfalarında seçili dile göre **Belge** ve sayfanın koduna giden **Kod** bağlantıları.
 
-[Yayınlanmamış]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.3...HEAD
+[Yayınlanmamış]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.0...v0.2.1

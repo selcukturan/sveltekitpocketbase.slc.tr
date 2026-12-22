@@ -8,6 +8,8 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-22
+
 ### Changed
 
 - **Syntax deprecated by Svelte removed** (`npm run check`: 86 warnings → 0). `{@const x = …}` → `{const x = $derived(…)}`, `class:name={condition}` → `class={[…, condition && 'name']}`, and `use:enhance` → `{@attach fromAction(enhance, …)}` in the login form. Behavior and appearance are unchanged.
@@ -130,7 +132,8 @@ Not needed for a fresh install.
 - **Security policy:** `SECURITY.md` (TR: `SECURITY.tr.md`): supported versions, private vulnerability reporting through GitHub, scope, and no load testing on the live demo.
 - **Documentation:** Turkish and English technical docs (`docs/tr`, `docs/en`), getting started and deployment guides; in-app **Docs** links matching the selected language and **Code** links pointing to each page's source.
 
-[Unreleased]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.0...v0.2.1
