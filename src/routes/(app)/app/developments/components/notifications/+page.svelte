@@ -24,10 +24,10 @@
 		},
 		onError: toaster.error
 	});
-	const typeOptions = [
+	const typeOptions = $derived([
 		{ value: 'notification', label: t('notif_type_notification') },
 		{ value: 'message', label: t('notif_type_message') }
-	];
+	]);
 </script>
 
 <Toasts toasterName="notify-toaster" />

@@ -4,6 +4,7 @@
 	import * as input from '#lib/components/ui/inputs/index.js';
 	import * as formInput from '#lib/components/ui/form_inputs/index.js';
 	import * as dt from '#lib/components/ui/datatable/index.js';
+	import { Spinner } from '#lib/components/base/spinner/index.js';
 	import { Drawer, createHashDrawer } from '#lib/components/ui/drawer/index.js';
 	import { Toasts, createToaster } from '#lib/components/ui/toast/index.js';
 	import { Icon, type IconKey } from '#lib/components/icons/index.js';
@@ -189,6 +190,8 @@
 									{@render formButtons(Boolean(form.pending), isChanged, false)}
 								{/snippet}
 							</DrawerFormContent.Content.Form>
+						{:else if !resourceList.query?.current && !resourceList.query?.error}
+							<Spinner center /><!-- bağlantıyla açıldı, liste henüz gelmedi -->
 						{:else}
 							<p>{t('error_not_found')}</p>
 						{/if}

@@ -8,8 +8,8 @@
 
 	// Drawer: sağdan açılan native <dialog>; odak içeride kalır, Esc kapatır. İkinci panel kapanırken onay sorar
 	// (onBeforeClose), panel içi bildirim drawer.toast() ile.
-	let first: Drawer;
-	let second: Drawer;
+	let first = $state<Drawer>();
+	let second = $state<Drawer>();
 </script>
 
 <Page>
@@ -19,18 +19,18 @@
 			<div class="mx-auto flex w-2xl max-w-full flex-col gap-4 p-4 sm:p-6">
 				<p class="text-fg-muted text-sm">{t('dev_drawer_desc')}</p>
 				<div class="slc-card p-4">
-					<Button variant="filled" startIcon="panel_right_open" label={t('dev_drawer_open')} onclick={() => first.open()} />
+					<Button variant="filled" startIcon="panel_right_open" label={t('dev_drawer_open')} onclick={() => first?.open()} />
 				</div>
 			</div>
 		</Page.Main.Panel>
 	</Page.Main>
 </Page>
 
-{#snippet panel(drawer: Drawer, title: string, body: string, extra?: Snippet)}
+{#snippet panel(drawer: Drawer | undefined, title: string, body: string, extra?: Snippet)}
 	<div class="flex h-full flex-col">
 		<header class="border-line flex items-center justify-between border-b px-4 py-3">
 			<h2 class="text-lg font-semibold">{title}</h2>
-			<Button icon="close" iconOnly label={t('close')} variant="ghost" color="neutral" class="rounded-full!" onclick={() => drawer.close()} />
+			<Button icon="close" iconOnly label={t('close')} variant="ghost" color="neutral" class="rounded-full!" onclick={() => drawer?.close()} />
 		</header>
 		<div class="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
 			<p class="text-fg-muted text-sm">{body}</p>
@@ -38,7 +38,7 @@
 			{@render extra?.()}
 		</div>
 		<footer class="border-line flex justify-end border-t px-4 py-3">
-			<Button variant="ghost" color="neutral" label={t('close')} onclick={() => drawer.close()} />
+			<Button variant="ghost" color="neutral" label={t('close')} onclick={() => drawer?.close()} />
 		</footer>
 	</div>
 {/snippet}
@@ -46,12 +46,12 @@
 <!-- İlk panelin ek düğmeleri (Drawer'ın dışında tanımlı: içinde tanımlanan snippet Drawer'a prop olarak geçerdi) -->
 {#snippet firstExtra()}
 	<div class="flex flex-wrap gap-2">
-		<Button variant="light" label={t('dev_drawer_open_second')} onclick={() => second.open()} />
+		<Button variant="light" label={t('dev_drawer_open_second')} onclick={() => second?.open()} />
 		<Button
 			variant="light"
 			color="info"
 			label={t('dev_drawer_toast')}
-			onclick={() => first.toast({ type: 'info', title: t('dev_drawer_toast_title'), closable: true })}
+			onclick={() => first?.toast({ type: 'info', title: t('dev_drawer_toast_title'), closable: true })}
 		/>
 	</div>
 {/snippet}

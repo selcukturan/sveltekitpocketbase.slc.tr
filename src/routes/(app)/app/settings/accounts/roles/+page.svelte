@@ -4,6 +4,7 @@
 	import * as input from '#lib/components/ui/inputs/index.js';
 	import * as formInput from '#lib/components/ui/form_inputs/index.js';
 	import * as dt from '#lib/components/ui/datatable/index.js';
+	import { Spinner } from '#lib/components/base/spinner/index.js';
 	import { Drawer, createHashDrawer } from '#lib/components/ui/drawer/index.js';
 	import { Toasts, createToaster } from '#lib/components/ui/toast/index.js';
 	import { can } from '#lib/app/acl/access.js';
@@ -128,7 +129,9 @@
 				<DrawerFormContent>
 					<DrawerFormContent.Header label={`${t('update')} - ${record?.label ?? drawer.id}`}>{@render closeButton()}</DrawerFormContent.Header>
 					<DrawerFormContent.Content boundary>
-						{#if !record}
+						{#if !record && !list.query?.current && !list.query?.error}
+							<Spinner center /><!-- bağlantıyla açıldı, liste henüz gelmedi -->
+						{:else if !record}
 							<p>{t('error_not_found')}</p>
 						{:else if !record.manageable}
 							<p class="text-danger-text text-sm">{t('acc_level_ceiling')}</p>

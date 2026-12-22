@@ -77,7 +77,8 @@ const STYLES =
 	'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
 	'<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 
-export async function writeXlsx({ sheetName, header, rows }: XlsxSheet): Promise<Uint8Array<ArrayBuffer>> {
+export async function writeXlsx({ sheetName, header: titles, rows }: XlsxSheet): Promise<Uint8Array<ArrayBuffer>> {
+	const header = titles.map((title) => title.slice(0, MAX_TEXT));
 	const strings = new Map<string, number>();
 	let used = 0;
 	const shared = (text: string) => {

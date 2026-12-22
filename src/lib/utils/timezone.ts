@@ -87,12 +87,13 @@ export function parsePbDate(value: unknown): Date | undefined {
 /** Date → PocketBase biçimi '2026-09-01 23:00:00.000Z'. */
 export const toPbDate = (date: Date) => date.toISOString().replace('T', ' ');
 
-/** 'YYYY-MM-DD' gününün o saat dilimindeki aralığı: [gün başı, ertesi gün başı) — bitiş hariç. */
+/** 'YYYY-MM-DD' gününün o saat dilimindeki aralığı: [gün başı, ertesi gün başı) — bitiş hariç. Saatli ya da geçersiz değer → undefined. */
 export function dayRangeUtc(day: string, timeZone: string): [Date, Date] | undefined {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return undefined; // wallToUtc saatli değeri de kabul eder
 	const start = wallToUtc(day, timeZone);
 	if (!start) return undefined;
 	const [y, m, d] = day.split('-').map(Number);
 	const next = new Date(Date.UTC(y, m - 1, d + 1));
-	const end = wallToUtc(`${next.getUTCFullYear()}-${pad(next.getUTCMonth() + 1)}-${pad(next.getUTCDate())}`, timeZone)!;
-	return [start, end];
+	const end = wallToUtc(`${next.getUTCFullYear()}-${pad(next.getUTCMonth() + 1)}-${pad(next.getUTCDate())}`, timeZone);
+	return end && [start, end];
 }

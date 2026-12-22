@@ -43,6 +43,11 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 - **Error page** (`+error.svelte`): now has a tab title and a link to the home page. Test (navigation).
 - **Users:** the ban on changing your own roles could be bypassed by sending a repeated role id (a role could only be dropped, not gained).
 - **Small fixes:** the pending indicator of a notification no longer clears early on back-to-back actions; the old stream of a reconnecting tab closes at once; an interrupted touch ends dragging in the split pane; "Next" is disabled in the simple pagination when there are no records; `min`/`max` in the table footer no longer fails on very long lists.
+- **Roles and Resources:** a record opened from a link (`#cmd=update&id=…`) briefly showed "Page not found!" while the list was loading; it now shows the loading indicator. Test (acl-resources).
+- **`DrawerFormContent.Content`** is now `<div data-slc-drawer-content>` instead of `<main>`, so the page keeps a single `<main>`. **Upgrade:** if a test or CSS of yours finds the drawer content with the `main` selector, use `[data-slc-drawer-content]`. Test (acl-resources, loading-states).
+- **Tooltip:** a tooltip removed by a condition (`{@attach condition && tooltip(…)}`) no longer stays stuck on screen when its element remains on the page. Test (tooltip).
+- **Helpers:** `dayRangeUtc` returns `undefined` for a value with a time (not a range with a missing end); `formatBytes` no longer returns broken text for negative, below-one and very large values; `chunkArray` throws on an invalid size (0 caused an infinite loop); a header longer than 32,767 characters is clipped in the Excel export. Test (utils, timezone).
+- **Demos:** the row rule check in Simple CRUD (`assertEditable`) sends one request per 50 records instead of one per record; the type options on the Notifications page update when the language changes.
 - **Tests:** the menu search tests also pass in repositories that add pages containing "CRUD" or "İzin" (acl-ui, menu-search).
 
 ## [0.2.2] - 2026-12-16

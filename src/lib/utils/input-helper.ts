@@ -87,12 +87,12 @@ export function isValidIsoDate(input: unknown): boolean {
 }
 
 // --------------------------------------------------------------------------------------------------------------------------
-// Bayt formatlayıcı (Örn: 1048576 -> "1 MB")
+// Bayt formatlayıcı (Örn: 1048576 -> "1 MB"). Sıfır, negatif ve sonlu olmayan değer: "0 Bytes"; en büyük birim TB.
 export function formatBytes(bytes: number, decimals = 2) {
-	if (bytes === 0 || bytes === Infinity) return '0 Bytes';
+	if (!Number.isFinite(bytes) || bytes <= 0) return '0 Bytes';
 	const k = 1024;
 	const dm = decimals < 0 ? 0 : decimals;
 	const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
-	const i = Math.floor(Math.log(bytes) / Math.log(k));
+	const i = Math.min(sizes.length - 1, Math.max(0, Math.floor(Math.log(bytes) / Math.log(k))));
 	return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
 }

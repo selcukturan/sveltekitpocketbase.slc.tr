@@ -236,12 +236,18 @@ export function tooltip(tooltipData: string | TooltipOptions): Attachment {
 
 		return () => {
 			registry.delete(node);
-			// Öğe DOM'dan kalktıysa ve tooltip'i açıksa gizle; yoksa ekranda takılı kalırdı. (Seçenekler değişince de
-			// temizlik çalışır ama öğe DOM'dadır: attachment hemen yeniden kaydeder ve açık tooltip'i yeniler.)
-			if (!node.isConnected) {
-				if (hovered === node) hovered = undefined;
+			// Öğe DOM'dan kalktıysa ya da ipucu koşulla kaldırıldıysa ({@attach kosul && tooltip(…)}) gizle; yoksa ekranda
+			// takılı kalırdı. Seçenekler değişince de temizlik çalışır ama attachment hemen yeniden kaydeder ve açık
+			// tooltip'i yeniler: öğe DOM'daysa karar o kayıttan sonraya bırakılır.
+			const drop = () => {
+				if (hovered === node) {
+					hovered = undefined;
+					clearTimeout(showTimer); // gecikmesi dolmamış ipucu da açılmasın
+				}
 				if (active?.node === node) hide();
-			}
+			};
+			if (!node.isConnected) drop();
+			else queueMicrotask(() => !registry.has(node) && drop());
 		};
 	};
 }

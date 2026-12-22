@@ -195,3 +195,34 @@ test('Esc ile kapanan menü: ipucu düğmede açılır, ekrandaki toast kalır, 
 	await expect(message).toBeVisible();
 	expect(errors).toEqual([]);
 });
+
+test('koşulla kaldırılan ipucu (öğe sayfada kalır) kapanır; seçenek değişince açık kalıp yenilenir', async ({ page }) => {
+	await page.goto(URL);
+	await expect(actions(page, 1).first()).toBeVisible();
+	// Attachment doğrudan çağrılır: {@attach kosul && tooltip(…)} koşul bitince yalnızca temizliği çalıştırır
+	const attach = (text: string) =>
+		page.evaluate(async (text) => {
+			const path = '/src/lib/attachments/tooltip.svelte.ts';
+			const { tooltip } = await import(/* @vite-ignore */ path);
+			const w = window as unknown as { detach?: () => void };
+			let el = document.getElementById('e2e-tip');
+			if (!el) {
+				el = document.createElement('button');
+				el.id = 'e2e-tip';
+				el.style.cssText = 'position:fixed;top:200px;left:300px;width:80px;height:40px;z-index:9999';
+				document.body.append(el);
+			}
+			w.detach?.();
+			w.detach = tooltip({ text, delay: 0 })(el);
+		}, text);
+	const detach = () => page.evaluate(() => (window as unknown as { detach: () => void }).detach());
+
+	await attach('Birinci');
+	await page.mouse.move(340, 220);
+	await expect(tip(page)).toHaveText('Birinci');
+	await attach('İkinci');
+	await expect(tip(page)).toHaveText('İkinci');
+	await expect(tip(page)).toHaveClass(/active/);
+	await detach();
+	await expect(tip(page)).not.toHaveClass(/active/);
+});

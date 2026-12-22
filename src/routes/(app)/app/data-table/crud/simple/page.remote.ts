@@ -6,6 +6,7 @@ import { ResultAsync } from 'neverthrow';
 import { throwError, throwFormError, mapUnknownToError } from '#lib/server/error.js';
 import { toPbPayload } from '#lib/utils/transform-params-helper.js';
 import { sendInBatches } from '#lib/server/pb-helpers.js';
+import { chunkArray } from '#lib/utils/common.js';
 
 import { TABLE, oneParamsSchema, createFormSchema, updateFormSchema, deleteManySchema } from './page.shared';
 
@@ -111,13 +112,16 @@ async function assertEditable(edits: { id: string; field: string }[]) {
 	const { locals } = getRequestEvent();
 	const collection = locals.pb.collection(Collections.DemoCrud);
 	const ids = [...new Set(ruled.map((edit) => edit.id))];
-	const results = await Promise.all(ids.map((id) => ResultAsync.fromPromise(collection.getOne(id), mapUnknownToError)));
 	const records = new Map<string, Record<string, unknown>>();
-	for (const [i, result] of results.entries()) {
+	// Kayıt başına istek yerine 50'şer kayıt tek istekle (PocketBase filtre uzunluğunu sınırlar)
+	for (const chunk of chunkArray(ids, 50)) {
+		const filter = chunk.map((id) => locals.pb.filter('id = {:id}', { id })).join(' || ');
+		const result = await ResultAsync.fromPromise(collection.getFullList({ filter }), mapUnknownToError);
 		if (result.isErr()) throwError(result.error);
-		records.set(ids[i], result.value);
+		for (const record of result.value) records.set(record.id, record);
 	}
-	if (ruled.some((edit) => !TABLE.canEdit(records.get(edit.id)!, edit.field))) error(403, { message: 'dt_cell_not_editable', type: 'general', errorId: '' });
+	if (records.size < ids.length) error(404, 'error_not_found', { type: 'general', errorId: '' }); // bu arada silinmiş
+	if (ruled.some((edit) => !TABLE.canEdit(records.get(edit.id)!, edit.field))) error(403, 'dt_cell_not_editable', { type: 'general', errorId: '' });
 }
 
 // Hücre düzenleme (tek hücre de bir elemanlı liste olarak gelir; bkz. dt.createCellEdit). Hücreler kayıt bazında

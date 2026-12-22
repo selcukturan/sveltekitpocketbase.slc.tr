@@ -208,3 +208,28 @@ test('Kaynaklar sayfasının kendi kaydı: silinemez, pasif yapılamaz, adresi v
 	expect(after).toEqual(before);
 	await page.context().close();
 });
+
+test('bağlantıyla açılan kayıt: liste yüklenirken spinner ("bulunamadı" değil), sonra form; olmayan kayıtta "bulunamadı"', async ({ browser }) => {
+	const page = await loginAs(browser, admin.email);
+	const [resource] = await list('acl_resources', 'key = "settings.acl.resources"');
+	const cases = [
+		{ url: URL, remote: /\/_app\/remote\/[^?]*getResources/, id: resource.id },
+		{ url: '/app/settings/accounts/roles', remote: /\/_app\/remote\/[^?]*getRoles/, id: await roleOf('user') }
+	];
+	for (const { url, remote, id } of cases) {
+		await page.route(remote, async (route) => {
+			await new Promise((resolve) => setTimeout(resolve, 2000));
+			await route.continue();
+		});
+		await page.goto(`${url}#cmd=update&id=${id}`);
+		await expect(drawer(page).getByRole('status').filter({ hasText: 'Yükleniyor' })).toBeVisible();
+		await expect(drawer(page).getByText('Sayfa bulunamadı!')).toHaveCount(0);
+		await expect(drawer(page).getByRole('button', { name: 'Güncelle' })).toBeVisible();
+		await expect(page.locator('main')).toHaveCount(1); // drawer ikinci bir <main> açmaz
+		await page.unroute(remote);
+		await page.goto('/app');
+		await page.goto(`${url}#cmd=update&id=yokyokyokyokyok`);
+		await expect(drawer(page).getByText('Sayfa bulunamadı!')).toBeVisible();
+	}
+	await page.context().close();
+});

@@ -4,7 +4,7 @@
 	import { type Snippet } from 'svelte';
 	import type { SvelteHTMLElements } from 'svelte/elements';
 
-	type Props = SvelteHTMLElements['main'] & {
+	type Props = SvelteHTMLElements['div'] & {
 		children?: Snippet;
 		boundary?: boolean;
 	};
@@ -14,7 +14,8 @@
 	const internalClasses = 'flex flex-1 flex-col overflow-hidden';
 </script>
 
-<main class="{classes} {internalClasses} bg-canvas" {...attributes}>
+<!-- <main> değil: drawer sayfanın içindedir, sayfadaki tek <main> uygulama iskeletinde (app-layout) -->
+<div data-slc-drawer-content class="{classes} {internalClasses} bg-canvas" {...attributes}>
 	{#if boundary}
 		<Boundary>
 			{#if children}
@@ -28,4 +29,4 @@
 	{:else}
 		<span>{t('no_content')}</span>
 	{/if}
-</main>
+</div>

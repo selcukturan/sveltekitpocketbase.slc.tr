@@ -41,5 +41,5 @@ test('geçersiz takvim değerleri reddedilir; PocketBase biçimi', () => {
 	// İstanbul'da 2 Eylül: [1 Eylül 21:00Z, 2 Eylül 21:00Z)
 	const [start, end] = dayRangeUtc('2026-09-02', IST)!;
 	expect([iso(start), iso(end)]).toEqual(['2026-09-01T21:00:00.000Z', '2026-09-02T21:00:00.000Z']);
-	expect(dayRangeUtc('2026-02-30', IST)).toBeUndefined();
+	for (const bad of ['2026-02-30', '2026-09-02T10:00', '9999-12-31', '']) expect(dayRangeUtc(bad, IST), bad).toBeUndefined();
 });

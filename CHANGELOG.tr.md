@@ -43,6 +43,11 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **Hata sayfası** (`+error.svelte`): sekme başlığı ve ana sayfa bağlantısı eklendi. Test (navigation).
 - **Kullanıcılar:** kendi rolünü değiştirme yasağı, tekrarlı rol id'si gönderilerek aşılabiliyordu (yalnızca rol düşürülebiliyordu, yetki yükseltilemiyordu).
 - **Küçük düzeltmeler:** bildirimde art arda işlemde bekleme göstergesi erken kalkmaz; yeniden bağlanan sekmenin eski akışı hemen kapanır; bölünmüş panelde kesilen dokunma sürüklemeyi bitirir; basit sayfalamada kayıt yokken "Sonraki" kapalıdır; tablo altındaki `min`/`max` çok uzun listede hata vermez.
+- **Roller ve Kaynaklar:** bağlantıyla açılan kayıtta (`#cmd=update&id=…`) liste yüklenirken bir an "Sayfa bulunamadı!" görünüyordu; artık yükleniyor göstergesi çıkar. Test (acl-resources).
+- **`DrawerFormContent.Content`** artık `<main>` değil `<div data-slc-drawer-content>`: sayfada tek `<main>` kalır. **Yükseltme:** drawer içeriğini `main` seçicisiyle bulan testiniz ya da CSS'iniz varsa `[data-slc-drawer-content]` kullanın. Test (acl-resources, loading-states).
+- **İpucu:** koşulla kaldırılan ipucu (`{@attach kosul && tooltip(…)}`), öğe sayfada kalınca ekranda takılı kalmaz. Test (tooltip).
+- **Yardımcı fonksiyonlar:** `dayRangeUtc` saatli değerde `undefined` döner (bitişi eksik aralık değil); `formatBytes` negatif, birden küçük ve çok büyük değerde bozuk metin vermez; `chunkArray` geçersiz boyutta hata verir (0'da sonsuz döngüye giriyordu); Excel'e aktarmada 32.767 karakteri aşan başlık kırpılır. Test (utils, timezone).
+- **Demolar:** Basit CRUD'da satır kuralı denetimi (`assertEditable`) kayıt başına değil 50 kayıtta bir istek atar; Bildirimler sayfasının tür seçenekleri dil değişince güncellenir.
 - **Testler:** menü araması testleri, "CRUD" ya da "İzin" içeren sayfa ekleyen depolarda da geçer (acl-ui, menu-search).
 
 ## [0.2.2] - 2026-12-16

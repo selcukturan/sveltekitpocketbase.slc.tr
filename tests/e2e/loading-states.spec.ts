@@ -34,9 +34,9 @@ test("kayıt drawer'ı: kayıt yüklenirken içerikte ortalanmış spinner (meti
 	const spinner = dialog.getByRole('status').filter({ hasText: 'Yükleniyor' });
 	await expect(spinner).toBeVisible();
 	await expect(dialog.getByText('Yükleniyor...', { exact: true })).toBeVisible(); // ekran okuyucu metni (sr-only)
-	// Ortada: halkanın merkezi içerik alanının (main) merkezinde. Drawer kayarak açılır: ikisi aynı anda ölçülür.
+	// Ortada: halkanın merkezi içerik alanının merkezinde. Drawer kayarak açılır: ikisi aynı anda ölçülür.
 	const offset = await dialog.evaluate((el) => {
-		const main = el.querySelector('main')!.getBoundingClientRect();
+		const main = el.querySelector('[data-slc-drawer-content]')!.getBoundingClientRect();
 		const ring = el.querySelector('[data-slc-spinner] span[aria-hidden="true"]')!.getBoundingClientRect();
 		return { x: ring.x + ring.width / 2 - (main.x + main.width / 2), y: ring.y + ring.height / 2 - (main.y + main.height / 2) };
 	});
