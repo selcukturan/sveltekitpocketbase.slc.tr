@@ -26,7 +26,7 @@
 					<fieldset class="flex flex-wrap gap-2">
 						<legend class="text-fg-muted mb-1 text-sm">{t('dev_tooltip_position')}</legend>
 						{#each POSITIONS as p (p)}
-							<button type="button" class="slc-btn-outline h-9" aria-pressed={position === p} class:bg-selected={position === p} onclick={() => (position = p)}>
+							<button type="button" class={['slc-btn-outline h-9', position === p && 'bg-selected']} aria-pressed={position === p} onclick={() => (position = p)}>
 								{t(`dev_pos_${p}`)}
 							</button>
 						{/each}

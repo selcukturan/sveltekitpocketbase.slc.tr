@@ -77,14 +77,6 @@
 <!-- svelte-ignore a11y_click_events_have_key_events -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
-	class:slc-table-headercell={true}
-	class:slc-table-freeze-left={layout?.freezeLeft}
-	class:slc-table-freeze-right={layout?.freezeRight}
-	class:slc-table-freeze-left-boundary={layout?.boundaryLeft}
-	class:slc-table-freeze-right-boundary={layout?.boundaryRight}
-	class:slc-table-headercell-resizing={context.resizingField === field}
-	class:slc-table-headercell-sortable={isSortable}
-	class:slc-table-headercell-busy={isSortable && context.busy}
 	role="columnheader"
 	aria-sort={ariaSort}
 	{@attach tooltip({ text: sortDescription, hideOnClick: true })}
@@ -98,7 +90,17 @@
 	style:z-index={layout?.sticky ? 3 : 2}
 	style:grid-row-start={gridRowStart}
 	style:grid-column={layout?.gridColumn}
-	class={classes}
+	class={[
+		'slc-table-headercell',
+		classes,
+		layout?.freezeLeft && 'slc-table-freeze-left',
+		layout?.freezeRight && 'slc-table-freeze-right',
+		layout?.boundaryLeft && 'slc-table-freeze-left-boundary',
+		layout?.boundaryRight && 'slc-table-freeze-right-boundary',
+		context.resizingField === field && 'slc-table-headercell-resizing',
+		isSortable && 'slc-table-headercell-sortable',
+		isSortable && context.busy && 'slc-table-headercell-busy'
+	]}
 	{@attach isSortable && sortableAttach}
 	{@attach context.measureColumn(field)}
 	tabindex={isSortable ? -1 : undefined}
@@ -128,7 +130,7 @@
 	</div>
 
 	{#if isSortable}
-		<span class="slc-table-sort-icon" class:active={sortDir !== undefined} aria-hidden="true">
+		<span class={['slc-table-sort-icon', sortDir !== undefined && 'active']} aria-hidden="true">
 			<Icon name={sortDir === 'asc' ? 'sort_asc' : sortDir === 'desc' ? 'sort_desc' : 'sort_none'} size={sortDir ? 15 : 13} />
 			{#if sortIndex !== undefined}<sup class="slc-table-sort-index">{sortIndex}</sup>{/if}
 		</span>

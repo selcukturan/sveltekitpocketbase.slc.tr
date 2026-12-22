@@ -6,6 +6,7 @@
 	import { features } from '#lib/app/features.js';
 	import { t } from '#lib/app/localization/index.js';
 	import { resolve } from '$app/paths';
+	import { fromAction } from 'svelte/attachments';
 	import { enhance, applyAction } from '$app/forms';
 	import { Icon } from '#lib/components/icons/index.js';
 
@@ -21,6 +22,17 @@
 	let password = $state('SLc1234567');
 	// Gönderilirken düğme kilitlenir. Girişten sonra geri tuşuyla sayfa tarayıcı belleğinden dönerse (bfcache) kilit kalkar.
 	let submitting = $state(false);
+
+	const onSubmit: Parameters<typeof enhance>[1] = () => {
+		submitting = true;
+		return async ({ result }) => {
+			// Başarı: tam sayfa yüklemesi (bkz. yukarı)
+			if (result.type === 'redirect') return location.assign(result.location);
+			submitting = false;
+			// fail(): form.message; beklenmedik hata: hata sayfası
+			await applyAction(result);
+		};
+	};
 
 	const inputClass =
 		'border-line-strong bg-input text-fg placeholder:text-fg-subtle hover:border-fg/30 focus-visible:border-accent h-11 w-full rounded-lg border px-3 text-base sm:text-sm';
@@ -88,21 +100,7 @@
 				</p>
 
 				<!-- action açık: adres çubuğunda başka bir yol kalsa da (ileri/geri, istemci yönlendirmesi) form /login'e gider -->
-				<form
-					method="POST"
-					action={resolve('/(auth)/login')}
-					class="mt-5 flex flex-col gap-4"
-					use:enhance={() => {
-						submitting = true;
-						return async ({ result }) => {
-							// Başarı: tam sayfa yüklemesi (bkz. yukarı)
-							if (result.type === 'redirect') return location.assign(result.location);
-							submitting = false;
-							// fail(): form.message; beklenmedik hata: hata sayfası
-							await applyAction(result);
-						};
-					}}
-				>
+				<form method="POST" action={resolve('/(auth)/login')} class="mt-5 flex flex-col gap-4" {@attach fromAction(enhance, () => onSubmit)}>
 					<label class="flex flex-col gap-1.5">
 						<span class="text-fg text-sm font-medium select-none">{t('login_page_email_label')}</span>
 						<input name="email" type="email" required bind:value={email} autocomplete="username" class={inputClass} />

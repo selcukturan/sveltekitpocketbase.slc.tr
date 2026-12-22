@@ -25,7 +25,7 @@
 			<dt.HeaderRow {hr}>
 				{#snippet headerCell(hc)}
 					<!-- Etiket çevrilir; çeviri yoksa etiketin kendisi görünür. Sayı kolonuna birim eklenir. -->
-					{@const label = String(hc.label ?? hc.col.data.field)}
+					{const label = $derived(String(hc.label ?? hc.col.data.field))}
 					<dt.HeaderCell {hr} {hc}>
 						{t(label, undefined, label)}{#if hc.col.data.field === 'number_optional'}&nbsp;<small>(₺)</small>{/if}
 					</dt.HeaderCell>

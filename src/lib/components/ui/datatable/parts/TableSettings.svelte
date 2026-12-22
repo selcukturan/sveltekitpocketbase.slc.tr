@@ -30,7 +30,7 @@
 
 <!-- Yoğunluk önizlemesi: satır aralığı seçeneğe göre açılan 3 çizgi -->
 {#snippet densityPreview(option: Density)}
-	{@const gap = option === 'compact' ? 3.5 : option === 'normal' ? 5 : 6.5}
+	{const gap = $derived(option === 'compact' ? 3.5 : option === 'normal' ? 5 : 6.5)}
 	<svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
 		<path d="M3 {8 - gap}h16M3 8h16M3 {8 + gap}h16" />
 	</svg>
@@ -55,7 +55,7 @@
 	--border-radius="0.5rem"
 >
 	{#snippet trigger({ active, attr })}
-		<button {...attr} class="slc-dt-control" class:active aria-label={t('dt_settings')} {@attach tooltip(t('dt_settings'))}>
+		<button {...attr} class={['slc-dt-control', active && 'active']} aria-label={t('dt_settings')} {@attach tooltip(t('dt_settings'))}>
 			<Icon name="settings" size={15} />
 		</button>
 	{/snippet}
@@ -71,7 +71,7 @@
 						type="button"
 						role="radio"
 						aria-checked={context.borders === option}
-						class:selected={context.borders === option}
+						class={[context.borders === option && 'selected']}
 						onclick={() => context.helpers.setBorders(option)}
 					>
 						{@render borderPreview(option)}
@@ -89,7 +89,7 @@
 						type="button"
 						role="radio"
 						aria-checked={context.density === option}
-						class:selected={context.density === option}
+						class={[context.density === option && 'selected']}
 						onclick={() => context.helpers.setDensity(option)}
 					>
 						{@render densityPreview(option)}

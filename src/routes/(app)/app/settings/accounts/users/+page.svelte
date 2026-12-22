@@ -117,7 +117,7 @@
 	<Page.Drawer>
 		<Drawer bind:this={drawer.ref} {@attach drawer.watch} onBeforeClose={drawer.beforeClose}>
 			{#if drawer.cmd === 'create' && allow.create}
-				{@const form = createUser.for('create')}
+				{const form = $derived(createUser.for('create'))}
 				<DrawerFormContent>
 					<DrawerFormContent.Header label={t('acc_user_create')}>{@render closeButton()}</DrawerFormContent.Header>
 					<DrawerFormContent.Content boundary>
@@ -132,11 +132,11 @@
 					</DrawerFormContent.Content>
 				</DrawerFormContent>
 			{:else if drawer.cmd === 'update' && drawer.id && allow.update}
-				{@const form = updateUser.for(drawer.id)}
+				{const form = $derived(updateUser.for(drawer.id))}
 				<DrawerFormContent>
 					<DrawerFormContent.Header label={`${t('update')} - ${drawer.id}`}>{@render closeButton()}</DrawerFormContent.Header>
 					<DrawerFormContent.Content boundary>
-						{@const record = await getUser({ id: drawer.id, timestamp: Date.now() })}
+						{const record = $derived(await getUser({ id: drawer.id, timestamp: Date.now() }))}
 						{#if !record.manageable}
 							<p class="text-danger-text text-sm">{t('acc_level_ceiling')}</p>
 						{:else}

@@ -43,7 +43,7 @@
 			<dt.ActionButton label={t('delete')} icon="delete" class="text-danger-text!" onclick={() => rowDelete.remove([row.id])} />
 		{/snippet}
 		{#snippet contextMenu(row)}
-			{@const targets = rowDelete.targetsOf(row.id)}
+			{const targets = $derived(rowDelete.targetsOf(row.id))}
 			<dt.MenuItem label={t('view')} onclick={() => activate(row)} />
 			<dt.MenuItem label={t('dt_copy')} onclick={() => table?.helpers.copy()} />
 			<dt.MenuItem label={targets.length > 1 ? `${t('delete')} (${targets.length})` : t('delete')} danger onclick={() => rowDelete.remove(targets)} />

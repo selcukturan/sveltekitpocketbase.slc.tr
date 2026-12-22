@@ -668,7 +668,7 @@ const rowDelete = dt.createRowDelete({ list, table: () => table, remove: deleteR
 ```svelte
 <dt.DataTable bind:this={table} {list} {columns} onKeyDown={rowDelete.onKeyDown}>
 	{#snippet contextMenu(row)}
-		{@const targets = rowDelete.targetsOf(row.id)}
+		{const targets = $derived(rowDelete.targetsOf(row.id))}
 		<dt.MenuItem label={t('delete')} danger onclick={() => rowDelete.remove(targets)} />
 	{/snippet}
 	{#snippet actions(row)}
@@ -793,7 +793,7 @@ Arguments passed to snippets (types in `types.d.ts`):
 		<dt.HeaderRow {hr}>
 			{#snippet headerCell(hc)}
 				{#if hc.col.data.field === 'number_optional'}
-					{@const label = hc.label ?? 'number_optional'}
+					{const label = $derived(hc.label ?? 'number_optional')}
 					<dt.HeaderCell {hr} {hc} title="Amounts in TRY">
 						{t(label, undefined, label)} <small>(TL)</small>
 					</dt.HeaderCell>
@@ -838,7 +838,7 @@ Arguments passed to snippets (types in `types.d.ts`):
 		<dt.FooterRow {fr}>
 			{#snippet footerCell(fc)}
 				{#if fc.col.data.field === 'number_optional' && fr.footerIndex === 0}
-					{@const sum = dt.aggregate('sum', list.query?.current?.items ?? [], 'number_optional')}
+					{const sum = $derived(dt.aggregate('sum', list.query?.current?.items ?? [], 'number_optional'))}
 					<dt.FooterCell {fr} {fc}>
 						<strong>{sum === undefined ? '' : dt.formatAggregate(sum, 2, getSelectedLang())} ₺</strong>
 					</dt.FooterCell>

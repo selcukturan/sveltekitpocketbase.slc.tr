@@ -437,7 +437,6 @@
 			type={attr.type}
 			style={attr.style}
 			popovertarget={readonly ? undefined : attr.popovertarget}
-			class:active
 			role="combobox"
 			aria-controls={listboxId}
 			aria-expanded={isOpenPopup}
@@ -447,7 +446,7 @@
 			aria-invalid={!isValid}
 			aria-readonly={readonly}
 			aria-disabled={disabled || displayOptions.length === 0}
-			class="{internalTriggerClasses} {triggerClass}"
+			class={[internalTriggerClasses, triggerClass, active && 'active']}
 			tabindex={disabled || displayOptions.length === 0 ? -1 : 0}
 			disabled={disabled || displayOptions.length === 0}
 		>
@@ -459,8 +458,8 @@
 	{#snippet children({ triggerId })}
 		<ul bind:this={listbox} id={listboxId} role="listbox" aria-labelledby={triggerId} style:outline="none" style:list-style-type="none" class="slc-input space-y-1">
 			{#each displayOptions as option, i (i)}
-				{@const isSelected = selectedIndexes.includes(i)}
-				{@const isActive = i === activeIndex}
+				{const isSelected = $derived(selectedIndexes.includes(i))}
+				{const isActive = $derived(i === activeIndex)}
 				<li
 					bind:this={optionsLi[i]}
 					id="{optionId}-{i}"

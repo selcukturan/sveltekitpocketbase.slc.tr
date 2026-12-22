@@ -49,7 +49,7 @@
 {/snippet}
 
 {#snippet roleInputs(fields: typeof createRole.fields | typeof updateRole.fields, data: Partial<RoleRow>)}
-	{@const type = typeChoice ?? data.type ?? 'user'}
+	{const type = $derived(typeChoice ?? data.type ?? 'user')}
 	<formInput.Text label={t('acc_label')} field={fields.label} value={data.label} />
 	<formInput.Select label={t('acc_role_type')} field={fields.type} value={type} options={typeOptions} onValueChange={({ value }) => (typeChoice = String(value))} />
 	{#key type}
@@ -109,7 +109,7 @@
 	<Page.Drawer>
 		<Drawer bind:this={drawer.ref} {@attach drawer.watch} onBeforeClose={drawer.beforeClose}>
 			{#if drawer.cmd === 'create' && allow.create}
-				{@const form = createRole.for('create')}
+				{const form = $derived(createRole.for('create'))}
 				<DrawerFormContent>
 					<DrawerFormContent.Header label={t('acc_role_create')}>{@render closeButton()}</DrawerFormContent.Header>
 					<DrawerFormContent.Content boundary>
@@ -124,8 +124,8 @@
 					</DrawerFormContent.Content>
 				</DrawerFormContent>
 			{:else if drawer.cmd === 'update' && drawer.id && allow.update}
-				{@const form = updateRole.for(drawer.id)}
-				{@const record = list.query?.current?.find((r) => r.id === drawer.id)}
+				{const form = $derived(updateRole.for(drawer.id))}
+				{const record = $derived(list.query?.current?.find((r) => r.id === drawer.id))}
 				<DrawerFormContent>
 					<DrawerFormContent.Header label={`${t('update')} - ${record?.label ?? drawer.id}`}>{@render closeButton()}</DrawerFormContent.Header>
 					<DrawerFormContent.Content boundary>

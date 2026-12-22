@@ -158,7 +158,7 @@
 					{#snippet dataRow(dr)}
 						<dt.DataRow {dr}>
 							{#snippet dataCell(dc)}
-								{@const field = dc.col.data.field as string}
+								{const field = $derived(dc.col.data.field as string)}
 								{#if field === 'label'}
 									<dt.DataCell {dr} {dc} class={dr.row.kind === 'module' || dr.row.kind === 'group' ? 'font-semibold' : undefined}>
 										<dt.TreeIndent depth={dr.row.kind === 'feature' ? 0 : dr.row.depth} class="truncate">
@@ -167,17 +167,14 @@
 										{#if dr.row.kind === 'feature'}<span class="text-fg-subtle ml-2 text-xs">({t('acl_feature')})</span>{/if}
 									</dt.DataCell>
 								{:else}
-									{@const action = field.slice(ACTION_FIELD.length)}
+									{const action = $derived(field.slice(ACTION_FIELD.length))}
 									{#if dr.row.defined.includes(action)}
-										{@const effect = dc.value as Effect | null}
-										{@const allowed = dr.row.effective.includes(action)}
-										{@const state = effect ?? (allowed ? 'inherit-allow' : 'inherit-off')}
+										{const effect = $derived(dc.value as Effect | null)}
+										{const allowed = $derived(dr.row.effective.includes(action))}
+										{const state = $derived(effect ?? (allowed ? 'inherit-allow' : 'inherit-off'))}
 										<dt.DataCell {dr} {dc}>
 											<span
-												class="slc-acl"
-												class:slc-allow={effect === 'allow'}
-												class:slc-deny={effect === 'deny'}
-												class:slc-inherited={state === 'inherit-allow'}
+												class={['slc-acl', effect === 'allow' && 'slc-allow', effect === 'deny' && 'slc-deny', state === 'inherit-allow' && 'slc-inherited']}
 												data-state={state}
 												{@attach tooltip(
 													effect === 'allow'

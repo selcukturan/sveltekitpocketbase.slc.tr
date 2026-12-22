@@ -126,7 +126,7 @@
 	<div class={['slc-table-container', context.containerClass]}>
 		<!-- Tablo bildirimi (Kopyalandı, dışa aktarma hatası): sağ üstten aşağı kayarak gelir, birkaç saniye sonra gider (context.notice) -->
 		{#if context.notice}
-			{@const notice = context.notice}
+			{const notice = $derived(context.notice)}
 			{#key notice.id}
 				<div class="slc-table-notice" data-tone={notice.tone} role={notice.tone === 'error' ? 'alert' : 'status'} transition:fly={{ y: -12, duration: 180 }}>
 					<strong>{notice.title}</strong>
@@ -217,7 +217,7 @@
 					<button type="button" class="slc-table-clear" onclick={context.selection.clear}>{t('dt_clear_selection')}</button>
 				{/if}
 				{#if context.rangeInfo}
-					{@const info = context.rangeInfo}
+					{const info = $derived(context.rangeInfo)}
 					<!-- En sonda ve bar genişliğine katılmaz (absolute): aralık seçilince bar kaymaz, sığmazsa … ile kısalır -->
 					<span class="slc-table-range-info-wrap">
 						<span class="slc-table-range-info" aria-live="polite" {@attach tooltip(rangeSummary ?? '')}>

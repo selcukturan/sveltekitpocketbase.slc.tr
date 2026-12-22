@@ -29,7 +29,7 @@
 
 <div class={fieldInputClasses}>
 	<label class={labelClasses} for={id} {...rest}>
-		<span class:required>{label}</span>
+		<span class={[required && 'required']}>{label}</span>
 	</label>
 	<div class={fieldsClasses}>
 		<div class="{fieldInternalClasses} {fieldClassesRounded} {fieldClasses}">

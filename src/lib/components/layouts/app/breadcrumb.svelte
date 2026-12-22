@@ -24,8 +24,8 @@
 				</li>
 			{/if}
 			{#each items as item, i (item.key)}
-				{@const last = i === items.length - 1}
-				<li class="flex min-w-0 items-center gap-1" class:max-sm:hidden={i < items.length - 2}>
+				{const last = $derived(i === items.length - 1)}
+				<li class={['flex min-w-0 items-center gap-1', i < items.length - 2 && 'max-sm:hidden']}>
 					{#if last}
 						<span aria-current="page" class="text-fg truncate font-medium">{item.title}</span>
 					{:else if item.href}

@@ -8,6 +8,10 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 ## [Yayınlanmamış]
 
+### Değişti
+
+- **Svelte'in kullanımdan kaldırdığı yazımlar temizlendi** (`npm run check`: 86 uyarı → 0). `{@const x = …}` → `{const x = $derived(…)}`, `class:ad={koşul}` → `class={[…, koşul && 'ad']}`, giriş formunda `use:enhance` → `{@attach fromAction(enhance, …)}`. Davranış ve görünüm aynı.
+
 ## [0.2.3] - 2026-12-22
 
 ### Eklendi

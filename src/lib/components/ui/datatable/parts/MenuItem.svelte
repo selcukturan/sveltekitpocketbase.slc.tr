@@ -15,7 +15,7 @@
 	};
 </script>
 
-<button type="button" role="menuitem" class="slc-table-menu-item" class:danger {disabled} onclick={run}>{label}</button>
+<button type="button" role="menuitem" class={['slc-table-menu-item', danger && 'danger']} {disabled} onclick={run}>{label}</button>
 
 <style>
 	.slc-table-menu-item {

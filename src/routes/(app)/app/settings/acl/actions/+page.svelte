@@ -77,7 +77,7 @@
 	<Page.Drawer>
 		<Drawer bind:this={drawer.ref} {@attach drawer.watch} onBeforeClose={drawer.beforeClose}>
 			{#if drawer.cmd === 'create' && allow.create}
-				{@const form = createAction.for('create')}
+				{const form = $derived(createAction.for('create'))}
 				<DrawerFormContent>
 					<DrawerFormContent.Header label={t('acl_action_create')}>{@render closeButton()}</DrawerFormContent.Header>
 					<DrawerFormContent.Content boundary>

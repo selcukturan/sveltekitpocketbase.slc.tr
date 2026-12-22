@@ -24,7 +24,7 @@
 	<!-- pt-1: ilk öğenin odak halkası (2 px + 2 px boşluk) kaydırma kabının tepesinde kesilmesin -->
 	<nav aria-label={t('menu_modules')} class="flex flex-1 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto px-1.5 pt-1 pb-3">
 		{#each modules as d (d.id)}
-			{@const current = d.id === activeId}
+			{const current = $derived(d.id === activeId)}
 			<a
 				href={firstHref(d)}
 				aria-label={menuTitle(d)}

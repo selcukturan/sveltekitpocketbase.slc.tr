@@ -75,11 +75,11 @@ Her sayfa üç dosyadan oluşur:
 
 ## Gezinme kuralı ve route grupları
 
-| İş              | Nasıl çalışır                                                                                                                                                                                                                                      |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Giriş, çıkış    | Remote fonksiyon değil. Giriş: form action, sayfa `use:enhance` ile gönderir; hata (`fail`) formda gösterilir, başarıda `goto` değil `location.assign` (tam sayfa yüklemesi). Çıkış: düz form POST (`/logout`), sunucu 303 ile girişe yönlendirir. |
-| Diğer her şey   | Remote fonksiyonlar (`query`, `form`, `command`) ve istemci içi geçiş (sayfa yenilenmez).                                                                                                                                                          |
-| Erişim denetimi | Her grubun `+layout.server.ts` dosyası. Asıl yetki denetimi yine her remote fonksiyonda (`requirePermission`).                                                                                                                                     |
+| İş              | Nasıl çalışır                                                                                                                                                                                                                                                                       |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Giriş, çıkış    | Remote fonksiyon değil. Giriş: form action, sayfa `enhance` ile (`{@attach fromAction(enhance, …)}`) gönderir; hata (`fail`) formda gösterilir, başarıda `goto` değil `location.assign` (tam sayfa yüklemesi). Çıkış: düz form POST (`/logout`), sunucu 303 ile girişe yönlendirir. |
+| Diğer her şey   | Remote fonksiyonlar (`query`, `form`, `command`) ve istemci içi geçiş (sayfa yenilenmez).                                                                                                                                                                                           |
+| Erişim denetimi | Her grubun `+layout.server.ts` dosyası. Asıl yetki denetimi yine her remote fonksiyonda (`requirePermission`).                                                                                                                                                                      |
 
 **Neden giriş ve çıkış tam sayfa yüklemesi:** tarayıcıdaki sorgu önbelleği (yetkiler, menü, bildirimler…) oturuma bağlıdır. Kullanıcı değişip sayfa yenilenmezse önceki kullanıcının verisi bellekte kalır: demo'dan çıkıp developer olarak girince düğmeler sayfa yenilenene kadar demo'ya göre çiziliyordu. Tam yükleme belleği boşaltır; her sorguyu tek tek tazelemeye gerek kalmaz.
 
@@ -386,7 +386,7 @@ Listeyi yenilemek için sunucuda `requested(getList, 1).refreshAll()`, istemcide
 ```svelte
 {#if drawerCommand.cmd === 'create'}
 	<!-- .for(): drawer her açılışta temiz bir form örneği alır; kapanınca örnek (değerler, hatalar) silinir -->
-	{@const form = createForm.for('create')}
+	{const form = $derived(createForm.for('create'))}
 	<DrawerFormContent.Content.Form
 		enctype="multipart/form-data"
 		schema={createFormSchema}
@@ -402,7 +402,7 @@ Listeyi yenilemek için sunucuda `requested(getList, 1).refreshAll()`, istemcide
 		{/snippet}
 	</DrawerFormContent.Content.Form>
 {:else if drawerCommand.cmd === 'update' && drawerCommand.id}
-	{@const form = updateForm.for(drawerCommand.id)}
+	{const form = $derived(updateForm.for(drawerCommand.id))}
 	<!-- ... aynı yapı; inputs içinde: -->
 	<!-- <formInput.Hidden field={form.fields.id} value={dbData.id} /> -->
 	<!-- {@render recordInputs(form.fields, dbData)} -->

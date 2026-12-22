@@ -84,7 +84,7 @@
 		>
 			<option value="">—</option>
 			{#each options ?? [] as option (typeof option === 'string' ? option : option.value)}
-				{@const value = typeof option === 'string' ? option : option.value}
+				{const value = $derived(typeof option === 'string' ? option : option.value)}
 				<option {value}>{typeof option === 'string' ? option : option.label}</option>
 			{/each}
 		</select>

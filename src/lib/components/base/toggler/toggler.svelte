@@ -144,9 +144,7 @@
 		tabindex="-1"
 		popover="auto"
 		{@attach popoverEvents}
-		class="popover {placement} {classes}"
-		class:animation
-		class:match-width={matchTriggerWidth}
+		class={['popover', placement, classes, animation && 'animation', matchTriggerWidth && 'match-width']}
 		{...rest}
 	>
 		{@render children?.({ close, triggerId: id })}

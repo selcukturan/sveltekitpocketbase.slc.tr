@@ -8,6 +8,10 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 ## [Unreleased]
 
+### Changed
+
+- **Syntax deprecated by Svelte removed** (`npm run check`: 86 warnings → 0). `{@const x = …}` → `{const x = $derived(…)}`, `class:name={condition}` → `class={[…, condition && 'name']}`, and `use:enhance` → `{@attach fromAction(enhance, …)}` in the login form. Behavior and appearance are unchanged.
+
 ## [0.2.3] - 2026-12-22
 
 ### Added

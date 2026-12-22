@@ -41,7 +41,7 @@
 				{#key round}
 					<div class="slc-card">
 						{#if demo}
-							{@const form = sendDemo.for(String(round))}
+							{const form = $derived(sendDemo.for(String(round)))}
 							<formInput.Form schema={demoSendSchema} {form} formClass="overflow-visible!" {...form.preflight(demoSendSchema).enhance(send)}>
 								{#snippet inputs()}
 									<formInput.Select label="dev_notify_type" field={form.fields.type} options={typeOptions} value="notification" />
@@ -51,7 +51,7 @@
 								{/snippet}
 							</formInput.Form>
 						{:else}
-							{@const form = sendToMe.for(String(round))}
+							{const form = $derived(sendToMe.for(String(round)))}
 							<formInput.Form schema={sendSchema} {form} formClass="overflow-visible!" {...form.preflight(sendSchema).enhance(send)}>
 								{#snippet inputs()}
 									<formInput.Text label="dev_notify_title" field={form.fields.title} />

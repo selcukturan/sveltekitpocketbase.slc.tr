@@ -26,7 +26,7 @@
 	{...attributes}
 >
 	{#each context.visibleColumns as col, colVisibleIndex (col.data.field)}
-		{@const value = (fr.footerRow as Record<string, unknown>)[col.data.field]}
+		{const value = $derived((fr.footerRow as Record<string, unknown>)[col.data.field])}
 		{@render footerCell?.({ value, col, colVisibleIndex })}
 	{/each}
 </div>

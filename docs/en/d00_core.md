@@ -75,11 +75,11 @@ Example implementation: [`src/routes/(app)/app/data-table/crud/simple/`](<../../
 
 ## Navigation rule and route groups
 
-| Task            | How it works                                                                                                                                                                                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Login, logout   | Not remote functions. Login: form action, submitted with `use:enhance`; errors (`fail`) render in the form, and success uses `location.assign` instead of `goto` (full page reload). Logout: plain form POST (`/logout`), server redirects with 303 to login. |
-| Everything else | Remote functions (`query`, `form`, `command`) and client-side navigation (no full page reload).                                                                                                                                                               |
-| Access control  | Each group's `+layout.server.ts`. Real permission checks still run in every remote function (`requirePermission`).                                                                                                                                            |
+| Task            | How it works                                                                                                                                                                                                                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Login, logout   | Not remote functions. Login: form action, submitted with `enhance` (`{@attach fromAction(enhance, …)}`); errors (`fail`) render in the form, and success uses `location.assign` instead of `goto` (full page reload). Logout: plain form POST (`/logout`), server redirects with 303 to login. |
+| Everything else | Remote functions (`query`, `form`, `command`) and client-side navigation (no full page reload).                                                                                                                                                                                                |
+| Access control  | Each group's `+layout.server.ts`. Real permission checks still run in every remote function (`requirePermission`).                                                                                                                                                                             |
 
 **Why login and logout are full page reloads:** the browser's query cache (permissions, menu, notifications…) is tied to the session. If the user changes without a reload, the previous user's data stays in memory: signing out of demo and signing in as developer kept buttons rendered for demo until a full reload. A full reload clears memory so you don't have to refresh every query individually.
 
@@ -386,7 +386,7 @@ To refresh the list, use `requested(getList, 1).refreshAll()` on the server and 
 ```svelte
 {#if drawerCommand.cmd === 'create'}
 	<!-- .for(): drawer gets a clean form instance on every open; instance (values, errors) is cleared on close -->
-	{@const form = createForm.for('create')}
+	{const form = $derived(createForm.for('create'))}
 	<DrawerFormContent.Content.Form
 		enctype="multipart/form-data"
 		schema={createFormSchema}
@@ -402,7 +402,7 @@ To refresh the list, use `requested(getList, 1).refreshAll()` on the server and 
 		{/snippet}
 	</DrawerFormContent.Content.Form>
 {:else if drawerCommand.cmd === 'update' && drawerCommand.id}
-	{@const form = updateForm.for(drawerCommand.id)}
+	{const form = $derived(updateForm.for(drawerCommand.id))}
 	<!-- ... same structure; inside inputs: -->
 	<!-- <formInput.Hidden field={form.fields.id} value={dbData.id} /> -->
 	<!-- {@render recordInputs(form.fields, dbData)} -->

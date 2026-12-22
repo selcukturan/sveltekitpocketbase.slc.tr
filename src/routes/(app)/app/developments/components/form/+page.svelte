@@ -42,7 +42,7 @@
 					</p>
 				{/if}
 				{#key round}
-					{@const form = createRecord.for(String(round))}
+					{const form = $derived(createRecord.for(String(round)))}
 					<div class="slc-card">
 						<formInput.Form schema={recordSchema} {form} formClass="overflow-visible!" {...form.preflight(recordSchema).enhance(save)}>
 							{#snippet inputs()}

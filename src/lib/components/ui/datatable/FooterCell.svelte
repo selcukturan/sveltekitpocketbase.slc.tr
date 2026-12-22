@@ -50,11 +50,13 @@
 <div
 	data-slc-table-footercell
 	role="gridcell"
-	class={classes}
-	class:slc-table-freeze-left={layout?.freezeLeft}
-	class:slc-table-freeze-right={layout?.freezeRight}
-	class:slc-table-freeze-left-boundary={layout?.boundaryLeft}
-	class:slc-table-freeze-right-boundary={layout?.boundaryRight}
+	class={[
+		classes,
+		layout?.freezeLeft && 'slc-table-freeze-left',
+		layout?.freezeRight && 'slc-table-freeze-right',
+		layout?.boundaryLeft && 'slc-table-freeze-left-boundary',
+		layout?.boundaryRight && 'slc-table-freeze-right-boundary'
+	]}
 	style:position="sticky"
 	style:bottom
 	style:left={layout?.left}

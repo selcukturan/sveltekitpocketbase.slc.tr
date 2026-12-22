@@ -51,7 +51,7 @@
 	<Page.Header><Page.Header.Title /></Page.Header>
 	<Page.Main>
 		<Page.Main.Panel boundary>
-			{@const settings = await getSettings()}
+			{const settings = $derived(await getSettings())}
 			<div class="mx-auto w-3xl max-w-full">
 				<!-- Sayfa içinde açık kalan form; kayıttan sonra "değişiklik yok" durumuna döner -->
 				<formInput.Form

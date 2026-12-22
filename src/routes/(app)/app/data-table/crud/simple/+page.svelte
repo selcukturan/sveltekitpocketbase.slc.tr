@@ -125,7 +125,7 @@
 			>
 				<!-- Sağ tık menüsü: konum, kapanma ve odağı tablo yönetir (ContextMenu tuşu / Shift+F10 da açar) -->
 				{#snippet contextMenu(row)}
-					{@const targets = rowDelete.targetsOf(row.id)}
+					{const targets = $derived(rowDelete.targetsOf(row.id))}
 					{#if allow.update}<dt.MenuItem label={t('update')} onclick={() => drawer.show('update', row.id)} />{/if}
 					<dt.MenuItem label={t('dt_copy')} onclick={() => table?.helpers.copy()} />
 					{#if allow.delete}
@@ -144,7 +144,7 @@
 		<Drawer bind:this={drawer.ref} {@attach drawer.watch} onBeforeClose={drawer.beforeClose}>
 			{#if drawer.cmd === 'create' && allow.create}
 				<!-- .for(): drawer her açılışta temiz bir form örneği alır; kapanınca örnek (değerler, hatalar) silinir -->
-				{@const form = createForm.for('create')}
+				{const form = $derived(createForm.for('create'))}
 				<DrawerFormContent>
 					<DrawerFormContent.Header label={t('create')}>{@render closeButton()}</DrawerFormContent.Header>
 					<DrawerFormContent.Content boundary>
@@ -169,11 +169,11 @@
 					</DrawerFormContent.Content>
 				</DrawerFormContent>
 			{:else if drawer.cmd === 'update' && drawer.id && allow.update}
-				{@const form = updateForm.for(drawer.id)}
+				{const form = $derived(updateForm.for(drawer.id))}
 				<DrawerFormContent>
 					<DrawerFormContent.Header label={`${t('update')} - ID: ${drawer.id}`}>{@render closeButton()}</DrawerFormContent.Header>
 					<DrawerFormContent.Content boundary>
-						{@const record = await getOne({ id: drawer.id, timestamp: Date.now() })}
+						{const record = $derived(await getOne({ id: drawer.id, timestamp: Date.now() }))}
 						<DrawerFormContent.Content.Form
 							enctype="multipart/form-data"
 							schema={updateFormSchema}
@@ -199,7 +199,7 @@
 				<DrawerFormContent>
 					<DrawerFormContent.Header label={`${t('view')} - ID: ${drawer.id}`}>{@render closeButton()}</DrawerFormContent.Header>
 					<DrawerFormContent.Content boundary>
-						{@const record = await getOne({ id: drawer.id, timestamp: Date.now() })}
+						{const record = $derived(await getOne({ id: drawer.id, timestamp: Date.now() }))}
 						<dt.RecordView {record} columns={TABLE.columns} />
 					</DrawerFormContent.Content>
 				</DrawerFormContent>

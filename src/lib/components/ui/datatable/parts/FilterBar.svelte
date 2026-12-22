@@ -44,12 +44,12 @@
 	 number → Number nullable (boş = null, 0 ≠ boş) · date → 'YYYY-MM-DD' ↔ PocketBase tarihi ·
 	 datetime → 'YYYY-MM-DDTHH:mm' (uygulama saat dilimi) ↔ PocketBase UTC -->
 {#snippet range(f: FilterField, close: () => void)}
-	{@const label = labelOf(f)}
+	{const label = $derived(labelOf(f))}
 	<div class="slc-filter-range">
 		{#each [MIN, MAX] as end (end)}
-			{@const key = f.field + end}
-			{@const hint = t(f.type === 'number' ? (end === MIN ? 'dt_filter_min' : 'dt_filter_max') : end === MIN ? 'dt_filter_from' : 'dt_filter_to')}
-			{@const common = { 'aria-label': `${label} · ${hint}`, onkeydown: (e: KeyboardEvent) => onEnter(e, close) }}
+			{const key = $derived(f.field + end)}
+			{const hint = $derived(t(f.type === 'number' ? (end === MIN ? 'dt_filter_min' : 'dt_filter_max') : end === MIN ? 'dt_filter_from' : 'dt_filter_to'))}
+			{const common = $derived({ 'aria-label': `${label} · ${hint}`, onkeydown: (e: KeyboardEvent) => onEnter(e, close) })}
 			{#if f.type === 'number'}
 				<input.Number
 					nullable
@@ -74,7 +74,7 @@
      sayfanın ana eylemi (ör. "Oluştur", dolu marka rengi) bununla yarışmaz. Yükseklikler h-9. -->
 <div class="slc-filter-bar">
 	{#each inline as f (f.field)}
-		{@const label = labelOf(f)}
+		{const label = $derived(labelOf(f))}
 		<div class="relative w-56">
 			<Icon name="search" size={16} class="text-fg-subtle pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2" />
 			<input.Text
@@ -104,7 +104,7 @@
 			{#snippet children({ close })}
 				<div class="slc-filter-panel" role="group" aria-label={t('dt_filters')}>
 					{#each panel as f (f.field)}
-						{@const label = labelOf(f)}
+						{const label = $derived(labelOf(f))}
 						<span class="slc-filter-label">{label}</span>
 						{#if f.type === 'number' || f.type === 'date' || f.type === 'datetime'}
 							{@render range(f, close)}

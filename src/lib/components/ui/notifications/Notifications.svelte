@@ -119,7 +119,7 @@
 {/snippet}
 
 {#snippet listItem(item: NotificationItem)}
-	{@const busy = stream.isPending(item.id)}
+	{const busy = $derived(stream.isPending(item.id))}
 	<div class="hover:bg-hover border-line flex w-full items-stretch gap-1 border-t px-2 py-1 first:border-t-0">
 		<!-- okunma durumu -->
 		<div class="flex w-4 shrink-0 justify-center pt-3.5">

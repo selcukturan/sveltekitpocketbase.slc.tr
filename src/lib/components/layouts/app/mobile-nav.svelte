@@ -61,8 +61,7 @@
 								type="button"
 								aria-pressed={m.id === shown?.id}
 								onclick={() => (shownId = m.id)}
-								class="slc-mobile-nav-item"
-								class:slc-mobile-nav-current={m.id === activePath[0]?.id}
+								class={['slc-mobile-nav-item', m.id === activePath[0]?.id && 'slc-mobile-nav-current']}
 							>
 								{#if m.icon}<Icon name={m.icon} size={20} />{/if}
 								<span class="flex-1 truncate text-left">{menuTitle(m)}</span>

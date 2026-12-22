@@ -17,7 +17,7 @@
 	--max-height="60dvh"
 >
 	{#snippet trigger({ active, attr })}
-		<button {...attr} class="slc-dt-control" class:active aria-label={t('dt_toggle_columns')}>
+		<button {...attr} class={['slc-dt-control', active && 'active']} aria-label={t('dt_toggle_columns')}>
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
 				width="14"

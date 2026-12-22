@@ -106,9 +106,7 @@
 			 kalıbı: odaklanabilen role="separator" etkileşimlidir (Svelte'in a11y kuralı bunu tanımıyor). -->
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 		<div
-			class="{type} divider"
-			class:disabled
-			class:dragging
+			class={[type, 'divider', disabled && 'disabled', dragging && 'dragging']}
 			role="separator"
 			tabindex={disabled ? -1 : 0}
 			aria-label={dividerLabel}

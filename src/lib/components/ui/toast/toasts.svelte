@@ -66,8 +66,8 @@
 	<div bind:this={popoverEl} popover="manual" class={toasterRootClasses} {@attach toaster.attach} data-slc-toaster={toaster.options.name}>
 		<!-- Toasts -->
 		{#each toaster.toasts as toast (toast.id)}
-			{@const toastId = toast.id}
-			{@const toastType = toast.type ?? 'default'}
+			{const toastId = $derived(toast.id)}
+			{const toastType = $derived(toast.type ?? 'default')}
 			<!-- Toast -->
 			<!-- Giriş fly (slide değil): yeni toast hemen tam yüksekliğinde yer alır, diğerlerini flip kaydırır. slide yüksekliği
 			     0'dan büyütürken flip de aynı kaymayı uygular; eski toast'lar önce geri sıçrayıp sonra yeniden çıkıyormuş gibi görünürdü. -->

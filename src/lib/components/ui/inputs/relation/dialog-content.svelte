@@ -86,9 +86,9 @@
 			{#if items.length > 0}
 				{#each items as item, idx (idx)}
 					{#if typeof item.id === 'string'}
-						{@const isMultiple = Array.isArray(context.pickerValue)}
-						{@const isRadio = !isMultiple}
-						{@const isSelected = isMultiple ? context.pickerValue.includes(item.id) : context.pickerValue === item.id}
+						{const isMultiple = $derived(Array.isArray(context.pickerValue))}
+						{const isRadio = $derived(!isMultiple)}
+						{const isSelected = $derived(isMultiple ? context.pickerValue.includes(item.id) : context.pickerValue === item.id)}
 						<div class="border-b-line-strong hover:bg-hover active:bg-hover touch-manipulation border-b">
 							<button
 								type="button"
@@ -135,15 +135,15 @@
 
 	<!-- selected records -->
 	{#if true}
-		{@const listItems = (Array.isArray(context.pickerValue) ? [...context.pickerValue].reverse() : context.pickerValue ? [context.pickerValue] : []) as string[]}
-		{@const isEmpty = listItems.length === 0}
+		{const listItems = $derived((Array.isArray(context.pickerValue) ? [...context.pickerValue].reverse() : context.pickerValue ? [context.pickerValue] : []) as string[])}
+		{const isEmpty = $derived(listItems.length === 0)}
 
 		<div class="px-3">
 			<p class="pb-1 text-xs font-semibold tracking-wider">{t('relation_selected_records', { count: listItems.length })}</p>
 			<div tabindex="-1" class="bg-subtle border-line-strong flex items-center gap-2 overflow-x-auto overflow-y-hidden rounded-md border p-2.5">
 				{#if !isEmpty}
 					{#each listItems as item, i (i)}
-						{@const label = context.itemDetailCache.get(item)?.label ?? item}
+						{const label = $derived(context.itemDetailCache.get(item)?.label ?? item)}
 						<div
 							class="bg-success-soft border-success-line text-success-text inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-px text-xs whitespace-nowrap select-none"
 						>

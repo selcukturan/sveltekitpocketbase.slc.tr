@@ -49,11 +49,11 @@
 </script>
 
 {#snippet branch(nodes: AppMenuNode[], depth: number)}
-	<ul class="flex flex-col" class:slc-nav-nested={depth > 1}>
+	<ul class={['flex flex-col', depth > 1 && 'slc-nav-nested']}>
 		{#each nodes as node (node.id)}
 			<li>
 				{#if node.children.length > 0}
-					{@const open = isOpen(node, depth)}
+					{const open = $derived(isOpen(node, depth))}
 					{#if depth === 0}
 						<!-- Modülün altındaki grup: bölüm başlığı (kalın, ok sağda) -->
 						<button

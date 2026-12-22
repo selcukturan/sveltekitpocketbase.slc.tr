@@ -160,8 +160,7 @@
 									type="button"
 									onclick={global.toggleTree}
 									style:display={global.hideSidebar ? 'none' : 'inline-flex'}
-									class="slc-tree-toggle"
-									class:pl-2={global.hidePageSidebar}
+									class={['slc-tree-toggle', global.hidePageSidebar && 'pl-2']}
 									style:left="var(--pos)"
 									aria-label={toggleLabel}
 									aria-expanded={!global.hidePageSidebar}
@@ -189,8 +188,7 @@
 					<button
 						type="button"
 						onclick={() => (tabletOpen = !tabletOpen)}
-						class="slc-tree-toggle"
-						class:pl-2={!tabletOpen}
+						class={['slc-tree-toggle', !tabletOpen && 'pl-2']}
 						style:left={tabletOpen ? 'min(20rem, 80%)' : '0px'}
 						aria-label={tabletLabel}
 						aria-expanded={tabletOpen}

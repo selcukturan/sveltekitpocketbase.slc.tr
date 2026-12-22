@@ -48,12 +48,15 @@
 	id={context.cellId({ row: dr.rowOriginalIndex, col: dc.colVisibleIndex })}
 	{@attach editable !== undefined && context.editor.override(dr.row.id, dc.col.data.field as string, editable)}
 	role="gridcell"
-	class={[classes, context.rowClass?.(dr.row)]}
-	class:slc-table-freeze-left={layout?.freezeLeft}
-	class:slc-table-freeze-right={layout?.freezeRight}
-	class:slc-table-freeze-left-boundary={layout?.boundaryLeft}
-	class:slc-table-freeze-right-boundary={layout?.boundaryRight}
-	class:clickable={context.onRowClick !== undefined}
+	class={[
+		classes,
+		context.rowClass?.(dr.row),
+		layout?.freezeLeft && 'slc-table-freeze-left',
+		layout?.freezeRight && 'slc-table-freeze-right',
+		layout?.boundaryLeft && 'slc-table-freeze-left-boundary',
+		layout?.boundaryRight && 'slc-table-freeze-right-boundary',
+		context.onRowClick !== undefined && 'clickable'
+	]}
 	style:grid-row-start={gridRowStart}
 	style:grid-column={layout?.gridColumn}
 	style:justify-content={layout?.justifyCell}

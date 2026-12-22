@@ -56,7 +56,7 @@
 		{#if page === '...'}
 			<span class="ellipsis">...</span>
 		{:else}
-			<button type="button" onclick={() => goToPage(page)} class:active={currentPage === page}>
+			<button type="button" onclick={() => goToPage(page)} class={[currentPage === page && 'active']}>
 				{page}
 			</button>
 		{/if}

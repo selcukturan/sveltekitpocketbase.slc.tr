@@ -163,17 +163,17 @@
 {/snippet}
 
 {#snippet list()}
-	{@const isLoading = ids.some(isPending)}
-	{@const listItems = (Array.isArray(value) ? [...value].reverse() : value ? [value] : []) as string[]}
-	{@const isEmpty = listItems.length === 0}
+	{const isLoading = $derived(ids.some(isPending))}
+	{const listItems = $derived((Array.isArray(value) ? [...value].reverse() : value ? [value] : []) as string[])}
+	{const isEmpty = $derived(listItems.length === 0)}
 	<output class="{inform ? '' : 'mt-1'} flex flex-col gap-0 rounded-lg {defaultClasses} {classes}">
-		<div class="border-line-strong max-h-48 overflow-y-auto" class:border-t={!inform && !isEmpty}>
+		<div class={['border-line-strong max-h-48 overflow-y-auto', !inform && !isEmpty && 'border-t']}>
 			{#each listItems as item (item)}
-				{@const pending = isPending(item)}
+				{const pending = $derived(isPending(item))}
 				{@render listItem({ id: item, label: pending ? item : (context.itemDetailCache.get(item)?.label ?? t('relation_no_data')), isLoading: pending })}
 			{/each}
 		</div>
-		<div class="border-line p-1" class:border-t={!isEmpty}>
+		<div class={['border-line p-1', !isEmpty && 'border-t']}>
 			<button
 				disabled={isLoading || disabled}
 				type="button"

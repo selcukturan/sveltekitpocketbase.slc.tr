@@ -52,8 +52,7 @@
 		{:else}
 			<button
 				type="button"
-				class="slc-page-btn"
-				class:active={item === page}
+				class={['slc-page-btn', item === page && 'active']}
 				aria-current={item === page ? 'page' : undefined}
 				disabled={disabled && item !== page}
 				onclick={() => goToPage(item)}

@@ -147,7 +147,7 @@
 	<Page.Drawer>
 		<Drawer bind:this={drawer.ref} {@attach drawer.watch} onBeforeClose={drawer.beforeClose}>
 			{#if drawer.cmd === 'create' && allow.create}
-				{@const form = createResource.for('create')}
+				{const form = $derived(createResource.for('create'))}
 				<DrawerFormContent>
 					<DrawerFormContent.Header label={t('acl_resource_create')}>{@render closeButton()}</DrawerFormContent.Header>
 					<DrawerFormContent.Content boundary>
@@ -169,8 +169,8 @@
 					</DrawerFormContent.Content>
 				</DrawerFormContent>
 			{:else if drawer.cmd === 'update' && drawer.id && allow.update}
-				{@const form = updateResource.for(drawer.id)}
-				{@const record = resourceRows.find((r) => r.id === drawer.id)}
+				{const form = $derived(updateResource.for(drawer.id))}
+				{const record = $derived(resourceRows.find((r) => r.id === drawer.id))}
 				<DrawerFormContent>
 					<DrawerFormContent.Header label={`${t('update')} - ${record?.key ?? drawer.id}`}>{@render closeButton()}</DrawerFormContent.Header>
 					<DrawerFormContent.Content boundary>

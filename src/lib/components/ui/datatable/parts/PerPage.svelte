@@ -24,7 +24,7 @@
 	--border-radius="0.5rem"
 >
 	{#snippet trigger({ active, attr })}
-		<button {...attr} class="slc-dt-control" class:active {disabled} aria-label={t('dt_per_page_label')}>
+		<button {...attr} class={['slc-dt-control', active && 'active']} {disabled} aria-label={t('dt_per_page_label')}>
 			<span>{t('dt_per_page', { count: perPage })}</span>
 			<Icon name="chevron_down" size={14} />
 		</button>
@@ -37,8 +37,7 @@
 					type="button"
 					role="menuitemradio"
 					aria-checked={option === perPage}
-					class="slc-dt-menu-item"
-					class:selected={option === perPage}
+					class={['slc-dt-menu-item', option === perPage && 'selected']}
 					onclick={() => {
 						if (option !== perPage) onChange?.(option);
 						close();
