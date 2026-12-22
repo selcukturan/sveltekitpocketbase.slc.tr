@@ -8,6 +8,8 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-22
+
 ### Added
 
 - **Data table: option labels.** If a column's `options` are `{ value, label }`, the table cell, the record view (`RecordView`) and Excel export show the label instead of the value (each element of a multiple selection), the same as the editor's dropdown. The shared rule is in `utils/value.ts` (`optionLabel`); a column with `exportValue` writes what it returns. Columns with plain-text options (`options: ['a', 'b']`) are unchanged. The Columns demo labels its operating system and language columns. Test (datatable-export).
@@ -114,7 +116,8 @@ Not needed for a fresh install.
 - **Security policy:** `SECURITY.md` (TR: `SECURITY.tr.md`): supported versions, private vulnerability reporting through GitHub, scope, and no load testing on the live demo.
 - **Documentation:** Turkish and English technical docs (`docs/tr`, `docs/en`), getting started and deployment guides; in-app **Docs** links matching the selected language and **Code** links pointing to each page's source.
 
-[Unreleased]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/releases/tag/v0.2.0

@@ -8,6 +8,8 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 ## [Yayınlanmamış]
 
+## [0.2.3] - 2026-12-22
+
 ### Eklendi
 
 - **Veri tablosu: seçenek etiketi.** Kolonun `options`'ı `{ value, label }` biçimindeyse tablo hücresi, kayıt görünümü (`RecordView`) ve Excel'e aktarma değer yerine etiketi gösterir (çoklu seçimde her eleman); düzenleyicinin açılır listesiyle aynı. Ortak kural `utils/value.ts`'te (`optionLabel`); `exportValue` verilmiş kolonda onun döndürdüğü yazılır. Düz metin seçenekli (`options: ['a', 'b']`) kolonlar değişmez. Kolonlar demosunda işletim sistemi ve dil kolonları etiketli. Test (datatable-export).
@@ -114,7 +116,8 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **Güvenlik politikası:** `SECURITY.md` (TR: `SECURITY.tr.md`): desteklenen sürümler, açıkların GitHub üzerinden özel bildirimi, kapsam ve canlı demoda yük testi yapılmaması.
 - **Belgeler:** Türkçe ve İngilizce teknik belgeler (`docs/tr`, `docs/en`), kurulum ve dağıtım rehberleri; uygulama sayfalarında seçili dile göre **Belge** ve sayfanın koduna giden **Kod** bağlantıları.
 
-[Yayınlanmamış]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.2...HEAD
+[Yayınlanmamış]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/selcukturan/sveltekitpocketbase.slc.tr/releases/tag/v0.2.0
