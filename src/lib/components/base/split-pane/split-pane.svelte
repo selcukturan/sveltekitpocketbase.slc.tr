@@ -79,10 +79,12 @@
 				if (node.hasPointerCapture(event.pointerId)) node.releasePointerCapture(event.pointerId);
 				window.removeEventListener('pointermove', update, false);
 				window.removeEventListener('pointerup', pointerup, false);
+				window.removeEventListener('pointercancel', pointerup, false);
 			};
 
 			window.addEventListener('pointermove', update, false);
 			window.addEventListener('pointerup', pointerup, false);
+			window.addEventListener('pointercancel', pointerup, false); // dokunma tarayıcı tarafından kesilirse pointerup gelmez
 		};
 
 		node.addEventListener('pointerdown', pointerdown, { capture: true, passive: false });

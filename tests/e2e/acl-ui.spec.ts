@@ -153,8 +153,8 @@ test('menüde arama erişilemeyen sayfayı göstermez', async ({ page }) => {
 	await page.getByRole('banner').getByRole('button', { name: 'Ara' }).click();
 	const palette = page.getByRole('dialog', { name: 'Ara' });
 	await palette.getByRole('combobox').fill('crud');
-	await expect(palette.getByRole('option')).toHaveCount(1); // Basit CRUD (CRUD › Giriş kapalı)
 	await expect(palette.getByRole('option', { name: /Basit CRUD/ })).toBeVisible();
+	await expect(palette.getByRole('option', { name: /^Giriş.*CRUD/ })).toHaveCount(0); // CRUD › Giriş kapalı
 });
 
 test('karşılama panosu: kartlar izne göre; kart sayfaya götürür; "Sayfa ara" arama penceresini açar', async ({ page }) => {

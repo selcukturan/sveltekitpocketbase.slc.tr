@@ -26,7 +26,7 @@ Deferred work and open items. Once an item is completed, it is removed from here
   - Client: single listener in `app-layout`; triggers `getMyAccess().refresh()` on signal (safe because `.current` is read synchronously). Also refresh once on tab focus.
   - Same rules as the notification stream: close stream on unmount, reconnect every 240 s, exclude the background call from session refresh (`authRefresh.ts`).
   - If access to the current page is revoked, immediately show the 403 view + "Your permissions have been updated" toast.
-  - Limitation: because regular users cannot read roles, deactivating a role will not arrive live (caught on tab focus).
+  - Limitation: users can read their own roles, so role changes arrive live; but if their only active role is deactivated, the read rule closes too and the event does not arrive (caught on tab focus).
   - Test: two browser sessions; superuser adds a `deny` for the target, and on the target's open page the menu link disappears and the page switches to 403 without reloading.
 
 ### Other

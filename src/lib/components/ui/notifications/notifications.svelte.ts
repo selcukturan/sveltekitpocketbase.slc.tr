@@ -94,7 +94,10 @@ export function createNotificationStream({ onNew, onError }: Options = {}) {
 	// Aynı anahtarla bekleyen işlem varken yenisi başlamaz (çift tıklama). Hata olursa gösterge kalkar ve bildirilir.
 	const pending = new SvelteSet<string>();
 	let settled: string[] = [];
+	const fallbackTimers: Record<string, ReturnType<typeof setTimeout>> = {};
 	const clearPending = (key: string) => {
+		clearTimeout(fallbackTimers[key]); // önceki işlemin süresi, aynı anahtarla başlayan yenisini erken bitirmesin
+		delete fallbackTimers[key];
 		pending.delete(key);
 		settled = settled.filter((k) => k !== key);
 	};
@@ -104,7 +107,7 @@ export function createNotificationStream({ onNew, onError }: Options = {}) {
 		action().then(
 			() => {
 				settled.push(key);
-				setTimeout(() => clearPending(key), SETTLE_FALLBACK_MS);
+				fallbackTimers[key] = setTimeout(() => clearPending(key), SETTLE_FALLBACK_MS);
 			},
 			(err: unknown) => {
 				clearPending(key);
@@ -124,8 +127,7 @@ export function createNotificationStream({ onNew, onError }: Options = {}) {
 		if (!current) return;
 		untrack(() => {
 			// Komutu bitmiş işlemlerin sonucu bu güncellemeyle geldi; göstergeleri kaldır.
-			for (const key of settled) pending.delete(key);
-			settled = [];
+			for (const key of settled) clearPending(key);
 			const fresh = seenIds ? current.filter((n) => !n.read && !seenIds!.has(n.id) && n.created > newestCreated) : [];
 			// Reaktif olmaması bilinçli: yalnızca bir sonraki karşılaştırma için tutulur, arayüze bağlı değil.
 			// eslint-disable-next-line svelte/prefer-svelte-reactivity

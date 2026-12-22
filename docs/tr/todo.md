@@ -26,7 +26,7 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
   - İstemci: `app-layout`'ta tek dinleyici; sinyalde `getMyAccess().refresh()` (senkron `.current` okunduğu için güvenli). Ek olarak sekme odaklanınca bir kez tazele.
   - Bildirim akışının kuralları: bileşen kapanınca akışı kapat, 240 sn'de yeniden bağlan, arka plan çağrısını oturum yenileme istisnasına ekle (`authRefresh.ts`).
   - Bulunulan sayfanın erişimi kalkarsa hemen 403 görünümü + "Yetkileriniz güncellendi" bildirimi.
-  - Sınır: normal kullanıcı rolleri okuyamadığı için rolün pasif yapılması canlı gelmez (odaklanmada yakalanır).
+  - Sınır: kullanıcı kendi rollerini okur, rol değişikliği canlı gelir; ama tek aktif rolü pasif yapılırsa okuma kuralı da kapanır ve olay gelmez (odaklanmada yakalanır).
   - Test: iki tarayıcı oturumu; superuser hedefe engel yazar, hedefin açık sayfasında yenilemeden menü bağlantısı kaybolur ve sayfa 403 olur.
 
 ### Diğer

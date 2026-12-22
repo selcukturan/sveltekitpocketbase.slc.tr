@@ -308,3 +308,38 @@ test('seviye tavanı: yönetici kendinden yüksek rolün ve kullanıcının izni
 		for (const id of [high, raised]) await remove('sys_users', id);
 	}
 });
+
+test('sırada bekleyen değişiklik: özne bu arada değişirse yeni öznenin tablosunda görünmez, eski özneye yazılır', async ({ browser }) => {
+	const label = `Sıra ${stamp}`; // kendi kullanıcısı: önceki testler ortak hedefin izinlerini değiştirir
+	const userId = await createUser(`acl-queue-${stamp}@test.slc`, label, ids['userRole']);
+	const page = await loginAs(browser, admin.email);
+	await page.goto(URL);
+	await chooseSubject(page, `Kullanıcı: ${label}`);
+	const actions = ['Listeleme', 'Dışa aktarma'];
+	for (const action of actions) await expect(await stateOf(page, 'Basit CRUD', action)).toHaveAttribute('data-state', 'inherit-allow');
+
+	// Kayıtlar yavaş: ikinci değişiklik birincinin yanıtını sırada bekler
+	let sent = 0;
+	await page.route(/setPermissions/, async (route) => {
+		sent++;
+		await new Promise((resolve) => setTimeout(resolve, 2500));
+		await route.continue();
+	});
+	for (const action of actions) {
+		const target = await cell(page, 'Basit CRUD', action);
+		await target.click();
+		await page.keyboard.press('Enter');
+		await target.locator('select.slc-table-editor').selectOption('deny');
+		await page.keyboard.press('Enter');
+	}
+	await chooseSubject(page, 'Herkes');
+	const everyone = await stateOf(page, 'Basit CRUD', 'Dışa aktarma');
+	await expect(everyone).toHaveAttribute('data-state', 'allow');
+	await expect.poll(() => sent).toBe(2); // ikinci istek yolda, ekranda Herkes açık
+	await page.waitForTimeout(300); // geçici değer uygulansaydı bu arada çizilirdi (yanıt 2,5 sn sonra)
+	expect(await everyone.getAttribute('data-state')).toBe('allow');
+
+	await expect.poll(async () => (await simpleRows(userId)).map((r) => r.effect)).toEqual(['deny', 'deny']);
+	await remove('sys_users', userId); // izin satırları cascade ile silinir
+	await page.context().close();
+});

@@ -203,6 +203,9 @@ export const notificationsBG = query.live(connectionSchema, async function* ({ c
 	// exp saniye cinsindendir; okunamazsa süpürücü akışı ilk turda kapatır
 	const tokenExpiresAt = (Number(getTokenPayload(pb.authStore.token).exp) || 0) * 1000;
 	const entry: Connection = { userId, tokenExpiresAt, close: () => queue.push(null) };
+	// Aynı sekme yeniden bağlandı, eskisinin kopma sinyali henüz gelmediyse: eski akış kapatılır (kaydı ezilince kapatılamazdı)
+	const previous = connections.get(connectionId);
+	if (previous?.userId === userId) previous.close();
 	connections.set(connectionId, entry);
 	ensureSweeper();
 

@@ -47,9 +47,9 @@ export const aggregate = (fn: AggregateFn, items: readonly Record<string, unknow
 		case 'avg':
 			return numbers.reduce((a, b) => a + b, 0) / numbers.length;
 		case 'min':
-			return Math.min(...numbers);
+			return numbers.reduce((a, b) => Math.min(a, b)); // Math.min(...numbers) çok uzun dizide hata verir
 		case 'max':
-			return Math.max(...numbers);
+			return numbers.reduce((a, b) => Math.max(a, b));
 	}
 };
 

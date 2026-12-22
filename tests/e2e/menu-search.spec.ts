@@ -45,9 +45,8 @@ const openPalette = async (page: Page) => {
 test('arama penceresi: yazınca süzer (başlık ve yol), Enter sayfayı açar; konum çubuğu ve menü güncellenir', async ({ page }) => {
 	await page.goto('/app');
 	await openPalette(page);
-	await palette(page).getByRole('combobox').fill('izin');
-	const option = palette(page).getByRole('option');
-	await expect(option).toHaveCount(1);
+	await palette(page).getByRole('combobox').fill('izinler yetkiler');
+	const option = palette(page).getByRole('option'); // sayı denetlenmez: eklenen modüllerin sayfaları da eşleşebilir
 	await expect(option.first()).toContainText('İzinler');
 	await expect(option.first()).toContainText('Ayarlar › Yetkiler');
 	await expect(option.first()).toHaveAttribute('aria-selected', 'true');

@@ -170,3 +170,11 @@ test('ekran boyutu değişince sayfa yeniden kurulmaz (girilen değer kalır)', 
 		await expect(page.getByLabel('Uygulama adı')).toHaveValue('yazılan-değer');
 	}
 });
+
+test('olmayan adres: hata sayfasında durum kodu, sekme başlığı ve ana sayfa bağlantısı', async ({ page }) => {
+	const response = await page.goto('/boyle-bir-sayfa-yok');
+	expect(response?.status()).toBe(404);
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('404');
+	await expect(page).toHaveTitle(/^404 - /);
+	await expect(page.getByRole('link', { name: 'Ana sayfaya dön' })).toHaveAttribute('href', '/');
+});

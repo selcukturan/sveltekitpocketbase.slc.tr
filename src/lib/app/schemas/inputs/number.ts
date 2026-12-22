@@ -8,7 +8,11 @@ import * as base from '../base';
 // - decimals: PocketBase'de yok; en fazla ondalık basamak (UI step değeri de buradan gelir)
 type NumberOptions = { required?: boolean; min?: number; max?: number; onlyInt?: boolean; decimals?: number; message?: string };
 
-const decimalPlaces = (input: number) => (String(input).split('.')[1] ?? '').length;
+// Küçük sayılar üslü yazılır: 1e-7 → 7 basamak, 1.5e-7 → 8
+const decimalPlaces = (input: number) => {
+	const [mantissa, exponent = '0'] = String(input).split('e');
+	return Math.max(0, (mantissa.split('.')[1] ?? '').length - parseInt(exponent, 10));
+};
 
 const _Number = ({ required = true, min, max, onlyInt = false, decimals, message = errorKeys.required }: NumberOptions = {}) =>
 	v.pipe(

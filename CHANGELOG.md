@@ -38,6 +38,12 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 - **The URL field** accepts only `http://` and `https://` addresses; `javascript:` and `data:` passed the schema and also bypassed `onlyDomains` (the PocketBase URL field already rejects them). **Upgrade:** if an `input.Url` field of yours holds addresses such as `ftp:`, saving is now rejected; use `input.Text`. Test (form-inputs).
 - **Data table: cell editing errors** appear in the selected language. Resources and Actions showed the text `err_required`, and Simple CRUD showed Turkish text in every language. A message in an `edit` schema can be a translation key (`errorKeys`). Simple CRUD's text cells follow the same rules as the form (allowed characters, at most 255). Test (datatable).
 - **`PB_BACKEND_URL` and `SESSION_COOKIE` are read at runtime.** They were baked into the build: `npm run slc:production:docker` connected to PocketBase on the wrong port, and changing a value required rebuilding the image. **Upgrade:** if you have your own compose file or server setup, pass `PB_BACKEND_URL` to the app's container as an environment variable; otherwise the app does not start. If you changed `SESSION_COOKIE`, pass it too; otherwise the cookie name becomes `slc_sess` and users have to sign in again. Nothing is needed for the compose files in this repository.
+- **Permissions screen:** when the subject was switched during quick edits, a queued change briefly appeared in the new subject's table (it was written to the right subject). Test (acl-admin).
+- **Number field:** the `decimals` limit did not apply to very small numbers such as `0.0000001`. Test (form-inputs).
+- **Error page** (`+error.svelte`): now has a tab title and a link to the home page. Test (navigation).
+- **Users:** the ban on changing your own roles could be bypassed by sending a repeated role id (a role could only be dropped, not gained).
+- **Small fixes:** the pending indicator of a notification no longer clears early on back-to-back actions; the old stream of a reconnecting tab closes at once; an interrupted touch ends dragging in the split pane; "Next" is disabled in the simple pagination when there are no records; `min`/`max` in the table footer no longer fails on very long lists.
+- **Tests:** the menu search tests also pass in repositories that add pages containing "CRUD" or "İzin" (acl-ui, menu-search).
 
 ## [0.2.2] - 2026-12-16
 

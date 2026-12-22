@@ -106,6 +106,17 @@ test('şema: çözülemeyen tarih ve http(s) olmayan adres hatadır (sessizce bo
 
 	for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'ftp://a.co/b', 'abc']) expect(await check('url', bad), bad).toBe('err_invalid_url');
 	for (const good of ['', 'https://a.co/b?c=1', 'http://localhost:5173', 'HTTPS://A.CO']) expect(await check('url', good)).toBe(good);
+
+	// Ondalık sınırı üslü yazılan küçük sayılarda da işler (String(0.0000001) → '1e-7')
+	const decimals = (value: number) =>
+		page.evaluate(
+			async ([file, value]) =>
+				(await import(/* @vite-ignore */ file as string)).Number('n', { required: false, decimals: 2 }).n['~standard'].validate(value).issues?.[0].message as
+					string | undefined,
+			['/src/lib/app/schemas/inputs/number.ts', value]
+		);
+	for (const bad of [0.0000001, 0.00000015, 1.234]) expect(await decimals(bad), String(bad)).toBe('err_decimals');
+	for (const good of [0, 1.25, -3.5, 1200]) expect(await decimals(good), String(good)).toBeUndefined();
 });
 
 test('doğrulama: zorunlu alan, e-posta ve url biçimi; hatalı form gönderilmez', async ({ page }) => {

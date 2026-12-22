@@ -38,6 +38,12 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **URL alanı** yalnızca `http://` ve `https://` adreslerini kabul eder; `javascript:` ve `data:` şemadan geçiyor, `onlyDomains` kısıtını da atlıyordu (PocketBase URL alanı bunları zaten reddeder). **Yükseltme:** `ftp:` gibi adresler tuttuğunuz bir `input.Url` alanı varsa kayıt artık reddedilir; `input.Text` kullanın. Test (form-inputs).
 - **Veri tablosu: hücre düzenleme hataları** seçili dilde görünür. Kaynaklar ve İşlemler'de `err_required` metni, Basit CRUD'da her dilde Türkçe metin çıkıyordu. `edit` şemasındaki mesaj çeviri anahtarı olabilir (`errorKeys`). Basit CRUD'un metin hücreleri formla aynı kurallara uyar (izinli karakterler, en fazla 255). Test (datatable).
 - **`PB_BACKEND_URL` ve `SESSION_COOKIE` çalışma anında okunur.** Derlemeye gömülüydü: `npm run slc:production:docker` PocketBase'e yanlış porttan bağlanıyordu, değer değişince imajı yeniden derlemek gerekiyordu. **Yükseltme:** kendi compose dosyanız ya da sunucu ayarınız varsa `PB_BACKEND_URL`'i uygulamanın konteynerine ortam değişkeni olarak verin; yoksa uygulama açılmaz. `SESSION_COOKIE`'yi değiştirdiyseniz onu da verin; yoksa çerez adı `slc_sess` olur ve kullanıcılar yeniden giriş yapar. Bu depodaki compose dosyaları için bir şey gerekmez.
+- **İzin ekranı:** hızlı düzenlerken özne değiştirilince sıradaki değişiklik bir an yeni öznenin tablosunda görünüyordu (doğru özneye yazılıyordu). Test (acl-admin).
+- **Sayı alanı:** `decimals` sınırı `0.0000001` gibi çok küçük sayılarda işlemiyordu. Test (form-inputs).
+- **Hata sayfası** (`+error.svelte`): sekme başlığı ve ana sayfa bağlantısı eklendi. Test (navigation).
+- **Kullanıcılar:** kendi rolünü değiştirme yasağı, tekrarlı rol id'si gönderilerek aşılabiliyordu (yalnızca rol düşürülebiliyordu, yetki yükseltilemiyordu).
+- **Küçük düzeltmeler:** bildirimde art arda işlemde bekleme göstergesi erken kalkmaz; yeniden bağlanan sekmenin eski akışı hemen kapanır; bölünmüş panelde kesilen dokunma sürüklemeyi bitirir; basit sayfalamada kayıt yokken "Sonraki" kapalıdır; tablo altındaki `min`/`max` çok uzun listede hata vermez.
+- **Testler:** menü araması testleri, "CRUD" ya da "İzin" içeren sayfa ekleyen depolarda da geçer (acl-ui, menu-search).
 
 ## [0.2.2] - 2026-12-16
 

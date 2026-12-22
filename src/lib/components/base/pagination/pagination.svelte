@@ -50,7 +50,7 @@
 </script>
 
 <nav class="pagination">
-	<button type="button" onclick={() => goToPage(currentPage - 1)} disabled={currentPage === 1}>{t('previous')}</button>
+	<button type="button" onclick={() => goToPage(currentPage - 1)} disabled={currentPage <= 1}>{t('previous')}</button>
 
 	{#each visiblePages as page, index (index)}
 		{#if page === '...'}
@@ -62,7 +62,7 @@
 		{/if}
 	{/each}
 
-	<button type="button" onclick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages}>{t('next')}</button>
+	<button type="button" onclick={() => goToPage(currentPage + 1)} disabled={currentPage >= totalPages}>{t('next')}</button>
 </nav>
 
 <style>

@@ -38,12 +38,15 @@
 		try {
 			// Optimistik: yeni değer yanıt beklenmeden görünür; sunucu tazelenmiş matrisi (etkin sonuçlarla) aynı yanıtta gönderir
 			await setPermissions({ subject: subjectAtEdit, edits: cells }).updates(
-				...list.updatesWith((rows) =>
-					rows.map((row) => {
-						const changed = Object.keys(row).filter((field) => patch.has(`${row.id}|${field}`));
-						return changed.length ? { ...row, ...Object.fromEntries(changed.map((field) => [field, patch.get(`${row.id}|${field}`)])) } : row;
-					})
-				)
+				// Sırada beklerken özne değiştiyse ekrandaki tablo başka öznenindir: geçici değer uygulanmaz
+				...(subjectAtEdit !== subjectValue
+					? []
+					: list.updatesWith((rows) =>
+							rows.map((row) => {
+								const changed = Object.keys(row).filter((field) => patch.has(`${row.id}|${field}`));
+								return changed.length ? { ...row, ...Object.fromEntries(changed.map((field) => [field, patch.get(`${row.id}|${field}`)])) } : row;
+							})
+						))
 			);
 		} catch (error) {
 			// Hata yanıtı tazeleme taşımaz; 50'den çok hücrede önceki parçalar kaydedilmiş olabilir

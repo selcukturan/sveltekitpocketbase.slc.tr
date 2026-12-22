@@ -129,7 +129,8 @@ export const updateUser = form(userUpdateSchema, async (p) => {
 	if (!allows(current.role)) fail('acc_level_ceiling');
 	if (!allows(p.role)) invalid({ message: 'acc_level_ceiling', path: ['role'] });
 	if (p.id === me) {
-		const same = p.role.length === current.role.length && p.role.every((id) => current.role.includes(id));
+		const roles = new Set(p.role); // tekrarlı id ile sayı tutturulup bir rol düşürülemesin
+		const same = roles.size === current.role.length && current.role.every((id) => roles.has(id));
 		if (!same) invalid({ message: 'acc_self_roles', path: ['role'] });
 		if (!p.verified) invalid({ message: 'acc_self_verified', path: ['verified'] });
 		if (p._password) invalid({ message: 'acc_self_password', path: ['_password'] });
