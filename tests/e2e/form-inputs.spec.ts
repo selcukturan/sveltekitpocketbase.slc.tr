@@ -344,6 +344,26 @@ test('tüm alanlar kaydedilir ve güncelleme formunda geri okunur; sıfırla ve 
 	await cleanup(page, stamp);
 });
 
+// Svelte'in reset işleyicisi (setTimeout) girdiler yeniden kurulduktan sonra çalışırsa kayıttaki değerler silinirdi;
+// yavaş işlemcide her seferinde oluyordu
+test('Sıfırla yavaş cihazda da kayıttaki değerlere döner (alanlar boş kalmaz)', async ({ page }) => {
+	await page.goto(URL);
+	const form = await openUpdate(page);
+	const required = form.getByLabel('Metin (Gerekli)');
+	const before = await required.inputValue();
+	expect(before).not.toBe('');
+	const cdp = await page.context().newCDPSession(page);
+	await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+	const reset = form.getByRole('button', { name: 'Sıfırla' });
+	for (let i = 0; i < 3; i++) {
+		await required.fill(`değişti ${i}`);
+		await expect(reset).toBeEnabled();
+		await reset.click();
+		await expect(reset).toBeDisabled();
+		await expect(required).toHaveValue(before);
+	}
+});
+
 // Demo dosya sınırları (demo-data.ts → DEMO_FILE): formda ve PocketBase'de aynı
 test('dosya alanları: izinsiz tür (HTML, SVG) ve 1 MB üstü eklenmez; PocketBase alanlarının sınırı şemayla aynı', async ({ page }) => {
 	const form = await openCreate(page);

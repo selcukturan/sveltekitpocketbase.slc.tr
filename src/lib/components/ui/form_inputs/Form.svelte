@@ -53,7 +53,10 @@
 	let resetKey = $state(0);
 	const resetAttach: Attachment<HTMLFormElement> = (node) =>
 		on(node, 'reset', async () => {
-			await tick(); // SvelteKit'in reset işleyicisi (bir tick bekler) önce çalışsın
+			// SvelteKit'in ve Svelte'in reset işleyicileri önce çalışsın. Svelte (5.63+) kendininkini setTimeout'a erteler ve o
+			// anda formda bulunan girdileri boşaltır; tick() yetmez (yavaş cihazda requestAnimationFrame timer'dan önce gelir):
+			// girdiler erken kurulursa kayıttaki değerler silinirdi. İkinci timer, ilki beklenirken kurulanlardan sonra çalışır.
+			for (let i = 0; i < 2; i++) await new Promise((resolve) => setTimeout(resolve));
 			await tick();
 			// Bekleyen yeni kayıt da burada, tek kurulumda uygulanır: aşağıdaki $effect'e bırakılırsa girdiler aynı güncellemede
 			// ikinci kez kurulur ve Svelte hata verir (each.js reconcile), yeni kayıt hiç uygulanmaz.
