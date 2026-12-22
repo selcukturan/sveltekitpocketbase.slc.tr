@@ -52,7 +52,11 @@ export const focustrap: Attachment = (node) => {
 
 	return () => {
 		node.removeEventListener('keydown', handleKeydown);
-		if (previous instanceof HTMLElement) {
+		// Odak yalnızca hâlâ içerideyse ya da boşa düştüyse geri verilir. Kapanan <dialog> odağı kendisi geri verir ve kapanış
+		// animasyonundan sonra sökülür: bu arada odak başka yere geçmiş olabilir (ör. silinen satırdan tabloya).
+		const active = document.activeElement;
+		const lost = !active || active === document.body || node.contains(active);
+		if (lost && previous instanceof HTMLElement) {
 			previous.focus();
 		}
 	};

@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import * as input from '#lib/app/schemas/inputs/index.js';
+import { DEMO_FILE } from '#lib/app/demo-data.js';
 import { Collections } from '#lib/types/pocketbase-types.js';
 
 // Drawer Form test sayfası: her form girdisinden bir tane, iki kez (hepsi isteğe bağlı / hepsi gerekli).
@@ -20,8 +21,8 @@ const entries = (required: boolean) => ({
 	...input.Select('select_multiple', { required, multiple: true, values: SELECT_VALUES }),
 	...input.Relation('relation_single', { required, collection: Collections.DemoRelationInputSingle }),
 	...input.Relation('relation_multiple', { required, multiple: true, collection: Collections.DemoRelationInputMultiple }),
-	...input.File('file_single', { required }),
-	...input.File('file_multiple', { required, multiple: true })
+	...input.File('file_single', { required, ...DEMO_FILE }),
+	...input.File('file_multiple', { required, multiple: true, ...DEMO_FILE })
 });
 
 export const optionalSchema = v.object(entries(false));

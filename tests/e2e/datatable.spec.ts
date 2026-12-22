@@ -255,7 +255,11 @@ test('hücre düzenleme: yazma/F2/Enter/Esc, sayı, liste, tarih, bool ve doğru
 	await expect(cell(page, 1, 3)).not.toContainText('xyz');
 
 	// Sayı (virgüllü ondalık), Tab sağa geçer. withOverride: yeni değer sunucu yanıtından önce görünür
-	// (getList'te 300 ms gecikme var), istek sürerken hücre "kaydediliyor" işaretli, bitince işaret kalkar.
+	// (istek burada geciktirilir), istek sürerken hücre "kaydediliyor" işaretli, bitince işaret kalkar.
+	await page.route(/updateCells/, async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 700));
+		await route.continue();
+	});
 	await cell(page, 0, 5).click();
 	await page.keyboard.type('12,5');
 	await page.keyboard.press('Tab');
@@ -264,6 +268,7 @@ test('hücre düzenleme: yazma/F2/Enter/Esc, sayı, liste, tarih, bool ve doğru
 	await expect(cell(page, 0, 5)).toHaveText('12,5', { timeout: 200 });
 	await expect(cell(page, 0, 5)).not.toHaveAttribute('data-saving');
 	await expect(cell(page, 0, 5)).toHaveText('12,5');
+	await page.unroute(/updateCells/);
 
 	// Liste: Enter açar, seçenek seçilip Enter kaydeder
 	await page.keyboard.press('Enter');

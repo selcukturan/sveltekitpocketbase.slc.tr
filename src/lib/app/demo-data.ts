@@ -1,6 +1,12 @@
 // Demo verisi üreteci (saf): demo_crud için rastgele kayıt. Sunucuda "10.000 kayıt ekle" (lib/remotes/demo.remote.ts) ve
 // e2e test kurulumu (tests/e2e/auth.setup.ts: veritabanında az kayıt varsa) aynı üreteci kullanır.
 
+/**
+ * Demo formlarının dosya sınırları (dosya başına). Demo hesabı herkese açık: HTML, SVG gibi betik taşıyabilen türler yok.
+ * demo_crud alanları PocketBase'de de aynı (migration 1797955200_demo_file_limits.js); birini değiştirirseniz ikisini de değiştirin.
+ */
+export const DEMO_FILE = { maxSize: 1024 * 1024, mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'] };
+
 const WORDS = ['üzüm', 'bağ', 'hasat', 'fıçı', 'mahzen', 'asma', 'şıra', 'kiraz', 'elma', 'armut', 'zeytin', 'incir', 'nar', 'ayva', 'dut', 'kayısı'];
 const DOMAINS = ['example.com', 'example.org', 'example.net'];
 const SINGLE = ['linux', 'mac', 'windows'];

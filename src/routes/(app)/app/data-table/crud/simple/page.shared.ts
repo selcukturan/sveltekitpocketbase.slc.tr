@@ -2,6 +2,7 @@ import * as v from 'valibot';
 import * as base from '#lib/app/schemas/base.js';
 import { errorKeys } from '#lib/app/schemas/inputs/meta.js';
 import * as input from '#lib/app/schemas/inputs/index.js';
+import { DEMO_FILE } from '#lib/app/demo-data.js';
 import { Collections } from '#lib/types/pocketbase-types.js';
 import { DemoCrudSelectOptionalMultipleOptions, DemoCrudSelectOptionalSingleOptions } from '#lib/types/pocketbase-types.js';
 import { defineTable } from '#lib/components/ui/datatable/utils/table.js'; // saf (bileşen değil): sunucuda da kullanılır
@@ -23,8 +24,8 @@ export const createFormSchema = v.object({
 	...input.Select('select_optional_single', { required: false, values: Object.values(DemoCrudSelectOptionalSingleOptions) }),
 	...input.Relation('relation_optional_multiple', { collection: Collections.DemoRelationInputMultiple, required: false, multiple: true }),
 	...input.Relation('relation_optional_single', { collection: Collections.DemoRelationInputSingle, required: false }),
-	...input.File('file_optional_multiple', { required: false, multiple: true }),
-	...input.File('file_optional_single', { required: false, multiple: false }),
+	...input.File('file_optional_multiple', { required: false, multiple: true, ...DEMO_FILE }),
+	...input.File('file_optional_single', { required: false, multiple: false, ...DEMO_FILE }),
 	...input.Bool('bool_optional'),
 	...input.Date('date_optional', { required: false }),
 	...input.Datetime('datetime_optional', { required: false }),

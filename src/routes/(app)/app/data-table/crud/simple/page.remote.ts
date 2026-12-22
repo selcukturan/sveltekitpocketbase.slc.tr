@@ -10,10 +10,6 @@ import { chunkArray } from '#lib/utils/common.js';
 
 import { TABLE, oneParamsSchema, createFormSchema, updateFormSchema, deleteManySchema } from './page.shared';
 
-// Demo: okuma istekleri bilerek 300 ms geciktirilir; tablo ve formun yükleme durumları görünsün
-// (loading-states.spec.ts bunlara bakar). Gerçek bir sayfada kullanılmaz.
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 // Yetki kaynağı (acl_resources.key): her fonksiyon kendi işlemini denetler (oturum yoksa girişe yönlendirir)
 const RESOURCE = 'data_table.crud.simple';
 
@@ -23,8 +19,6 @@ export const getList = query(TABLE.listParamsSchema, async (params) => {
 	await requirePermission(RESOURCE, 'list'); // 🔒
 
 	const { locals } = getRequestEvent();
-
-	await sleep(300);
 
 	// Alanlar ve operatörler TABLE tanımından, değerler yer tutuculara (bkz. datatable/utils/filter.ts)
 	const filter = TABLE.filters.toPb(locals.pb, params.filterData);
@@ -45,8 +39,6 @@ export const getOne = query(oneParamsSchema, async (params) => {
 	await requirePermission(RESOURCE, 'view'); // 🔒
 
 	const { locals } = getRequestEvent();
-
-	await sleep(300);
 
 	const oneResult = await ResultAsync.fromPromise(locals.pb.collection(Collections.DemoCrud).getOne(params.id), mapUnknownToError);
 

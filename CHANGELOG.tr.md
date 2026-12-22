@@ -48,6 +48,9 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **İpucu:** koşulla kaldırılan ipucu (`{@attach kosul && tooltip(…)}`), öğe sayfada kalınca ekranda takılı kalmaz. Test (tooltip).
 - **Yardımcı fonksiyonlar:** `dayRangeUtc` saatli değerde `undefined` döner (bitişi eksik aralık değil); `formatBytes` negatif, birden küçük ve çok büyük değerde bozuk metin vermez; `chunkArray` geçersiz boyutta hata verir (0'da sonsuz döngüye giriyordu); Excel'e aktarmada 32.767 karakteri aşan başlık kırpılır. Test (utils, timezone).
 - **Demolar:** Basit CRUD'da satır kuralı denetimi (`assertEditable`) kayıt başına değil 50 kayıtta bir istek atar; Bildirimler sayfasının tür seçenekleri dil değişince güncellenir.
+- **Demo dosya alanları sınırlandı.** Basit CRUD ve Drawer Form'da yalnızca PNG, JPEG, WebP ve PDF, dosya başına en fazla 1 MB; sınır yoktu, demo hesabı HTML bile yükleyebiliyordu. Kural formda, sunucuda ve PocketBase'de (`src/lib/app/demo-data.ts` → `DEMO_FILE`). **Yükseltme:** yeni migration `1797955200_demo_file_limits.js`, PocketBase yeniden başlayınca uygulanır; `demo_crud`'un kayıtlı dosyalarına dokunmaz. Test (form-inputs).
+- **Basit CRUD: yapay bekleme kaldırıldı.** `getList` ve `getOne` her istekte 300 ms bekliyordu; bu listeyi kullanan bütün tablo demoları hızlandı.
+- **Odak: silmeden sonra sıradaki kaydın "Sil" düğmesine geçebiliyordu.** Silme hızlı bitince, onay penceresi kapanış animasyonundan sonra kaldırılırken odağı tablodan geri çekiyordu. `focustrap` artık odağı yalnızca hâlâ pencerenin içindeyse ya da boştaysa geri verir. Test (datatable).
 - **Testler:** menü araması testleri, "CRUD" ya da "İzin" içeren sayfa ekleyen depolarda da geçer (acl-ui, menu-search).
 
 ## [0.2.2] - 2026-12-16

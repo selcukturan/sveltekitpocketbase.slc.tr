@@ -87,7 +87,7 @@ export function makeData(key: DataKey, ids: RelationIds): Data {
 		select_multiple: a ? ['elma', 'armut'] : ['kiraz'],
 		relation_single: (a ? ids.single[0] : ids.single[1]) ?? '',
 		relation_multiple: a ? ids.multiple.slice(0, 2) : ids.multiple.slice(2, 3),
-		file_single: a ? 'bir.txt' : 'iki.txt',
-		file_multiple: a ? ['bir-a.txt', 'bir-b.txt'] : ['iki-a.txt']
+		file_single: a ? 'bir.pdf' : 'iki.pdf',
+		file_multiple: a ? ['bir-a.pdf', 'bir-b.pdf'] : ['iki-a.pdf']
 	};
 }

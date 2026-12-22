@@ -48,6 +48,9 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 - **Tooltip:** a tooltip removed by a condition (`{@attach condition && tooltip(…)}`) no longer stays stuck on screen when its element remains on the page. Test (tooltip).
 - **Helpers:** `dayRangeUtc` returns `undefined` for a value with a time (not a range with a missing end); `formatBytes` no longer returns broken text for negative, below-one and very large values; `chunkArray` throws on an invalid size (0 caused an infinite loop); a header longer than 32,767 characters is clipped in the Excel export. Test (utils, timezone).
 - **Demos:** the row rule check in Simple CRUD (`assertEditable`) sends one request per 50 records instead of one per record; the type options on the Notifications page update when the language changes.
+- **Demo file fields are limited.** Simple CRUD and Drawer Form accept only PNG, JPEG, WebP and PDF, up to 1 MB per file; there was no limit, and the demo account could even upload HTML. The rule applies in the form, on the server and in PocketBase (`src/lib/app/demo-data.ts` → `DEMO_FILE`). **Upgrade:** new migration `1797955200_demo_file_limits.js`, applied when PocketBase restarts; files already stored in `demo_crud` are left alone. Test (form-inputs).
+- **Simple CRUD: artificial delay removed.** `getList` and `getOne` waited 300 ms on every request; every table demo that uses this list is faster.
+- **Focus: after a delete it could land on the next record's "Delete" button.** When the delete finished quickly, the confirm dialog pulled focus back from the table as it was removed after its closing animation. `focustrap` now restores focus only if it is still inside the dialog or nowhere. Test (datatable).
 - **Tests:** the menu search tests also pass in repositories that add pages containing "CRUD" or "İzin" (acl-ui, menu-search).
 
 ## [0.2.2] - 2026-12-16

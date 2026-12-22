@@ -1,5 +1,7 @@
 /// <reference types="node" /> // Buffer (setInputFiles)
 import { test, expect, type Page, type Locator } from '@playwright/test';
+import { superuserLogin, api } from './helpers/pb-admin.ts';
+import { DEMO_FILE } from '../../src/lib/app/demo-data.ts';
 
 // form_inputs (ve altındaki inputs) uçtan uca: Simple CRUD çekmecesi tüm alan türlerini kullanır.
 // Erişilebilir adlar, ilk açılış, doğrulama, kaydet → güncelleme formunda geri okuma, sıfırlama, değişiklik takibi,
@@ -46,7 +48,8 @@ async function pickOption(page: Page, combobox: Locator, name: string) {
 const fileInput = (form: Locator, index: number) => form.locator('input[type=file]').nth(index); // 0: tekli, 1: çoklu
 // Dosya listesindeki ad (gizli <select> seçenekleri hariç)
 const fileName = (form: Locator, name: string | RegExp) => form.locator('output').getByText(name);
-const file = (name: string, mimeType = 'text/plain') => ({ name, mimeType, buffer: Buffer.from(`içerik: ${name}`) });
+// PocketBase türü içerikten anlar: PDF imzasıyla başlar
+const file = (name: string, mimeType = 'application/pdf') => ({ name, mimeType, buffer: Buffer.from(`%PDF-1.4\n${name}`) });
 
 async function searchStamp(page: Page, stamp: string, count: number) {
 	await textFilter(page).fill(stamp);
@@ -269,10 +272,10 @@ test('tüm alanlar kaydedilir ve güncelleme formunda geri okunur; sıfırla ve 
 	await page.keyboard.press('Escape');
 	await expect(multiple).toContainText('(2)');
 
-	await fileInput(form, 0).setInputFiles(file('tekli.txt'));
-	await fileInput(form, 1).setInputFiles([file('coklu-1.txt'), file('coklu-2.txt')]);
-	await expect(fileName(form, 'tekli.txt')).toBeVisible();
-	await expect(fileName(form, 'coklu-2.txt')).toBeVisible();
+	await fileInput(form, 0).setInputFiles(file('tekli.pdf'));
+	await fileInput(form, 1).setInputFiles([file('coklu-1.pdf'), file('coklu-2.pdf')]);
+	await expect(fileName(form, 'tekli.pdf')).toBeVisible();
+	await expect(fileName(form, 'coklu-2.pdf')).toBeVisible();
 
 	await form.getByRole('button', { name: 'Oluştur' }).click();
 	await expect(page).not.toHaveURL(/cmd=create/);
@@ -291,10 +294,10 @@ test('tüm alanlar kaydedilir ve güncelleme formunda geri okunur; sıfırla ve 
 	await expect(upd.getByLabel('Onay')).toHaveAttribute('aria-checked', 'true');
 	await expect(upd.getByRole('combobox', { name: 'Seçim (Tekli)' })).toHaveText(singleValue);
 	await expect(upd.getByRole('combobox', { name: 'Seçim (Çoklu)' })).toHaveText(`(2) ${multiValues.join(', ')}`);
-	// PocketBase dosya adına sonek ekler: tekli_abc123.txt
-	await expect(fileName(upd, /^tekli.*\.txt$/)).toBeVisible();
-	await expect(fileName(upd, /^coklu_1_.*\.txt$/)).toBeVisible();
-	await expect(fileName(upd, /^coklu_2_.*\.txt$/)).toBeVisible();
+	// PocketBase dosya adına sonek ekler: tekli_abc123.pdf
+	await expect(fileName(upd, /^tekli.*\.pdf$/)).toBeVisible();
+	await expect(fileName(upd, /^coklu_1_.*\.pdf$/)).toBeVisible();
+	await expect(fileName(upd, /^coklu_2_.*\.pdf$/)).toBeVisible();
 
 	// Değişiklik yok → Güncelle ve Sıfırla pasif
 	const updateButton = upd.getByRole('button', { name: 'Güncelle' });
@@ -312,33 +315,59 @@ test('tüm alanlar kaydedilir ve güncelleme formunda geri okunur; sıfırla ve 
 	await upd.getByLabel('Metin (İsteğe Bağlı)').fill('değişti');
 	await upd.getByLabel('Onay').click();
 	await pickOption(page, upd.getByRole('combobox', { name: 'Seçim (Tekli)' }), '-- Seçiniz --');
-	await upd.getByRole('button', { name: /tekli.*\.txt dosyasını kaldır/i }).click();
+	await upd.getByRole('button', { name: /tekli.*\.pdf dosyasını kaldır/i }).click();
 	await expect(resetButton).toBeEnabled();
 	await resetButton.click();
 	await expect(upd.getByLabel('Metin (İsteğe Bağlı)')).toHaveValue('isteğe bağlı');
 	await expect(upd.getByLabel('Onay')).toHaveAttribute('aria-checked', 'true');
 	await expect(upd.getByRole('combobox', { name: 'Seçim (Tekli)' })).toHaveText(singleValue);
-	await expect(upd.getByRole('button', { name: /tekli.*\.txt dosyasını kaldır/i })).toBeVisible();
+	await expect(upd.getByRole('button', { name: /tekli.*\.pdf dosyasını kaldır/i })).toBeVisible();
 	await expect(updateButton).toBeDisabled();
 
 	// Dosya: kaldır → geri al; kaldır + kaydet → silinir
-	await upd.getByRole('button', { name: /coklu_1_.*\.txt dosyasını kaldır/i }).click();
-	await expect(upd.getByRole('button', { name: /coklu_1_.*\.txt dosyasını geri al/i })).toBeVisible();
-	await upd.getByRole('button', { name: /coklu_1_.*\.txt dosyasını geri al/i }).click();
+	await upd.getByRole('button', { name: /coklu_1_.*\.pdf dosyasını kaldır/i }).click();
+	await expect(upd.getByRole('button', { name: /coklu_1_.*\.pdf dosyasını geri al/i })).toBeVisible();
+	await upd.getByRole('button', { name: /coklu_1_.*\.pdf dosyasını geri al/i }).click();
 	await expect(updateButton).toBeDisabled();
-	await upd.getByRole('button', { name: /coklu_1_.*\.txt dosyasını kaldır/i }).click();
+	await upd.getByRole('button', { name: /coklu_1_.*\.pdf dosyasını kaldır/i }).click();
 	await upd.getByLabel('Onay').click();
 	await updateButton.click();
 	await expect(page).not.toHaveURL(/cmd=update/);
 
 	const again = await openUpdate(page);
-	await expect(fileName(again, /^coklu_1_.*\.txt$/)).toHaveCount(0);
-	await expect(fileName(again, /^coklu_2_.*\.txt$/)).toBeVisible();
+	await expect(fileName(again, /^coklu_1_.*\.pdf$/)).toHaveCount(0);
+	await expect(fileName(again, /^coklu_2_.*\.pdf$/)).toBeVisible();
 	await expect(again.getByLabel('Onay')).toHaveAttribute('aria-checked', 'false');
 	await again.getByRole('button', { name: 'Kapat' }).first().click();
 	await expect(page).not.toHaveURL(/cmd=update/);
 
 	await cleanup(page, stamp);
+});
+
+// Demo dosya sınırları (demo-data.ts → DEMO_FILE): formda ve PocketBase'de aynı
+test('dosya alanları: izinsiz tür (HTML, SVG) ve 1 MB üstü eklenmez; PocketBase alanlarının sınırı şemayla aynı', async ({ page }) => {
+	const form = await openCreate(page);
+	for (const index of [0, 1]) {
+		const input = fileInput(form, index);
+		for (const [name, type] of [
+			['sayfa.html', 'text/html'],
+			['cizim.svg', 'image/svg+xml']
+		]) {
+			await input.setInputFiles(file(name, type));
+			await expect(form.getByRole('alert').filter({ hasText: 'izin verilmeyen türde' })).toBeVisible();
+			await expect(fileName(form, name)).toHaveCount(0);
+		}
+		await input.setInputFiles({ ...file('buyuk.pdf'), buffer: Buffer.alloc(DEMO_FILE.maxSize + 1, 1) });
+		await expect(form.getByRole('alert').filter({ hasText: '"buyuk.pdf" çok büyük. En fazla 1 MB olabilir.' })).toBeVisible();
+		await expect(fileName(form, 'buyuk.pdf')).toHaveCount(0);
+		await input.setInputFiles(file(`uygun-${index}.pdf`));
+		await expect(fileName(form, `uygun-${index}.pdf`)).toBeVisible();
+	}
+
+	await superuserLogin();
+	const { fields } = (await api('collections/demo_crud')) as { fields: { name: string; type: string; maxSize: number; mimeTypes: string[] }[] };
+	const limits = fields.filter((f) => f.type === 'file').map(({ maxSize, mimeTypes }) => ({ maxSize, mimeTypes }));
+	expect(limits).toEqual([DEMO_FILE, DEMO_FILE]);
 });
 
 // Çekmece: odak bir alandayken (input, textarea, .slc-input) Esc çekmeceyi kapatmaz (yazarken veri kaybı olmasın);
