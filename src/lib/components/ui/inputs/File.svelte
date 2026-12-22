@@ -395,7 +395,7 @@
 		class="hover:bg-hover border-line relative flex min-h-8 w-full items-center gap-2.5 border-t px-3 py-1.5 wrap-break-word outline-none first:border-t-0"
 	>
 		<!-- content -->
-		<div class="flex w-full max-w-full min-w-0 items-center gap-2 select-text" class:opacity-50={file.deleted}>
+		<div class={['flex w-full max-w-full min-w-0 items-center gap-2 select-text', file.deleted && 'opacity-50']}>
 			<svg class="text-fg-subtle h-4 w-4 shrink-0" stroke="currentColor" fill="none" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
 				<path
 					stroke-linecap="round"
@@ -407,7 +407,7 @@
 				<span class="bg-success-soft border-success-line text-success-text shrink-0 rounded-sm border px-1 py-px text-xs font-medium">{t('file_new')}</span>
 			{/if}
 			<!-- label -->
-			<span class="truncate text-sm" class:line-through={file.deleted}>{file.name}</span>
+			<span class={['truncate text-sm', file.deleted && 'line-through']}>{file.name}</span>
 			{#if file.size !== undefined}
 				<span class="text-fg-subtle shrink-0 text-xs">{formatBytes(file.size)}</span>
 			{/if}
@@ -448,7 +448,7 @@
 	class="{inform ? '' : 'mt-1'} flex flex-col gap-0 rounded-lg {defaultClasses} {isDragging ? 'outline-accent bg-accent-soft outline-2 outline-dashed' : ''} {classes}"
 	{@attach dropzoneEvents}
 >
-	<div class="border-line-strong max-h-48 overflow-y-auto" class:border-t={!inform && !isEmpty} {@attach preventDefaultClick}>
+	<div class={['border-line-strong max-h-48 overflow-y-auto', !inform && !isEmpty && 'border-t']} {@attach preventDefaultClick}>
 		{#each displayFiles as file (keyOf(file))}
 			{@render listItem(file)}
 		{/each}
@@ -468,14 +468,16 @@
 		</div>
 	{/if}
 
-	<div class="border-line p-1" class:border-t={!isEmpty}>
+	<div class={['border-line p-1', !isEmpty && 'border-t']}>
 		<button
 			{id}
 			type="button"
 			{disabled}
 			onclick={() => !readonly && inputElement?.click()}
-			class="slc-input text-fg-muted hover:bg-hover hover:text-fg focus-visible:ring-focus inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-start text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-50"
-			class:opacity-50={isFull || readonly}
+			class={[
+				'slc-input text-fg-muted hover:bg-hover hover:text-fg focus-visible:ring-focus inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-start text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-50',
+				(isFull || readonly) && 'opacity-50'
+			]}
 			tabindex={disabled || readonly ? -1 : 0}
 		>
 			<svg class="h-4 w-4" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

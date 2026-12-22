@@ -61,6 +61,15 @@
 		...subjects.roles.map((r) => ({ value: `role:${r.id}`, label: `${t('acl_role')}: ${r.label}${r.status === 'active' ? '' : ' (–)'}` })),
 		...subjects.users.map((u) => ({ value: `user:${u.id}`, label: `${t('acl_user')}: ${u.label || u.email}` }))
 	]);
+	// Kendi seviyesinden yüksek rol ya da kullanıcı: yalnızca görüntülenir (sunucu ve PocketBase de reddeder)
+	const manageable = $derived(
+		subject.kind === 'role'
+			? subjects.roles.find((r) => r.id === subject.role)?.manageable === true
+			: subject.kind === 'user'
+				? subjects.users.find((u) => u.id === subject.user)?.manageable === true
+				: true
+	);
+	const canEdit = $derived(subjects.canEdit && manageable);
 	const isSuper = $derived.by(() => {
 		const user = subjects.users.find((u) => u.id === subject.user);
 		const roles = subjects.roles.filter((r) => r.id === subject.role || user?.role.includes(r.id));
@@ -77,7 +86,7 @@
 			width: 'minmax(95px,1fr)',
 			align: 'center',
 			sortable: false,
-			editable: subjects.canEdit,
+			editable: canEdit,
 			options: effectOptions
 		}))
 	]);
@@ -114,7 +123,8 @@
 	<Page.Main>
 		<div class="flex h-full min-h-0 flex-col gap-2 p-3">
 			<div class="text-fg-muted flex flex-col gap-1 px-1 text-sm">
-				{#if !subjects.canEdit}<p role="status" class="text-warning-text">{t('acl_readonly')}</p>{/if}
+				{#if !subjects.canEdit}<p role="status" class="text-warning-text">{t('acl_readonly')}</p>
+				{:else if !manageable}<p role="status" class="text-warning-text">{t('acl_subject_ceiling')}</p>{/if}
 				{#if isSuper}<p role="status" class="text-warning-text">{t('acl_super_role')}</p>{/if}
 				<p>{hint}</p>
 				<p class="flex flex-wrap items-center gap-3" aria-label={t('acl_legend')}>
@@ -129,8 +139,8 @@
 					{list}
 					{columns}
 					{validateCell}
-					onCellEdit={subjects.canEdit ? (e) => save([e]) : undefined}
-					onCellsEdit={subjects.canEdit
+					onCellEdit={canEdit ? (e) => save([e]) : undefined}
+					onCellsEdit={canEdit
 						? async (edits, { invalid }) => {
 								if (invalid > 0) toaster.error(null, t('dt_paste_invalid', { count: invalid }));
 								if (edits.length > 0) await save(edits);

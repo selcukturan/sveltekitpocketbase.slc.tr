@@ -184,3 +184,35 @@ test("gönderen kuralla, etiketi hook'ta: başkası adına gönderilemez; from_l
 		for (const id of ids) await remove('sys_notification', id);
 	}
 });
+
+test('bir bildirimi 10 kişiden fazlası kaldırabilir', async () => {
+	const role = await roleOf('user');
+	const users: string[] = [];
+	let id = '';
+	try {
+		for (let i = 0; i < 11; i++) users.push(await createUser(`notif-many-${i}-${stamp}@test.slc`, `Çok ${i}`, role));
+		const created = await api('collections/sys_notification/records', {
+			method: 'POST',
+			body: JSON.stringify({ title: `e2e çok ${stamp}`, message: 'e2e', type: 'notification', to: users, remove_by: users.slice(0, 10) })
+		});
+		id = created.id;
+		const auth = await (
+			await fetch(`${PB}/api/collections/sys_users/auth-with-password`, {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ identity: `notif-many-10-${stamp}@test.slc`, password: PASSWORD })
+			})
+		).json();
+		const res = await fetch(`${PB}/api/collections/sys_notification/records/${id}`, {
+			method: 'PATCH',
+			headers: { 'content-type': 'application/json', authorization: auth.token },
+			body: JSON.stringify({ 'remove_by+': users[10] })
+		});
+		expect(res.ok, await res.clone().text()).toBe(true);
+		const [saved] = await list('sys_notification', `id = "${id}"`);
+		expect(saved.remove_by).toHaveLength(11);
+	} finally {
+		if (id) await remove('sys_notification', id);
+		for (const user of users) await remove('sys_users', user);
+	}
+});

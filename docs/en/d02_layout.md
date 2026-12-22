@@ -266,7 +266,7 @@ Settings live in three places depending on their kind:
 | Application settings (admin-managed) | name, logo, default lang/theme, maintenance | `sys_settings`                                 |
 | User preferences                     | theme, language                             | browser (cookie: `slc_theme`, `slc_lang`)      |
 
-**`sys_settings`:** Single record with fixed id `appsettings0001` (migration `1757107393_initial_settings.js`); create, delete, and list rules are closed, while view is public (name and logo appear on unauthenticated pages). Therefore **never store secrets** in this collection. Each setting is a separate typed column: PocketBase validates it, and `npm run pb:typegen` generates types. Adding a setting: column in a migration, schema in `page.shared.ts`, input on the page, field in `PublicSettings`.
+**`sys_settings`:** Single record with fixed id `appsettings0001` (migration `1757107393_initial_settings.js`); the list rule is closed; create, update and delete require admin and above (`level ≥ 300`: even if `settings.system.application` → `update` is granted to a lower role, PocketBase does not save); view is public (name and logo appear on unauthenticated pages). Therefore **never store secrets** in this collection. Each setting is a separate typed column: PocketBase validates it, and `npm run pb:typegen` generates types. Adding a setting: column in a migration, schema in `page.shared.ts`, input on the page, field in `PublicSettings`.
 
 **Reading:** `src/lib/server/settings.ts` → `getAppSettings()` caches in memory (60 s; cleared on update via `invalidateAppSettings()`). The root layout passes it to every page (`page.data.settings`); on the client `src/lib/app/settings.ts` exposes `appName()` (falls back to translation file), `appLogo()` (falls back to default image), `appSettings()`.
 
@@ -277,7 +277,7 @@ Settings live in three places depending on their kind:
 - Language and theme: user preference is stored in cookies (`slc_lang`: `tr`/`en`, `slc_theme`: `light`/`dark`/`system`; [`app/preferences.ts`](../../src/lib/app/preferences.ts)), falling back to application settings defaults. `hooks.server.ts` injects the active value into HTML (`app.html`: `%slc.lang%`, `%slc.theme%`, `%slc.themeClass%`, `window.__slc`) and exposes `page.data.lang`; the landing page (SSR) renders on the server in the preferred language and theme, while login and the app (`ssr = false`) render in the browser with `<html>` language and theme still coming from the server. There is no language flash on full page reload. Because the server cannot know `system` theme, the inline script in `app.html` resolves it before paint. Cookies are written only when the user actively selects a preference (language and theme buttons; 1 year, `SameSite=Lax`, not `httpOnly`). Default language is English (`en`; migration `1757107393_initial_settings.js`, fallback in code is also `en`). Because page HTML varies by cookie, it must not be publicly cached (CDN); pages already return `no-store` (`hooks.server.ts`, excluding `(public)`). Since E2E tests are written against the Turkish UI, test browsers start with `slc_lang=tr` (`tests/e2e/helpers/session.ts`: `NO_SESSION`, `setPreference`; `auth.setup.ts`).
 - Maintenance mode: `(app)/+layout.server.ts`; users without update permission on settings (`settings.system.application` → `update`) see the maintenance screen instead of the app. Remote functions also return `503 error_maintenance` via `requirePermission`: even if a page stays open or an endpoint is called directly, operations are blocked. Session-only endpoints (`requireUser`: access info, record picker) and the PocketBase API still operate during maintenance.
 
-**Tests:** `app-settings.spec.ts` (name, default theme, maintenance mode, logo; restores values afterwards), `settings.spec.ts` (form behavior).
+**Tests:** `app-settings.spec.ts` (name, default language and theme, maintenance mode, logo, form behavior, PocketBase rule; restores values afterwards).
 
 ## Permission system
 
@@ -303,11 +303,12 @@ Two screens under **Settings › Users and Roles**: **Users** (`sys_users`) and 
 
 **Level ceiling** (against privilege escalation): nobody can manage a user or role with a level higher than their own, or assign a higher-level role. An admin cannot edit a developer, change their password, delete them, assign the developer role to anyone, or create a role above 300. The ceiling is enforced in PocketBase rules, the server checks the same condition upfront (for clear error messages), and the UI hides the edit and delete buttons on unmanageable rows.
 
-| Rule                                       | Expression                                                                                                                      |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| Target user (`update`, `delete`, `manage`) | `role:length = 0 \|\| @request.auth.role.level >= role.level`                                                                   |
-| Assigned roles (`create`, `update`)        | `@request.body.role:isset = false \|\| @request.body.role:length = 0 \|\| @request.auth.role.level >= @request.body.role.level` |
-| Role (`acl_roles`)                         | `@request.auth.role.level >= @request.body.level` (create), `>= level` (update, delete)                                         |
+| Rule                                       | Expression                                                                                                                              |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Target user (`update`, `delete`, `manage`) | `role:length = 0 \|\| @request.auth.role.level >= role.level`                                                                           |
+| Assigned roles (`create`, `update`)        | `@request.body.role:isset = false \|\| @request.body.role:length = 0 \|\| @request.auth.role.level >= @request.body.role.level`         |
+| Role (`acl_roles`)                         | `@request.auth.role.level >= @request.body.level` (create), `>= level` (update, delete)                                                 |
+| Permission row (`acl_permissions`)         | `role = "" \|\| @request.auth.role.level >= role.level`; the same with `user.role.level` for user rows; the subject cannot change later |
 
 - **Comparison without `?`:** when both sides are multi-valued, `>=` means the condition must hold for every pair—**all** of the actor's roles must be greater than or equal to **all** of the target's roles. Using `?>=` would mean "any pair" and leave a hole (an admin could manage someone with roles `{user, developer}`). For someone with multiple roles, their lowest role determines the ceiling: a user holding both `admin` and `user` can only manage up to level 100. PocketBase has no "highest role" operator; this fails safe.
 - **Users with no roles:** comparisons over an empty set evaluate to false, so `role:length = 0` is included explicitly.
@@ -406,16 +407,16 @@ Settings → Permissions → **Permissions** ([`permissions/`](<../../src/routes
 - **Table settings** are enabled (`persist="acl-permissions"`): widths, borders, density; "Reset to defaults" resets widths.
 - **View-only:** without `update` permission (e.g., demo), the editor does not open. By PocketBase rules, non-admins only see their own rows, their roles' rows, and Everyone rows.
 
-| Remote function         | Action   | What it does                                                                                                                                                                                                                                    |
-| ----------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `getPermissionSubjects` | `view`   | Subject picker and columns: actions, roles, users, `canEdit`.                                                                                                                                                                                   |
-| `getPermissionMatrix`   | `view`   | DataTable data (`createList`, unpaginated array): per row, resource, depth, defined actions, cells, effective permissions.                                                                                                                      |
-| `setPermissions`        | `update` | Cells (single edit or paste): creates, updates, or deletes rows (`effect: null`). Action must be defined on the resource; `deny` only on users. Uses PocketBase **batch** API (chunks of 50, atomic per chunk). Refreshes both matrix and menu. |
+| Remote function         | Action   | What it does                                                                                                                                                                                                                                                                                                             |
+| ----------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `getPermissionSubjects` | `view`   | Subject picker and columns: actions, roles, users, `canEdit`.                                                                                                                                                                                                                                                            |
+| `getPermissionMatrix`   | `view`   | DataTable data (`createList`, unpaginated array): per row, resource, depth, defined actions, cells, effective permissions.                                                                                                                                                                                               |
+| `setPermissions`        | `update` | Cells (single edit or paste): creates, updates, or deletes rows (`effect: null`). Action must be defined on the resource; `deny` only on users. The subject cannot be above your own level (the screen opens read-only). Uses PocketBase **batch** API (chunks of 50, atomic per chunk). Refreshes both matrix and menu. |
 
 > [!NOTE]
 > Parallel individual `create` requests hit PocketBase JS SDK's auto-cancellation (same URL → same request key; only the last one succeeds). Use the batch API (or `requestKey: null`) for bulk writes.
 
-**Application features:** in the top bar, Refresh `app.refresh`, notifications `app.notifications`, language `app.language`; in the notification panel, "Remove all" is hidden without `app.notifications.remove_all`. "Remove all" is also enforced on the server (`removeAllNotifications` → `requirePermission`); the others are UI-only (server enforcement for notifications is in [todo](./todo.md)). All are seeded with Everyone → access in `1757107394_initial_acl.js`.
+**Application features:** in the top bar, Refresh `app.refresh`, notifications `app.notifications`, language `app.language`; in the notification panel, "Remove all" is hidden without `app.notifications.remove_all`. "Remove all" is also enforced on the server (`removeAllNotifications` → `requirePermission`); so are the notification stream and commands (`app.notifications`); Refresh and language are UI-only. All except `app.notifications.remove_all` are seeded with Everyone → access in `1757107394_initial_acl.js`.
 
 ### Resources and actions management (3e)
 
@@ -428,15 +429,16 @@ Settings → Permissions → **Resources** ([`resources/`](<../../src/routes/(ap
 
 **Rules** (enforced on the server, shared between form and inline editing: [`page.shared.ts`](<../../src/routes/(app)/app/settings/acl/resources/page.shared.ts>) → `checkResource`; errors appear under the field or in a toast):
 
-| Rule                                                                                               | Reason                                                           |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Key is dot-separated `a-z0-9_` segments (`data_table.crud.simple`); unique                         | Referenced in code and permission rows                           |
-| Modules and features at root; groups and pages under a module or group; cannot move under self     | Menu tree integrity                                              |
-| Pages require href, groups and features forbid href; href must be a real page; match when href set | Prevent broken links and pageless resources                      |
-| Modules require an icon; icon must exist in the icon list                                          | Rail shows only icons                                            |
-| Resources with a page and features must include `access`                                           | Nobody could open it without `access`                            |
-| Cannot delete a resource that has children                                                         | PocketBase would silently clear the relation and orphan children |
-| Cannot delete `access`; cannot delete an action used by any resource                               | Page access; avoid silently dropping defined actions             |
+| Rule                                                                                                                     | Reason                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Key is dot-separated `a-z0-9_` segments (`data_table.crud.simple`); unique                                               | Referenced in code and permission rows                                     |
+| Modules and features at root; groups and pages under a module or group; cannot move under self                           | Menu tree integrity                                                        |
+| Pages require href, groups and features forbid href; href must be a real page; match when href set                       | Prevent broken links and pageless resources                                |
+| Modules require an icon; icon must exist in the icon list                                                                | Rail shows only icons                                                      |
+| Resources with a page and features must include `access`                                                                 | Nobody could open it without `access`                                      |
+| Cannot delete a resource that has children                                                                               | PocketBase would silently clear the relation and orphan children           |
+| `settings.acl.resources` cannot be deleted or deactivated; its href and `access`, `view`, `update` actions cannot change | The Resources page would close for everyone, with no way back from the app |
+| Cannot delete `access`; cannot delete an action used by any resource                                                     | Page access; avoid silently dropping defined actions                       |
 
 - **Real-page verification:** [`server/routes.ts`](../../src/lib/server/routes.ts) discovers `(app)` pages at build time via `import.meta.glob`. `(app)` cannot be written directly in the glob pattern (parentheses are glob syntax and match nothing): all `+page.svelte` files are matched and those under `(app)` are filtered (`(group)` folders do not appear in URLs; `[param]` segments match any value). In dev, new page files are detected immediately; in production, on the next build.
 - **Href field** is validated with the text schema (`input.Text`; `/` was added to allowed characters); requiring a leading `/` app path is checked in the server rule (`acl_href_format`).

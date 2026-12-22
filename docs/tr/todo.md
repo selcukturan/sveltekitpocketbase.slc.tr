@@ -8,7 +8,7 @@ Ertelenen işler ve açık konular. Bir iş yapılınca buradan silinir (geçmi�
 - **`.env.*` dosyaları git'te kalır:** içlerinde sır yok (port, adres, saat dilimi); kural: bu dosyalara sır yazılmaz.
 - **SSR yalnızca tanıtım sayfasında açık** (alpha.290, giriş alpha.335): giriş (`(auth)`) ve uygulama (`(app)`) tarayıcıda çizilir (`ssr = false`).
 - Denetim (2026-12-03) Aşama 1–4 tamamlandı (alpha.285–289); ayrıntı 0.2.0 öncesi CHANGELOG'da (`git show 7348b07:CHANGELOG.md`).
-- **Sürüm:** bugün `0.2.0-alpha.x`; ilk kararlı sürüm `0.2.0` olmalı (`0.1.0` semver'de geriye gider). Sürümler git etiketiyle (`v0.2.0`) yayımlanır; CHANGELOG'a "Yükseltme notları" bölümü.
+- **Sürüm:** ilk kararlı sürüm `0.2.0`; geliştirme sürümleri bir sonraki yamanın alfası (`0.2.x-alpha.N`). Sürümler git etiketiyle (`v0.2.0`) yayımlanır; kırıcı değişiklik CHANGELOG'da yükseltme notuyla.
 
 ## Yetki
 

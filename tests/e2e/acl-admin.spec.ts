@@ -252,3 +252,59 @@ test('ara seviyeli role (150) verilen izin hedef kullanıcıda işler; kullanıc
 		for (const [collection, id] of made.reverse()) await remove(collection, id);
 	}
 });
+
+test('seviye tavanı: yönetici kendinden yüksek rolün ve kullanıcının iznini değiştiremez (ekran, sunucu, PocketBase)', async ({ browser }) => {
+	const superadmin = await roleOf('superadmin');
+	const high = await createUser(`acl-high-${stamp}@test.slc`, `Yüksek ${stamp}`, superadmin);
+	// Ekran açıldıktan sonra yükselen kullanıcı: istemci düzenlemeye izin verir, sunucu reddeder
+	const raised = await createUser(`acl-raised-${stamp}@test.slc`, `Yükselen ${stamp}`, ids['userRole']);
+	try {
+		const page = await loginAs(browser, admin.email);
+		await page.goto(URL);
+		const ceiling = page.getByText('Kendi seviyenizden yüksek bir rolün ya da kullanıcının izinlerini değiştiremezsiniz.');
+		await expect(page.getByTestId('acl-matrix')).toBeVisible();
+		await expect(ceiling).toHaveCount(0);
+		for (const label of ['Rol: Super Admin 1', `Kullanıcı: Yüksek ${stamp}`]) {
+			await chooseSubject(page, label);
+			await expect(ceiling).toBeVisible();
+			await (await cell(page, 'Basit CRUD', 'Listeleme')).click();
+			await page.keyboard.press('Enter');
+			await expect(page.locator('select.slc-table-editor')).toHaveCount(0);
+		}
+
+		await chooseSubject(page, `Kullanıcı: Yükselen ${stamp}`);
+		await expect(ceiling).toHaveCount(0);
+		await api(`collections/sys_users/records/${raised}`, { method: 'PATCH', body: JSON.stringify({ role: [superadmin] }) });
+		await setCell(page, 'Basit CRUD', 'Listeleme', 'deny');
+		await expect(ceiling.last()).toBeVisible(); // bildirim
+		expect(await simpleRows(raised)).toEqual([]);
+		await page.context().close();
+
+		// PocketBase kuralları (sunucuyu atlayarak)
+		const login = await fetch(`${PB}/api/collections/sys_users/auth-with-password`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ identity: admin.email, password: PASSWORD })
+		});
+		const { token } = (await login.json()) as { token: string };
+		const as = (method: string, path: string, body?: unknown) =>
+			fetch(`${PB}/api/collections/acl_permissions/records${path}`, {
+				method,
+				headers: { 'Content-Type': 'application/json', Authorization: token },
+				body: JSON.stringify(body)
+			});
+		const row = (subject: Record<string, string>) => ({ resource: ids['simple'], action: ids['list'], effect: 'allow', ...subject });
+		expect((await as('POST', '', row({ user: high, effect: 'deny' }))).ok).toBe(false);
+		expect((await as('POST', '', row({ role: superadmin }))).ok).toBe(false);
+		const own = await as('POST', '', row({ user: target.id }));
+		expect(own.ok, await own.clone().text()).toBe(true);
+		const { id } = (await own.json()) as { id: string };
+		expect((await as('PATCH', `/${id}`, { user: high })).ok).toBe(false); // özne değişmez
+		expect((await as('PATCH', `/${id}`, { effect: 'deny' })).ok).toBe(true);
+		expect((await as('DELETE', `/${id}`)).ok).toBe(true);
+		const [existing] = await list('acl_permissions', `role = "${superadmin}"`);
+		expect((await as('DELETE', `/${existing.id}`)).ok).toBe(false);
+	} finally {
+		for (const id of [high, raised]) await remove('sys_users', id);
+	}
+});

@@ -7,7 +7,6 @@ import { errorKeys } from './inputs/meta';
 // Mesajlar çeviri anahtarıdır (errorKeys); istemcide `t()` ile çevrilir.
 
 // ########################### BEGIN STRING ###########################
-const safeStringCharsRegex = /^[a-zA-Z0-9ÇçĞğİıÖöŞşÜü\s._()'!*:@,;+?=/-]*$/; // '/' : adres, tarih gibi değerler
 const safeStringIdCharsRegex = /^[a-z0-9:-]+$/;
 // Regex açıklaması:
 // \p{L}: Tüm dillerdeki harfler (Türkçe dahil)
@@ -18,6 +17,9 @@ const safeStringIdCharsRegex = /^[a-z0-9:-]+$/;
 // \p{Cf}: Biçim karakterleri (sıfır genişlikli birleştirici; örn: 👨‍👩‍👧)
 // \s: Boşluk karakterleri (boşluk, tab, yeni satır)
 // Reddedilenler: kontrol karakterleri (\p{Cc}, boşluklar hariç), tanımsız ve özel kullanım karakterleri
+// Tek satırlık metin: aynı kurallar, biçim karakterlerinden yalnızca emojileri birleştiren (U+200D): görünmeyen ve yazı
+// yönünü değiştiren karakterler ad ve başlıklara girmez
+const safeStringCharsRegex = /^[\p{L}\p{N}\p{P}\p{S}\p{M}\u200D\s]*$/u;
 const safeStringTextareaCharsRegex = /^[\p{L}\p{N}\p{P}\p{S}\p{M}\p{Cf}\s]*$/u;
 
 export const id = v.pipe(v.string(), v.regex(safeStringIdCharsRegex, errorKeys.invalidId));

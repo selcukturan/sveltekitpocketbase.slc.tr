@@ -277,7 +277,7 @@ export function Text<Key extends string>(key: Key, options: TextOptions = {}) {
 
 Hata mesajları metin değil **çeviri anahtarıdır** (`errorKeys.maxLength` → `'err_max_length'`). Bkz. [hata mesajları](#doğrulama-katmanları-ve-hata-mesajları).
 
-`base.ts` içinde biçim kontrolleri bulunur (izin verilen karakterler, e-posta ve url biçimi, tarih ayrıştırma). Metin (`text`) harf, rakam, boşluk ve `. _ ( ) ' ! * : @ , ; + ? = / -` kabul eder (`/` alpha.231'de eklendi: adres, tarih gibi değerler). Uzunluk ve boyut sınırları builder'larda verilir.
+`base.ts` içinde biçim kontrolleri bulunur (izin verilen karakterler, e-posta ve url biçimi, tarih ayrıştırma). Metin (`text`) bütün dillerin harflerini, rakamları, noktalama işaretlerini ve sembolleri kabul eder; kontrol karakterleri ve görünmeyen biçim karakterleri reddedilir. Uzunluk ve boyut sınırları builder'larda verilir.
 
 ---
 

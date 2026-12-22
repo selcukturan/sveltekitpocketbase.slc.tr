@@ -415,6 +415,10 @@ class TableContext<TData extends Row> {
 				}
 				const data = this.#currentData;
 				if (data) queueMicrotask(() => this.#props.onLoad?.({ ...data, reason: isNewQuery ? 'query' : 'refresh' }));
+				// Açık sayfa artık yok (ör. son sayfadaki son kayıt silindi): son geçerli sayfaya geçilir
+				if (data && this.paginable && data.totalPages > 0 && data.page > data.totalPages) {
+					queueMicrotask(() => this.list.paginate({ page: data.totalPages, perPage: data.perPage }));
+				}
 			}
 		});
 	};

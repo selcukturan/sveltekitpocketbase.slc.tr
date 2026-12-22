@@ -197,7 +197,7 @@ export const en = {
 	err_mime_type: 'This file type is not allowed.',
 	err_not_unique: 'This value is already in use.',
 	err_invalid_id: 'Invalid ID.',
-	err_invalid_text_chars: "Only letters, digits, spaces and these characters are allowed: . _ ( ) ' ! * : @ , ; + ? = / -",
+	err_invalid_text_chars: 'The text contains unsupported characters.',
 	err_invalid_textarea_chars: 'The text contains unsupported characters.',
 	err_invalid_email: 'Please enter a valid email address.',
 	err_invalid_url: 'Please enter a valid URL (e.g. https://example.com).',
@@ -369,6 +369,9 @@ export const en = {
 	acl_icon_required: 'A module needs an icon (shown in the rail).',
 	acl_icon_unknown: 'Unknown icon.',
 	acl_actions_access: 'Resources with a page and features need the access action.',
+	acl_res_protected:
+		'The Resources page’s own record cannot be deleted or deactivated, and its address and access, view and update actions cannot change (the page would close for everyone).',
+	acl_subject_ceiling: 'You cannot change the permissions of a role or user above your own level.',
 	acl_has_children: 'A resource with children cannot be deleted; move or delete the children first.',
 	acl_action_key_pattern: 'Action key uses lowercase letters, digits and _.',
 	acl_action_access_fixed: 'The access action cannot be deleted.',

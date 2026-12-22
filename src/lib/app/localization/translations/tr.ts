@@ -193,7 +193,7 @@ export const tr = {
 	err_mime_type: 'Bu dosya türüne izin verilmiyor.',
 	err_not_unique: 'Bu değer zaten kullanılıyor.',
 	err_invalid_id: 'Geçersiz kimlik (ID).',
-	err_invalid_text_chars: "Yalnızca harf, rakam, boşluk ve şu işaretler kullanılabilir: . _ ( ) ' ! * : @ , ; + ? = / -",
+	err_invalid_text_chars: 'Metin desteklenmeyen karakterler içeriyor.',
 	err_invalid_textarea_chars: 'Metin desteklenmeyen karakterler içeriyor.',
 	err_invalid_email: 'Lütfen geçerli bir e-posta adresi girin.',
 	err_invalid_url: 'Lütfen geçerli bir URL girin (örn: https://ornek.com).',
@@ -366,6 +366,9 @@ export const tr = {
 	acl_icon_required: 'Modülün ikonu olmalı (rayda görünür).',
 	acl_icon_unknown: 'Bilinmeyen ikon.',
 	acl_actions_access: 'Sayfası olan kaynakta ve özellikte erişim işlemi olmalı.',
+	acl_res_protected:
+		'Kaynaklar sayfasının kendi kaydı silinemez, pasif yapılamaz; adresi ile erişim, görüntüleme ve güncelleme işlemleri değişmez (sayfa herkese kapanırdı).',
+	acl_subject_ceiling: 'Kendi seviyenizden yüksek bir rolün ya da kullanıcının izinlerini değiştiremezsiniz.',
 	acl_has_children: 'Alt kaynağı olan kaynak silinemez; önce alt kaynakları taşıyın ya da silin.',
 	acl_action_key_pattern: 'İşlem anahtarı küçük harf, rakam ve _ içerir.',
 	acl_action_access_fixed: 'Erişim işlemi silinemez.',

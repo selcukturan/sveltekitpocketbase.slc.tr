@@ -95,7 +95,11 @@ test('doğrulama: zorunlu alan, e-posta ve url biçimi; hatalı form gönderilme
 	await expect(form.getByRole('status').filter({ hasText: 'Bu alan gereklidir.' })).toHaveCount(1);
 	await expect(page).toHaveURL(/cmd=create/); // çekmece açık kaldı
 
-	await form.getByLabel('Metin (Gerekli)').fill('x');
+	// PocketBase sınırıyla aynı: en az 3 karakter
+	await form.getByLabel('Metin (Gerekli)').fill('xy');
+	await expect(form.getByRole('status').filter({ hasText: 'Lütfen en az 3 karakter girin.' })).toHaveCount(1);
+	// Aksanlı harfler ve bütün noktalama işaretleri geçerli
+	await form.getByLabel('Metin (Gerekli)').fill('Kâzım & "Ünîté" %5 — №1');
 	await expect(form.getByLabel('Metin (Gerekli)')).not.toHaveAttribute('aria-invalid', 'true');
 	await form.getByLabel('E-posta').fill('gecersiz');
 	await form.getByLabel('Bağlantı (URL)').fill('gecersiz');
@@ -194,7 +198,7 @@ test('zorunlu ve boş alanlar: açılışta, başka alana yazınca ve sıfırlay
 test('sunucudan dönen hata ilgili alanın altında görünür', async ({ page }) => {
 	await page.route(/\/crud\/simple\/page\.shared\.ts/, async (route) => {
 		const response = await route.fetch();
-		const body = (await response.text()).replace(/input\.Text\(["']text_required["']\)/, 'input.Text("text_required", { required: false })');
+		const body = (await response.text()).replace(/input\.Text\(["']text_required["'], \{ min: 3 \}\)/, 'input.Text("text_required", { required: false })');
 		await route.fulfill({ response, body });
 	});
 	const form = await openCreate(page);

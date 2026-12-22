@@ -3,7 +3,7 @@
  * Ayarlar:
  * - PocketBase: Batch API açık (toplu silme, yapıştırma, demo verisi tek transaction'da; src/lib/server/pb-helpers.ts
  *   sendInBatches). maxRequests, BATCH_SIZE ile aynı olmalı (50). Bu ayar şemada değil pb_data'da durur; snapshot almaz.
- * - Uygulama (Ayarlar → Sistem → Uygulama): sys_settings tek kayıt, sabit id. Oluşturma ve silme kuralı kapalı;
+ * - Uygulama (Ayarlar → Sistem → Uygulama): sys_settings tek kayıt, sabit id. Oluşturma ve silme admin ve üstü;
  *   uygulama getOne(SETTINGS_ID) ile okur (src/lib/server/settings.ts). Varsayılan dil İngilizce: kullanıcının dil
  *   tercihi (slc_lang çerezi) bunu ezer. Bu koleksiyona gizli bilgi konmaz (herkes okuyabilir: ad ve logo oturumsuz).
  */

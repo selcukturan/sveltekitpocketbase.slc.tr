@@ -277,7 +277,7 @@ export function Text<Key extends string>(key: Key, options: TextOptions = {}) {
 
 Error messages are **translation keys**, not literal strings (`errorKeys.maxLength` → `'err_max_length'`). See [error messages](#validation-layers-and-error-messages).
 
-`base.ts` contains format checks (allowed characters, email and url format, date parsing). Text (`text`) allows letters, digits, spaces, and `. _ ( ) ' ! * : @ , ; + ? = / -` (`/` was added in alpha.231 for addresses, dates, etc.). Length and size limits are specified in builders.
+`base.ts` contains format checks (allowed characters, email and url format, date parsing). Text (`text`) accepts letters of every language, digits, punctuation and symbols; control characters and invisible format characters are rejected. Length and size limits are specified in builders.
 
 ---
 

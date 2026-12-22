@@ -144,3 +144,39 @@ test('işlem: oluşturulur, hücrede ad düzenlenir; erişim ve kullanılan işl
 	expect(await list('acl_actions', `key = "${ACTION}"`)).toEqual([]);
 	await page.context().close();
 });
+
+test('Kaynaklar sayfasının kendi kaydı: silinemez, pasif yapılamaz, adresi ve temel işlemleri değişmez', async ({ browser }) => {
+	const PROTECTED = 'settings.acl.resources';
+	const [before] = await list('acl_resources', `key = "${PROTECTED}"`);
+	const page = await loginAs(browser, admin.email);
+	await page.goto(URL);
+	const row = rowOf(resources(page), PROTECTED);
+	const message = page.getByText('Kaynaklar sayfasının kendi kaydı silinemez');
+	await expect(row).toBeVisible(); // başlıklar tablo çizilince okunur
+	const headers = (await resources(page).getByRole('columnheader').allTextContents()).map((h) => h.trim());
+	const rejected = async (act: () => Promise<void>) => {
+		const response = page.waitForResponse((r) => r.request().method() === 'POST' && /updateResource|deleteResources/.test(r.url()));
+		await act();
+		expect(await (await response).text()).toContain('acl_res_protected');
+		await expect(message.last()).toBeVisible();
+	};
+
+	await rejected(async () => {
+		await row.getByRole('button', { name: 'Sil' }).click();
+		await page.locator('dialog[open]').getByRole('button', { name: 'Sil' }).click();
+	});
+	await rejected(async () => {
+		await row.getByRole('gridcell').nth(headers.indexOf('Aktif')).click();
+		await page.keyboard.press('Enter');
+	});
+	await rejected(async () => {
+		await row.getByRole('gridcell').nth(headers.indexOf('Adres')).click();
+		await page.keyboard.press('Enter');
+		await page.keyboard.press('Control+a');
+		await page.keyboard.type('/app/developments/components/toggler');
+		await page.keyboard.press('Enter');
+	});
+	const [after] = await list('acl_resources', `key = "${PROTECTED}"`);
+	expect(after).toEqual(before);
+	await page.context().close();
+});

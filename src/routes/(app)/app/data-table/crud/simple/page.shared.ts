@@ -15,7 +15,7 @@ export type OneParamsSchemaType = v.InferOutput<typeof oneParamsSchema>;
 // --------------------------------------------------------------------------------------------------------------------------------------------
 
 export const createFormSchema = v.object({
-	...input.Text('text_required'),
+	...input.Text('text_required', { min: 3 }),
 	...input.Text('text_optional', { required: false }),
 	...input.Select('select_optional_multiple', { required: false, multiple: true, values: Object.values(DemoCrudSelectOptionalMultipleOptions) }),
 	...input.Select('select_optional_single', { required: false, values: Object.values(DemoCrudSelectOptionalSingleOptions) }),
@@ -46,7 +46,7 @@ export const TABLE = defineTable({
 
 			sortable: true,
 			filter: true,
-			edit: v.pipe(v.string(), v.trim(), v.nonEmpty('Bu alan zorunludur.'))
+			edit: v.pipe(v.string(), v.trim(), v.nonEmpty('Bu alan zorunludur.'), v.minLength(3, 'Lütfen en az 3 karakter girin.'))
 		},
 		text_optional: { label: 'dt_text_optional', sortable: true, filter: true, edit: true },
 		number_optional: { label: 'dt_number_optional', type: 'number', sortable: true, filter: true, edit: true },

@@ -8,7 +8,18 @@ import { throwError, throwFormError, mapUnknownToError } from '#lib/server/error
 import { pb, read, sendInBatches } from '#lib/server/pb-helpers.js';
 import { buildTree, type MenuNode } from '#lib/app/menu/tree.js';
 import { getMyAccess } from '#lib/remotes/acl.remote.js';
-import { RESOURCES, resourceCreateSchema, resourceUpdateSchema, deleteManySchema, checkResource, type ResourceRow, type ResourceDraft, type Kind } from './page.shared';
+import {
+	RESOURCES,
+	resourceCreateSchema,
+	resourceUpdateSchema,
+	deleteManySchema,
+	checkResource,
+	PROTECTED_KEY,
+	PROTECTED_ACTIONS,
+	type ResourceRow,
+	type ResourceDraft,
+	type Kind
+} from './page.shared';
 
 // Kaynak (menü) düzenleme. Okuma ve yazma kullanıcının kendi oturumuyla (PocketBase kuralları ikinci katman:
 // yazma yönetici rolleri). Kurallar page.shared.ts → checkResource; href gerçek bir sayfa olmalı (server/routes.ts).
@@ -23,7 +34,13 @@ const loadActions = () => read(pb().collection(Collections.AclActions).getFullLi
 // Kurallar için bağlam (tüm kaynaklar, erişim işleminin id'si, sayfa denetimi)
 async function context() {
 	const [resources, actions] = await Promise.all([loadResources(), loadActions()]);
-	return { resources, actions, ctx: { resources, accessActionId: actions.find((a) => a.key === 'access')?.id ?? '', pageExists } };
+	const ctx = {
+		resources,
+		accessActionId: actions.find((a) => a.key === 'access')?.id ?? '',
+		protectedActionIds: actions.filter((a) => PROTECTED_ACTIONS.includes(a.key)).map((a) => a.id),
+		pageExists
+	};
+	return { resources, actions, ctx };
 }
 
 // Yazmalardan sonra: istemcinin istediği tablolar ve kullanıcının menüsü (kaynaklar menüdür) aynı yanıtta tazelenir
@@ -81,7 +98,7 @@ const toIssues = (issues: Record<string, string>) => Object.entries(issues).map(
 export const createResource = form(resourceCreateSchema, async (p) => {
 	await requirePermission(RESOURCE, 'create'); // 🔒
 	const { ctx } = await context();
-	const draft: ResourceDraft = { key: p.key, kind: p.kind as Kind, parent: p.parent, icon: p.icon, href: p.href, match: p.match, actions: p.actions };
+	const draft: ResourceDraft = { key: p.key, kind: p.kind as Kind, parent: p.parent, icon: p.icon, href: p.href, match: p.match, actions: p.actions, active: p.active };
 	const issues = checkResource(draft, ctx);
 	if (Object.keys(issues).length) invalid(...toIssues(issues));
 
@@ -102,7 +119,17 @@ export const updateResource = form(resourceUpdateSchema, async (p) => {
 	const current = resources.find((r) => r.id === p.id);
 	if (!current) error(404, 'error_not_found', { type: 'general', errorId: 'acl' });
 	// Anahtar ve tür değişmez (formda yok); diğerleri formdan
-	const draft: ResourceDraft = { id: p.id, key: current.key, kind: current.kind, parent: p.parent, icon: p.icon, href: p.href, match: p.match, actions: p.actions };
+	const draft: ResourceDraft = {
+		id: p.id,
+		key: current.key,
+		kind: current.kind,
+		parent: p.parent,
+		icon: p.icon,
+		href: p.href,
+		match: p.match,
+		actions: p.actions,
+		active: p.active
+	};
 	const issues = checkResource(draft, ctx);
 	if (Object.keys(issues).length) invalid(...toIssues(issues));
 
@@ -142,6 +169,7 @@ export const deleteResources = command(deleteManySchema, async ({ ids }) => {
 	await requirePermission(RESOURCE, 'delete'); // 🔒
 	const resources = await loadResources();
 	const deleting = new Set(ids);
+	if (resources.some((r) => r.key === PROTECTED_KEY && deleting.has(r.id))) error(400, 'acl_res_protected', { type: 'general', errorId: 'acl' });
 	if (resources.some((r) => r.parent && deleting.has(r.parent) && !deleting.has(r.id))) error(400, 'acl_has_children', { type: 'general', errorId: 'acl' });
 	// Çocuklar önce (aynı istekte üst ve alt birlikte silinebilir). Üst zinciri döngüye girerse (bozuk veri) ilk tekrarda
 	// durur; kurallar döngüye izin vermez ama sonsuz özyineleme sunucuyu düşürürdü (access.ts → resourceTrail gibi).

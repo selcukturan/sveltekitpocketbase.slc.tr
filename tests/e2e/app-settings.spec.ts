@@ -1,7 +1,7 @@
 /// <reference types="node" /> // Buffer (setInputFiles)
 import { type Page } from '@playwright/test';
 import { test, expect } from './helpers/admin-test';
-import { superuserLogin, api, createUser, remove, roleOf, loginAs } from './helpers/pb-admin';
+import { superuserLogin, api, createUser, remove, roleOf, loginAs, PB, PASSWORD } from './helpers/pb-admin';
 import { toast } from './helpers/toast';
 import { NO_SESSION } from './helpers/session';
 import { tr } from '../../src/lib/app/localization/translations/tr';
@@ -216,4 +216,28 @@ test('ayarlar: değişince düğmeler açılır, Sıfırla geri alır; kayıttan
 		if ((await nameInput(page).inputValue()) !== original) await save(page, original);
 	}
 	await expect(nameInput(page)).toHaveValue(original);
+});
+
+test('PocketBase kuralı (sunucuyu atlayarak): ayarları yalnızca admin ve üstü günceller', async () => {
+	const patchAs = async (type: string) => {
+		const email = `e2e-ayar-${type}-${Date.now()}@test.slc`;
+		const id = await createUser(email, `E2E ayar ${type}`, await roleOf(type));
+		try {
+			const login = await fetch(`${PB}/api/collections/sys_users/auth-with-password`, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ identity: email, password: PASSWORD })
+			});
+			const { token } = (await login.json()) as { token: string };
+			return await fetch(`${PB}/api/${SETTINGS}`, {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json', Authorization: token },
+				body: JSON.stringify({ maintenance_mode: false })
+			});
+		} finally {
+			await remove('sys_users', id);
+		}
+	};
+	for (const type of ['demo', 'user', 'superuser']) expect((await patchAs(type)).ok, type).toBe(false);
+	expect((await patchAs('admin')).ok).toBe(true);
 });

@@ -266,7 +266,7 @@ Ayarlar türüne göre üç yerde tutulur:
 | Uygulama ayarları (yönetici değiştirir) | ad, logo, varsayılan dil/tema, bakım modu | `sys_settings`                              |
 | Kullanıcı tercihleri                    | tema, dil                                 | tarayıcı (çerez: `slc_theme`, `slc_lang`)   |
 
-**`sys_settings`:** tek kayıt, sabit id `appsettings0001` (migration `1757107393_initial_settings.js`); oluşturma, silme ve listeleme kuralı kapalı, okuma herkese açık (ad ve logo oturumsuz sayfalarda da görünür). Bu yüzden koleksiyona **gizli bilgi konmaz**. Her ayar ayrı, tipli bir kolondur: PocketBase doğrular, `npm run pb:typegen` tipleri üretir. Yeni ayar: migration'da alan, `page.shared.ts`'te şema, sayfada girdi, `PublicSettings`'te alan.
+**`sys_settings`:** tek kayıt, sabit id `appsettings0001` (migration `1757107393_initial_settings.js`); listeleme kuralı kapalı; oluşturma, güncelleme ve silme admin ve üstü (`level ≥ 300`: `settings.system.application` → `update` izni daha düşük bir role verilse de PocketBase kaydetmez); okuma herkese açık (ad ve logo oturumsuz sayfalarda da görünür). Bu yüzden koleksiyona **gizli bilgi konmaz**. Her ayar ayrı, tipli bir kolondur: PocketBase doğrular, `npm run pb:typegen` tipleri üretir. Yeni ayar: migration'da alan, `page.shared.ts`'te şema, sayfada girdi, `PublicSettings`'te alan.
 
 **Okuma:** `src/lib/server/settings.ts` → `getAppSettings()` bellekte tutar (60 sn; güncellemede `invalidateAppSettings()`). Kök layout her sayfaya verir (`page.data.settings`); istemcide `src/lib/app/settings.ts`: `appName()` (boşsa çeviri dosyasındaki ad), `appLogo()` (yoksa varsayılan görsel), `appSettings()`.
 
@@ -277,7 +277,7 @@ Ayarlar türüne göre üç yerde tutulur:
 - Dil ve tema: kullanıcının tercihi çerezde (`slc_lang`: `tr`/`en`, `slc_theme`: `light`/`dark`/`system`; [`app/preferences.ts`](../../src/lib/app/preferences.ts)), yoksa uygulama ayarlarındaki varsayılan. `hooks.server.ts` geçerli değeri HTML'e yazar (`app.html`: `%slc.lang%`, `%slc.theme%`, `%slc.themeClass%`, `window.__slc`) ve `page.data.lang` olarak verir; tanıtım sayfası (SSR) tercih edilen dilde ve temada sunucuda çizilir; giriş ve uygulama (`ssr = false`) tarayıcıda çizilir ama `<html>`'deki dil ve tema yine sunucudan gelir. Tam sayfa yenilemede dil sıçraması olmaz. `system` temasını sunucu bilemez, `app.html`'deki betik boyamadan önce çözer. Tercih yalnızca kullanıcı seçince yazılır (dil ve tema düğmeleri; 1 yıl, `SameSite=Lax`, `httpOnly` değil). Varsayılan dil İngilizce (`en`; migration `1757107393_initial_settings.js`, kodda yedek değer de `en`). Sayfaların HTML'i çereze göre değiştiği için herkese açık (CDN) önbelleğe alınmamalı; sayfalar zaten `no-store` ile döner (`hooks.server.ts`, `(public)` hariç). E2E testleri Türkçe arayüzle yazıldığı için test tarayıcıları `slc_lang=tr` çereziyle başlar (`tests/e2e/helpers/session.ts`: `NO_SESSION`, `setPreference`; `auth.setup.ts`).
 - Bakım modu: `(app)/+layout.server.ts`; ayarları güncelleme izni (`settings.system.application` → `update`) olmayan kullanıcı uygulama yerine bakım ekranını görür. Remote fonksiyonlar da `requirePermission` ile `503 error_maintenance` döner: sayfa açık kalsa ya da uç doğrudan çağrılsa da işlem yapılamaz. Yalnızca oturum isteyen uçlar (`requireUser`: yetki bilgisi, kayıt seçici) ve PocketBase API'si bakımda da çalışır.
 
-**Testler:** `app-settings.spec.ts` (ad, varsayılan tema, bakım modu, logo; değerleri geri yazar), `settings.spec.ts` (form davranışı).
+**Testler:** `app-settings.spec.ts` (ad, varsayılan dil ve tema, bakım modu, logo, form davranışı, PocketBase kuralı; değerleri geri yazar).
 
 ## Yetki sistemi
 
@@ -303,11 +303,12 @@ Menüden gidilen her yer ve uygulama özellikleri için izinler; rollerden gelir
 
 **Seviye tavanı** (yetki yükseltmeye karşı): kimse kendi seviyesinden yüksek bir kullanıcıyı ya da rolü yönetemez, yüksek seviyeli rol veremez. Admin; developer'ı düzenleyemez, şifresini değiştiremez, silemez, kimseye developer rolü veremez, 300'ün üstünde rol oluşturamaz. Tavan PocketBase kurallarındadır, sunucu aynısını önceden denetler (anlaşılır hata) ve arayüz yönetilemeyen satırda düzenle ve sil düğmelerini göstermez.
 
-| Kural                                          | İfade                                                                                                                           |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Hedef kullanıcı (`update`, `delete`, `manage`) | `role:length = 0 \|\| @request.auth.role.level >= role.level`                                                                   |
-| Verilen roller (`create`, `update`)            | `@request.body.role:isset = false \|\| @request.body.role:length = 0 \|\| @request.auth.role.level >= @request.body.role.level` |
-| Rol (`acl_roles`)                              | `@request.auth.role.level >= @request.body.level` (oluşturma), `>= level` (düzenleme, silme)                                    |
+| Kural                                          | İfade                                                                                                                             |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Hedef kullanıcı (`update`, `delete`, `manage`) | `role:length = 0 \|\| @request.auth.role.level >= role.level`                                                                     |
+| Verilen roller (`create`, `update`)            | `@request.body.role:isset = false \|\| @request.body.role:length = 0 \|\| @request.auth.role.level >= @request.body.role.level`   |
+| Rol (`acl_roles`)                              | `@request.auth.role.level >= @request.body.level` (oluşturma), `>= level` (düzenleme, silme)                                      |
+| İzin satırı (`acl_permissions`)                | `role = "" \|\| @request.auth.role.level >= role.level`; kullanıcı satırında `user.role.level` ile aynısı; özne sonradan değişmez |
 
 - **Soru işaretsiz karşılaştırma:** iki taraf da çoklu olduğunda `>=` her çift için geçerli olmalı demektir: işlemi yapanın **tüm** rolleri hedefin **tüm** rollerine eşit ya da yüksek. `?>=` ise "herhangi bir çift" olurdu ve açık bırakırdı (admin, rolleri {user, developer} olan birini yönetebilirdi). Birden çok rolü olanda en düşük rolü belirler: admin rolüne ek olarak user rolü de olan biri yalnızca 100 seviyesine kadar yönetir. PocketBase'de "en yüksek rol" ifadesi yok; bu güvenli yöndür.
 - **Rolü olmayan kullanıcı:** boş kümede karşılaştırma yanlış döner; `role:length = 0` ayrıca yazılır.
@@ -406,16 +407,16 @@ Ayarlar → Yetkiler → **İzinler** ([`permissions/`](<../../src/routes/(app)/
 - **Tablo ayarları** açıktır (`persist="acl-permissions"`): genişlik, kenarlık, yoğunluk; "Varsayılana dön" genişlikleri sıfırlar.
 - **Yalnızca görüntüleme:** `update` izni yoksa (ör. demo) düzenleyici açılmaz. Yönetici olmayan biri PocketBase kuralı gereği yalnızca kendi, rollerinin ve Herkes satırlarını görür.
 
-| Remote fonksiyon        | İşlem    | Ne yapar                                                                                                                                                                                                                                                         |
-| ----------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `getPermissionSubjects` | `view`   | Özne seçimi ve kolonlar: işlemler, roller, kullanıcılar, `canEdit`.                                                                                                                                                                                              |
-| `getPermissionMatrix`   | `view`   | DataTable'ın verisi (`createList`, sayfalamasız: dizi): satır başına kaynak, derinlik, tanımlı işlemler, hücreler, etkin izinler.                                                                                                                                |
-| `setPermissions`        | `update` | Hücreler (tek düzenleme ya da yapıştırma): satır oluşturur, günceller ya da siler (`effect: null`). İşlem kaynakta tanımlı olmalı; `deny` yalnızca kullanıcıda. PocketBase **batch** API'siyle (50'lik parçalar, parça içinde atomik). Matris ve menü tazelenir. |
+| Remote fonksiyon        | İşlem    | Ne yapar                                                                                                                                                                                                                                                                                                                           |
+| ----------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getPermissionSubjects` | `view`   | Özne seçimi ve kolonlar: işlemler, roller, kullanıcılar, `canEdit`.                                                                                                                                                                                                                                                                |
+| `getPermissionMatrix`   | `view`   | DataTable'ın verisi (`createList`, sayfalamasız: dizi): satır başına kaynak, derinlik, tanımlı işlemler, hücreler, etkin izinler.                                                                                                                                                                                                  |
+| `setPermissions`        | `update` | Hücreler (tek düzenleme ya da yapıştırma): satır oluşturur, günceller ya da siler (`effect: null`). İşlem kaynakta tanımlı olmalı; `deny` yalnızca kullanıcıda. Özne kendi seviyesinden yüksek olamaz (ekran salt okunur açılır). PocketBase **batch** API'siyle (50'lik parçalar, parça içinde atomik). Matris ve menü tazelenir. |
 
 > [!NOTE]
 > Paralel tekil `create` istekleri PocketBase JS SDK'sının otomatik iptaline takılır (aynı adres → aynı istek anahtarı; yalnızca sonuncusu gider). Toplu yazmada batch API (ya da `requestKey: null`) kullanın.
 
-**Uygulama özellikleri:** üst çubukta Yenile `app.refresh`, bildirimler `app.notifications`, dil `app.language`; bildirim panelinde "Tümünü kaldır" `app.notifications.remove_all` izni yoksa görünmez. "Tümünü kaldır" sunucuda da denetlenir (`removeAllNotifications` → `requirePermission`); diğerleri yalnızca arayüz (bildirimlerin sunucu kontrolü [yapılacaklar](./todo.md)'da). Hepsi `1757107394_initial_acl.js`'te Herkes → erişim ile gelir.
+**Uygulama özellikleri:** üst çubukta Yenile `app.refresh`, bildirimler `app.notifications`, dil `app.language`; bildirim panelinde "Tümünü kaldır" `app.notifications.remove_all` izni yoksa görünmez. "Tümünü kaldır" sunucuda da denetlenir (`removeAllNotifications` → `requirePermission`); bildirim akışı ve komutları da (`app.notifications`); Yenile ve dil yalnızca arayüz. `1757107394_initial_acl.js`'te `app.notifications.remove_all` dışındakiler Herkes → erişim ile gelir.
 
 ### Kaynak ve işlem düzenleme (3e)
 
@@ -428,15 +429,16 @@ Ayarlar → Yetkiler → **Kaynaklar** ([`resources/`](<../../src/routes/(app)/a
 
 **Kurallar** (sunucuda, form ve hücre düzenlemede aynı: [`page.shared.ts`](<../../src/routes/(app)/app/settings/acl/resources/page.shared.ts>) → `checkResource`; hata ilgili alanın altında ya da bildirimde):
 
-| Kural                                                                                                | Neden                                                        |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Anahtar `a-z0-9_` parçaları, nokta ile (`data_table.crud.simple`); tekil                             | Kodda ve izin satırlarında kullanılır                        |
-| Modül ve özellik kökte; grup ve sayfa bir modül ya da grubun altında; kaynak kendi altına taşınamaz  | Menü ağacı                                                   |
-| Sayfada adres zorunlu, grupta ve özellikte yok; adres gerçek bir sayfa olmalı; adresi olanda eşleşme | Kırık bağlantı ve sayfasız kaynak olmasın                    |
-| Modülde ikon zorunlu; ikon listede olmalı                                                            | Ray yalnızca ikon gösterir                                   |
-| Sayfası olan kaynakta ve özellikte erişim işlemi                                                     | Erişim yoksa kimse açamaz                                    |
-| Alt kaynağı olan kaynak silinemez                                                                    | PocketBase ilişkiyi sessizce boşaltır, çocuklar köke düşerdi |
-| `access` silinemez; bir kaynakta kullanılan işlem silinemez                                          | Sayfa erişimi; tanımlı işlemi sessizce kaybetmemek           |
+| Kural                                                                                                        | Neden                                                          |
+| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| Anahtar `a-z0-9_` parçaları, nokta ile (`data_table.crud.simple`); tekil                                     | Kodda ve izin satırlarında kullanılır                          |
+| Modül ve özellik kökte; grup ve sayfa bir modül ya da grubun altında; kaynak kendi altına taşınamaz          | Menü ağacı                                                     |
+| Sayfada adres zorunlu, grupta ve özellikte yok; adres gerçek bir sayfa olmalı; adresi olanda eşleşme         | Kırık bağlantı ve sayfasız kaynak olmasın                      |
+| Modülde ikon zorunlu; ikon listede olmalı                                                                    | Ray yalnızca ikon gösterir                                     |
+| Sayfası olan kaynakta ve özellikte erişim işlemi                                                             | Erişim yoksa kimse açamaz                                      |
+| Alt kaynağı olan kaynak silinemez                                                                            | PocketBase ilişkiyi sessizce boşaltır, çocuklar köke düşerdi   |
+| `settings.acl.resources` silinemez, pasif yapılamaz; adresi ve `access`, `view`, `update` işlemleri değişmez | Kaynaklar sayfası herkese kapanır, uygulamadan geri alınamazdı |
+| `access` silinemez; bir kaynakta kullanılan işlem silinemez                                                  | Sayfa erişimi; tanımlı işlemi sessizce kaybetmemek             |
 
 - **Gerçek sayfa denetimi:** [`server/routes.ts`](../../src/lib/server/routes.ts) uygulamanın `(app)` sayfalarını derleme anında `import.meta.glob` ile bilir. Kalıpta `(app)` yazılamaz (parantez glob sözdizimidir, hiçbir dosya eşleşmez): tüm `+page.svelte`'ler alınıp `(app)` altındakiler süzülür (`(group)` klasörleri adreste görünmez, `[param]` segmentleri her değerle eşleşir). Yeni bir sayfa dosyası eklendiğinde geliştirme sunucusu bunu hemen görür; üretimde yeni derlemeyle.
 - **Adres alanı** metin şemasıyla (`input.Text`; izinli karakterlere `/` eklendi) doğrulanır; `/` ile başlayan uygulama yolu olması sunucudaki kuralda (`acl_href_format`).

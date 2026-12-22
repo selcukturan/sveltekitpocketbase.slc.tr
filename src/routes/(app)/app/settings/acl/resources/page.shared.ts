@@ -75,6 +75,11 @@ export const deleteManySchema = v.object({ ids: v.pipe(v.array(v.pipe(v.string()
 
 // ------------------------------------------------------------------------------------------------------------------------------
 // Kaynak kuralları (saf): form ve hücre düzenlemede sunucuda denetlenir. Sonuç: alan → çeviri anahtarı.
+// Bu ekranın kendi kaynağı: pasif olur, silinir, adresi ya da işlemleri eksilirse ekran herkese (her şeye izinli roller
+// dahil) kapanır ve uygulamadan geri alınamaz.
+export const PROTECTED_KEY = 'settings.acl.resources';
+export const PROTECTED_ACTIONS = ['access', 'view', 'update'];
+
 export type ResourceDraft = {
 	id?: string;
 	key: string;
@@ -84,10 +89,12 @@ export type ResourceDraft = {
 	href: string;
 	match: string;
 	actions: string[]; // işlem id'leri
+	active: boolean;
 };
 export type ResourceContext = {
-	resources: { id: string; kind: Kind; parent: string }[];
+	resources: { id: string; kind: Kind; parent: string; href: string }[];
 	accessActionId: string;
+	protectedActionIds: string[]; // PROTECTED_ACTIONS'ın id'leri
 	pageExists: (href: string) => boolean;
 };
 
@@ -119,5 +126,12 @@ export function checkResource(r: ResourceDraft, ctx: ResourceContext): Record<st
 
 	// Sayfası olan ya da özellik: erişim işlemi olmadan kimse açamaz
 	if ((r.href || r.kind === 'feature') && !r.actions.includes(ctx.accessActionId)) issues.actions = 'acl_actions_access';
+
+	if (r.key === PROTECTED_KEY) {
+		if (!r.active) issues.active = 'acl_res_protected';
+		if (ctx.protectedActionIds.some((id) => !r.actions.includes(id))) issues.actions = 'acl_res_protected';
+		const current = r.id ? byId.get(r.id) : undefined;
+		if (current && current.href !== r.href) issues.href = 'acl_res_protected';
+	}
 	return issues;
 }

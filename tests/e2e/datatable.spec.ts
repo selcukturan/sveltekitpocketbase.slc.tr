@@ -1013,3 +1013,27 @@ test('düzenlerken liste tazelenip satırlar yer değiştirirse değer aynı kay
 		for (const id of Object.values(ids)) await remove('demo_crud', id);
 	}
 });
+
+test('son sayfadaki son kayıt silinince önceki sayfaya geçilir', async ({ page }) => {
+	await superuserLogin();
+	const stamp = `seed-e2e-${Date.now().toString(36)}`;
+	const rows = grid(page).locator('[role="row"][aria-selected]');
+	try {
+		// 31 kayıt: 2. sayfada tek kayıt
+		for (let i = 0; i < 31; i++)
+			await api('collections/demo_crud/records', { method: 'POST', body: JSON.stringify({ text_required: `${stamp}-${i}`, number_optional: 31 - i }) });
+		await openTable(page);
+		const search = page.getByRole('textbox', { name: 'Metin (Gerekli)', exact: true });
+		await search.fill(stamp);
+		await search.press('Enter');
+		await expect(cell(page, 0, 3)).toHaveText(`${stamp}-0`);
+		await page.locator('.slc-table-bar-center').getByRole('button', { name: '2', exact: true }).click();
+		await expect(cell(page, 0, 3)).toHaveText(`${stamp}-30`);
+		await deleteFirstRow(page);
+		await expect(cell(page, 0, 3)).toHaveText(`${stamp}-0`);
+		await expect(page.locator('.slc-table-range')).toContainText('30');
+		await expect(rows.first()).toBeVisible();
+	} finally {
+		for (const r of await list('demo_crud', `text_required ~ "${stamp}"`)) await remove('demo_crud', r.id);
+	}
+});

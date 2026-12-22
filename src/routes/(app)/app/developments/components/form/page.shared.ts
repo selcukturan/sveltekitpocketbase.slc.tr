@@ -4,7 +4,7 @@ import { DemoCrudSelectOptionalSingleOptions } from '#lib/types/pocketbase-types
 
 // Sayfa içi basit form: Basit CRUD'un koleksiyonuna (demo_crud) birkaç alanla kayıt
 export const recordSchema = v.object({
-	...input.Text('text_required'),
+	...input.Text('text_required', { min: 3 }),
 	...input.Email('email_optional', { required: false }),
 	...input.Number('number_optional', { required: false }),
 	...input.Select('select_optional_single', { required: false, values: Object.values(DemoCrudSelectOptionalSingleOptions) }),

@@ -4,7 +4,7 @@ import { Collections } from '#lib/types/pocketbase-types.js';
 import { requirePermission, getAcl } from '#lib/server/acl.js';
 import { throwError } from '#lib/server/error.js';
 import { pb, read, sendInBatches } from '#lib/server/pb-helpers.js';
-import { resolvePermissions, can, type AclAction, type AclPermission, type AclResource, type AclRole } from '#lib/app/acl/access.js';
+import { resolvePermissions, can, withinCeiling, type AclAction, type AclPermission, type AclResource, type AclRole } from '#lib/app/acl/access.js';
 import { buildTree, type MenuNode } from '#lib/app/menu/tree.js';
 import { getMyAccess } from '#lib/remotes/acl.remote.js';
 import { matrixParamsSchema, setPermissionsSchema, parseSubject, ACTION_FIELD, type MatrixRow, type Effect } from './page.shared';
@@ -21,16 +21,33 @@ const loadActions = () =>
 	read(pb().collection(Collections.AclActions).getFullList({ fields: 'id,key,label,sort', sort: 'sort' })) as Promise<(AclAction & { label: string })[]>;
 const loadRoles = () => read(pb().collection(Collections.AclRoles).getFullList({ fields: 'id,label,type,status,level', sort: 'level' })) as Promise<Role[]>;
 
-/** Ekranın üst kısmı: özne seçimi (roller, kullanıcılar), kolonlar (işlemler) ve düzenleme izni. */
+/** Seviye tavanı (PocketBase kuralıyla aynı): bu rollere sahip öznenin izinlerini oturumdaki kullanıcı değiştirebilir mi. */
+const ceiling = (mine: AclRole[], roles: Role[]) => {
+	const levelOf = new Map(roles.map((r) => [r.id, r.level ?? 0]));
+	const myLevels = mine.map((r) => r.level);
+	return (roleIds: string[]) =>
+		withinCeiling(
+			myLevels,
+			roleIds.map((id) => levelOf.get(id) ?? Infinity) // bilinmeyen rol: geçmez
+		);
+};
+
+/** Ekranın üst kısmı: özne seçimi (roller, kullanıcılar; manageable: seviye tavanı), kolonlar (işlemler) ve düzenleme izni. */
 export const getPermissionSubjects = query(async () => {
 	await requirePermission(RESOURCE, 'view'); // 🔒
-	const [actions, roles, users, { access }] = await Promise.all([
+	const [actions, roles, users, { access, roles: mine }] = await Promise.all([
 		loadActions(),
 		loadRoles(),
 		read(pb().collection(Collections.SysUsers).getFullList({ fields: 'id,label,email,role', sort: 'label' })) as Promise<User[]>,
 		getAcl()
 	]);
-	return { actions, roles, users, canEdit: can(access, RESOURCE, 'update') };
+	const allows = ceiling(mine, roles);
+	return {
+		actions,
+		roles: roles.map((r) => ({ ...r, manageable: allows([r.id]) })),
+		users: users.map((u) => ({ ...u, manageable: allows(u.role) })),
+		canEdit: can(access, RESOURCE, 'update')
+	};
 });
 
 /**
@@ -79,12 +96,21 @@ export const getPermissionMatrix = query(matrixParamsSchema, async ({ filterData
 
 /**
  * Hücreler (tek düzenleme ya da yapıştırma): öznenin satırları oluşturulur, güncellenir ya da silinir (effect null).
- * İşlem kaynakta tanımlı olmalı; engel yalnızca kişisel (şema). Matris ve kullanıcının menüsü aynı yanıtta tazelenir.
+ * İşlem kaynakta tanımlı olmalı; engel yalnızca kişisel (şema); özne kendi seviyesinden yüksek olamaz (tavan). Matris ve kullanıcının menüsü aynı yanıtta tazelenir.
  */
 export const setPermissions = command(setPermissionsSchema, async ({ subject: value, edits }) => {
 	await requirePermission(RESOURCE, 'update'); // 🔒
 	const subject = parseSubject(value);
 	const collection = pb().collection(Collections.AclPermissions);
+
+	if (subject.kind !== 'everyone') {
+		const [{ roles: mine }, roles, user] = await Promise.all([
+			getAcl(),
+			loadRoles(),
+			subject.user ? (read(pb().collection(Collections.SysUsers).getOne(subject.user, { fields: 'id,role' })) as Promise<{ role: string[] }>) : undefined
+		]);
+		if (!ceiling(mine, roles)(user ? user.role : [subject.role])) error(400, 'acl_subject_ceiling', { type: 'general', errorId: 'acl' });
+	}
 
 	const [resources, existing] = await Promise.all([
 		read(pb().collection(Collections.AclResources).getFullList({ fields: 'id,actions' })) as Promise<{ id: string; actions: string[] }[]>,

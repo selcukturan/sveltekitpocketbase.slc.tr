@@ -121,9 +121,9 @@
 	[statusbar]
 	Renkler tema değişkenlerinden gelir (bkz. <style> içindeki --dt-*); açık/koyu temada surface ölçeği kendiliğinden döner.
 -->
-<div class:slc-table-main={true} class={context.mainClass} data-borders={context.borders} style:width="100%" style:height="100%">
+<div class={['slc-table-main', context.mainClass]} data-borders={context.borders} style:width="100%" style:height="100%">
 	{@render context.toolbar?.()}
-	<div class:slc-table-container={true} class={context.containerClass}>
+	<div class={['slc-table-container', context.containerClass]}>
 		<!-- Tablo bildirimi (Kopyalandı, dışa aktarma hatası): sağ üstten aşağı kayarak gelir, birkaç saniye sonra gider (context.notice) -->
 		{#if context.notice}
 			{@const notice = context.notice}
@@ -147,14 +147,13 @@
 		{/if}
 		<div
 			role="grid"
-			class:slc-table={true}
 			bind:this={context.el}
 			bind:clientHeight={context.clientHeight}
 			{@attach context.watchCurrentChanged}
 			{@attach context.trackTableScroll}
 			{@attach context.trackInteractions}
 			{@attach cellTooltip}
-			class={context.tableClass}
+			class={['slc-table', context.tableClass]}
 			style:grid-template-rows={context.gridTemplateRows}
 			style:grid-template-columns={context.gridTemplateColumns}
 			style:scroll-padding-block-start="{context.scrollPadding.top}px"
