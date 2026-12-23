@@ -8,6 +8,10 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 
 ## [Unreleased]
 
+### Changed
+
+- **The live demo is reset every hour** (previously every night): the demo account is shared, so records, files and notifications left by visitors stay for an hour at most (`.env.production` → `DEMO_RESET_CRON=0 * * * *`). Delete the line in your own setup.
+
 ## [0.2.4] - 2026-12-22
 
 ### Changed

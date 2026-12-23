@@ -8,6 +8,10 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 
 ## [Yayınlanmamış]
 
+### Değişti
+
+- **Canlı demo her saat başı sıfırlanır** (önceden her gece): demo hesabı ortak olduğu için ziyaretçilerin bıraktığı kayıt, dosya ve bildirimler en fazla bir saat kalır (`.env.production` → `DEMO_RESET_CRON=0 * * * *`). Kendi kurulumunuzda satırı silin.
+
 ## [0.2.4] - 2026-12-22
 
 ### Değişti

@@ -27,4 +27,4 @@ You can expect an initial response within a week. Once a fix is released, the re
 
 ## Live demo
 
-[slc.web.tr](https://slc.web.tr) is a public demo: the demo account is shared on purpose and its data is reset every night. Please do not run load tests, scanners or brute-force attacks against it; requests are rate limited. For heavy testing, run the project locally ([Getting Started](docs/en/d04_getting_started.md)).
+[slc.web.tr](https://slc.web.tr) is a public demo: the demo account is shared on purpose and its data is reset every hour. Please do not run load tests, scanners or brute-force attacks against it; requests are rate limited. For heavy testing, run the project locally ([Getting Started](docs/en/d04_getting_started.md)).

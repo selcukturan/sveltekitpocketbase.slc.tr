@@ -27,4 +27,4 @@ Güvenlik sorunları için lütfen **herkese açık issue açmayın**. Özel ola
 
 ## Canlı demo
 
-[slc.web.tr](https://slc.web.tr) herkese açık bir demodur: demo hesabı bilerek paylaşılır, verisi her gece sıfırlanır. Lütfen üzerinde yük testi, tarayıcı (scanner) ya da kaba kuvvet denemesi yapmayın; istekler hız sınırına tabidir. Ağır bir deneme için projeyi kendi bilgisayarınızda çalıştırın ([Kurulum](docs/tr/d04_getting_started.md)).
+[slc.web.tr](https://slc.web.tr) herkese açık bir demodur: demo hesabı bilerek paylaşılır, verisi her saat başı sıfırlanır. Lütfen üzerinde yük testi, tarayıcı (scanner) ya da kaba kuvvet denemesi yapmayın; istekler hız sınırına tabidir. Ağır bir deneme için projeyi kendi bilgisayarınızda çalıştırın ([Kurulum](docs/tr/d04_getting_started.md)).
