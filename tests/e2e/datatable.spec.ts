@@ -329,9 +329,17 @@ test('Ctrl+V: blok yapıştırır, tek değerle aralığı doldurur, geçersizle
 	// Kaydın (ve yanıtla gelen liste tazelemesinin) bitmesi beklenir: tazelenince sıralama (-sayı) satırları yer
 	// değiştirebilir, imleç kaydı izler. Beklenmezse sonraki tıklama ve Shift+↓ yarışır (aralık tek hücrede kalır).
 	const saved = page.waitForResponse((r) => r.url().includes('/updateCells'));
+	// Yapıştırılan alan tazelemeye kadar seçilidir (satırlar yer değiştirince aralık kalkar): istek denetim bitene kadar bekletilir
+	const checked = Promise.withResolvers<void>();
+	await page.route(/\/updateCells/, async (route) => {
+		await checked.promise;
+		await route.continue();
+	});
 	await page.keyboard.press('Control+v');
-	await expect(rangeCells(page)).toHaveCount(4); // yapıştırılan alan seçili (tazelemeden önce)
+	await expect(rangeCells(page)).toHaveCount(4);
+	checked.resolve();
 	await saved;
+	await page.unroute(/\/updateCells/);
 	// Satır sırasına bakılmaz: varsayılan sıralama (-sayı) kayıttan sonra liste tazelenince 20,5'li satırı üste alabilir
 	const pairs = async () => [0, 1].map(async (r) => `${await cell(page, r, 5).textContent()}|${await cell(page, r, 6).textContent()}`);
 	await expect.poll(async () => (await Promise.all(await pairs())).map((p) => p.trim()).sort()).toEqual(['10|linux', '20,5|windows']);

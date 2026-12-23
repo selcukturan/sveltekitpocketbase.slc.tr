@@ -16,6 +16,7 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 ### Düzeltildi
 
 - **DataTable:** yeni liste yüklenirken satırlar kayarsa (ör. o sırada başka biri kayıt ekler ya da silerse) ekrandaki satırlar ile tablonun elindeki veri ayrışabiliyordu: Enter düzenleyiciyi açmıyordu, tablo aktif hücrede ekrandakinden başka bir kaydı görüyordu. Gösterilen veri artık doğrudan sorgudan türetilir. Test: acl-admin.
+- **Testler:** `Ctrl+V` ile yapıştırma testi hızlı kayıt yanıtında kalmaz: seçili alan denetlenene kadar kayıt isteği bekletilir (datatable).
 
 ### Güvenlik
 

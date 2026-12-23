@@ -16,6 +16,7 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 ### Fixed
 
 - **DataTable:** if rows shifted while a new list was loading (e.g. someone else added or deleted a record at that moment), the rows on screen could drift apart from the data held by the table: Enter did not open the editor, and the table saw a different record in the active cell than the one on screen. The displayed data is now derived directly from the query. Test: acl-admin.
+- **Tests:** the `Ctrl+V` paste test no longer fails when the save response arrives quickly: the save request is held until the selected range has been checked (datatable).
 
 ### Security
 
