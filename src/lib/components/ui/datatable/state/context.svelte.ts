@@ -213,11 +213,23 @@ class TableContext<TData extends Row> {
 	// çıkarsa ya da sırasını değiştirse de ayarlar doğru kolonda kalır. `persist` verilirse localStorage'da saklanır.
 	#ui = $state<UiState<TData>>({ columns: {} });
 
-	// watchCurrentChanged ile değişir. raw: sorgu verisi salt okunur ve her seferinde bütün olarak değiştirilir (yerinde
-	// değişmez). Derin $state her atamada satırları yeni proxy'lerle sarıyordu: değişmeyen satırın eski ve yeni proxy'si
-	// farklı kimlikte olduğu için virtualData'daki `old.data === data` hep yanlış çıkıyor, her satır yeniden kuruluyor ve
-	// Svelte state_proxy_equality_mismatch uyarısı veriyordu.
-	#currentData = $state.raw<ListResult<TData> | undefined>(undefined);
+	// Gösterilen veri sorgudan türetilir; yeni sorgu yüklenirken önceki veri kalır. Effect içinde $state'e kopyalanmaz: async
+	// modda kopya ile çizilen satırlar ayrışabiliyordu (satırlar kayınca ekranda bir kayıt, tablonun elinde başka kayıt).
+	// Derin proxy yok: virtualData değişmeyen satırı nesne kimliğinden tanır.
+	#lastData: ListResult<TData> | undefined = undefined; // reaktif değil: yalnızca yükleme sırasında gösterilecek önceki sonuç
+	#currentData = $derived.by<ListResult<TData> | undefined>(() => {
+		const query = this.query;
+		if (!query?.ready) return this.#lastData;
+		const current: unknown = query.current;
+		if (Array.isArray(current)) {
+			this.#lastData = { items: current, page: 1, perPage: current.length, totalItems: current.length, totalPages: 1 };
+		} else if (current && typeof current === 'object' && 'items' in current) {
+			this.#lastData = current as ListResult<TData>;
+		} else {
+			this.#lastData = undefined;
+		}
+		return this.#lastData;
+	});
 
 	// Data structure
 	readonly list = $derived(this.#props.list);
@@ -370,6 +382,7 @@ class TableContext<TData extends Row> {
 	// refresh() ve .updates() ise aynı örneği tazeler. Yeni bir sorgunun verisi gelince tablo en üste kaydırılır,
 	// tazelemede (örn. kayıt silindikten sonra) kullanıcının konumu korunur.
 	#shownQuery: unknown = undefined;
+	#shownItems: readonly TData[] = []; // önceki tazelemenin satırları: aktif hücrenin kaydı (id) buradan bulunur
 
 	watchCurrentChanged = () => {
 		const query = this.query;
@@ -379,7 +392,8 @@ class TableContext<TData extends Row> {
 			if (query && query.ready) {
 				// Aktif hücre: yeni sorguda ilk satır (aynı kolon); tazelemede aynı id'li satır, yoksa aynı sıra (kırpılır)
 				const active = this.cursor.active;
-				const activeId = active ? this.items[active.row]?.id : undefined;
+				const activeId = active ? this.#shownItems[active.row]?.id : undefined;
+				this.#shownItems = this.items as TData[];
 				const isNewQuery = query !== this.#shownQuery;
 				if (isNewQuery) {
 					this.#shownQuery = query;
@@ -397,22 +411,7 @@ class TableContext<TData extends Row> {
 					// Düzenlenen satır taşındıysa görünür alana kaydırılır: kullanıcı görmediği hücreye yazmasın
 					this.cursor.set({ row: index >= 0 ? index : active.row, col: active.col }, { scroll: activeId !== undefined && this.editor.editing?.id === activeId });
 				});
-				if (current && typeof current === 'object' && 'items' in current) {
-					this.paginable = true;
-					this.#currentData = current as ListResult<TData>;
-				} else if (Array.isArray(current)) {
-					this.paginable = false;
-					this.#currentData = {
-						items: current,
-						page: 1,
-						perPage: current.length,
-						totalItems: current.length,
-						totalPages: 1
-					};
-				} else {
-					this.paginable = false;
-					this.#currentData = undefined;
-				}
+				this.paginable = !!current && typeof current === 'object' && 'items' in current;
 				const data = this.#currentData;
 				if (data) queueMicrotask(() => this.#props.onLoad?.({ ...data, reason: isNewQuery ? 'query' : 'refresh' }));
 				// Açık sayfa artık yok (ör. son sayfadaki son kayıt silindi): son geçerli sayfaya geçilir

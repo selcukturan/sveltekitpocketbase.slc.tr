@@ -13,6 +13,10 @@ The detailed history of pre-`0.2.0` development releases (`0.2.0-alpha.N`) lives
 - **The live demo is reset every hour** (previously every night): the demo account is shared, so records, files and notifications left by visitors stay for an hour at most (`.env.production` → `DEMO_RESET_CRON=0 * * * *`). Delete the line in your own setup.
 - **The demo note on the login page** also says that data on the live demo is reset every hour.
 
+### Fixed
+
+- **DataTable:** if rows shifted while a new list was loading (e.g. someone else added or deleted a record at that moment), the rows on screen could drift apart from the data held by the table: Enter did not open the editor, and the table saw a different record in the active cell than the one on screen. The displayed data is now derived directly from the query. Test: acl-admin.
+
 ### Security
 
 - **PocketBase 0.43.3** (from 0.43.1): 0.43.2 closes a vulnerability that in some situations allowed a file of another record to be deleted or overwritten; 0.43.3 fixes creating records with multiple files, which broke in that release ([announcement](https://ganigeorgiev.com/pocketbase/discussions/8384)). **Upgrade:** rebuild the PocketBase image (`npm run pb` in development); doing so as soon as possible is recommended.

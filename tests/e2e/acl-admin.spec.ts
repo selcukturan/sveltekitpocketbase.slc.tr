@@ -309,6 +309,45 @@ test('seviye tavanı: yönetici kendinden yüksek rolün ve kullanıcının izni
 	}
 });
 
+test('özne değişirken listeye kaynak eklenir ya da çıkarsa: tablo ekrandaki kaydı düzenler (satırlar ile veri ayrışmaz)', async ({ browser }) => {
+	const label = `Kayma ${stamp}`;
+	const userId = await createUser(`acl-shift-${stamp}@test.slc`, label, ids['userRole']);
+	let extra = '';
+	try {
+		const page = await loginAs(browser, admin.email);
+		await page.goto(URL);
+		const ceiling = page.getByText('Kendi seviyenizden yüksek bir rolün ya da kullanıcının izinlerini değiştiremezsiniz.');
+		// Hata her turda çıkmıyordu: ekleme ve silme dönüşümlü birkaç kez
+		for (let round = 0; round < 8; round++) {
+			await chooseSubject(page, 'Rol: Super Admin 1');
+			await expect(ceiling).toBeVisible();
+			await (await cell(page, 'Basit CRUD', 'Listeleme')).click();
+			if (extra) {
+				await remove('acl_resources', extra);
+				extra = '';
+			} else {
+				const body = { key: `zz_e2e_shift_${stamp}`, label: 'E2E kayma', kind: 'feature', sort: 0, active: true, actions: [ids['access']] };
+				extra = (await api('collections/acl_resources/records', { method: 'POST', body: JSON.stringify(body) })).id;
+			}
+			await chooseSubject(page, `Kullanıcı: ${label}`);
+			await expect(ceiling).toHaveCount(0);
+			const target = await cell(page, 'Basit CRUD', 'Listeleme');
+			const editor = target.locator('select.slc-table-editor');
+			await expect(async () => {
+				await target.click();
+				await page.keyboard.press('Enter');
+				await expect(editor).toBeVisible({ timeout: 1000 });
+			}).toPass({ timeout: 6000 });
+			await page.keyboard.press('Escape');
+			await expect(editor).toHaveCount(0);
+		}
+		await page.context().close();
+	} finally {
+		if (extra) await remove('acl_resources', extra);
+		await remove('sys_users', userId);
+	}
+});
+
 test('sırada bekleyen değişiklik: özne bu arada değişirse yeni öznenin tablosunda görünmez, eski özneye yazılır', async ({ browser }) => {
 	const label = `Sıra ${stamp}`; // kendi kullanıcısı: önceki testler ortak hedefin izinlerini değiştirir
 	const userId = await createUser(`acl-queue-${stamp}@test.slc`, label, ids['userRole']);

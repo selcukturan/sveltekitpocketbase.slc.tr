@@ -13,6 +13,10 @@ Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelo
 - **Canlı demo her saat başı sıfırlanır** (önceden her gece): demo hesabı ortak olduğu için ziyaretçilerin bıraktığı kayıt, dosya ve bildirimler en fazla bir saat kalır (`.env.production` → `DEMO_RESET_CRON=0 * * * *`). Kendi kurulumunuzda satırı silin.
 - **Giriş sayfasındaki demo notu** canlı demonun verisinin her saat başı sıfırlandığını da söyler.
 
+### Düzeltildi
+
+- **DataTable:** yeni liste yüklenirken satırlar kayarsa (ör. o sırada başka biri kayıt ekler ya da silerse) ekrandaki satırlar ile tablonun elindeki veri ayrışabiliyordu: Enter düzenleyiciyi açmıyordu, tablo aktif hücrede ekrandakinden başka bir kaydı görüyordu. Gösterilen veri artık doğrudan sorgudan türetilir. Test: acl-admin.
+
 ### Güvenlik
 
 - **PocketBase 0.43.3** (0.43.1'den): 0.43.2, bazı durumlarda başka bir kaydın dosyasının silinebilmesine ya da üzerine yazılabilmesine yol açan bir açığı kapatır; 0.43.3, o sürümde bozulan çok dosyalı kayıt oluşturmayı düzeltir ([duyuru](https://ganigeorgiev.com/pocketbase/discussions/8384)). **Yükseltme:** PocketBase imajını yeniden derleyin (geliştirmede `npm run pb`); en kısa sürede yapmanız önerilir.
