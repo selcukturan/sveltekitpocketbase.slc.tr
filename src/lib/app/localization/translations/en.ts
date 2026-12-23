@@ -499,7 +499,7 @@ export const en = {
 	coming_soon_description: 'This section is not ready yet.',
 	login_title: 'Sign in',
 	login_subtitle: 'Sign in to your account to continue.',
-	login_demo_hint: 'Demo account credentials are prefilled; you can sign in right away.',
+	login_demo_hint: 'Demo account credentials are prefilled; you can sign in right away. Data on the live demo is reset every hour.',
 	login_back_home: 'Back to home',
 	login_brand_desc: 'An application skeleton that comes with permissions, a data table and live notifications.',
 	landing_badge: 'Open source · SvelteKit + PocketBase',

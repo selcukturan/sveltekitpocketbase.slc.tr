@@ -496,7 +496,7 @@ export const tr = {
 	coming_soon_description: 'Bu bölüm henüz hazır değil.',
 	login_title: 'Giriş yap',
 	login_subtitle: 'Devam etmek için hesabınıza giriş yapın.',
-	login_demo_hint: 'Demo hesabın bilgileri hazır dolduruldu; doğrudan giriş yapabilirsiniz.',
+	login_demo_hint: 'Demo hesabın bilgileri hazır dolduruldu; doğrudan giriş yapabilirsiniz. Canlı demonun verisi her saat başı sıfırlanır.',
 	login_back_home: 'Ana sayfaya dön',
 	login_brand_desc: 'Yetki yönetimi, veri tablosu ve canlı bildirimlerle hazır gelen uygulama iskeleti.',
 	landing_badge: 'Açık kaynak · SvelteKit + PocketBase',

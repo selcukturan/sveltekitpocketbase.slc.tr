@@ -1,5 +1,5 @@
 FROM alpine:latest
-ARG PB_VERSION=0.43.1
+ARG PB_VERSION=0.43.3
 # amd64 ya da arm64 (Apple Silicon, ARM sunucu): Docker BuildKit derlenen platforma göre verir
 ARG TARGETARCH
 RUN apk add --no-cache \
